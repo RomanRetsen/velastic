@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+"""VElastic CLI: export finished Velociraptor hunts into Security Onion's
+Elasticsearch, one by ID (--hunt) or continuously (--watch), or launch a new
+hunt (--launch). Options can also come from velastic.yaml (shared with
+velastic_gui.py); only one VElastic process may run at a time."""
+import argparse
+import sys
+import time
+
+import config
+from es_index import CHECK_TIMEOUT, _without_userinfo, es_info, make_es_client
+from exporter import ExportSettings, export_and_record, poll_once, reload_mappings
+from instance_lock import InstanceLocked, acquire
+from mappings import MappingError, load_mappings
+from state import load_state
+from velastic_log import log, setup_console_logging
+from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, launch_hunt, load_api_config,
+                          parse_hunt_parameters, split_csv, validate_hunt_id)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--hunt", help="Export one finished hunt by ID (e.g. H.C1234567), whatever its "
+                                      "description, and record it in the state file")
+    modes.add_argument("--watch", action="store_true",
+                       help="Continuously poll for newly-finished prefixed hunts and export each")
+    modes.add_argument("--launch", action="store_true", help="Launch a new hunt (see --launch-*) and print its ID")
+    launch = parser.add_argument_group("launching a hunt (--launch)")
+    launch.add_argument("--launch-artifacts", help="Comma-separated artifact names to collect")
+    launch.add_argument("--launch-description",
+                        help="Hunt description (default <hunt prefix>cli_hunt); it must start with the "
+                             "hunt prefix for --watch to export the hunt")
+    launch.add_argument("--launch-os", choices=HUNT_OS_CHOICES, help="Only clients running this OS")
+    launch.add_argument("--launch-include-labels", default="", help="Comma-separated client labels to include")
+    launch.add_argument("--launch-exclude-labels", default="", help="Comma-separated client labels to exclude")
+    launch.add_argument("--launch-expires", type=int, default=3600,
+                        help="Seconds until the hunt expires and stops (default 3600)")
+    launch.add_argument("--launch-param", action="append", default=[], metavar="KEY=VALUE",
+                        help="Artifact parameter, applied to every launched artifact; repeatable")
+    config.add_options(parser)
+    return parser
+
+
+def hunt_spec_from_args(args, hunt_prefix: str) -> HuntSpec:
+    artifacts = split_csv(args.launch_artifacts)
+    if not artifacts:
+        raise ValueError("--launch needs --launch-artifacts")
+    params = parse_hunt_parameters(args.launch_param)
+    return HuntSpec(
+        description=args.launch_description or f"{hunt_prefix}cli_hunt",
+        artifacts=artifacts,
+        parameters={artifact: dict(params) for artifact in artifacts} if params else {},
+        os=args.launch_os or "",
+        include_labels=split_csv(args.launch_include_labels),
+        exclude_labels=split_csv(args.launch_exclude_labels),
+        expires_seconds=args.launch_expires,
+    )
+
+
+def watch(velo_config: dict, es, values: dict, mappings: dict, settings: ExportSettings) -> None:
+    """Poll, export, sleep poll_interval, repeat; never returns."""
+    state_path = values["state_file"]
+    reported_unmapped = set()
+    while True:
+        try:
+            poll_once(velo_config, es, load_state(state_path), state_path, mappings, values["hunt_prefix"],
+                      reported_unmapped, values["max_attempts"], settings)
+        except Exception as exc:  # e.g. Velociraptor briefly unreachable: keep watching, as the GUI does
+            log.error(f"poll failed, will retry next poll: {type(exc).__name__}: {exc}")
+        time.sleep(values["poll_interval"])
+        mappings = reload_mappings(values["mappings_dir"], mappings)
+
+
+def run(args, values: dict, spec: HuntSpec) -> None:
+    velo_config = load_api_config(values["config"])
+    if spec is not None:
+        hunt_id = launch_hunt(velo_config, spec)
+        # The bare ID alone on stdout, so `$(velastic_cli.py --launch ...)` captures it.
+        print(f"launched hunt {hunt_id} ({spec.description})", file=sys.stderr)
+        print(hunt_id, flush=True)
+        return
+    try:
+        mappings = load_mappings(values["mappings_dir"])
+    except MappingError as exc:
+        raise SystemExit(f"invalid mappings: {exc}") from exc
+    if not mappings:
+        log.warning(f"no mapping files in {values['mappings_dir']}; nothing will be exported")
+    es = make_es_client(values["es_url"], values["es_user"], values["es_password"], values["es_verify_certs"],
+                        request_timeout=values["es_timeout"])
+    # Check the connection and credentials now: otherwise a wrong password only
+    # shows up when the first hunt is exported, which in --watch may be never.
+    try:
+        log.info(f"connected to Elasticsearch: {es_info(es, timeout=min(values['es_timeout'], CHECK_TIMEOUT))}")
+    except Exception as exc:
+        raise ConnectionError(f"cannot connect to Elasticsearch at {_without_userinfo(values['es_url'])}: "
+                              f"{exc}") from exc
+    settings = ExportSettings(chunk_size=values["chunk_size"], velo_timeout=values["velo_timeout"])
+    if args.hunt:
+        export_and_record(velo_config, es, values["state_file"], args.hunt, mappings, settings)
+    else:
+        watch(velo_config, es, values, mappings, settings)
+
+
+def main(argv=None) -> None:
+    setup_console_logging()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not (args.hunt or args.watch or args.launch):
+        parser.error("must specify --hunt <ID>, --watch or --launch")
+    try:
+        values = config.load_settings(args)
+    except config.SettingsError as exc:
+        parser.error(str(exc))
+    need_es = not args.launch
+    errors = config.validate(values, need_es=need_es)
+    if errors:
+        parser.error("; ".join(errors))
+    if need_es and config.missing_credentials(values):
+        parser.error("Elasticsearch credentials required (--es-user/--es-password or "
+                     "VELO_ES_USER/VELO_ES_PASSWORD)")
+    spec = None
+    try:
+        if args.hunt:
+            validate_hunt_id(args.hunt)
+        if args.launch:
+            spec = hunt_spec_from_args(args, values["hunt_prefix"])
+            build_hunt_query(spec)  # reject a bad spec now, as a usage error
+    except ValueError as exc:
+        parser.error(str(exc))
+    if spec is not None and not spec.description.startswith(values["hunt_prefix"]):
+        log.warning(f"the description doesn't start with {values['hunt_prefix']!r}: --watch won't export this hunt")
+
+    mode = "cli-watch" if args.watch else "cli-launch" if args.launch else "cli-hunt"
+    try:
+        lock = acquire(args.lock_file, mode)
+    except InstanceLocked as exc:
+        print(exc, file=sys.stderr)
+        sys.exit(2)
+    try:
+        run(args, values, spec)
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except Exception as exc:  # server down, bad config...: one line, not a traceback
+        log.error(f"{type(exc).__name__}: {exc}")
+        sys.exit(1)
+    finally:
+        lock.release()
+
+
+if __name__ == "__main__":
+    main()

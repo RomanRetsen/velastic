@@ -1,0 +1,12 @@
+VElastic
+Copyright 2026 Roman Nester
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+custom-velo-hunts/Custom.Velastic.Applications.IISLogs is adapted from the
+Custom.Applications.IISLogs artifact by Matt Green (@mgreen27), updated by
+Stephan Mikiss.
+
+Velociraptor, Elastic, Elasticsearch, Kibana and Security Onion are
+trademarks of their respective owners. This project is not affiliated with
+or endorsed by them.

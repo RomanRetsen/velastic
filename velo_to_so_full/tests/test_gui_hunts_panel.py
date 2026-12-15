@@ -1,0 +1,64 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+from PyQt6.QtCore import Qt
+
+from gui.hunts_panel import HuntsPanel, item_text
+from state import ProcessedHunt, mark_exported, save_state
+
+HUNTS = [
+    ProcessedHunt("H.NEW", "exported", "export_a", "2026-11-29T12:00:00+00:00"),
+    ProcessedHunt("H.OLD", "failed", "export_b", "2026-11-29T10:00:00+00:00", 3, "bad"),
+]
+
+
+def make(qtbot):
+    panel = HuntsPanel()
+    qtbot.addWidget(panel)
+    return panel
+
+
+def test_processed_hunts_in_order_and_pending_on_request(qtbot):
+    panel = make(qtbot)
+    panel.set_processed(HUNTS)
+    panel.set_pending([("H.RUN", "export_c", "not finished"), ("H.NEW", "export_a", "not finished")])
+    assert panel.hunt_ids() == ["H.NEW", "H.OLD"]
+    panel.show_pending.setChecked(True)
+    assert panel.hunt_ids() == ["H.RUN", "H.NEW", "H.OLD"]  # already-processed H.NEW not repeated
+
+
+def test_filter_matches_id_and_description(qtbot):
+    panel = make(qtbot)
+    panel.set_processed(HUNTS)
+    panel.filter_edit.setText("export_b")
+    assert panel.hunt_ids() == ["H.OLD"]
+
+
+def test_item_text_shows_status_details():
+    assert item_text(ProcessedHunt("H.1", "failed", "export_b", "", 3, "bad")) == \
+        "H.1\nexport_b · failed after 3 attempts"
+    assert item_text(ProcessedHunt("H.2", "pending", "export_c", "", 0, "no mapping")) == \
+        "H.2\nexport_c · waiting: no mapping"
+
+
+def test_load_state_file(qtbot, tmp_path):
+    path = str(tmp_path / "state.json")
+    save_state(path, mark_exported({"exported_hunts": []}, "H.X", "export_x"))
+    panel = make(qtbot)
+    panel.load_state_file(path)
+    assert panel.hunt_ids() == ["H.X"]
+    assert panel.count_label.text() == "1"
+
+
+def test_selection_survives_a_rebuild(qtbot):
+    panel = make(qtbot)
+    panel.set_processed(HUNTS)
+    panel.list.setCurrentRow(1)
+    panel.set_processed(HUNTS)
+    assert panel.list.currentItem() is not None
+    assert panel.list.currentItem().data(Qt.ItemDataRole.UserRole)[0] == "H.OLD"
+
+
+def test_unknown_status_does_not_raise(qtbot):
+    panel = make(qtbot)
+    panel.set_processed([ProcessedHunt("H.X", "mystery", "export_x", "")])
+    assert panel.hunt_ids() == ["H.X"]

@@ -1,0 +1,39 @@
+# Fields of Windows.EventLogs.Evtx to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+#
+# Targets follow the layout Elastic Agent / Winlogbeat give Windows events
+# (winlog.*), so Security Onion rules and searches written for those fields
+# match these documents too.
+#
+# - Dotted sources (System.Provider.Name) read inside the System dictionary,
+#   whose shape is the same for every event.
+# - EventData/UserData differ per event ID, so each is copied whole (type
+#   object): every subfield is indexed as keyword under winlog.event_data.* /
+#   winlog.user_data.*, e.g. winlog.event_data.TargetUserName.
+# - @timestamp is the event's TimeCreated; the export time is in event.ingested.
+# - Keywords is keyword: its values (e.g. 0x8020000000000000) don't fit in a long.
+# - Velociraptor gives LogonId-style values in decimal (999); Winlogbeat writes
+#   them in hex (0x3e7), so rules comparing those exact values won't match.
+artifact: Windows.EventLogs.Evtx
+fields:
+  TimeCreated:                   {target: "@timestamp",                          type: date}
+  EventID:                       {target: [winlog.event_id, event.code],         type: keyword, lowercase: false}
+  Channel:                       {target: winlog.channel,                        type: keyword, lowercase: false}
+  EventRecordID:                 {target: winlog.record_id,                      type: keyword, lowercase: false}
+  Message:                       {target: message,                               type: text, lowercase: false}
+  OSPath:                        {target: log.file.path,                         type: keyword, lowercase: false}
+  System.Provider.Name:          {target: [winlog.provider_name, event.provider], type: keyword, lowercase: false}
+  System.Provider.Guid:          {target: winlog.provider_guid,                  type: keyword, lowercase: false}
+  System.Computer:               {target: winlog.computer_name,                  type: keyword, lowercase: false}
+  System.Execution.ProcessID:    {target: winlog.process.pid,                    type: long}
+  System.Execution.ThreadID:     {target: winlog.process.thread.id,              type: long}
+  System.Correlation.ActivityID: {target: winlog.activity_id,                    type: keyword, lowercase: false}
+  System.Security.UserID:        {target: winlog.user.identifier,                type: keyword, lowercase: false}
+  System.Version:                {target: winlog.version,                        type: long}
+  System.Level:                  {target: winlog.level,                          type: keyword, lowercase: false}
+  System.Task:                   {target: winlog.task,                           type: keyword, lowercase: false}
+  System.Opcode:                 {target: winlog.opcode,                         type: keyword, lowercase: false}
+  System.Keywords:               {target: winlog.keywords,                       type: keyword, lowercase: false}
+  EventData:                     {target: winlog.event_data,                     type: object}
+  UserData:                      {target: winlog.user_data,                      type: object}

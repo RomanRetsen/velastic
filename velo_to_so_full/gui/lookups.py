@@ -1,0 +1,43 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+"""Short Velociraptor queries the dialogs need (hunt pickers, sample rows,
+the artifact list, connection checks). Call them through
+gui.tasks.run_in_background, never on the UI thread."""
+import velociraptor as velo
+from es_index import CHECK_TIMEOUT, es_info, make_es_client
+
+
+def velo_check(config_path: str) -> str:
+    velo.ping(velo.load_api_config(config_path), timeout=CHECK_TIMEOUT)
+    return "connected"
+
+
+def es_check(url, user, password, verify, timeout) -> str:
+    return es_info(make_es_client(url, user, password, verify,
+                                  request_timeout=min(timeout, CHECK_TIMEOUT), max_retries=0))
+
+
+class VeloLookups:
+    def __init__(self, config_path: str):
+        self.config_path = config_path
+
+    def _config(self) -> dict:
+        return velo.load_api_config(self.config_path)
+
+    def finished_hunts(self) -> list:
+        """[(hunt_id, description, artifacts)] of finished hunts, newest first."""
+        statuses = [s for s in velo.get_all_hunts(self._config())
+                    if velo.get_hunt_id(s) and velo.is_hunt_finished(s)]
+        statuses.sort(key=lambda s: s.get("create_time") or 0, reverse=True)
+        return [(velo.get_hunt_id(s), velo.get_hunt_description(s), velo.get_hunt_artifacts(s))
+                for s in statuses]
+
+    def artifacts(self) -> list:
+        return velo.list_artifacts(self._config())
+
+    def mappable_names(self) -> list:
+        """Artifacts, and Artifact/Source for each named source, for new mappings."""
+        return velo.list_mappable_names(self._config())
+
+    def sample_rows(self, hunt_id: str, artifact: str) -> list:
+        return velo.sample_rows(self._config(), hunt_id, artifact)

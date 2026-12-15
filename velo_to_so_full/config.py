@@ -1,0 +1,218 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+"""Options shared by velastic_cli.py and velastic_gui.py, defined once.
+
+Each value comes from, lowest to highest precedence: the built-in default,
+the velastic.yaml settings file, an environment variable (VELO_ES_USER /
+VELO_ES_PASSWORD), a command-line flag. The GUI's Settings dialog edits the
+same values and saves them to velastic.yaml. The Elasticsearch password is
+never written to the file."""
+import argparse
+import math
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from es_index import DEFAULT_CHUNK_SIZE, DEFAULT_REQUEST_TIMEOUT
+from exporter import DEFAULT_HUNT_PREFIX, DEFAULT_MAPPINGS_DIR, DEFAULT_MAX_ATTEMPTS, DEFAULT_POLL_INTERVAL
+from velociraptor import DEFAULT_QUERY_TIMEOUT
+
+TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_SETTINGS_FILE = os.path.join(TOOL_DIR, "velastic.yaml")
+DEFAULT_LOCK_FILE = os.path.join(TOOL_DIR, "velastic.lock")
+
+SETTINGS_HEADER = (
+    "# VElastic settings, shared by velastic_cli.py and velastic_gui.py.\n"
+    "# Command-line flags override these. The Elasticsearch password is never\n"
+    "# stored here: use --es-password or VELO_ES_PASSWORD.\n"
+)
+
+
+class SettingsError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Option:
+    name: str           # attribute name, also the key in velastic.yaml
+    type: type          # str, int, float or bool
+    default: object
+    help: str
+    group: str          # section in --help and tab in the Settings dialog
+    env: str = None     # environment variable that overrides the file
+    persist: bool = True
+    no_flag: str = None  # for bool options: the flag that sets False
+
+    @property
+    def flag(self) -> str:
+        return "--" + self.name.replace("_", "-")
+
+
+# Options holding paths. Defaults are absolute (next to the tool), so a GUI
+# started from a desktop launcher finds the same files as the CLI; relative
+# paths in velastic.yaml are taken relative to that file. Relative paths given
+# as flags keep their usual meaning (relative to the current directory).
+PATH_OPTIONS = ("config", "state_file", "mappings_dir")
+
+GROUPS = ("Velociraptor", "Elasticsearch", "Watch", "Paths", "Performance")
+
+OPTIONS = (
+    Option("config", str, os.path.normpath(os.path.join(TOOL_DIR, "..", "api_client.yaml")), "Path to the Velociraptor api_client.yaml", "Velociraptor"),
+    Option("es_url", str, None, "Elasticsearch URL, e.g. https://so-manager:9200", "Elasticsearch"),
+    Option("es_user", str, None, "Elasticsearch user", "Elasticsearch", env="VELO_ES_USER"),
+    Option("es_password", str, None, "Elasticsearch password (never saved to the settings file)",
+           "Elasticsearch", env="VELO_ES_PASSWORD", persist=False),
+    Option("es_verify_certs", bool, True, "Verify the Elasticsearch TLS certificate", "Elasticsearch",
+           no_flag="--es-no-verify-certs"),
+    Option("es_timeout", float, DEFAULT_REQUEST_TIMEOUT,
+           "Seconds to wait for one Elasticsearch request before retrying it", "Elasticsearch"),
+    Option("poll_interval", int, DEFAULT_POLL_INTERVAL,
+           "Seconds between the end of one poll and the start of the next in watch mode", "Watch"),
+    Option("hunt_prefix", str, DEFAULT_HUNT_PREFIX,
+           "Watch mode only exports hunts whose description starts with this (case-sensitive)", "Watch"),
+    Option("max_attempts", int, DEFAULT_MAX_ATTEMPTS,
+           "Stop retrying a hunt after this many failed import verifications", "Watch"),
+    Option("state_file", str, os.path.join(TOOL_DIR, "state.json"), "File recording which hunts were exported", "Watch"),
+    Option("mappings_dir", str, DEFAULT_MAPPINGS_DIR,
+           "Directory of per-artifact mapping files, <Artifact.Name>.yaml", "Paths"),
+    Option("chunk_size", int, DEFAULT_CHUNK_SIZE, "Rows per Elasticsearch bulk request", "Performance"),
+    Option("velo_timeout", int, DEFAULT_QUERY_TIMEOUT,
+           "Seconds a single Velociraptor result query may run, including the time spent "
+           "indexing what it streams", "Performance"),
+)
+OPTIONS_BY_NAME = {option.name: option for option in OPTIONS}
+
+
+def defaults() -> dict:
+    return {option.name: option.default for option in OPTIONS}
+
+
+def add_options(parser: argparse.ArgumentParser) -> None:
+    """Add every option, plus --settings-file and --lock-file. Defaults are
+    None so that load_settings can tell a given flag from an absent one."""
+    for group_name in GROUPS:
+        group = parser.add_argument_group(f"{group_name.lower()} options")
+        for option in OPTIONS:
+            if option.group != group_name:
+                continue
+            text = option.help
+            if option.default is not None:
+                text += f" (default {option.default})"
+            if option.env:
+                text += f"; environment variable {option.env}"
+            if option.type is bool:
+                group.add_argument(option.flag, dest=option.name, action="store_const", const=True,
+                                   default=None, help=text)
+                group.add_argument(option.no_flag, dest=option.name, action="store_const", const=False,
+                                   default=None, help=f"Opposite of {option.flag}")
+            else:
+                group.add_argument(option.flag, dest=option.name, type=option.type, default=None, help=text)
+    files = parser.add_argument_group("files")
+    files.add_argument("--settings-file", default=DEFAULT_SETTINGS_FILE,
+                       help=f"Settings shared by the CLI and GUI (default {DEFAULT_SETTINGS_FILE})")
+    files.add_argument("--lock-file", default=DEFAULT_LOCK_FILE,
+                       help=f"Single-instance lock file (default {DEFAULT_LOCK_FILE})")
+
+
+def _coerce(option: Option, value, where: str):
+    if value is None:
+        return None
+    if option.type is bool:
+        if isinstance(value, bool):
+            return value
+        raise SettingsError(f"{where}: {option.name} must be true or false")
+    if isinstance(value, bool):
+        raise SettingsError(f"{where}: {option.name} must be {option.type.__name__}")
+    try:
+        return option.type(value)
+    except (TypeError, ValueError):
+        raise SettingsError(f"{where}: {option.name} must be {option.type.__name__}") from None
+
+
+def load_settings_file(path: str) -> dict:
+    """The options set in a settings file; {} if it doesn't exist."""
+    p = Path(path)
+    if not p.exists():
+        return {}
+    try:
+        data = yaml.safe_load(p.read_text())
+    except yaml.YAMLError as exc:
+        raise SettingsError(f"{p.name}: invalid YAML: {exc}") from exc
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SettingsError(f"{p.name}: cannot read: {exc}") from exc
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise SettingsError(f"{p.name}: expected a mapping of option: value")
+    values = {}
+    for key, value in data.items():
+        option = OPTIONS_BY_NAME.get(key)
+        if option is not None and not option.persist:
+            raise SettingsError(f"{p.name}: {key} is never stored in the settings file; "
+                                f"use {option.flag} or {option.env}")
+        if option is None:
+            raise SettingsError(f"{p.name}: unknown option {key!r}")
+        value = _coerce(option, value, p.name)
+        if key in PATH_OPTIONS and value and not os.path.isabs(value):
+            value = os.path.normpath(os.path.join(str(p.parent.resolve()), value))
+        values[key] = value
+    return values
+
+
+def merge_settings(args, file_values: dict, environ=None) -> dict:
+    environ = os.environ if environ is None else environ
+    values = defaults()
+    values.update({k: v for k, v in file_values.items() if v is not None})
+    for option in OPTIONS:
+        if option.env and environ.get(option.env):
+            values[option.name] = environ[option.env]
+        given = getattr(args, option.name, None)
+        if given is not None:
+            values[option.name] = given
+    return values
+
+
+def load_settings(args, environ=None) -> dict:
+    return merge_settings(args, load_settings_file(args.settings_file), environ)
+
+
+def save_settings(path: str, values: dict) -> None:
+    """Write the persisted options that differ from their built-in default
+    (never the password), atomically. Leaving defaults out means a later
+    change to a default still takes effect."""
+    data = {option.name: values.get(option.name) for option in OPTIONS
+            if option.persist and values.get(option.name) != option.default}
+    text = SETTINGS_HEADER + yaml.safe_dump(data, sort_keys=False)
+    p = Path(path)
+    fd, tmp_path = tempfile.mkstemp(dir=str(p.parent), prefix=p.name, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        os.replace(tmp_path, p)
+    except BaseException:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
+
+
+def validate(values: dict, need_es: bool = True) -> list:
+    """Problems with these values, as messages; [] when they are usable."""
+    errors = []
+    if need_es and not values.get("es_url"):
+        errors.append("Elasticsearch URL is required (--es-url, or es_url in the settings file)")
+    for name in ("poll_interval", "max_attempts", "chunk_size", "velo_timeout"):
+        value = values.get(name)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            errors.append(f"{name} must be at least 1")
+    timeout = values.get("es_timeout")
+    if (not isinstance(timeout, (int, float)) or isinstance(timeout, bool)
+            or not math.isfinite(timeout) or timeout <= 0):
+        errors.append("es_timeout must be positive")
+    return errors
+
+
+def missing_credentials(values: dict) -> bool:
+    return not values.get("es_user") or not values.get("es_password")

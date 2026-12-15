@@ -1,0 +1,8 @@
+grpcio
+pyvelociraptor
+elasticsearch>=8,<9
+pyyaml
+PyQt6
+psutil
+pytest
+pytest-qt

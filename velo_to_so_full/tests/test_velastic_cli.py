@@ -1,0 +1,142 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+import pytest
+
+import velastic_cli
+from instance_lock import acquire
+from velociraptor import HuntSpec
+
+
+def parse(argv):
+    return velastic_cli.build_parser().parse_args(argv)
+
+
+def files(tmp_path):
+    return ["--settings-file", str(tmp_path / "none.yaml"), "--lock-file", str(tmp_path / "velastic.lock")]
+
+
+def test_hunt_spec_from_args():
+    spec = velastic_cli.hunt_spec_from_args(parse([
+        "--launch", "--launch-artifacts", "A.B, C.D", "--launch-param", "X=1", "--launch-os", "linux",
+        "--launch-exclude-labels", "dc", "--launch-expires", "600"]), "export_")
+    assert spec == HuntSpec(description="export_cli_hunt", artifacts=["A.B", "C.D"],
+                            parameters={"A.B": {"X": "1"}, "C.D": {"X": "1"}}, os="linux",
+                            include_labels=[], exclude_labels=["dc"], expires_seconds=600)
+
+
+def test_hunt_spec_needs_artifacts():
+    with pytest.raises(ValueError, match="--launch-artifacts"):
+        velastic_cli.hunt_spec_from_args(parse(["--launch"]), "export_")
+
+
+def test_main_requires_a_mode(capsys):
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main([])
+    assert info.value.code == 2
+    assert "--hunt" in capsys.readouterr().err
+
+
+def test_main_requires_es_url_for_export(tmp_path, capsys):
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--watch"] + files(tmp_path))
+    assert info.value.code == 2
+    assert "Elasticsearch URL is required" in capsys.readouterr().err
+
+
+def test_main_refuses_to_run_while_another_instance_holds_the_lock(tmp_path, capsys):
+    held = acquire(str(tmp_path / "velastic.lock"), "gui")
+    try:
+        with pytest.raises(SystemExit) as info:
+            velastic_cli.main(["--watch", "--es-url", "https://x:9200", "--es-user", "u",
+                               "--es-password", "p"] + files(tmp_path))
+    finally:
+        held.release()
+    assert info.value.code == 2
+    assert "already running" in capsys.readouterr().err
+
+
+def test_main_launch_does_not_need_elasticsearch(tmp_path, monkeypatch, capsys):
+    launched = []
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {"path": path})
+    monkeypatch.setattr(velastic_cli, "launch_hunt", lambda cfg, spec: launched.append(spec) or "H.NEW")
+
+    velastic_cli.main(["--launch", "--launch-artifacts", "A.B"] + files(tmp_path))
+
+    assert launched[0].artifacts == ["A.B"]
+    out, err = capsys.readouterr()
+    assert out == "H.NEW\n" and "launched hunt H.NEW" in err
+
+
+def test_main_hunt_exports_and_records(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})
+    monkeypatch.setattr(velastic_cli, "make_es_client", lambda *a, **k: "es")
+    monkeypatch.setattr(velastic_cli, "es_info", lambda es, timeout: "so 8.14.3")
+    monkeypatch.setattr(velastic_cli, "export_and_record",
+                        lambda velo, es, state_path, hunt_id, mappings, settings:
+                        calls.append((hunt_id, state_path, settings.chunk_size)))
+
+    velastic_cli.main(["--hunt", "H.ABC", "--es-url", "https://x:9200", "--es-user", "u", "--es-password", "p",
+                       "--chunk-size", "7", "--state-file", str(tmp_path / "s.json")] + files(tmp_path))
+
+    assert calls == [("H.ABC", str(tmp_path / "s.json"), 7)]
+
+
+@pytest.mark.parametrize("mode", [["--hunt", "H.ABC"], ["--watch"]])
+def test_rejected_elasticsearch_login_stops_at_startup(tmp_path, monkeypatch, capsys, mode):
+    def rejected(es, timeout):
+        assert timeout == 10  # one quick attempt, not the export's long timeout and retries
+        raise RuntimeError("AuthenticationException(401, 'security_exception')")
+
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})
+    monkeypatch.setattr(velastic_cli, "make_es_client", lambda *a, **k: "es")
+    monkeypatch.setattr(velastic_cli, "es_info", rejected)
+    monkeypatch.setattr(velastic_cli, "export_and_record", lambda *a, **k: pytest.fail("exported"))
+    monkeypatch.setattr(velastic_cli, "watch", lambda *a, **k: pytest.fail("watched"))
+
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(mode + ["--es-url", "https://x:9200", "--es-user", "u", "--es-password", "wrong"]
+                          + files(tmp_path))
+    assert info.value.code == 1
+    err = capsys.readouterr().err
+    assert "cannot connect to Elasticsearch at https://x:9200" in err and "401" in err
+    assert "wrong" not in err
+
+
+def test_bad_launch_spec_is_a_usage_error(tmp_path, capsys):
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--launch", "--launch-artifacts", "A.B", "--launch-expires", "10"] + files(tmp_path))
+    assert info.value.code == 2 and "at least 60" in capsys.readouterr().err
+
+
+def test_runtime_failure_is_one_line_and_releases_the_lock(tmp_path, monkeypatch, capsys):
+    def down(path):
+        raise ConnectionError("tunnel down")
+
+    monkeypatch.setattr(velastic_cli, "load_api_config", down)
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--launch", "--launch-artifacts", "A.B"] + files(tmp_path))
+    assert info.value.code == 1
+    err = capsys.readouterr().err
+    assert "LOG: ConnectionError: tunnel down" in err and "Traceback" not in err
+    acquire(str(tmp_path / "velastic.lock"), "test").release()  # the lock was released
+
+
+
+def test_watch_survives_a_failed_poll(monkeypatch, tmp_path, capsys):
+    polls = []
+
+    def flaky_poll(*args, **kwargs):
+        polls.append(1)
+        if len(polls) == 1:
+            raise ConnectionError("server unreachable")
+        raise KeyboardInterrupt  # ends the test's loop
+
+    monkeypatch.setattr(velastic_cli, "poll_once", flaky_poll)
+    monkeypatch.setattr(velastic_cli.time, "sleep", lambda s: None)
+    values = {"state_file": str(tmp_path / "s.json"), "hunt_prefix": "export_", "max_attempts": 3,
+              "poll_interval": 1, "mappings_dir": str(tmp_path)}
+    with pytest.raises(KeyboardInterrupt):
+        velastic_cli.watch({}, "es", values, {}, None)
+    assert len(polls) == 2
+    assert "poll failed, will retry next poll: ConnectionError: server unreachable" in capsys.readouterr().err

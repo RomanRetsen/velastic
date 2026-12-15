@@ -1,0 +1,23 @@
+# Fields of Windows.Forensics.SRUM, source "Application Resource Usage", to index.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+#
+# - Data stream: logs-velociraptor.windows_forensics_srum_application_resource_usage-default.
+# - CPU time and disk I/O per app per hour (useful for bulk reads/writes, e.g.
+#   ransomware or staging). The large source: tens of thousands of rows per host.
+#   Read/write operation counts and flushes are left out.
+# - App: see the Network Usage mapping; lowercased.
+artifact: "Windows.Forensics.SRUM/Application Resource Usage"
+fields:
+  SRUMId:                 {target: srum.record_id,               type: long}
+  TimeStamp:              {target: "@timestamp",                 type: date}
+  App:                    {target: [process.executable, srum.app], type: keyword, lowercase: true}
+  UserSid:                {target: user.id,                      type: keyword, lowercase: false}
+  User:                   {target: user.name,                    type: keyword, lowercase: false}
+  ForegroundCycleTime:    {target: srum.foreground_cycle_time,   type: long}
+  BackgroundCycleTime:    {target: srum.background_cycle_time,   type: long}
+  FaceTime:               {target: srum.face_time,               type: long}
+  ForegroundBytesRead:    {target: srum.foreground_bytes_read,   type: long}
+  ForegroundBytesWritten: {target: srum.foreground_bytes_written, type: long}
+  BackgroundBytesRead:    {target: srum.background_bytes_read,   type: long}
+  BackgroundBytesWritten: {target: srum.background_bytes_written, type: long}

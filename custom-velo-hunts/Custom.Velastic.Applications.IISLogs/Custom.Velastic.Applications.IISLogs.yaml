@@ -1,0 +1,95 @@
+name: Custom.Velastic.Applications.IISLogs
+description: |
+  Searches IIS log files and returns structured Grok-parsed
+  fields directly in the Velociraptor hunt results.
+
+  Based on Custom.Applications.IISLogs.v2. Parses every line by default
+  (the NemesIIS exploit is a GET) and uses NOTSPACE so lines with odd
+  characters are not dropped. Adds StartTime (logged time - time-taken)
+  and Uri (stem + query) for detection rule 21 (detection-rules/proposed/21-nemesiis-request-then-shell).
+
+author: "Matt Green - @mgreen27, Updated by Stephan Mikiss"
+
+parameters:
+  - name: IISLogFiles
+    default: '*:/inetpub/logs/**/*.log'
+
+  - name: MoreRecentThan
+    default: ""
+    type: timestamp
+
+  - name: SearchRegex
+    description: "Regex of strings to search in line (default: every line)."
+    default: '.'
+    type: regex
+
+  - name: WhitelistRegex
+    description: "Regex of strings to leave out of output."
+    default:
+    type: regex
+
+sources:
+  - precondition: SELECT OS From info() where OS = 'windows'
+
+    query: |
+      /*
+       Default W3C field set:
+       date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username
+       c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken
+       NOTSPACE on purpose: URIPATH/IPORHOST drop lines with odd characters,
+       which are exactly the exploit lines.
+      */
+      LET target_grok = "^%{NOTSPACE:Date} %{NOTSPACE:Time} %{NOTSPACE:ServerIP} %{NOTSPACE:Method} %{NOTSPACE:UriStem} %{NOTSPACE:UriQuery} %{NUMBER:Port} %{NOTSPACE:Username} %{NOTSPACE:ClientIP} %{NOTSPACE:UserAgent} %{NOTSPACE:Referrer} %{NUMBER:Status} %{NUMBER:SubStatus} %{NUMBER:Win32Status} %{NUMBER:TimeTaken}$"
+
+      LET files = SELECT OSPath, Mtime AS MTime
+        FROM glob(globs=IISLogFiles)
+
+      LET more_recent = SELECT * FROM if(
+        condition=MoreRecentThan,
+        then={ SELECT * FROM files WHERE MTime > MoreRecentThan },
+        else=files)
+
+      LET matching_lines = SELECT Line, OSPath
+        FROM foreach(
+          row=more_recent,
+          query={
+            SELECT Line, OSPath
+            FROM parse_lines(filename=OSPath)
+            WHERE NOT Line =~ '^#'
+              AND Line =~ SearchRegex
+              AND NOT if(condition=WhitelistRegex,
+                         then=Line =~ WhitelistRegex,
+                         else=FALSE)
+          })
+
+      LET parsed = SELECT OSPath, Line AS _Raw,
+                          grok(data=Line, grok=target_grok) AS G
+        FROM matching_lines
+
+      /*
+       IIS logs the request END time (UTC, 1 s precision); the exploit runs
+       during the request, so StartTime = logged time - time-taken.
+      */
+      SELECT
+          timestamp(epoch=timestamp(string=G.Date + "T" + G.Time + "Z").Unix
+                          - int(int=G.TimeTaken) / 1000) AS StartTime,
+          G.Date + " " + G.Time AS LogTime,
+          G.Method AS Method,
+          G.UriStem AS UriStem,
+          G.UriQuery AS UriQuery,
+          if(condition=G.UriQuery != "-",
+             then=G.UriStem + "?" + G.UriQuery,
+             else=G.UriStem) AS Uri,
+          G.ServerIP AS ServerIP,
+          int(int=G.Port) AS Port,
+          G.Username AS Username,
+          G.ClientIP AS ClientIP,
+          G.UserAgent AS UserAgent,
+          G.Referrer AS Referrer,
+          int(int=G.Status) AS Status,
+          int(int=G.SubStatus) AS SubStatus,
+          int(int=G.Win32Status) AS Win32Status,
+          int(int=G.TimeTaken) AS TimeTaken,
+          OSPath, _Raw
+      FROM parsed
+      WHERE G   -- drop lines whose #Fields layout differs (grok didn't match)

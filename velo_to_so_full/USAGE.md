@@ -1,0 +1,345 @@
+# velo_to_so_full usage
+
+Exports finished Velociraptor hunt results into Security Onion's Elasticsearch,
+driven by one mapping file per artifact in `mappings/`. A mapping is an
+**allowlist**: only the Velociraptor fields it lists are indexed, each renamed
+to its ECS target and given an explicit Elasticsearch type. Every document also
+gets `@timestamp`, `host.id`/`host.name` and `event.dataset` (`velociraptor.<artifact_name>`, matching the data stream name), and
+`velociraptor.hunt_id`. All other fields are dropped
+(there is no raw copy of the row). Artifacts without a mapping file are
+not exported at all.
+
+`velastic_cli.py` is the command-line tool; `velastic_gui.py` is a desktop
+GUI over the same core and options (see "GUI" below). `export.py` is the old
+name of `velastic_cli.py` and still works as an alias.
+
+## Install
+
+    pip install -r requirements.txt
+
+(The GUI also needs PyQt6, which is in `requirements.txt`.)
+
+## One-shot: export a single finished hunt
+
+    python3 velastic_cli.py \
+      --config ../api_client.yaml \
+      --es-url https://<security-onion-manager>:9200 \
+      --es-user elastic \
+      --es-password '<password>' \
+      --hunt H.C1234567
+
+Add `--es-no-verify-certs` if Security Onion's Elasticsearch presents a
+self-signed certificate you haven't imported into your local trust store.
+The tool then prints a single `WARNING: TLS certificate verification is off`
+line to stderr instead of a Python warning on every request.
+
+Credentials can also come from environment variables instead of flags:
+
+    export VELO_ES_USER=elastic
+    export VELO_ES_PASSWORD='<password>'
+    python3 velastic_cli.py --es-url https://<security-onion-manager>:9200 --hunt H.C1234567
+
+## Watch mode: export every hunt as it finishes
+
+    python3 velastic_cli.py \
+      --es-url https://<security-onion-manager>:9200 \
+      --watch \
+      --poll-interval 600 \
+      --state-file state.json
+
+Polls Velociraptor every `--poll-interval` seconds for hunts in the `STOPPED`
+state whose description starts with `--hunt-prefix` (default `export_`) and
+that aren't yet recorded in `--state-file`, and exports each. Hunts without the
+prefix are ignored, so name a hunt e.g. `export_pslist_sweep` to opt it in. The
+match is case-sensitive. `--hunt <ID>` ignores the prefix.
+
+Polls run every `--poll-interval` seconds, default 600 (the GUI enforces a
+10 s minimum). A runtime failure such as a bad config file or the server
+being down prints one `LOG:` line and exits 1 instead of a traceback; Ctrl-C
+exits 130. `--hunt` and `--watch` check the Elasticsearch connection and
+credentials at startup, so a wrong password stops them right away. The GUI
+checks both servers (10 s at most each) before every poll or export (a wrong password fails the job
+with an error in the log), and logs when a status-dot check starts failing or
+recovers. When Elasticsearch rejects the login, the GUI forgets the
+password and stops the watch; the next Start watch, Poll now or Export asks
+for the user and password again. `--hunt` records the hunt in `state.json`, so `--watch` won't
+export it again.
+
+A prefixed hunt is also ignored when **none** of its artifacts has a mapping
+file. It's logged once and *not* recorded in the state file, so it gets exported
+on a later poll once you add the mapping. Mapping files are re-read before
+every poll, so you don't need to restart `--watch`. If a hunt has some mapped and
+some unmapped artifacts, only the mapped ones are exported. The same artifact
+rules apply to `--hunt <ID>`, which exits with an error if nothing is mapped. The state
+file persists across restarts — stopping and re-running `--watch` will not
+re-export hunts already recorded there. `state.json` is gitignored; back it up
+separately if you rely on it.
+
+## Settings file: velastic.yaml
+
+Both tools read `velastic.yaml` (next to the scripts; `--settings-file` to
+use another) for any option you don't give on the command line. Precedence:
+command-line flag > environment variable (`VELO_ES_USER`, `VELO_ES_PASSWORD`)
+> `velastic.yaml` > built-in default. The GUI's Settings -> Save writes this
+file, only with the values that differ from the built-in defaults. It is
+gitignored and **never contains the password**.
+
+Default paths are absolute, next to the tool: `--config` is `api_client.yaml`
+in the repo root, and `--state-file`, `--mappings-dir`, `--settings-file` and
+`--lock-file` are `state.json`, `mappings/`, `velastic.yaml` and
+`velastic.lock` in `velo_to_so_full/`. A relative path in `velastic.yaml` is
+resolved relative to that file; a relative path given as a flag is relative to
+the current directory.
+
+```yaml
+config: ../api_client.yaml
+es_url: https://<security-onion-manager>:9200
+es_user: elastic
+es_verify_certs: true
+poll_interval: 600
+hunt_prefix: export_
+```
+
+## One instance at a time
+
+Only one VElastic process, CLI or GUI, in any mode (including `--launch` and
+`--hunt`), may run at a time. A second one prints, e.g.,
+`velastic already running (pid 1234, gui, since 2026-11-29T11:02:00)` and exits
+with code 2. The lock (`velastic.lock`, `--lock-file`) is released
+automatically when the process exits, even after a crash. If the lock file
+can't be opened, VElastic refuses to start.
+
+## Launching a hunt from the CLI
+
+    python3 velastic_cli.py --launch --launch-artifacts Windows.System.Pslist \
+        --launch-description export_pslist_sweep --launch-os windows --launch-expires 3600
+
+The bare hunt ID is printed on stdout (the `launched hunt ...` line goes to
+stderr), so `HUNT=$(python3 velastic_cli.py --launch ...)` captures it. The
+hunt starts unpaused; watch mode exports it once it has stopped (expired). A
+description that doesn't start with `--hunt-prefix` (default `export_`)
+produces a warning, since `--watch` would ignore it. `--launch-param KEY=VALUE`
+(repeatable) sets an artifact parameter for every launched artifact; other
+options are `--launch-include-labels`, `--launch-exclude-labels`, and
+`--launch-expires` (default 3600). Invalid launch options give a usage error
+(exit code 2). `--launch` needs only the Velociraptor config, not
+Elasticsearch.
+
+## GUI
+
+    python3 velastic_gui.py            # same options as velastic_cli.py
+
+The window opens centred at 3/4 of the screen. The log takes most of it; the
+processed hunts are on the left, newest first. Right-click a hunt to copy its
+ID, show it in the log, export it again, or retry it at the next poll. "Show
+waiting hunts" lists hunts that aren't finished yet or have no mapping.
+
+Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
+Export hunt... / Launch hunt... / Mappings... / Settings... (Ctrl+,). The
+countdown to the next poll is at the right of the toolbar and in the status
+bar. Next to it, small gauges show CPU and memory use of the whole machine
+(System) and of VElastic itself (all its threads), refreshed every 2 s; bars
+turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
+machine, so one busy core on a 16-core server reads 6%; hover for the figure in
+cores. Export hunt... records the hunt in `state.json`, like `--hunt`. Stop
+cancels the running job between rows or chunks; closing the window during a
+job asks first and waits at most 15 s.
+
+Mappings... edits the mapping files and can list the fields of sample rows
+from a finished hunt. Saving drops comments inside the `fields:` list (the
+leading comment block is kept). Changing a field's type offers to roll the
+data stream over. Settings... changes every option, with connection tests.
+
+If the password isn't given by `--es-password` or `VELO_ES_PASSWORD`, the
+GUI asks for it the first time it needs Elasticsearch, and keeps it in
+memory only.
+
+The GUI needs a desktop session. On Linux with Qt >= 6.5, if it fails with
+"Could not load the Qt platform plugin xcb", install `libxcb-cursor0`. To run
+it on a workstation, open the SSH tunnel to the Velociraptor API first
+(see [INSTALL.md](../INSTALL.md) §1.1).
+
+A `--config` file that isn't an API client config (for example
+`client.config.yaml`) is rejected with a clear message.
+
+## Import verification
+
+After indexing each artifact, the tool checks that the import succeeded:
+
+1. Any row Elasticsearch rejected (other than "already present") is a failure.
+2. It refreshes the data stream and counts the documents whose
+   `velociraptor.hunt_id` is this hunt. The count must reach the number of
+   unique document IDs. Identical rows share an ID, so this can be lower than
+   the row count.
+
+A count that is too high is only a warning (duplicates after a rollover).
+Documents exported before `velociraptor.hunt_id` existed are not updated; on
+re-export they are accepted as already present, with a warning.
+
+`--hunt` exits non-zero if verification fails. `--watch` retries on later polls;
+after `--max-attempts` failures it records the hunt as `failed` under
+`failed_hunts` in the state file, with the reason, and stops retrying. After
+fixing the cause, stop `--watch`, delete that entry and restart. Connection errors
+don't count as attempts and are retried indefinitely.
+
+The check doesn't compare field values, and can't tell whether Velociraptor
+returned every row.
+
+## Flags
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--config` | `api_client.yaml` in the repo root (absolute path) | Velociraptor API client config (from `velociraptor config api_client`) |
+| `--hunt` | — | Export this one finished hunt ID and exit |
+| `--watch` | off | Poll continuously for newly-finished hunts |
+| `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
+| `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
+| `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed verifications |
+| `--mappings-dir` | `mappings/` next to the scripts | Per-artifact mapping files, `<Artifact.Name>.yaml` |
+| `--es-url` | — (required) | Elasticsearch endpoint |
+| `--es-user` | `$VELO_ES_USER` | Elasticsearch username |
+| `--es-password` | `$VELO_ES_PASSWORD` | Elasticsearch password |
+| `--es-verify-certs` / `--es-no-verify-certs` | verify on | TLS cert verification for the ES connection |
+| `--state-file` | `state.json` next to the scripts | Where `--watch` mode tracks already-exported hunt IDs |
+| `--chunk-size` | `500` | Rows per Elasticsearch bulk request |
+| `--es-timeout` | `120` | Seconds to wait for one Elasticsearch request before the client retries it |
+| `--velo-timeout` | `21600` (6 h) | Seconds one Velociraptor result query may stay open (it streams while indexing) |
+
+## Large hunts (1M+ rows)
+
+Results are streamed: rows are read from Velociraptor, normalized and sent to
+Elasticsearch in chunks of `--chunk-size` as they arrive, so memory stays
+around 100–200 MB regardless of hunt size (measured with 1M synthetic Pslist rows: ~135 MB
+peak). Progress goes to stdout: one line per batch fetched from Velociraptor
+(up to 1,000 rows) and one per chunk indexed (`--chunk-size` rows, with new /
+already present / failed counts and the running rows/s).
+
+Slowdowns are absorbed rather than fatal:
+
+- A bulk request that times out or loses its connection is retried by the
+  Elasticsearch client (up to 5 times), per chunk.
+- Rows rejected with 429 (Elasticsearch overloaded) are re-sent with backoff
+  (2 s, 4 s, ... capped at 60 s, 8 retries — about 4 minutes per chunk).
+- If a failure outlasts those retries, the export of that hunt stops and
+  `--watch` retries it on the next poll, from the start (already-indexed rows
+  are skipped/overwritten thanks to the deterministic `_id`).
+
+If Security Onion's Elasticsearch is struggling, lower `--chunk-size` (e.g.
+`200`) and raise `--es-timeout`. If one artifact of a hunt takes longer than
+`--velo-timeout` to export, raise it.
+
+## Where results land
+
+Each artifact gets its own **data stream**,
+`logs-velociraptor.<artifact-name>-default` (lowercased, dots replaced with
+underscores). For example, `Linux.Sys.Pslist` →
+`logs-velociraptor.linux_sys_pslist-default`. Because the name starts with
+`logs-`, Security Onion and Elastic rules, dashboards and data views that query
+`logs-*` see these documents too.
+
+Data streams are append-only, so the tool writes with `create` operations, using
+an `_id` built from the row's content. If you export the same hunt again, rows
+that are already there are **skipped, not overwritten**. They are reported as
+"N already present" in the output, not as errors. One exception: after the
+data stream has rolled over to a new backing index, a re-export can create
+duplicates.
+
+## Adding a new artifact mapping
+
+Create `mappings/<Exact.Artifact.Name>.yaml`. The file name, without
+extension, must equal the artifact name as it appears in `hunts().Artifacts`,
+and must match the `artifact:` key inside the file:
+
+```yaml
+# mappings/Windows.System.Pslist.yaml
+artifact: Windows.System.Pslist
+fields:
+  Pid:         {target: process.pid,          type: long}
+  Ppid:        {target: process.parent.pid,   type: long}
+  Name:        {target: process.name,         type: keyword}
+  CommandLine: {target: process.command_line, type: text}
+  Exe:         {target: process.executable,   type: keyword}
+```
+
+- **Keys under `fields`** are Velociraptor column names. They're case-sensitive,
+  so use them exactly as they appear in the hunt results.
+- **`target`** is the dotted ECS field the value is written to.
+- **`type`** is one of `keyword`, `text`, `ip`, `long`, `double`, `date`,
+  `boolean`, `object` (see below). A `date` field accepts ISO-8601 strings and epoch seconds or
+  milliseconds. `@timestamp` itself is mapped without the epoch formats,
+  because they stop EQL sequences from matching; a number mapped to it is
+  converted from epoch seconds on export.
+- **`lowercase: true`** (optional, `keyword` and `text` only) indexes the
+  value in lower case; for a list, each string in it. Useful for Windows
+  names, paths and hashes, which Velociraptor often reports in upper case
+  (see `mappings/Windows.Forensics.Prefetch.yaml`). Only new exports are
+  affected; no rollover is needed. In the GUI's mapping editor it's the
+  Lowercase column.
+- **Unlisted fields** are not indexed. If a listed field is missing from a
+  row, it's left out of that document.
+
+For artifacts with nested results (see `mappings/Windows.EventLogs.Evtx.yaml`):
+
+- **Dotted keys** read inside a dictionary column: `System.Provider.Name`
+  takes `row["System"]["Provider"]["Name"]`.
+- **A list of targets** writes one value to several fields:
+  `EventID: {target: [winlog.event_id, event.code], type: keyword}`.
+- **`type: object`** copies a whole dictionary, whatever keys it has, and
+  indexes every subfield as `keyword`. For example, `EventData` →
+  `winlog.event_data.TargetUserName`, `winlog.event_data.LogonType`, … for
+  any event ID. A value longer than 1,024 characters is kept in the document
+  but isn't searchable. A row whose value isn't a dictionary skips the field.
+- **`target: "@timestamp"`** (type `date` only) uses the row's own time as
+  the document time. The export time then goes to `event.ingested`. Without
+  it, `@timestamp` is the export time.
+- **Checking:** files are checked when the tool starts. Bad YAML, an unknown
+  type, a missing `target`, a duplicate target, or a target that clashes with
+  another target or with the base fields (`@timestamp`, `host.*`, `event.dataset`, `velociraptor.hunt_id`) stops the
+  tool with an error naming the file. In `--watch` mode, a file that breaks
+  later is logged and the previous good mappings stay in use.
+
+Before indexing an artifact, the tool creates or updates a data stream index
+template with the same name as the data stream, carrying these types, at
+priority 500 so it wins over Elasticsearch's built-in `logs-*-*` template.
+**Elasticsearch only applies a template when a new backing index is created.**
+After changing a `type`, roll the data stream over to apply it to new
+documents. Documents already indexed keep their old types:
+
+    POST logs-velociraptor.linux_sys_pslist-default/_rollover
+
+The template sets no lifecycle (ILM) policy, so the data stream never rolls
+over or expires on its own.
+
+### Artifacts with several sources
+
+Some artifacts return several tables, one per named source
+(`Windows.Forensics.SRUM` has `Execution Stats`, `Network Usage`, …).
+Velociraptor keeps their results per source, so the tool exports them per
+source: write **one mapping file per source**, named after Velociraptor's
+full name `Artifact/Source`. In the file name, `@` stands for the `/`:
+
+```yaml
+# mappings/Windows.Forensics.SRUM@Network Usage.yaml
+artifact: "Windows.Forensics.SRUM/Network Usage"
+fields:
+  TimeStamp:  {target: "@timestamp",       type: date}
+  BytesSent:  {target: srum.bytes_sent,    type: long}
+```
+
+- A hunt of `Windows.Forensics.SRUM` exports every source that has a mapping,
+  each into its own data stream:
+  `logs-velociraptor.windows_forensics_srum_network_usage-default`. Sources
+  without a mapping (e.g. `Upload`) are skipped.
+- A mapping for the plain artifact name gets no rows for such an artifact:
+  map its sources instead. The GUI's mapping editor offers the
+  `Artifact/Source` names in **New…**.
+- Progress lines, log messages and verification name the source too
+  (`H.xxxx/Windows.Forensics.SRUM/Network Usage`). `state.json` records the
+  hunt once all its mapped sources are exported.
+- Shipped: the four row sources of `Windows.Forensics.SRUM`. For a custom
+  copy of the artifact, copy the files and change the artifact name in the
+  file names and the `artifact:` keys.
+
+Run `pytest tests/test_mappings.py -v`, which includes a check that every file
+shipped in `mappings/` is valid. Then export a real hunt and check the
+documents in Kibana Discover.
