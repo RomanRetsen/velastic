@@ -142,8 +142,14 @@ def count_hunt_docs(es, hunt_id: str, artifact: str) -> int:
 
 class ActionStream:
     """Turns result rows into bulk create actions lazily, one at a time.
-    Counts rows and remembers each unique _id (as its 64-bit hash, not the
-    row) so the import can be verified without keeping the rows in memory."""
+
+    A row's _id is a hash of the whole row. Identical rows (e.g. two equal
+    log lines) are numbered: the first keeps the plain _id, the next ones get
+    -2, -3, ... Identical rows are interchangeable, so a re-export gives the
+    same _ids whatever order they come in, and nothing collapses.
+
+    Remembers each row hash (64 bits, not the row) to spot repeats, and keeps
+    a count only for hashes seen more than once, so memory stays flat."""
 
     def __init__(self, hunt_id: str, artifact: str, rows, to_doc):
         self.hunt_id = hunt_id
@@ -151,23 +157,31 @@ class ActionStream:
         self._rows = rows
         self._to_doc = to_doc
         self._hashes = set()
+        self._repeats = {}  # row hash -> times seen, only for hashes seen twice or more
         self.rows = 0
 
     @property
     def unique(self) -> int:
-        return len(self._hashes)
+        """How many distinct _ids were sent: every row has its own."""
+        return self.rows
 
     def __iter__(self):
         index = index_name_for_artifact(self.artifact)
         prefix = f"{self.hunt_id}-{normalized_artifact_name(self.artifact)}-"
         for row in self._rows:
             digest = row_hash(row)
+            key = int(digest, 16)
             self.rows += 1
-            self._hashes.add(int(digest, 16))
+            if key in self._hashes:
+                self._repeats[key] = self._repeats.get(key, 1) + 1
+                doc_id = f"{prefix}{digest}-{self._repeats[key]}"
+            else:
+                self._hashes.add(key)
+                doc_id = prefix + digest
             yield {
                 "_op_type": "create",
                 "_index": index,
-                "_id": prefix + digest,
+                "_id": doc_id,
                 "_source": self._to_doc(row),
             }
 

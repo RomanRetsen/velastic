@@ -86,8 +86,23 @@ def test_action_stream_builds_create_actions_lazily_and_counts_unique_ids():
     assert first["_id"] == doc_id_for_row("H.111", "Windows.System.Pslist", {"Pid": 4})
     assert first["_source"] == {"doc": {"Pid": 4}}
 
-    list(actions)
-    assert (stream.rows, stream.unique) == (3, 2)
+    rest = list(actions)
+    assert rest[1]["_id"] == first["_id"] + "-2"  # the identical row is kept, numbered
+    assert (stream.rows, stream.unique) == (3, 3)
+
+
+def test_identical_rows_are_numbered_the_same_way_on_every_export():
+    rows = [{"Line": "GET /"}, {"Line": "GET /a"}, {"Line": "GET /"}, {"Line": "GET /"}]
+
+    def ids(order):
+        stream = ActionStream("H.111", "Custom.IIS", [rows[i] for i in order], lambda row: row)
+        return sorted(action["_id"] for action in stream)
+
+    first = ids([0, 1, 2, 3])
+    assert len(set(first)) == 4  # nothing collapses
+    assert ids([3, 1, 0, 2]) == first  # identical rows are interchangeable: same IDs in any order
+    base = doc_id_for_row("H.111", "Custom.IIS", {"Line": "GET /"})
+    assert {base, base + "-2", base + "-3"} <= set(first)
 
 
 CONFLICT = {"create": {"_id": "a", "status": 409, "error": {"type": "version_conflict_engine_exception"}}}

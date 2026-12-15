@@ -156,8 +156,9 @@ def mapped_artifacts(status: dict, mappings: dict) -> list:
 
 def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, result) -> str:
     """Return why the import is incomplete, or None if it is verified.
-    `rows` is how many rows were sent, `expected` how many unique _ids they
-    had (identical rows share an _id), `result` the BulkResult."""
+    `rows` is how many rows were sent, `expected` how many distinct _ids they
+    had (every row has its own, see es_index.ActionStream), `result` the
+    BulkResult."""
     if result.failed:
         item = next(iter(result.samples[0].values()), {})
         error = item.get("error") or {}
@@ -217,7 +218,7 @@ def export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict,
         except Exception as exc:
             raise SystemExit(f"failed to prepare index template/mapping for {artifact}: {exc}") from exc
         # Rows are fetched, normalized and indexed as a stream: nothing is
-        # held for the whole artifact except the unique-_id hashes.
+        # held for the whole artifact except the row hashes.
         progress = _Progress(hunt_id, artifact, observer, cancel, total=totals.get(artifact))
         rows = _cancellable(get_hunt_results(velo_config, hunt_id, artifact, timeout=settings.velo_timeout,
                                              on_batch=progress.batch_fetched), cancel)
