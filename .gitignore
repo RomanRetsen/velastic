@@ -1,0 +1,37 @@
+# Contains live mTLS private keys/certs — never commit
+api_client.yaml
+client.config.yaml
+
+# Runtime state for --watch mode
+state.json
+
+# Local virtualenv
+.venv/
+__pycache__/
+*.pyc
+
+# VElastic settings (never holds the password) and single-instance lock
+velastic.yaml
+*/velastic.yaml
+velastic.lock
+*/velastic.lock
+
+# Test cache
+.pytest_cache/
+
+# Private publishing checklist
+GITHUB_PUBLISH.md
+
+# Private files that are never published: personal notes, drafts, AI-generated
+# images and the AI planning docs (docs-gitignore/superpowers)
+docs-gitignore/
+
+# Instructions for the Claude Code assistant (kept locally, not published)
+CLAUDE.md
+
+# Editor settings
+.vscode/
+.idea/
+
+# Personal to-do list (kept locally, not published)
+TODO.md

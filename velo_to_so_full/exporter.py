@@ -1,0 +1,332 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+"""Core of VElastic, shared by velastic_cli.py and velastic_gui.py: export
+finished Velociraptor hunt results into Security Onion's Elasticsearch.
+Only artifacts that have a mapping file in the mappings directory are
+exported, and only the fields that mapping lists are indexed. Output goes to
+the "velastic" logger (see velastic_log.py), never straight to the console."""
+import os
+import time
+from dataclasses import dataclass
+
+from velociraptor import (
+    get_hunt_status,
+    get_hunt_id,
+    get_hunt_description,
+    matches_hunt_prefix,
+    is_hunt_finished,
+    get_hunt_artifacts,
+    get_hunt_results,
+    get_all_hunts,
+    hunt_row_counts,
+    DEFAULT_QUERY_TIMEOUT,
+)
+from mappings import MappingError, load_mappings
+from normalize import normalize_row_full
+from es_index import (
+    stream_index,
+    ActionStream,
+    count_hunt_docs,
+    ensure_hunt_id_field,
+    ensure_index_template,
+    DEFAULT_CHUNK_SIZE,
+)
+from state import load_state, save_state, is_exported, is_failed, mark_exported, record_failure
+from velastic_log import log, progress_log
+
+DEFAULT_HUNT_PREFIX = "export_"
+DEFAULT_MAX_ATTEMPTS = 3
+DEFAULT_POLL_INTERVAL = 600
+DEFAULT_MAPPINGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mappings")
+
+
+@dataclass(frozen=True)
+class ExportSettings:
+    chunk_size: int = DEFAULT_CHUNK_SIZE
+    velo_timeout: int = DEFAULT_QUERY_TIMEOUT
+
+
+DEFAULT_SETTINGS = ExportSettings()
+
+
+class ExportVerificationError(SystemExit):
+    """Elasticsearch was reachable but doesn't hold everything we exported."""
+
+
+class ExportCancelled(Exception):
+    """The caller asked the export to stop (the GUI's Stop button). The hunt
+    is neither marked exported nor counted as a failure; exporting it again
+    later is safe because document _ids are deterministic."""
+
+
+def check_cancel(cancel) -> None:
+    if cancel is not None and cancel.is_set():
+        raise ExportCancelled("export cancelled")
+
+
+def _cancellable(rows, cancel):
+    """Pass rows through, stopping as soon as `cancel` is set. The source is
+    closed either way, which ends its Velociraptor query."""
+    try:
+        for row in rows:
+            check_cancel(cancel)
+            yield row
+    finally:
+        close = getattr(rows, "close", None)
+        if close is not None:
+            close()
+
+
+class ExportObserver:
+    """Structured events for a front-end; every method here does nothing. The
+    GUI subclasses it to drive its hunts list and progress bar. Methods are
+    called on the exporting thread, so a GUI subclass must hand events to the
+    UI thread (Qt signals) and never touch widgets itself."""
+
+    def hunt_started(self, hunt_id: str, artifacts: list) -> None:
+        pass
+
+    def artifact_progress(self, hunt_id: str, artifact: str, fetched: int, indexed: int,
+                          rate: float, total) -> None:
+        """`total` is how many rows the artifact has, or None if unknown."""
+        pass
+
+    def hunt_exported(self, hunt_id: str, description: str) -> None:
+        pass
+
+    def hunt_failed(self, hunt_id: str, description: str, reason: str, final: bool) -> None:
+        pass
+
+    def hunt_pending(self, hunt_id: str, description: str, reason: str) -> None:
+        pass
+
+
+NULL_OBSERVER = ExportObserver()
+
+
+class _Progress:
+    """Logs a line for each batch fetched from Velociraptor and each chunk
+    indexed into Elasticsearch, tells the observer, and stops the export
+    after a chunk if it was cancelled."""
+
+    def __init__(self, hunt_id: str, artifact: str, observer=NULL_OBSERVER, cancel=None, total=None):
+        self.hunt_id, self.artifact, self.total = hunt_id, artifact, total
+        self.label = f"{hunt_id}/{artifact}"
+        self.observer, self.cancel = observer, cancel
+        if total is not None:
+            progress_log.info(f"{self.label}: {total} rows to export")
+        self.start = time.monotonic()
+        self.batches = self.fetched = self.chunks = self.indexed = 0
+
+    def _rate(self) -> float:
+        return self.indexed / max(time.monotonic() - self.start, 1e-9)
+
+    def _so_far(self, rows: int) -> str:
+        return f"{rows} rows so far" if self.total is None else f"{rows} of {self.total} rows so far"
+
+    def batch_fetched(self, rows: int) -> None:
+        self.batches += 1
+        self.fetched += rows
+        progress_log.info(f"{self.label}: fetched batch {self.batches} ({rows} rows), {self._so_far(self.fetched)}")
+        self.observer.artifact_progress(self.hunt_id, self.artifact, self.fetched, self.indexed, self._rate(),
+                                        self.total)
+
+    def chunk_indexed(self, rows: int, new: int, present: int, failed: int) -> None:
+        self.chunks += 1
+        self.indexed += rows
+        rate = self._rate()
+        progress_log.info(f"{self.label}: indexed chunk {self.chunks} ({rows} rows: {new} new, "
+                          f"{present} already present, {failed} failed), {self._so_far(self.indexed)} "
+                          f"({rate:.0f} rows/s)")
+        self.observer.artifact_progress(self.hunt_id, self.artifact, self.fetched, self.indexed, rate, self.total)
+        check_cancel(self.cancel)
+
+
+def mapped_names(artifact: str, mappings: dict) -> list:
+    """The mappings that export `artifact`: its own, and one per mapped source
+    (Artifact/Source) of a multi-source artifact, whose results Velociraptor
+    keeps per source."""
+    own = [artifact] if artifact in mappings else []
+    return own + sorted(name for name in mappings if name.startswith(artifact + "/"))
+
+
+def mapped_artifacts(status: dict, mappings: dict) -> list:
+    return [name for artifact in get_hunt_artifacts(status) for name in mapped_names(artifact, mappings)]
+
+
+def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, result) -> str:
+    """Return why the import is incomplete, or None if it is verified.
+    `rows` is how many rows were sent, `expected` how many unique _ids they
+    had (identical rows share an _id), `result` the BulkResult."""
+    if result.failed:
+        item = next(iter(result.samples[0].values()), {})
+        error = item.get("error") or {}
+        kind = error.get("type") if isinstance(error, dict) else error
+        return f"{result.failed} rows rejected by Elasticsearch (first: status {item.get('status')}, {kind})"
+
+    if not expected:
+        return None
+    found = count_hunt_docs(es, hunt_id, artifact)
+    if found < expected:
+        # A 409 proves the _id exists. Those not caused by duplicate rows in
+        # this batch may be older documents that lack velociraptor.hunt_id.
+        preexisting = max(0, result.conflicts - (rows - expected))
+        if expected - found > preexisting:
+            return f"expected {expected} documents, found {found}"
+        log.warning(f"{hunt_id}/{artifact}: {expected - found} documents already existed "
+                    "without velociraptor.hunt_id; counted as present")
+    elif found > expected:
+        log.warning(f"{hunt_id}/{artifact}: found {found} documents, expected {expected}; "
+                    "possible duplicates (e.g. re-export after a rollover)")
+    log.info(f"verified {expected} documents for {hunt_id}/{artifact}")
+    return None
+
+
+def export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict,
+                settings: ExportSettings = DEFAULT_SETTINGS, observer: ExportObserver = NULL_OBSERVER,
+                cancel=None) -> dict:
+    """Export one finished hunt; return its status row from Velociraptor.
+    Raises ExportCancelled if `cancel` (a threading.Event) gets set."""
+    status = get_hunt_status(velo_config, hunt_id)
+    if status is None:
+        raise SystemExit(f"hunt not found: {hunt_id}")
+    if not is_hunt_finished(status):
+        raise SystemExit(f"hunt not finished: {hunt_id}")
+
+    artifacts = get_hunt_artifacts(status)
+    to_export = mapped_artifacts(status, mappings)
+    if not to_export:
+        raise SystemExit(f"no mapping file for any artifact of {hunt_id}: {', '.join(artifacts) or '(none)'}")
+    for artifact in artifacts:
+        if not mapped_names(artifact, mappings):
+            log.warning(f"skipping {hunt_id}/{artifact}: no mapping for {artifact}")
+    observer.hunt_started(hunt_id, to_export)
+    try:
+        totals = hunt_row_counts(velo_config, hunt_id)  # only for progress: an export never fails on it
+    except Exception as exc:
+        log.warning(f"could not count the rows of {hunt_id} ({exc}); progress is shown without a total")
+        totals = {}
+
+    problems = []
+    for artifact in to_export:
+        check_cancel(cancel)
+        mapping = mappings[artifact]
+        try:
+            ensure_index_template(es, artifact, mapping)
+            ensure_hunt_id_field(es, artifact)
+        except Exception as exc:
+            raise SystemExit(f"failed to prepare index template/mapping for {artifact}: {exc}") from exc
+        # Rows are fetched, normalized and indexed as a stream: nothing is
+        # held for the whole artifact except the unique-_id hashes.
+        progress = _Progress(hunt_id, artifact, observer, cancel, total=totals.get(artifact))
+        rows = _cancellable(get_hunt_results(velo_config, hunt_id, artifact, timeout=settings.velo_timeout,
+                                             on_batch=progress.batch_fetched), cancel)
+        stream = ActionStream(
+            hunt_id, artifact, rows,
+            lambda row: normalize_row_full(row, artifact, mapping, hunt_id),
+        )
+        try:
+            result = stream_index(es, stream, chunk_size=settings.chunk_size,
+                                  on_chunk=progress.chunk_indexed)
+        except ExportCancelled:
+            raise
+        except Exception as exc:
+            raise SystemExit(f"failed to export {hunt_id}/{artifact} after {stream.rows} rows: {exc}") from exc
+        finally:
+            # Ends the Velociraptor query now, even when the export stopped
+            # between rows (cancel after a chunk, an indexing error).
+            rows.close()
+        for error in result.samples:
+            log.error(f"index error for {hunt_id}/{artifact}: {error}")
+        if result.failed > len(result.samples):
+            log.error(f"... and {result.failed - len(result.samples)} more index errors for "
+                      f"{hunt_id}/{artifact}")
+        log.info(f"exported {result.success} new rows, {result.conflicts} already present for {hunt_id}/{artifact}")
+        try:
+            problem = verify_artifact(es, hunt_id, artifact, stream.rows, stream.unique, result)
+        except Exception as exc:
+            raise SystemExit(f"could not verify {hunt_id}/{artifact}: {exc}") from exc
+        if problem:
+            problems.append(f"{artifact}: {problem}")
+
+    if problems:
+        raise ExportVerificationError(f"verification failed for {hunt_id}: {'; '.join(problems)}")
+    return status
+
+
+def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dict,
+              hunt_prefix: str = DEFAULT_HUNT_PREFIX, reported_unmapped: set = None,
+              max_attempts: int = DEFAULT_MAX_ATTEMPTS, settings: ExportSettings = DEFAULT_SETTINGS,
+              observer: ExportObserver = NULL_OBSERVER, cancel=None) -> dict:
+    """Export every finished, prefixed, mapped hunt not yet in `state`.
+    One hunt's failure never stops the others; ExportCancelled does."""
+    if reported_unmapped is None:
+        reported_unmapped = set()
+    hunts = get_all_hunts(velo_config)
+    exported = failed = waiting = 0
+    for status in hunts:
+        check_cancel(cancel)
+        hunt_id = get_hunt_id(status)
+        if not hunt_id or is_exported(state, hunt_id) or is_failed(state, hunt_id):
+            continue
+        if not matches_hunt_prefix(status, hunt_prefix):
+            continue
+        description = get_hunt_description(status)
+        if not is_hunt_finished(status):
+            observer.hunt_pending(hunt_id, description, "not finished")
+            waiting += 1
+            continue
+        if not mapped_artifacts(status, mappings):
+            # Not recorded in state, so it is picked up once a mapping is added.
+            observer.hunt_pending(hunt_id, description, "no mapping")
+            waiting += 1
+            if hunt_id not in reported_unmapped:
+                log.warning(f"ignoring {hunt_id}: no mapping file for its artifacts "
+                            f"({', '.join(get_hunt_artifacts(status)) or 'none'})")
+                reported_unmapped.add(hunt_id)
+            continue
+        try:
+            export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
+        except ExportCancelled:
+            raise
+        except ExportVerificationError as exc:
+            failed += 1
+            state = record_failure(state, hunt_id, str(exc), max_attempts, description)
+            save_state(state_path, state)
+            final = is_failed(state, hunt_id)
+            outcome = "giving up" if final else "will retry next poll"
+            log.error(f"{exc} (attempt {state['failed_hunts'][hunt_id]['attempts']}/{max_attempts}, {outcome})")
+            observer.hunt_failed(hunt_id, description, str(exc), final)
+            continue
+        except (Exception, SystemExit) as exc:
+            failed += 1
+            log.error(f"failed to export {hunt_id}, will retry next poll: {exc}")
+            observer.hunt_failed(hunt_id, description, str(exc), False)
+            continue
+        exported += 1
+        state = mark_exported(state, hunt_id, description)
+        save_state(state_path, state)
+        observer.hunt_exported(hunt_id, description)
+    log.info(f"poll: {len(hunts)} hunts on the server, {exported} exported, {failed} failed, {waiting} waiting")
+    return state
+
+
+def export_and_record(velo_config: dict, es, state_path: str, hunt_id: str, mappings: dict,
+                      settings: ExportSettings = DEFAULT_SETTINGS, observer: ExportObserver = NULL_OBSERVER,
+                      cancel=None) -> None:
+    """Export one hunt by ID, whatever its description (like --hunt), and
+    record it in the state file so watch mode won't export it again. A
+    failed export is not recorded. The state file is read and rewritten here,
+    which is safe because only one thread (and one process) writes it."""
+    status = export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
+    description = get_hunt_description(status)
+    save_state(state_path, mark_exported(load_state(state_path), hunt_id, description))
+    observer.hunt_exported(hunt_id, description)
+
+
+def reload_mappings(mappings_dir: str, current: dict) -> dict:
+    try:
+        return load_mappings(mappings_dir)
+    except MappingError as exc:
+        log.warning(f"keeping previous mappings, reload failed: {exc}")
+        return current

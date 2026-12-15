@@ -1,0 +1,772 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+import threading
+
+import pytest
+
+import exporter as export_module
+from es_index import BulkResult
+
+MAPPINGS = {
+    "A1": {"x": {"target": "a1.x", "type": "keyword"}},
+    "A2": {"x": {"target": "a2.x", "type": "keyword"}},
+}
+
+
+@pytest.fixture
+def fake_export_deps(monkeypatch):
+    """Stub out Velociraptor/ES calls for export_hunt; returns recorded calls."""
+    calls = {"bulk": [], "templates": []}
+
+    monkeypatch.setattr(export_module, "is_hunt_finished", lambda status: True)
+    monkeypatch.setattr(
+        export_module, "get_hunt_results",
+        lambda config, hunt_id, artifact, timeout, on_batch=None: iter([{"x": artifact}]),
+    )
+    monkeypatch.setattr(
+        export_module, "normalize_row_full",
+        lambda row, artifact, mapping, hunt_id: {"norm": row, "mapping": mapping},
+    )
+    monkeypatch.setattr(
+        export_module, "ensure_index_template",
+        lambda es, artifact, mapping: calls["templates"].append(artifact),
+    )
+
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+        docs = [action["_source"] for action in actions]
+        calls["bulk"].append((actions.hunt_id, actions.artifact, docs))
+        return BulkResult(success=len(docs))
+
+    monkeypatch.setattr(export_module, "stream_index", fake_stream_index)
+    monkeypatch.setattr(export_module, "ensure_hunt_id_field", lambda es, artifact: None)
+    monkeypatch.setattr(export_module, "hunt_row_counts", lambda config, hunt_id: {})
+    calls["count"] = 1
+    monkeypatch.setattr(export_module, "count_hunt_docs",
+                        lambda es, hunt_id, artifact: calls["count"])
+    return calls
+
+
+def _set_hunt_artifacts(monkeypatch, artifacts):
+    monkeypatch.setattr(
+        export_module, "get_hunt_status",
+        lambda config, hunt_id: {"State": "STOPPED", "Artifacts": artifacts},
+    )
+
+
+def test_export_hunt_indexes_rows_for_each_mapped_artifact(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A1", "A2"]
+    assert fake_export_deps["templates"] == ["A1", "A2"]
+    assert fake_export_deps["bulk"][0][2] == [{"norm": {"x": "A1"}, "mapping": MAPPINGS["A1"]}]
+
+
+def test_export_hunt_skips_unmapped_artifacts(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1", "Unmapped.Thing"])
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A1"]
+    assert "no mapping for Unmapped.Thing" in capsys.readouterr().err
+
+
+def test_export_hunt_raises_when_no_artifact_is_mapped(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["Unmapped.Thing"])
+
+    with pytest.raises(SystemExit, match="no mapping file"):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert fake_export_deps["bulk"] == []
+
+
+def test_export_hunt_raises_for_unfinished_hunt(monkeypatch):
+    monkeypatch.setattr(
+        export_module, "get_hunt_status", lambda config, hunt_id: {"State": "RUNNING"},
+    )
+    monkeypatch.setattr(export_module, "is_hunt_finished", lambda status: False)
+
+    with pytest.raises(SystemExit):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+
+def test_export_hunt_raises_for_missing_hunt(monkeypatch):
+    monkeypatch.setattr(export_module, "get_hunt_status", lambda config, hunt_id: None)
+
+    with pytest.raises(SystemExit):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+
+def test_export_hunt_raises_systemexit_when_template_cannot_be_created(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+
+    def failing_template(es, artifact, mapping):
+        raise ConnectionError("es unreachable")
+
+    monkeypatch.setattr(export_module, "ensure_index_template", failing_template)
+
+    with pytest.raises(SystemExit, match="index template"):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+
+def test_export_hunt_raises_systemexit_when_indexing_fails(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+
+    def fails_midway(es, actions, chunk_size, on_chunk=None):
+        next(iter(actions))
+        raise ConnectionError("es unreachable")
+
+    monkeypatch.setattr(export_module, "stream_index", fails_midway)
+
+    with pytest.raises(SystemExit, match="A1 after 1 rows: es unreachable"):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+
+def test_export_hunt_passes_settings_to_fetch_and_index(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    seen = {}
+    monkeypatch.setattr(export_module, "get_hunt_results",
+                        lambda config, hunt_id, artifact, timeout, on_batch=None: seen.update(timeout=timeout) or iter([]))
+
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+        seen["chunk_size"] = chunk_size
+        list(actions)
+        return BulkResult()
+    monkeypatch.setattr(export_module, "stream_index", fake_stream_index)
+
+    settings = export_module.ExportSettings(chunk_size=42, velo_timeout=99)
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS, settings)
+
+    assert seen == {"timeout": 99, "chunk_size": 42}
+
+
+def _record_exports(monkeypatch):
+    exported = []
+    monkeypatch.setattr(export_module, "export_hunt",
+                        lambda velo_config, es, hunt_id, mappings, settings, **kwargs: exported.append(hunt_id))
+    return exported
+
+
+def test_poll_once_continues_after_one_hunt_fails_and_does_not_mark_it_exported(monkeypatch, tmp_path):
+    state_path = str(tmp_path / "state.json")
+
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [
+            {"HuntId": "H.BAD", "State": "STOPPED", "hunt_description": "export_bad", "Artifacts": ["A1"]},
+            {"HuntId": "H.GOOD", "State": "STOPPED", "hunt_description": "export_good", "Artifacts": ["A1"]},
+        ],
+    )
+
+    def fake_export_hunt(velo_config, es, hunt_id, mappings, settings, **kwargs):
+        if hunt_id == "H.BAD":
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr(export_module, "export_hunt", fake_export_hunt)
+
+    result_state = export_module.poll_once({}, "fake-es", {"exported_hunts": []}, state_path, MAPPINGS)
+
+    assert "H.GOOD" in result_state["exported_hunts"]
+    assert "H.BAD" not in result_state["exported_hunts"]
+
+
+def test_poll_once_only_exports_hunts_matching_prefix(monkeypatch, tmp_path):
+    state_path = str(tmp_path / "state.json")
+
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [
+            {"HuntId": "H.MATCH", "State": "STOPPED", "hunt_description": "export_pslist", "Artifacts": ["A1"]},
+            {"HuntId": "H.OTHER", "State": "STOPPED", "hunt_description": "adhoc pslist", "Artifacts": ["A1"]},
+            {"HuntId": "H.NODESC", "State": "STOPPED", "Artifacts": ["A1"]},
+        ],
+    )
+    exported = _record_exports(monkeypatch)
+
+    result_state = export_module.poll_once({}, "fake-es", {"exported_hunts": []}, state_path, MAPPINGS)
+
+    assert exported == ["H.MATCH"]
+    assert result_state["exported_hunts"] == ["H.MATCH"]
+
+
+def test_poll_once_uses_custom_prefix(monkeypatch, tmp_path):
+    state_path = str(tmp_path / "state.json")
+
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [
+            {"HuntId": "H.A", "State": "STOPPED", "hunt_description": "export_pslist", "Artifacts": ["A1"]},
+            {"HuntId": "H.B", "State": "STOPPED", "hunt_description": "so_pslist", "Artifacts": ["A1"]},
+        ],
+    )
+    exported = _record_exports(monkeypatch)
+
+    export_module.poll_once({}, "fake-es", {"exported_hunts": []}, state_path, MAPPINGS, hunt_prefix="so_")
+
+    assert exported == ["H.B"]
+
+
+def test_poll_once_ignores_prefixed_hunt_without_mapped_artifact(monkeypatch, tmp_path, capsys):
+    state_path = str(tmp_path / "state.json")
+
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [
+            {"HuntId": "H.NOMAP", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["Unmapped.Thing"]},
+            {"HuntId": "H.PART", "State": "STOPPED", "hunt_description": "export_y", "Artifacts": ["Unmapped.Thing", "A2"]},
+        ],
+    )
+    exported = _record_exports(monkeypatch)
+
+    result_state = export_module.poll_once({}, "fake-es", {"exported_hunts": []}, state_path, MAPPINGS)
+
+    assert exported == ["H.PART"]
+    assert "H.NOMAP" not in result_state["exported_hunts"]
+    assert "H.NOMAP" in capsys.readouterr().err
+
+
+def test_poll_once_logs_unmapped_hunt_only_once_across_polls(monkeypatch, tmp_path, capsys):
+    state_path = str(tmp_path / "state.json")
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [
+            {"HuntId": "H.NOMAP", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["Unmapped.Thing"]},
+        ],
+    )
+    _record_exports(monkeypatch)
+    reported = set()
+
+    state = {"exported_hunts": []}
+    state = export_module.poll_once({}, "fake-es", state, state_path, MAPPINGS, reported_unmapped=reported)
+    state = export_module.poll_once({}, "fake-es", state, state_path, MAPPINGS, reported_unmapped=reported)
+
+    assert capsys.readouterr().err.count("H.NOMAP") == 1
+
+
+def test_poll_once_picks_up_hunt_once_its_mapping_is_added(monkeypatch, tmp_path):
+    state_path = str(tmp_path / "state.json")
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [
+            {"HuntId": "H.LATER", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["New.Thing"]},
+        ],
+    )
+    exported = _record_exports(monkeypatch)
+
+    state = export_module.poll_once({}, "fake-es", {"exported_hunts": []}, state_path, MAPPINGS)
+    assert exported == []
+
+    with_new = dict(MAPPINGS, **{"New.Thing": {"x": {"target": "x", "type": "keyword"}}})
+    state = export_module.poll_once({}, "fake-es", state, state_path, with_new)
+    assert exported == ["H.LATER"]
+
+
+def test_reload_mappings_keeps_previous_set_when_reload_fails(tmp_path, capsys):
+    (tmp_path / "A.B.yaml").write_text("artifact: A.B\nfields:\n  X: {target: x, type: nope}\n")
+
+    assert export_module.reload_mappings(str(tmp_path), MAPPINGS) is MAPPINGS
+    assert "reload failed" in capsys.readouterr().err
+
+
+def test_reload_mappings_returns_new_set(tmp_path):
+    (tmp_path / "A.B.yaml").write_text("artifact: A.B\nfields:\n  X: {target: x, type: keyword}\n")
+
+    assert list(export_module.reload_mappings(str(tmp_path), MAPPINGS)) == ["A.B"]
+
+
+def test_export_hunt_does_not_log_already_present_docs_as_errors(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    conflict = {"create": {"_id": "a", "status": 409,
+                           "error": {"type": "version_conflict_engine_exception"}}}
+    real = {"create": {"_id": "b", "status": 400,
+                       "error": {"type": "document_parsing_exception"}}}
+    monkeypatch.setattr(export_module, "stream_index",
+                        lambda es, actions, chunk_size, on_chunk=None: _consume(actions, _result(3, [conflict, real])))
+
+    with pytest.raises(export_module.ExportVerificationError, match="1 rows rejected"):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    out, err = capsys.readouterr()
+    assert "3 new rows, 1 already present" in out
+    assert err.count("index error") == 1
+    assert "document_parsing_exception" in err
+
+
+CONFLICT = {"create": {"_id": "a", "status": 409}}
+
+
+def _result(success, failures=()):
+    result = BulkResult(success=success)
+    for item in failures:
+        result.add_failure(item)
+    return result
+
+
+def _consume(actions, result):
+    list(actions)
+    return result
+
+
+def _set_rows(monkeypatch, rows, bulk_result):
+    monkeypatch.setattr(export_module, "get_hunt_results", lambda *a, **k: iter(rows))
+    monkeypatch.setattr(export_module, "stream_index", lambda es, actions, chunk_size, on_chunk=None: _consume(actions, bulk_result))
+
+
+def test_export_hunt_fails_when_documents_are_missing(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    _set_rows(monkeypatch, [{"x": 1}, {"x": 2}], _result(2))
+
+    with pytest.raises(export_module.ExportVerificationError, match="expected 2 .* found 1"):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+
+def test_export_hunt_expects_unique_ids_not_rows(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    _set_rows(monkeypatch, [{"x": 1}, {"x": 1}], _result(1, [CONFLICT]))
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert "verified" in capsys.readouterr().out
+
+
+def test_duplicate_rows_do_not_excuse_missing_documents(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    _set_rows(monkeypatch, [{"x": 1}, {"x": 1}], _result(1, [CONFLICT]))
+    fake_export_deps["count"] = 0
+
+    with pytest.raises(export_module.ExportVerificationError):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+
+def test_preexisting_docs_without_hunt_id_only_warn(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    _set_rows(monkeypatch, [{"x": 1}], _result(0, [CONFLICT]))
+    fake_export_deps["count"] = 0
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert "without velociraptor.hunt_id" in capsys.readouterr().err
+
+
+def test_extra_documents_only_warn(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    fake_export_deps["count"] = 5
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert "duplicates" in capsys.readouterr().err
+
+
+def test_empty_result_set_is_not_counted(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    _set_rows(monkeypatch, [], _result(0))
+
+    def no_count(*a):
+        raise AssertionError("data stream may not exist")
+    monkeypatch.setattr(export_module, "count_hunt_docs", no_count)
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+
+def test_one_artifact_failing_verification_does_not_block_the_next(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    fake_export_deps["count"] = 0
+
+    with pytest.raises(export_module.ExportVerificationError, match="A1: .*A2: "):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A1", "A2"]
+
+
+def test_count_request_failure_is_not_a_verification_failure(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+
+    def boom(*a):
+        raise ConnectionError("down")
+    monkeypatch.setattr(export_module, "count_hunt_docs", boom)
+
+    with pytest.raises(SystemExit, match="could not verify") as info:
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert not isinstance(info.value, export_module.ExportVerificationError)
+
+
+def _poll_failing(monkeypatch, tmp_path, exc, polls):
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [
+        {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["A1"]}])
+    calls = []
+
+    def fail(*a, **k):
+        calls.append(1)
+        raise exc
+    monkeypatch.setattr(export_module, "export_hunt", fail)
+    path = str(tmp_path / "state.json")
+    for _ in range(polls):
+        # Reload every poll: attempts must survive a restart.
+        export_module.poll_once({}, "fake-es", export_module.load_state(path), path, MAPPINGS,
+                                max_attempts=3)
+    return calls, export_module.load_state(path), path
+
+
+def test_poll_gives_up_after_max_verification_failures(monkeypatch, tmp_path, capsys):
+    calls, state, _ = _poll_failing(
+        monkeypatch, tmp_path, export_module.ExportVerificationError("A1: bad"), 5)
+
+    assert len(calls) == 3
+    assert state["exported_hunts"] == []
+    entry = state["failed_hunts"]["H.1"]
+    assert (entry["status"], entry["attempts"], entry["reason"]) == ("failed", 3, "A1: bad")
+    assert "giving up" in capsys.readouterr().err
+
+
+def test_poll_keeps_retrying_other_failures(monkeypatch, tmp_path):
+    calls, state, _ = _poll_failing(monkeypatch, tmp_path, SystemExit("es down"), 5)
+
+    assert len(calls) == 5
+    assert "failed_hunts" not in state
+
+
+def test_success_clears_earlier_failure(monkeypatch, tmp_path):
+    _, state, path = _poll_failing(
+        monkeypatch, tmp_path, export_module.ExportVerificationError("bad"), 2)
+    assert state["failed_hunts"]["H.1"]["status"] == "retrying"
+
+    _record_exports(monkeypatch)
+    state = export_module.poll_once({}, "fake-es", state, path, MAPPINGS)
+
+    assert state["exported_hunts"] == ["H.1"]
+    assert state["failed_hunts"] == {}
+
+
+def test_export_hunt_memory_stays_bounded_for_large_hunts(monkeypatch, fake_export_deps):
+    import tracemalloc
+    import es_index
+
+    rows = 100_000
+    pad = "x" * 500
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    # ~55 MB of distinct row data if anything materialized all rows.
+    monkeypatch.setattr(export_module, "get_hunt_results",
+                        lambda *a, **k: ({"x": i, "pad": pad + str(i)} for i in range(rows)))
+    monkeypatch.setattr(export_module, "normalize_row_full",
+                        lambda row, artifact, mapping, hunt_id: dict(row))
+
+    def chunked_bulk(es, actions, chunk_size, **kwargs):
+        chunk = []
+        for action in actions:
+            chunk.append(action)
+            if len(chunk) == chunk_size:
+                yield from ((True, {}) for _ in chunk)
+                chunk = []
+        yield from ((True, {}) for _ in chunk)
+
+    monkeypatch.setattr(export_module, "stream_index",
+                        lambda es, actions, chunk_size, on_chunk=None: es_index.stream_index(
+                            es, actions, chunk_size, bulk_fn=chunked_bulk, on_chunk=on_chunk))
+    fake_export_deps["count"] = rows
+
+    tracemalloc.start()
+    try:
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+    assert peak < 20 * 1024 * 1024, f"peak {peak / 1e6:.0f} MB"
+
+
+def test_export_hunt_prints_each_fetched_batch_and_indexed_chunk(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+
+    def fake_results(config, hunt_id, artifact, timeout, on_batch=None):
+        for batch in ([{"x": 1}, {"x": 2}], [{"x": 3}]):
+            on_batch(len(batch))
+            yield from batch
+
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+        list(actions)
+        on_chunk(2, 2, 0, 0)
+        on_chunk(1, 0, 1, 0)
+        return BulkResult(success=2, conflicts=1)
+
+    monkeypatch.setattr(export_module, "get_hunt_results", fake_results)
+    monkeypatch.setattr(export_module, "stream_index", fake_stream_index)
+    fake_export_deps["count"] = 3
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    out = capsys.readouterr().out
+    assert "H.111/A1: fetched batch 1 (2 rows), 2 rows so far" in out
+
+    assert "H.111/A1: fetched batch 2 (1 rows), 3 rows so far" in out
+    assert "H.111/A1: indexed chunk 1 (2 rows: 2 new, 0 already present, 0 failed), 2 rows so far" in out
+    assert "H.111/A1: indexed chunk 2 (1 rows: 0 new, 1 already present, 0 failed), 3 rows so far" in out
+
+    # With a known total, the lines say how far along they are.
+    monkeypatch.setattr(export_module, "hunt_row_counts", lambda config, hunt_id: {"A1": 3})
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    out = capsys.readouterr().out
+    assert "H.111/A1: 3 rows to export" in out
+    assert "H.111/A1: fetched batch 1 (2 rows), 2 of 3 rows so far" in out
+    assert "2 of 3 rows so far (" in out and "indexed chunk 1" in out
+
+
+class RecordingObserver(export_module.ExportObserver):
+    def __init__(self):
+        self.events = []
+
+    def hunt_started(self, hunt_id, artifacts):
+        self.events.append(("started", hunt_id, list(artifacts)))
+
+    def artifact_progress(self, hunt_id, artifact, fetched, indexed, rate, total):
+        self.events.append(("progress", hunt_id, artifact, fetched, indexed, total))
+
+    def hunt_exported(self, hunt_id, description):
+        self.events.append(("exported", hunt_id, description))
+
+    def hunt_failed(self, hunt_id, description, reason, final):
+        self.events.append(("failed", hunt_id, reason, final))
+
+    def hunt_pending(self, hunt_id, description, reason):
+        self.events.append(("pending", hunt_id, reason))
+
+
+def test_export_hunt_reports_start_and_progress_to_observer(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+
+    def fake_results(config, hunt_id, artifact, timeout, on_batch=None):
+        on_batch(1)
+        yield {"x": 1}
+
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+        list(actions)
+        on_chunk(1, 1, 0, 0)
+        return BulkResult(success=1)
+
+    monkeypatch.setattr(export_module, "get_hunt_results", fake_results)
+    monkeypatch.setattr(export_module, "stream_index", fake_stream_index)
+    monkeypatch.setattr(export_module, "hunt_row_counts", lambda config, hunt_id: {"A1": 1})
+    observer = RecordingObserver()
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS, observer=observer)
+
+    assert observer.events == [
+        ("started", "H.111", ["A1"]),
+        ("progress", "H.111", "A1", 1, 0, 1),
+        ("progress", "H.111", "A1", 1, 1, 1),
+    ]
+
+
+def test_export_runs_without_a_total_when_rows_cant_be_counted(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+
+    def broken(config, hunt_id):
+        raise RuntimeError("hunt_flows: PermissionDenied")
+
+    monkeypatch.setattr(export_module, "hunt_row_counts", broken)
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert [call[1] for call in fake_export_deps["bulk"]] == ["A1"]  # exported anyway
+    assert "could not count the rows of H.111" in capsys.readouterr().err
+
+
+def test_export_hunt_returns_the_hunt_status(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    assert export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)["Artifacts"] == ["A1"]
+
+
+def test_poll_once_reports_exported_failed_and_pending_hunts(monkeypatch, tmp_path):
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [
+        {"HuntId": "H.OK", "State": "STOPPED", "hunt_description": "export_ok", "Artifacts": ["A1"]},
+        {"HuntId": "H.BAD", "State": "STOPPED", "hunt_description": "export_bad", "Artifacts": ["A1"]},
+        {"HuntId": "H.RUN", "State": "RUNNING", "hunt_description": "export_run", "Artifacts": ["A1"]},
+        {"HuntId": "H.NOMAP", "State": "STOPPED", "hunt_description": "export_nomap", "Artifacts": ["Other"]},
+        {"HuntId": "H.SKIP", "State": "RUNNING", "hunt_description": "adhoc", "Artifacts": ["A1"]},
+    ])
+
+    def fake_export(velo_config, es, hunt_id, mappings, settings, **kwargs):
+        if hunt_id == "H.BAD":
+            raise export_module.ExportVerificationError("A1: bad")
+
+    monkeypatch.setattr(export_module, "export_hunt", fake_export)
+    observer = RecordingObserver()
+
+    state = export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "s.json"),
+                                    MAPPINGS, max_attempts=1, observer=observer)
+
+    assert observer.events == [
+        ("exported", "H.OK", "export_ok"),
+        ("failed", "H.BAD", "A1: bad", True),
+        ("pending", "H.RUN", "not finished"),
+        ("pending", "H.NOMAP", "no mapping"),
+    ]
+    assert state["exported_meta"]["H.OK"]["description"] == "export_ok"
+    assert state["failed_hunts"]["H.BAD"]["description"] == "export_bad"
+
+
+def test_poll_once_logs_a_summary(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [
+        {"HuntId": "H.OK", "State": "STOPPED", "hunt_description": "export_ok", "Artifacts": ["A1"]},
+        {"HuntId": "H.RUN", "State": "RUNNING", "hunt_description": "export_run", "Artifacts": ["A1"]},
+    ])
+    _record_exports(monkeypatch)
+
+    export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "s.json"), MAPPINGS)
+
+    assert "poll: 2 hunts on the server, 1 exported, 0 failed, 1 waiting" in capsys.readouterr().out
+
+
+def test_export_and_record_marks_hunt_exported(monkeypatch, fake_export_deps, tmp_path):
+    monkeypatch.setattr(export_module, "get_hunt_status", lambda config, hunt_id: {
+        "State": "STOPPED", "Artifacts": ["A1"], "hunt_description": "adhoc"})
+    path = str(tmp_path / "state.json")
+    observer = RecordingObserver()
+
+    export_module.export_and_record({}, "fake-es", path, "H.111", MAPPINGS, observer=observer)
+
+    state = export_module.load_state(path)
+    assert state["exported_hunts"] == ["H.111"]
+    assert state["exported_meta"]["H.111"]["description"] == "adhoc"
+    assert observer.events[-1] == ("exported", "H.111", "adhoc")
+
+
+def test_export_and_record_does_not_record_a_failed_export(monkeypatch, fake_export_deps, tmp_path):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    fake_export_deps["count"] = 0
+    path = str(tmp_path / "state.json")
+
+    with pytest.raises(export_module.ExportVerificationError):
+        export_module.export_and_record({}, "fake-es", path, "H.111", MAPPINGS)
+    assert export_module.load_state(path) == {"exported_hunts": []}
+
+
+def test_export_hunt_stops_when_cancelled_between_rows(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    cancel = threading.Event()
+    closed = []
+
+    def rows(*args, **kwargs):
+        try:
+            yield {"x": 1}
+            cancel.set()
+            yield {"x": 2}
+        finally:
+            closed.append(True)
+
+    monkeypatch.setattr(export_module, "get_hunt_results", rows)
+
+    with pytest.raises(export_module.ExportCancelled):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS, cancel=cancel)
+    assert closed == [True]  # the Velociraptor query was closed, not left streaming
+
+
+def test_export_hunt_stops_after_a_chunk_when_cancelled(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    cancel = threading.Event()
+    closed = []
+
+    def rows(*args, **kwargs):
+        try:
+            yield {"x": 1}
+            yield {"x": 2}
+        finally:
+            closed.append(True)
+
+    monkeypatch.setattr(export_module, "get_hunt_results", rows)
+
+    def stream(es, actions, chunk_size, on_chunk=None):
+        next(iter(actions))  # one chunk sent, the stream still has rows
+        cancel.set()
+        on_chunk(1, 1, 0, 0)
+        return BulkResult(success=1)
+
+    monkeypatch.setattr(export_module, "stream_index", stream)
+
+    with pytest.raises(export_module.ExportCancelled):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS, cancel=cancel)
+    assert fake_export_deps["templates"] == ["A1"]  # A2 never started
+    assert closed == [True]  # the Velociraptor query was ended, not left streaming
+
+
+def test_cancelled_poll_neither_exports_nor_records_failure(monkeypatch, tmp_path):
+    cancel = threading.Event()
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [
+        {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_1", "Artifacts": ["A1"]},
+        {"HuntId": "H.2", "State": "STOPPED", "hunt_description": "export_2", "Artifacts": ["A1"]},
+    ])
+    calls = []
+
+    def fake_export(velo_config, es, hunt_id, mappings, settings, **kwargs):
+        calls.append(hunt_id)
+        cancel.set()
+        raise export_module.ExportCancelled("export cancelled")
+
+    monkeypatch.setattr(export_module, "export_hunt", fake_export)
+    path = str(tmp_path / "state.json")
+
+    with pytest.raises(export_module.ExportCancelled):
+        export_module.poll_once({}, "fake-es", {"exported_hunts": []}, path, MAPPINGS, cancel=cancel)
+    assert calls == ["H.1"]
+    assert export_module.load_state(path) == {"exported_hunts": []}
+
+
+def test_poll_once_checks_cancel_before_each_hunt(monkeypatch, tmp_path):
+    cancel = threading.Event()
+    cancel.set()
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [
+        {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_1", "Artifacts": ["A1"]}])
+    exported = _record_exports(monkeypatch)
+
+    with pytest.raises(export_module.ExportCancelled):
+        export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "s.json"),
+                                MAPPINGS, cancel=cancel)
+    assert exported == []
+
+
+def test_poll_once_tells_the_observer_about_transient_failures(monkeypatch, tmp_path):
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [
+        {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_1", "Artifacts": ["A1"]}])
+
+    def fail(*args, **kwargs):
+        raise SystemExit("es down")
+
+    monkeypatch.setattr(export_module, "export_hunt", fail)
+    observer = RecordingObserver()
+    export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "s.json"), MAPPINGS,
+                            observer=observer)
+    assert observer.events == [("failed", "H.1", "es down", False)]
+
+
+SOURCE_MAPPINGS = {
+    "A1": {"x": {"target": "a1.x", "type": "keyword"}},
+    "Multi.Art/Second Source": {"x": {"target": "m.x", "type": "keyword"}},
+    "Multi.Art/First Source": {"x": {"target": "m.x", "type": "keyword"}},
+}
+
+
+def test_mapped_artifacts_expands_an_artifact_to_its_mapped_sources():
+    status = {"Artifacts": ["A1", "Multi.Art", "Other"]}
+
+    assert export_module.mapped_artifacts(status, SOURCE_MAPPINGS) == [
+        "A1", "Multi.Art/First Source", "Multi.Art/Second Source"]
+
+
+def test_export_hunt_fetches_and_indexes_each_mapped_source_by_full_name(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["Multi.Art"])
+
+    export_module.export_hunt({}, "fake-es", "H.111", SOURCE_MAPPINGS)
+
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["Multi.Art/First Source", "Multi.Art/Second Source"]
+    assert fake_export_deps["bulk"][0][2] == [{"norm": {"x": "Multi.Art/First Source"},
+                                              "mapping": SOURCE_MAPPINGS["Multi.Art/First Source"]}]
+    assert "no mapping" not in capsys.readouterr().err
+
+
+def test_poll_once_exports_a_hunt_whose_artifact_is_mapped_by_source(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [{"HuntId": "H.SRC", "State": "STOPPED", "hunt_description": "export_s",
+                         "Artifacts": ["Multi.Art"]}],
+    )
+    exported = _record_exports(monkeypatch)
+
+    export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "state.json"), SOURCE_MAPPINGS)
+
+    assert exported == ["H.SRC"]

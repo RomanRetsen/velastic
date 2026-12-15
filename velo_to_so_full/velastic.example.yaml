@@ -1,0 +1,29 @@
+# Example of velastic.yaml: VElastic settings, shared by velastic_cli.py and
+# velastic_gui.py. Copy it to velastic.yaml (gitignored) next to this file,
+# fill in your values and remove what you don't need: every option has a
+# default. Command-line flags override these, then the VELO_ES_USER /
+# VELO_ES_PASSWORD environment variables.
+#
+# The Elasticsearch password is never stored here: use VELO_ES_PASSWORD
+# (or --es-password, or the GUI's prompt). The GUI's Settings -> Save writes
+# this file for you.
+
+# Velociraptor: path to api_client.yaml (default: the repo root).
+# config: ../api_client.yaml
+
+# Elasticsearch (Security Onion)
+es_url: https://<security-onion-manager>:9200
+es_user: <elasticsearch-user>
+# es_verify_certs: true        # false = don't verify the TLS certificate (see INSTALL.md §3.1)
+# es_timeout: 120              # seconds per request before it is retried
+
+# Watch mode
+# hunt_prefix: export_         # only hunts whose description starts with this
+# poll_interval: 600           # seconds between polls
+# max_attempts: 3              # failed verifications before a hunt is given up
+# state_file: state.json       # which hunts were exported
+
+# Paths and performance
+# mappings_dir: mappings
+# chunk_size: 500              # rows per bulk request
+# velo_timeout: 21600          # seconds a result query may run

@@ -1,0 +1,431 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+import pytest
+
+import velociraptor as velo_module
+
+from velociraptor import (
+    validate_hunt_id,
+    parse_responses,
+    iter_rows,
+    iter_vql,
+    get_hunt_status,
+    get_hunt_id,
+    get_hunt_description,
+    matches_hunt_prefix,
+    is_hunt_finished,
+    get_hunt_artifacts,
+    get_hunt_results,
+    get_all_hunts,
+)
+
+
+class FakeResponse:
+    def __init__(self, response_json="", log=""):
+        self.Response = response_json
+        self.log = log
+
+
+def test_validate_hunt_id_accepts_valid():
+    validate_hunt_id("H.C1234ABCD")
+
+
+def test_validate_hunt_id_rejects_invalid():
+    with pytest.raises(ValueError):
+        validate_hunt_id("H.abc'; DROP TABLE")
+
+
+def test_parse_responses_collects_rows_from_response_field():
+    responses = [
+        FakeResponse(response_json='[{"a": 1}, {"a": 2}]'),
+        FakeResponse(log="some log line"),
+        FakeResponse(response_json='[{"a": 3}]'),
+    ]
+    assert parse_responses(responses) == [{"a": 1}, {"a": 2}, {"a": 3}]
+
+
+def test_iter_rows_reads_one_batch_at_a_time():
+    read = []
+
+    def responses():
+        for batch in ('[{"a": 1}]', '[{"a": 2}]'):
+            read.append(batch)
+            yield FakeResponse(response_json=batch)
+
+    rows = iter_rows(responses())
+    assert next(rows) == {"a": 1}
+    assert len(read) == 1  # the second batch has not been fetched yet
+    assert list(rows) == [{"a": 2}]
+
+
+def test_iter_rows_reports_server_errors_only(capsys):
+    responses = [
+        FakeResponse(log="hunt_results: ERROR: no such artifact"),
+        FakeResponse(log="hunt: PermissionDenied: Permission denied: [START_HUNT]"),
+        FakeResponse(log="Query Stats: 1 rows"),
+    ]
+    assert list(iter_rows(responses)) == []
+    err = capsys.readouterr().err
+    assert "LOG: velociraptor: hunt_results: ERROR: no such artifact" in err
+    assert "LOG: velociraptor: hunt: PermissionDenied: Permission denied: [START_HUNT]" in err
+    assert "Query Stats" not in err
+
+
+def test_iter_vql_streams_with_limits_and_deadline(monkeypatch):
+    captured = {}
+
+    class FakeChannel:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            captured["closed"] = True
+
+    class FakeStub:
+        def __init__(self, channel):
+            pass
+
+        def Query(self, request, timeout):
+            captured["request"], captured["deadline"] = request, timeout
+            return iter([FakeResponse(response_json='[{"a": 1}, {"a": 2}]')])
+
+    def fake_secure_channel(target, creds, options):
+        captured["options"] = dict(options)
+        return FakeChannel()
+
+    monkeypatch.setattr(velo_module.grpc, "ssl_channel_credentials", lambda **kw: "creds")
+    monkeypatch.setattr(velo_module.grpc, "secure_channel", fake_secure_channel)
+    monkeypatch.setattr(velo_module.api_pb2_grpc, "APIStub", FakeStub)
+    config = {"ca_certificate": "", "client_private_key": "", "client_cert": "",
+              "api_connection_string": "velo:8001"}
+
+    assert list(iter_vql(config, "SELECT 1", timeout=77)) == [{"a": 1}, {"a": 2}]
+
+    assert captured["options"]["grpc.ssl_target_name_override"] == "VelociraptorServer"
+    assert captured["options"]["grpc.max_receive_message_length"] > 4 * 1024 * 1024
+    assert captured["request"].timeout == 77 and captured["deadline"] == 77
+    assert captured["request"].max_row > 0
+    assert captured["closed"]
+
+
+def test_get_hunt_status_returns_first_row():
+    def fake_run_vql(config, vql, env=None):
+        assert env == {"HuntId": "H.111"} and "H.111" not in vql  # a variable, not pasted in
+        return [{"HuntId": "H.111", "State": "STOPPED"}]
+
+    status = get_hunt_status({}, "H.111", run_vql_fn=fake_run_vql)
+    assert status == {"HuntId": "H.111", "State": "STOPPED"}
+
+
+def test_get_hunt_status_returns_none_when_not_found():
+    status = get_hunt_status({}, "H.111", run_vql_fn=lambda c, v, env=None: [])
+    assert status is None
+
+
+def test_get_hunt_id_reads_hunt_id_field():
+    assert get_hunt_id({"HuntId": "H.111"}) == "H.111"
+    assert get_hunt_id({"hunt_id": "H.222"}) == "H.222"
+
+
+def test_get_hunt_description_reads_description_field():
+    assert get_hunt_description({"hunt_description": "export_x"}) == "export_x"
+    assert get_hunt_description({"HuntDescription": "export_y"}) == "export_y"
+    assert get_hunt_description({}) == ""
+
+
+def test_matches_hunt_prefix():
+    assert matches_hunt_prefix({"hunt_description": "export_pslist"}, "export_")
+    assert not matches_hunt_prefix({"hunt_description": "pslist export_"}, "export_")
+    assert not matches_hunt_prefix({"hunt_description": "Export_pslist"}, "export_")
+    assert not matches_hunt_prefix({}, "export_")
+
+
+def test_is_hunt_finished_true_for_stopped():
+    assert is_hunt_finished({"State": "STOPPED"})
+
+
+def test_is_hunt_finished_false_for_running():
+    assert not is_hunt_finished({"State": "RUNNING"})
+
+
+def test_get_hunt_artifacts_returns_list():
+    assert get_hunt_artifacts({"Artifacts": ["Windows.System.Pslist"]}) == ["Windows.System.Pslist"]
+
+
+def test_get_hunt_artifacts_defaults_to_empty_list():
+    assert get_hunt_artifacts({}) == []
+
+
+def test_get_hunt_results_builds_vql_and_streams_rows():
+    def fake_iter_vql(config, vql, timeout, on_batch=None, env=None):
+        assert env == {"HuntId": "H.111", "ArtifactName": "Windows.System.Pslist"}
+        assert "H.111" not in vql
+        assert timeout == 30
+        yield {"Pid": 4}
+
+    rows = get_hunt_results({}, "H.111", "Windows.System.Pslist", timeout=30, iter_vql_fn=fake_iter_vql)
+    assert list(rows) == [{"Pid": 4}]
+
+
+def test_get_all_hunts_returns_rows():
+    def fake_run_vql(config, vql):
+        assert "hunts()" in vql
+        return [{"HuntId": "H.111"}, {"HuntId": "H.222"}]
+
+    hunts = get_all_hunts({}, run_vql_fn=fake_run_vql)
+    assert len(hunts) == 2
+
+
+def test_iter_rows_reports_each_non_empty_batch():
+    responses = [
+        FakeResponse(response_json="[]"),
+        FakeResponse(response_json='[{"a": 1}, {"a": 2}]'),
+        FakeResponse(log="Query Stats: 3 rows"),
+        FakeResponse(response_json='[{"a": 3}]'),
+    ]
+    batches = []
+
+    rows = list(iter_rows(responses, on_batch=batches.append))
+
+    assert rows == [{"a": 1}, {"a": 2}, {"a": 3}]
+    assert batches == [2, 1]
+
+
+import json as _json
+
+import pytest as _pytest
+
+from velociraptor import (
+    HuntSpec, _collector_args, build_hunt_query, describe_hunt_query, launch_hunt, list_artifacts,
+    parse_hunt_parameters, ping, sample_rows, split_csv,
+)
+
+
+def test_collector_args_carry_query_variables():
+    args = _collector_args("SELECT 1 FROM scope()", 10, {"HuntId": "H.1"})
+    assert [(e.key, e.value) for e in args.env] == [("HuntId", "H.1")]
+    assert args.Query[0].VQL == "SELECT 1 FROM scope()"
+
+
+def test_build_hunt_query_passes_every_value_as_a_variable():
+    vql, env = build_hunt_query(HuntSpec(description="export_it's", artifacts=["Windows.System.Pslist"]))
+    assert vql == ("SELECT hunt(description=HuntDescription, artifacts=parse_json_array(data=HuntArtifacts), "
+                   "expires=now() + atoi(string=HuntExpiresSec), pause=FALSE) AS Hunt FROM scope()")
+    assert env == {"HuntDescription": "export_it's", "HuntArtifacts": '["Windows.System.Pslist"]',
+                   "HuntExpiresSec": "3600"}
+
+
+def test_build_hunt_query_with_targeting_and_parameters():
+    spec = HuntSpec(description="export_x", artifacts=["A.B"], parameters={"A.B": {"Regex": "svc"}},
+                    os="windows", include_labels=["lab"], exclude_labels=["dc", "prod"], expires_seconds=7200)
+    vql, env = build_hunt_query(spec)
+    for arg in ("spec=parse_json(data=HuntSpec)", "os=HuntOs",
+                "include_labels=parse_json_array(data=HuntIncludeLabels)",
+                "exclude_labels=parse_json_array(data=HuntExcludeLabels)"):
+        assert arg in vql
+    assert _json.loads(env["HuntSpec"]) == {"A.B": {"Regex": "svc"}}
+    assert env["HuntOs"] == "windows"
+    assert _json.loads(env["HuntExcludeLabels"]) == ["dc", "prod"]
+    assert env["HuntExpiresSec"] == "7200"
+
+
+@_pytest.mark.parametrize("spec, message", [
+    (HuntSpec("export_x", []), "at least one artifact"),
+    (HuntSpec("", ["A"]), "description"),
+    (HuntSpec("export_x", ["A"], os="beos"), "os"),
+    (HuntSpec("export_x", ["A"], expires_seconds=10), "at least 60"),
+])
+def test_build_hunt_query_rejects_bad_specs(spec, message):
+    with _pytest.raises(ValueError, match=message):
+        build_hunt_query(spec)
+
+
+def test_describe_hunt_query_shows_vql_and_variables():
+    text = describe_hunt_query(HuntSpec("export_x", ["A.B"]))
+    assert "pause=FALSE" in text and "HuntDescription = export_x" in text
+
+
+def test_launch_hunt_returns_new_hunt_id():
+    seen = {}
+
+    def fake_run(config, vql, env=None):
+        seen.update(vql=vql, env=env)
+        return [{"Hunt": {"HuntId": "H.NEW", "hunt_description": "export_x"}}]
+
+    assert launch_hunt({}, HuntSpec("export_x", ["A.B"]), run_vql_fn=fake_run) == "H.NEW"
+    assert seen["env"]["HuntDescription"] == "export_x"
+
+
+def test_launch_hunt_without_id_raises():
+    with _pytest.raises(RuntimeError, match="no hunt id"):
+        launch_hunt({}, HuntSpec("export_x", ["A.B"]), run_vql_fn=lambda c, v, env=None: [{"Hunt": None}])
+
+
+def test_sample_rows_uses_variables_and_limit():
+    seen = {}
+
+    def fake_run(config, vql, env=None):
+        seen.update(vql=vql, env=env)
+        return [{"a": 1}]
+
+    assert sample_rows({}, "H.1", "Windows.System.Pslist", limit=5, run_vql_fn=fake_run) == [{"a": 1}]
+    assert seen["vql"].endswith("LIMIT 5")
+    assert seen["env"] == {"HuntId": "H.1", "ArtifactName": "Windows.System.Pslist"}
+
+
+def test_sample_rows_rejects_bad_hunt_id():
+    with _pytest.raises(ValueError):
+        sample_rows({}, "x' OR 1", "A", run_vql_fn=lambda *a, **k: [])
+
+
+def test_list_artifacts_returns_sorted_names():
+    rows = [{"name": "Z.Z"}, {"name": "A.A"}, {"name": None}]
+    assert list_artifacts({}, run_vql_fn=lambda c, v, env=None: rows) == ["A.A", "Z.Z"]
+
+
+def test_parse_hunt_parameters():
+    assert parse_hunt_parameters(["A=1", " B = x=y ", ""]) == {"A": "1", "B": "x=y"}
+    with _pytest.raises(ValueError, match="KEY=VALUE"):
+        parse_hunt_parameters(["oops"])
+
+
+def test_split_csv():
+    assert split_csv(" a, b ,,c ") == ["a", "b", "c"]
+    assert split_csv(None) == []
+
+
+def test_ping_runs_a_trivial_query():
+    assert ping({}, run_vql_fn=lambda c, v, env=None, timeout=None: [{"ok": 1}]) is None
+    with _pytest.raises(RuntimeError):
+        ping({}, run_vql_fn=lambda c, v, env=None, timeout=None: [])
+
+
+def test_ping_reports_a_grpc_error_in_one_line():
+    import grpc
+
+    class Deadline(grpc.RpcError):
+        def code(self):
+            return grpc.StatusCode.DEADLINE_EXCEEDED
+
+        def details(self):
+            return "Deadline Exceeded"
+
+    def fail(c, v, env=None, timeout=None):
+        raise Deadline()
+
+    with _pytest.raises(RuntimeError, match=r"^DEADLINE_EXCEEDED: Deadline Exceeded$"):
+        ping({}, run_vql_fn=fail)
+
+
+def test_ping_refused_on_localhost_suggests_the_ssh_tunnel():
+    import grpc
+
+    class Refused(grpc.RpcError):
+        def code(self):
+            return grpc.StatusCode.UNAVAILABLE
+
+        def details(self):
+            return "failed to connect to all addresses"
+
+    def fail(c, v, env=None, timeout=None):
+        raise Refused()
+
+    with _pytest.raises(RuntimeError, match=r"UNAVAILABLE: .*SSH tunnel"):
+        ping({"api_connection_string": "127.0.0.1:8001"}, run_vql_fn=fail)
+    with _pytest.raises(RuntimeError) as info:
+        ping({"api_connection_string": "velo.example:8001"}, run_vql_fn=fail)
+    assert "SSH" not in str(info.value)
+
+
+def test_ping_passes_its_timeout_to_the_query():
+    seen = {}
+    ping({}, run_vql_fn=lambda c, v, env=None, timeout=None: seen.update(t=timeout) or [{"ok": 1}], timeout=7)
+    assert seen["t"] == 7
+
+
+def test_launch_hunt_accepts_a_bare_id_or_hunt_id_key():
+    assert launch_hunt({}, HuntSpec("export_x", ["A.B"]), run_vql_fn=lambda c, v, env=None: [{"Hunt": "H.OLD"}]) == "H.OLD"
+    assert launch_hunt({}, HuntSpec("export_x", ["A.B"]),
+                       run_vql_fn=lambda c, v, env=None: [{"Hunt": {"hunt_id": "H.LOW"}}]) == "H.LOW"
+
+
+def test_load_api_config_rejects_a_client_config(tmp_path, monkeypatch):
+    import velociraptor
+    import pyvelociraptor
+    monkeypatch.setattr(pyvelociraptor, "LoadConfigFile", lambda path: {"Client": {}})
+    with _pytest.raises(SystemExit, match="not a Velociraptor API client config"):
+        velociraptor.load_api_config("client.config.yaml")
+
+
+def test_load_api_config_error_does_not_quote_the_file(monkeypatch):
+    import velociraptor
+    import pyvelociraptor
+
+    def bad(path):
+        raise TypeError("Unable to parse config file: -----BEGIN PRIVATE KEY----- ...")
+
+    monkeypatch.setattr(pyvelociraptor, "LoadConfigFile", bad)
+    with _pytest.raises(SystemExit) as info:
+        velociraptor.load_api_config("api_client.yaml")
+    assert "PRIVATE KEY" not in str(info.value) and "TypeError" in str(info.value)
+
+
+
+def test_hunt_queries_reject_bad_hunt_ids():
+    with _pytest.raises(ValueError):
+        get_hunt_status({}, "H.1' OR 1", run_vql_fn=lambda *a, **k: [])
+    with _pytest.raises(ValueError):
+        get_hunt_results({}, "x", "A", iter_vql_fn=lambda *a, **k: iter([]))
+
+
+def test_hunt_row_counts_sum_each_artifacts_rows_from_the_flow_stats():
+    from velociraptor import hunt_row_counts
+    seen = {}
+
+    def fake(config, vql, env=None):
+        seen.update(vql=vql, env=env)
+        return [
+            {"Stats": [{"names_with_response": ["A.One"], "result_rows": 5159},
+                       {"names_with_response": [], "result_rows": 0}]},
+            {"Stats": [{"names_with_response": ["A.One"], "result_rows": 5263},
+                       {"names_with_response": ["B.Multi/Source1", "B.Multi/Source2"], "result_rows": 7}]},
+            {"Stats": [{"names_with_response": ["C.X", "D.Y"], "result_rows": 3}]},  # can't be split
+            {"Stats": None},
+        ]
+
+    assert hunt_row_counts({}, "H.ABC", run_vql_fn=fake) == {"A.One": 10422, "B.Multi": 7}
+    assert seen["env"] == {"HuntId": "H.ABC"} and "hunt_flows(hunt_id=HuntId)" in seen["vql"]
+
+
+def test_hunt_row_counts_also_count_each_source_of_a_multi_source_artifact():
+    from velociraptor import hunt_row_counts
+
+    def fake(config, vql, env=None):
+        return [
+            {"Stats": [{"names_with_response": ["W.SRUM/App Usage"], "result_rows": 42241},
+                       {"names_with_response": ["W.SRUM/Net Conn"], "result_rows": 583}]},
+            {"Stats": [{"names_with_response": ["W.SRUM/App Usage"], "result_rows": 29673},
+                       {"names_with_response": ["W.SRUM/Net Conn", "W.SRUM/Other"], "result_rows": 9}]},
+        ]
+
+    assert hunt_row_counts({}, "H.ABC", run_vql_fn=fake) == {
+        "W.SRUM": 42241 + 583 + 29673 + 9,
+        "W.SRUM/App Usage": 42241 + 29673,
+        # Net Conn shares a statistic with Other, so its count can't be split.
+    }
+
+
+def test_list_mappable_names_lists_each_named_source_as_artifact_slash_source():
+    from velociraptor import list_mappable_names
+    seen = {}
+
+    def fake(config, vql, env=None):
+        seen["vql"] = vql
+        return [{"name": "Z.Single", "Sources": [""]},
+                {"name": "W.SRUM", "Sources": ["Upload", "Network Usage"]},
+                {"name": "A.NoSources", "Sources": None},
+                {"name": None, "Sources": ["x"]}]
+
+    assert list_mappable_names({}, run_vql_fn=fake) == [
+        "A.NoSources", "W.SRUM/Network Usage", "W.SRUM/Upload", "Z.Single"]
+    assert "sources.name" in seen["vql"] and "type = 'client'" in seen["vql"]

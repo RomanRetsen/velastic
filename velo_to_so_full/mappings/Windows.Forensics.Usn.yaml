@@ -1,0 +1,30 @@
+# Fields of Windows.Forensics.Usn to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+# Add `lowercase: true` to a keyword or text field to index its value in lower case.
+#
+# - One document per USN journal record. Timestamp (when the change happened)
+#   becomes @timestamp, so records line up on a timeline; the export time goes
+#   to event.ingested.
+# - The file uses ECS file.*. file.attributes is lowercased because ECS defines
+#   its values in lower case (archive, hidden, system, ...).
+# - MFT entry numbers use the same ntfs.* fields as the Timestomp mapping, so
+#   both can be searched by ntfs.mft_id.
+# - Reason, SourceInfo and _Links are lists; the journal-specific fields go
+#   under usn.*.
+# - FlowId/ClientId/Fqdn are not needed: host.* and velociraptor.hunt_id are
+#   added to every document.
+artifact: Windows.Forensics.Usn
+fields:
+  Timestamp:      {target: "@timestamp",                 type: date}
+  Filename:       {target: file.name,                    type: keyword, lowercase: true}
+  OSPath:         {target: file.path,                    type: keyword, lowercase: false}
+  FileAttributes: {target: file.attributes,              type: keyword, lowercase: true}
+  Reason:         {target: usn.reason,                   type: keyword, lowercase: false}
+  SourceInfo:     {target: usn.source_info,              type: keyword, lowercase: false}
+  Usn:            {target: usn.usn,                      type: long}
+  _Links:         {target: usn.links,                    type: keyword, lowercase: false}
+  MFTId:          {target: ntfs.mft_id,                  type: long}
+  Sequence:       {target: ntfs.sequence_number,         type: long}
+  ParentMFTId:    {target: ntfs.parent_mft_id,           type: long}
+  ParentSequence: {target: ntfs.parent_sequence_number,  type: long}

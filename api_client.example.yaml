@@ -1,0 +1,26 @@
+# Example of api_client.yaml: the Velociraptor API client config that both
+# tools use. Don't fill this file in. Generate the real one on the
+# Velociraptor server (see INSTALL.md §1.2):
+#
+#   velociraptor --config server.config.yaml config api_client \
+#     --name=<api-user> --role=api api_client.yaml
+#
+# and save it as api_client.yaml in the repo root. The real file holds a
+# private key: it is gitignored, never commit or share it.
+
+# CA certificate of the Velociraptor server (PEM).
+ca_certificate: |
+  <PEM certificate of the server's CA>
+
+# The API user's certificate and private key (PEM), for mutual TLS.
+client_cert: |
+  <PEM certificate of the API user>
+client_private_key: |
+  <PEM private key of the API user: SECRET>
+
+# host:port of the gRPC API. 127.0.0.1:8001 when the tools run on the server
+# itself or through an SSH tunnel (INSTALL.md §1.1).
+api_connection_string: 127.0.0.1:8001
+
+# The API user's name (the --name given above).
+name: <api-user>

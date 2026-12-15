@@ -1,0 +1,276 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+"""The worker thread. Every Velociraptor/Elasticsearch job of the main
+window runs here, one at a time (polls and exports never overlap, as in the
+CLI), so the UI never waits on the network. The worker talks to the UI only
+through Qt signals and never touches a widget."""
+import threading
+
+from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
+
+from es_index import CHECK_TIMEOUT, LoginRejected, _without_userinfo, es_info, index_name_for_artifact, make_es_client, rollover
+from exporter import ExportCancelled, check_cancel, ExportObserver, ExportSettings, export_and_record, poll_once, reload_mappings
+from mappings import load_mappings
+from state import load_state, reset_failure, save_state
+from velastic_log import log
+from velociraptor import launch_hunt, load_api_config, ping
+
+# Jobs dropped when Stop is pressed; settings and state edits always run.
+CANCELLABLE = {"poll", "export", "launch", "rollover"}
+
+
+class ServerUnreachable(ConnectionError):
+    """A quick check failed; the status dot is already updated, no probe needed."""
+
+
+class ServerLoginRejected(ServerUnreachable):
+    def __init__(self, message: str, password):
+        super().__init__(message)
+        self.password = password  # the one rejected, so the UI doesn't forget a newer one
+
+
+class Backend:
+    """Settings and connections the jobs use. Lives in the worker thread;
+    clients are created on first use and dropped when settings change."""
+
+    def __init__(self, values: dict):
+        self.values = dict(values)
+        self._velo = self._es = self._mappings = None
+        self.reported_unmapped = set()
+
+    def update(self, values: dict) -> None:
+        self.values = dict(values)
+        self._velo = self._es = self._mappings = None
+        self.reported_unmapped = set()
+
+    @property
+    def state_path(self) -> str:
+        return self.values["state_file"]
+
+    def velo_config(self) -> dict:
+        if self._velo is None:
+            self._velo = load_api_config(self.values["config"])
+        return self._velo
+
+    def es(self):
+        if self._es is None:
+            v = self.values
+            self._es = make_es_client(v["es_url"], v["es_user"], v["es_password"], v["es_verify_certs"],
+                                      request_timeout=v["es_timeout"])
+        return self._es
+
+    def check_velo(self) -> str:
+        """Quick check (CHECK_TIMEOUT s): raises ConnectionError if Velociraptor is unreachable."""
+        try:
+            ping(self.velo_config(), timeout=CHECK_TIMEOUT)
+        except Exception as exc:
+            raise ServerUnreachable(f"cannot connect to Velociraptor: {exc}") from exc
+        return "connected"
+
+    def check_es(self) -> str:
+        """Quick check (no retries): raises ConnectionError if Elasticsearch is
+        unreachable or rejects the login. Run before each job, since a poll with
+        nothing to export never touches Elasticsearch otherwise."""
+        try:
+            return es_info(self.es(), timeout=min(self.values["es_timeout"], CHECK_TIMEOUT))
+        except LoginRejected as exc:
+            raise ServerLoginRejected(f"Elasticsearch at {_without_userinfo(self.values['es_url'])}: {exc}",
+                                      self.values["es_password"]) from exc
+        except Exception as exc:
+            raise ServerUnreachable(f"cannot connect to Elasticsearch at "
+                                  f"{_without_userinfo(self.values['es_url'])}: {exc}") from exc
+
+    def mappings(self) -> dict:
+        """Re-read on every call, keeping the previous set if the files are
+        now invalid, like the CLI does before each poll."""
+        if self._mappings is None:
+            self._mappings = load_mappings(self.values["mappings_dir"])
+        else:
+            self._mappings = reload_mappings(self.values["mappings_dir"], self._mappings)
+        return self._mappings
+
+    def export_settings(self) -> ExportSettings:
+        return ExportSettings(chunk_size=self.values["chunk_size"], velo_timeout=self.values["velo_timeout"])
+
+
+class _SignalObserver(ExportObserver):
+    def __init__(self, worker: "Worker"):
+        self.worker = worker
+        self.pending = []
+        self.exported_any = False
+
+    def hunt_started(self, hunt_id, artifacts):
+        self.worker.hunt_started.emit(hunt_id, list(artifacts))
+
+    def artifact_progress(self, hunt_id, artifact, fetched, indexed, rate, total):
+        self.worker.progress.emit(hunt_id, artifact, fetched, indexed, float(rate), total)
+
+    def hunt_exported(self, hunt_id, description):
+        self.exported_any = True
+        self.worker.hunt_exported.emit(hunt_id, description)
+
+    def hunt_failed(self, hunt_id, description, reason, final):
+        self.worker.hunt_failed.emit(hunt_id, description, reason, final)
+
+    def hunt_pending(self, hunt_id, description, reason):
+        self.pending.append((hunt_id, description, reason))
+
+
+class Worker(QObject):
+    job_started = pyqtSignal(str, str)           # kind, label
+    # A dropped job (queued before Stop) reports job_finished(..., False) with no
+    # job_started first. Stop drops every queued network job, not just one.
+    job_finished = pyqtSignal(str, str, bool)    # kind, label, ok
+    hunt_started = pyqtSignal(str, list)         # hunt_id, artifacts
+    progress = pyqtSignal(str, str, int, int, float, object)  # hunt_id, artifact, fetched, indexed, rows/s, total or None
+    hunt_exported = pyqtSignal(str, str)         # hunt_id, description
+    hunt_failed = pyqtSignal(str, str, str, bool)  # hunt_id, description, reason, final
+    pending_hunts = pyqtSignal(list)             # [(hunt_id, description, reason)] from the last poll
+    state_changed = pyqtSignal()                 # state.json was (possibly) rewritten
+    connection_status = pyqtSignal(str, bool, str)  # "velo" | "es", ok, detail
+    launched = pyqtSignal(str)                   # new hunt id
+    es_login_rejected = pyqtSignal(object)       # the password Elasticsearch rejected (None if unset)
+    _submit = pyqtSignal(object)
+
+    def __init__(self, backend: Backend):
+        super().__init__()
+        self.backend = backend
+        self._generation = 0
+        self._job_cancel = None
+        # Queued once the worker lives in its own thread: jobs run there, in order.
+        self._submit.connect(self._run)
+
+    # ---- called on the UI thread ----------------------------------------
+
+    def poll(self):
+        self._enqueue("poll", "Poll", self._do_poll)
+
+    def export_hunt(self, hunt_id: str):
+        self._enqueue("export", f"Export {hunt_id}", self._do_export, hunt_id)
+
+    def launch(self, spec):
+        self._enqueue("launch", f"Launch {spec.description}", self._do_launch, spec)
+
+
+    def rollover(self, artifact: str):
+        self._enqueue("rollover", f"Roll over {artifact}", self._do_rollover, artifact)
+
+    def reset_failure(self, hunt_id: str):
+        self._enqueue("state", f"Reset {hunt_id}", self._do_reset_failure, hunt_id)
+
+    def update_settings(self, values: dict):
+        self._enqueue("settings", "Apply settings", self._do_update_settings, dict(values))
+
+    def cancel(self):
+        """Stop the running job at its next check and drop queued network jobs."""
+        self._generation += 1
+        job_cancel = self._job_cancel
+        if job_cancel is not None:
+            job_cancel.set()
+
+    def _enqueue(self, kind, label, fn, *args):
+        self._submit.emit((self._generation, kind, label, fn, args))
+
+    # ---- runs in the worker thread --------------------------------------
+
+    def _dropped(self, kind: str, generation: int) -> bool:
+        return kind in CANCELLABLE and generation != self._generation
+
+    @pyqtSlot(object)
+    def _run(self, item):
+        generation, kind, label, fn, args = item
+        if self._dropped(kind, generation):
+            self.job_finished.emit(kind, label, False)
+            return
+        cancel = threading.Event()
+        self._job_cancel = cancel
+        if self._dropped(kind, generation):  # cancel() raced with the line above
+            self._job_cancel = None
+            self.job_finished.emit(kind, label, False)
+            return
+        self.job_started.emit(kind, label)
+        ok = False
+        try:
+            fn(cancel, *args)
+            ok = True
+        except ExportCancelled:
+            log.warning(f"{label}: stopped")
+        except (Exception, SystemExit) as exc:
+            log.error(f"{label} failed: {exc}")
+            if kind in ("poll", "export") and not cancel.is_set() and not isinstance(exc, ServerUnreachable):
+                self._probe(es=True)  # skipped after Stop: a hung server would hang it too
+        finally:
+            self._job_cancel = None
+            self.job_finished.emit(kind, label, ok)
+
+    def _probe(self, es: bool) -> None:
+        """Find out which side is down after a failure (or for Test)."""
+        try:
+            self.connection_status.emit("velo", True, self.backend.check_velo())
+        except (Exception, SystemExit) as exc:
+            self.connection_status.emit("velo", False, str(exc))
+        if es:
+            try:
+                self.connection_status.emit("es", True, self.backend.check_es())
+            except (Exception, SystemExit) as exc:
+                self.connection_status.emit("es", False, str(exc))
+
+    def _check_servers(self, cancel):
+        """Fail fast (seconds, not the long query timeouts Stop would have to
+        wait out) when a server is unreachable or rejects the login."""
+        for side, check in (("velo", self.backend.check_velo), ("es", self.backend.check_es)):
+            try:
+                self.connection_status.emit(side, True, check())
+            except ServerUnreachable as exc:
+                self.connection_status.emit(side, False, str(exc))
+                if isinstance(exc, ServerLoginRejected):
+                    self.es_login_rejected.emit(exc.password)
+                raise
+            check_cancel(cancel)
+
+    def _do_poll(self, cancel):
+        b = self.backend
+        self._check_servers(cancel)
+        observer = _SignalObserver(self)
+        try:
+            poll_once(b.velo_config(), b.es(), load_state(b.state_path), b.state_path, b.mappings(),
+                      b.values["hunt_prefix"], b.reported_unmapped, b.values["max_attempts"],
+                      b.export_settings(), observer=observer, cancel=cancel)
+        finally:
+            self.state_changed.emit()
+        # Only a complete poll replaces the list: a failed one keeps the last good list.
+        self.pending_hunts.emit(observer.pending)
+        self.connection_status.emit("velo", True, "connected")
+        if observer.exported_any:
+            self.connection_status.emit("es", True, "connected")
+
+    def _do_export(self, cancel, hunt_id):
+        b = self.backend
+        self._check_servers(cancel)
+        observer = _SignalObserver(self)
+        try:
+            export_and_record(b.velo_config(), b.es(), b.state_path, hunt_id, b.mappings(),
+                              b.export_settings(), observer=observer, cancel=cancel)
+        finally:
+            self.state_changed.emit()
+        self.connection_status.emit("velo", True, "connected")
+        self.connection_status.emit("es", True, "connected")
+
+    def _do_launch(self, cancel, spec):
+        hunt_id = launch_hunt(self.backend.velo_config(), spec)
+        log.info(f"launched hunt {hunt_id} ({spec.description})")
+        self.connection_status.emit("velo", True, "connected")
+        self.launched.emit(hunt_id)
+
+    def _do_rollover(self, cancel, artifact):
+        new_index = rollover(self.backend.es(), artifact)
+        log.info(f"rolled over {index_name_for_artifact(artifact)}; new backing index {new_index}")
+
+    def _do_reset_failure(self, cancel, hunt_id):
+        path = self.backend.state_path
+        save_state(path, reset_failure(load_state(path), hunt_id))
+        log.info(f"{hunt_id}: failure reset; it will be tried again at the next poll")
+        self.state_changed.emit()
+
+    def _do_update_settings(self, cancel, values):
+        self.backend.update(values)  # the main window logs what changed

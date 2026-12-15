@@ -1,0 +1,32 @@
+# Fields of Windows.Forensics.Prefetch to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+# Add `lowercase: true` to a keyword or text field to index its value in lower case.
+#
+# - The .pf file itself uses ECS file.*; what it records about the program
+#   goes under prefetch.*. Executable also goes to process.name.
+# - process.name is lowercased so EQL sequences can join it with the
+#   (lowercased) file.name of Windows.Forensics.Usn. Prefetch truncates
+#   executable names to 29 characters.
+# - prefetch.binary and prefetch.files_accessed are device paths
+#   (\volume{...}\windows\...), not drive-letter paths.
+# - prefetch.last_run_times holds up to 8 run times (a date list).
+# - @timestamp is the .pf file's creation time, i.e. the program's first run
+#   (Windows writes the file a few seconds after the start); the export time
+#   goes to event.ingested. Later runs are in prefetch.last_run_times.
+# - _SCCAHeader (the raw parsed header) and VolumeInfo (a list of dictionaries,
+#   which can't be mapped) are left out.
+artifact: Windows.Forensics.Prefetch
+fields:
+  Executable:       {target: [process.name, prefetch.executable], type: keyword, lowercase: true}
+  Binary:           {target: prefetch.binary,                     type: keyword, lowercase: false}
+  Hash:             {target: prefetch.hash,                       type: keyword, lowercase: false}
+  Version:          {target: prefetch.version,                    type: keyword}
+  RunCount:         {target: prefetch.run_count,                  type: long}
+  LastRunTimes:     {target: prefetch.last_run_times,             type: date}
+  FilesAccessed:    {target: prefetch.files_accessed,             type: keyword, lowercase: false}
+  OSPath:           {target: file.path,                           type: keyword, lowercase: false}
+  PrefetchFileName: {target: file.name,                           type: keyword, lowercase: true}
+  FileSize:         {target: file.size,                           type: long}
+  CreationTime:     {target: [file.created, "@timestamp"],        type: date}
+  ModificationTime: {target: file.mtime,                          type: date}

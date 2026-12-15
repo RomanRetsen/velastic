@@ -1,0 +1,10 @@
+# Fields of Windows.System.Pslist to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean
+artifact: Windows.System.Pslist
+fields:
+  Pid:         {target: process.pid,          type: long}
+  Ppid:        {target: process.parent.pid,   type: long}
+  Name:        {target: process.name,         type: keyword, lowercase: false}
+  CommandLine: {target: process.command_line, type: text, lowercase: false}
+  Exe:         {target: process.executable,   type: keyword, lowercase: false}

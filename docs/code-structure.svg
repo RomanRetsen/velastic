@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1215" viewBox="0 0 1600 1215">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7A8499"/></marker></defs>
+<rect width="1600" height="1215" fill="#FFFFFF"/>
+<text x="20" y="40" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">VElastic (velo_to_so_full): code structure</text>
+<text x="20" y="64" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">One core, two front ends: the CLI and the PyQt6 GUI share the same export code, settings and lock.</text>
+<rect x="20" y="84" width="1560" height="880" rx="14" fill="#FDF0E7" stroke="#D9661F" stroke-width="1.8"/>
+<text x="40" y="112" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#D9661F" text-anchor="start" xml:space="preserve">velo_to_so_full/</text>
+<text x="212" y="112" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">imports point down only · 301 tests (pytest + pytest-qt, offscreen)</text>
+<text x="40" y="144" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#55607A" text-anchor="start" xml:space="preserve">FRONT ENDS</text>
+<rect x="40" y="156" width="420" height="320" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="54" y="180" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">velastic_cli.py</text>
+<text x="54" y="197" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">command line: --hunt · --watch · --launch</text>
+<text x="54" y="218" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">build_parser() · main() · run()</text>
+<text x="54" y="233" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">watch(): poll, export, sleep, repeat</text>
+<text x="54" y="248" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">hunt_spec_from_args()</text>
+<text x="54" y="263" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve"></text>
+<text x="54" y="278" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">exit codes: 1 runtime error</text>
+<text x="54" y="293" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  2 usage or locked · 130 Ctrl-C</text>
+<text x="54" y="308" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">--launch prints the bare hunt ID</text>
+<text x="54" y="323" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve"></text>
+<text x="54" y="338" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">export.py: old name, calls main()</text>
+<text x="54" y="353" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve"></text>
+<text x="54" y="368" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">Same options as the GUI:</text>
+<text x="54" y="383" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  flag &gt; env &gt; velastic.yaml &gt; default</text>
+<text x="54" y="398" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  GUI Settings… saves non-defaults,</text>
+<text x="54" y="413" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  never the password</text>
+<rect x="480" y="136" width="1084" height="340" rx="12" fill="#EAF0FA" stroke="#2F5DA8" stroke-width="1.6"/>
+<text x="496" y="160" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2F5DA8" text-anchor="start" xml:space="preserve">velastic_gui.py + gui/</text>
+<text x="682" y="160" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">PyQt6 · layouts only · the UI thread never waits on the network</text>
+<rect x="496" y="174" width="250" height="98" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="510" y="198" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">velastic_gui.py</text>
+<text x="510" y="215" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">launcher</text>
+<text x="510" y="236" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">lock · Fusion style</text>
+<text x="510" y="251" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">MainWindow · excepthook</text>
+<rect x="762" y="174" width="380" height="98" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="776" y="198" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">main_window.py</text>
+<text x="776" y="215" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">toolbar · log + side panel · status bar</text>
+<text x="776" y="236" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">nothing starts until a button press</text>
+<text x="776" y="251" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">opens centred at 3/4 of the screen</text>
+<rect x="1158" y="174" width="390" height="98" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="1172" y="198" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2F5DA8" text-anchor="start" xml:space="preserve">worker.py</text>
+<text x="1172" y="215" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">QThread: every Velo / ES job, in turn</text>
+<text x="1172" y="236" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">Backend: clients, mappings, state</text>
+<text x="1172" y="251" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">signals only · Stop → threading.Event</text>
+<rect x="496.0" y="286" width="251.0" height="86" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="510.0" y="310" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">watch.py</text>
+<text x="510.0" y="327" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">WatchController</text>
+<text x="510.0" y="348" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">countdown to next poll</text>
+<text x="510.0" y="363" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">min 10 s · default 600 s</text>
+<rect x="763.0" y="286" width="251.0" height="86" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="777.0" y="310" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">hunts_panel.py</text>
+<text x="777.0" y="327" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">processed hunts, newest first</text>
+<text x="777.0" y="348" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">exported · retrying · failed</text>
+<text x="777.0" y="363" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">re-export · reset failure</text>
+<rect x="1030.0" y="286" width="251.0" height="86" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="1044.0" y="310" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">log_view.py</text>
+<text x="1044.0" y="327" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">QtLogHandler → LogView</text>
+<text x="1044.0" y="348" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">coloured lines · filter</text>
+<text x="1044.0" y="363" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">auto-scroll · clear · save</text>
+<rect x="1297.0" y="286" width="251.0" height="86" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="1311.0" y="310" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">tasks.py · lookups.py</text>
+<text x="1311.0" y="327" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">QThreadPool for dialogs</text>
+<text x="1311.0" y="348" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">hunts, artifacts, samples</text>
+<text x="1311.0" y="363" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">callbacks guarded</text>
+<rect x="496.0" y="386" width="200.8" height="52" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="510.0" y="410" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">settings_dialog</text>
+<text x="510.0" y="427" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">all options · tests</text>
+<rect x="708.8" y="386" width="200.8" height="52" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="722.8" y="410" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">export_dialog</text>
+<text x="722.8" y="427" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">one hunt by ID</text>
+<rect x="921.6" y="386" width="200.8" height="52" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="935.6" y="410" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">launch_dialog</text>
+<text x="935.6" y="427" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">shows the VQL</text>
+<rect x="1134.4" y="386" width="200.8" height="52" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="1148.4" y="410" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">mappings_dialog</text>
+<text x="1148.4" y="427" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">table + sample rows</text>
+<rect x="1347.2" y="386" width="200.8" height="52" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="1361.2" y="410" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">password_dialog</text>
+<text x="1361.2" y="427" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">memory only</text>
+<text x="496" y="462" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">style.py: colours, status dots, monospace font</text>
+<text x="40" y="508" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#55607A" text-anchor="start" xml:space="preserve">SHARED CORE</text>
+<rect x="40" y="520" width="300" height="140" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="54" y="544" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">config.py</text>
+<text x="54" y="561" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">one OPTIONS table for CLI + GUI</text>
+<text x="54" y="582" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">add_options() · load_settings()</text>
+<text x="54" y="597" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">save_settings() (atomic)</text>
+<text x="54" y="612" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">validate() · defaults()</text>
+<text x="54" y="627" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">paths absolute, next to tool</text>
+<rect x="356" y="520" width="260" height="140" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="370" y="544" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">instance_lock.py</text>
+<text x="370" y="561" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">one VElastic at a time</text>
+<text x="370" y="582" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">acquire(path, mode)</text>
+<text x="370" y="597" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">flock on velastic.lock</text>
+<text x="370" y="612" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">InstanceLocked names</text>
+<text x="370" y="627" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  the holder (pid, mode)</text>
+<rect x="632" y="520" width="600" height="140" rx="8" fill="#FFFFFF" stroke="#D9661F" stroke-width="1.4"/>
+<text x="646" y="544" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#D9661F" text-anchor="start" xml:space="preserve">exporter.py</text>
+<text x="646" y="561" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">export one hunt; poll for finished hunts</text>
+<text x="646" y="582" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">export_hunt() · poll_once() · export_and_record()</text>
+<text x="646" y="597" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">verify_artifact() · reload_mappings()</text>
+<text x="646" y="612" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">ExportObserver: events the GUI turns into signals</text>
+<text x="646" y="627" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">ExportCancelled: Stop, checked per row and per chunk</text>
+<text x="646" y="642" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">_Progress: one line per batch fetched / chunk indexed</text>
+<rect x="1248" y="520" width="312" height="140" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="1262" y="544" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">velastic_log.py</text>
+<text x="1262" y="561" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">the "velastic" logger</text>
+<text x="1262" y="582" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">+ velastic.progress</text>
+<text x="1262" y="597" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">CLI: ConsoleHandler</text>
+<text x="1262" y="612" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  stdout · LOG: on stderr</text>
+<text x="1262" y="627" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">GUI: QtLogHandler</text>
+<text x="40" y="700" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#55607A" text-anchor="start" xml:space="preserve">BUILDING BLOCKS</text>
+<rect x="40.0" y="712" width="291.2" height="156" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="54.0" y="736" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">velociraptor.py</text>
+<text x="54.0" y="753" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">gRPC + VQL (mTLS)</text>
+<text x="54.0" y="774" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">iter_vql() · iter_rows()</text>
+<text x="54.0" y="789" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">run_vql() · values as env</text>
+<text x="54.0" y="804" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">get_hunt_results()</text>
+<text x="54.0" y="819" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">get_all_hunts()</text>
+<text x="54.0" y="834" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">launch_hunt() · HuntSpec</text>
+<text x="54.0" y="849" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">sample_rows() · ping()</text>
+<rect x="347.2" y="712" width="291.2" height="156" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="361.2" y="736" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">normalize.py</text>
+<text x="361.2" y="753" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">row → ECS document</text>
+<text x="361.2" y="774" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">normalize_row_full()</text>
+<text x="361.2" y="789" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">_base_doc():</text>
+<text x="361.2" y="804" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  @timestamp, host.*,</text>
+<text x="361.2" y="819" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  event.dataset,</text>
+<text x="361.2" y="834" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  velociraptor.hunt_id</text>
+<rect x="654.4" y="712" width="291.2" height="156" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="668.4" y="736" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">mappings.py</text>
+<text x="668.4" y="753" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">YAML allowlists</text>
+<text x="668.4" y="774" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">load_mappings()</text>
+<text x="668.4" y="789" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">apply_mapping()</text>
+<text x="668.4" y="804" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">template_properties()</text>
+<text x="668.4" y="819" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">save_mapping() · editor</text>
+<text x="668.4" y="834" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">sample_fields()</text>
+<rect x="961.5999999999999" y="712" width="291.2" height="156" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="975.5999999999999" y="736" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">es_index.py</text>
+<text x="975.5999999999999" y="753" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">Elasticsearch side</text>
+<text x="975.5999999999999" y="774" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">ensure_index_template()</text>
+<text x="975.5999999999999" y="789" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">ActionStream</text>
+<text x="975.5999999999999" y="804" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">stream_index() →</text>
+<text x="975.5999999999999" y="819" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">  BulkResult</text>
+<text x="975.5999999999999" y="834" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">count_hunt_docs()</text>
+<text x="975.5999999999999" y="849" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">rollover() · es_info()</text>
+<rect x="1268.8" y="712" width="291.2" height="156" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
+<text x="1282.8" y="736" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">state.py</text>
+<text x="1282.8" y="753" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">state.json (atomic)</text>
+<text x="1282.8" y="774" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">load_state() · save_state()</text>
+<text x="1282.8" y="789" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">mark_exported()</text>
+<text x="1282.8" y="804" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">record_failure()</text>
+<text x="1282.8" y="819" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">reset_failure()</text>
+<text x="1282.8" y="834" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">processed_hunts()</text>
+<text x="80" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">Files next to the tool:</text>
+<rect x="240" y="884" width="197.2" height="24" rx="12" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.2"/>
+<text x="252" y="900" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">mappings/*.yaml</text>
+<text x="359.0" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">4 artifacts</text>
+<rect x="445.2" y="884" width="145.6" height="24" rx="12" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.2"/>
+<text x="457.2" y="900" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">state.json</text>
+<text x="531.2" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">progress</text>
+<rect x="598.8" y="884" width="165.4" height="24" rx="12" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.2"/>
+<text x="610.8" y="900" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">velastic.yaml</text>
+<text x="704.5999999999999" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">settings</text>
+<rect x="772.1999999999999" y="884" width="165.4" height="24" rx="12" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.2"/>
+<text x="784.1999999999999" y="900" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">velastic.lock</text>
+<text x="877.9999999999999" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">the lock</text>
+<rect x="945.5999999999999" y="884" width="217.0" height="24" rx="12" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.2"/>
+<text x="957.5999999999999" y="900" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">../api_client.yaml</text>
+<text x="1084.3999999999999" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">mTLS secret</text>
+<text x="80" y="930" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">All gitignored except mappings/. The two YAML configs hold no password; api_client.yaml holds a private key.</text>
+<rect x="1272" y="878" width="288" height="66" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="1286" y="900" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">tests/</text>
+<text x="1286" y="918" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">301 tests, one file per module</text>
+<text x="1286" y="934" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">GUI tests run Qt offscreen</text>
+<path d="M 250 476 L 250 516" fill="none" stroke="#7A8499" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="258" y="496" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">imports</text>
+<path d="M 1020 476 L 1020 516" fill="none" stroke="#7A8499" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1028" y="496" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">imports</text>
+<path d="M 932 660 L 932 708" fill="none" stroke="#7A8499" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="940" y="688" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">exporter calls the building blocks</text>
+<text x="40" y="1192" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">The GUI also calls some building blocks directly: mapping editor (mappings.py), sample rows and launch (velociraptor.py), connection tests and rollover (es_index.py), the hunt list (state.py).</text>
+<text x="40" y="1172" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">velastic_log.py is imported by every layer; nothing in it imports the rest.</text>
+<rect x="40" y="990" width="560" height="80" rx="8" fill="#EEF1F6" stroke="#7A8499" stroke-width="1.4"/>
+<text x="54" y="1014" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">Velociraptor server: gRPC API :8001</text>
+<text x="54" y="1031" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">mutual TLS with api_client.yaml · VQL hunts(), hunt_results(), hunt()</text>
+<rect x="620" y="990" width="300" height="80" rx="8" fill="#EEF1F6" stroke="#7A8499" stroke-width="1.4"/>
+<text x="634" y="1014" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">query_velo.py</text>
+<text x="634" y="1031" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">one-off VQL → JSON lines</text>
+<text x="634" y="1052" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">run_query() · main()</text>
+<rect x="940" y="990" width="620" height="80" rx="8" fill="#EEF1F6" stroke="#7A8499" stroke-width="1.4"/>
+<text x="954" y="1014" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">Elasticsearch (Security Onion) :9200</text>
+<text x="954" y="1031" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">bulk 'create' into logs-velociraptor.&lt;artifact&gt;-default · _count verifies</text>
+<path d="M 60 868 L 60 986" fill="none" stroke="#7A8499" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 1232.8 868 L 1232.8 986" fill="none" stroke="#7A8499" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 620 1030 L 604 1030" fill="none" stroke="#7A8499" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<path d="M 40 1110 L 80 1110" fill="none" stroke="#7A8499" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="88" y="1114" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">imports (Python)</text>
+<path d="M 230 1110 L 270 1110" fill="none" stroke="#7A8499" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="278" y="1114" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">network I/O</text>
+<rect x="400" y="1102" width="16" height="16" rx="3" fill="#EAF0FA" stroke="#2F5DA8" stroke-width="1.2"/>
+<text x="424" y="1114" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">GUI only (Qt)</text>
+<rect x="540" y="1102" width="16" height="16" rx="3" fill="#FDF0E7" stroke="#D9661F" stroke-width="1.2"/>
+<text x="564" y="1114" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">velo_to_so_full package</text>
+<rect x="750" y="1102" width="16" height="16" rx="3" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="774" y="1114" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">cross-cutting / notes</text>
+<text x="40" y="1146" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">Per artifact: velociraptor.py streams rows → normalize.py maps each row → es_index.py sends 500-row bulk chunks → exporter.py verifies the count (see streaming-pipeline.svg).</text>
+</svg>

@@ -1,0 +1,319 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+import pytest
+
+from es_index import (
+    normalized_artifact_name,
+    index_name_for_artifact,
+    doc_id_for_row,
+    ActionStream,
+    BulkResult,
+    stream_index,
+    ensure_index_template,
+    ensure_hunt_id_field,
+    count_hunt_docs,
+    event_dataset,
+    make_es_client,
+)
+
+
+class FakeIndices:
+    def __init__(self):
+        self.calls = []
+
+    def put_index_template(self, **kwargs):
+        self.calls.append(kwargs)
+
+
+class FakeES:
+    def __init__(self):
+        self.indices = FakeIndices()
+
+
+def test_ensure_index_template_puts_typed_template_for_artifact_index():
+    es = FakeES()
+    mapping = {"Pid": {"target": "process.pid", "type": "long"}}
+
+    ensure_index_template(es, "Windows.System.Pslist", mapping)
+
+    call = es.indices.calls[0]
+    assert call["name"] == "logs-velociraptor.windows_system_pslist-default"
+    assert call["index_patterns"] == ["logs-velociraptor.windows_system_pslist-default"]
+    assert call["data_stream"] == {}
+    assert call["priority"] > 100  # beats Elasticsearch's built-in logs-*-* template
+    props = call["template"]["mappings"]["properties"]
+    assert props["process"]["properties"]["pid"] == {"type": "long"}
+    assert props["@timestamp"]["type"] == "date"
+
+
+def test_normalized_artifact_name_lowercases_and_replaces_dots():
+    assert normalized_artifact_name("Windows.System.Pslist") == "windows_system_pslist"
+
+
+def test_index_name_for_artifact():
+    assert index_name_for_artifact("Windows.System.Pslist") == "logs-velociraptor.windows_system_pslist-default"
+
+
+def test_doc_id_is_deterministic_for_same_row():
+    row = {"Pid": 4, "Name": "svchost.exe"}
+    id1 = doc_id_for_row("H.111", "Windows.System.Pslist", row)
+    id2 = doc_id_for_row("H.111", "Windows.System.Pslist", row)
+    assert id1 == id2
+    assert id1.startswith("H.111-windows_system_pslist-")
+
+
+def test_doc_id_differs_for_different_rows():
+    id1 = doc_id_for_row("H.111", "Windows.System.Pslist", {"Pid": 4})
+    id2 = doc_id_for_row("H.111", "Windows.System.Pslist", {"Pid": 5})
+    assert id1 != id2
+
+
+def test_action_stream_builds_create_actions_lazily_and_counts_unique_ids():
+    pulled = []
+
+    def rows():
+        for row in ({"Pid": 4}, {"Pid": 5}, {"Pid": 4}):
+            pulled.append(row)
+            yield row
+
+    stream = ActionStream("H.111", "Windows.System.Pslist", rows(), lambda row: {"doc": row})
+    actions = iter(stream)
+
+    first = next(actions)
+    assert len(pulled) == 1  # nothing is read ahead
+    assert first["_op_type"] == "create"
+    assert first["_index"] == "logs-velociraptor.windows_system_pslist-default"
+    assert first["_id"] == doc_id_for_row("H.111", "Windows.System.Pslist", {"Pid": 4})
+    assert first["_source"] == {"doc": {"Pid": 4}}
+
+    list(actions)
+    assert (stream.rows, stream.unique) == (3, 2)
+
+
+CONFLICT = {"create": {"_id": "a", "status": 409, "error": {"type": "version_conflict_engine_exception"}}}
+REJECTED = {"create": {"_id": "b", "status": 400, "error": {"type": "document_parsing_exception"}}}
+
+
+def test_bulk_result_separates_already_present_docs_from_real_errors():
+    result = BulkResult()
+    result.add_failure(CONFLICT)
+    result.add_failure(REJECTED)
+
+    assert (result.conflicts, result.failed, result.samples) == (1, 1, [REJECTED])
+
+
+def test_bulk_result_keeps_only_a_few_error_samples():
+    result = BulkResult()
+    for _ in range(1000):
+        result.add_failure(REJECTED)
+
+    assert result.failed == 1000
+    assert len(result.samples) == 5
+
+
+def test_stream_index_counts_results_and_retries_429s():
+    captured = {}
+
+    def fake_streaming_bulk(es, actions, **kwargs):
+        captured.update(kwargs)
+        for action in actions:
+            if action == "conflict":
+                yield False, CONFLICT
+            elif action == "bad":
+                yield False, REJECTED
+            else:
+                yield True, {"create": {"status": 201}}
+
+    result = stream_index("es", iter(["ok", "ok", "conflict", "bad"]), chunk_size=7,
+                          bulk_fn=fake_streaming_bulk)
+
+    assert (result.success, result.conflicts, result.failed) == (2, 1, 1)
+    assert captured["chunk_size"] == 7
+    assert captured["raise_on_error"] is False
+    assert captured["max_retries"] > 0  # 429s are retried with backoff
+
+
+def test_event_dataset_matches_data_stream_dataset():
+    assert event_dataset("Linux.Sys.Pslist") == "velociraptor.linux_sys_pslist"
+    assert index_name_for_artifact("Linux.Sys.Pslist") == f"logs-{event_dataset('Linux.Sys.Pslist')}-default"
+
+
+STREAM = "logs-velociraptor.a_b-default"
+HAS_FIELD = {"mappings": {"properties": {"velociraptor": {"properties": {"hunt_id": {"type": "keyword"}}}}}}
+
+
+class FakeVerifyES:
+    def __init__(self, exists=True, mapping=None, failed=0):
+        self.indices = self
+        self.calls = []
+        self._exists, self._mapping, self._failed = exists, mapping or {}, failed
+
+    def exists(self, index):
+        return self._exists
+
+    def get_mapping(self, index):
+        return self._mapping
+
+    def put_mapping(self, **kwargs):
+        self.calls.append(("put_mapping", kwargs))
+
+    def refresh(self, index):
+        self.calls.append(("refresh", index))
+
+    def count(self, **kwargs):
+        self.calls.append(("count", kwargs))
+        return {"count": 7, "_shards": {"failed": self._failed}}
+
+
+def test_ensure_hunt_id_field_adds_it_to_existing_stream():
+    es = FakeVerifyES(mapping={"b1": HAS_FIELD, "b2": {"mappings": {}}})
+    ensure_hunt_id_field(es, "A.B")
+    (_, kwargs), = es.calls
+    assert kwargs["index"] == STREAM
+    assert kwargs["properties"] == {"velociraptor": {"properties": {"hunt_id": {"type": "keyword"}}}}
+
+
+def test_ensure_hunt_id_field_noop_when_present_or_stream_missing():
+    for es in (FakeVerifyES(mapping={"b1": HAS_FIELD}), FakeVerifyES(exists=False)):
+        ensure_hunt_id_field(es, "A.B")
+        assert es.calls == []
+
+
+def test_count_hunt_docs_refreshes_then_counts():
+    es = FakeVerifyES()
+    assert count_hunt_docs(es, "H.1", "A.B") == 7
+    assert es.calls == [
+        ("refresh", STREAM),
+        ("count", {"index": STREAM, "query": {"term": {"velociraptor.hunt_id": "H.1"}}}),
+    ]
+
+
+def test_count_hunt_docs_rejects_partial_counts():
+    with pytest.raises(RuntimeError, match="shard"):
+        count_hunt_docs(FakeVerifyES(failed=1), "H.1", "A.B")
+
+
+def test_stream_index_reports_each_chunk():
+    def fake_streaming_bulk(es, actions, **kwargs):
+        for action in actions:
+            yield (True, {"create": {"status": 201}}) if action == "ok" else (False, CONFLICT)
+
+    chunks = []
+    result = stream_index("es", iter(["ok", "ok", "ok", "conflict", "ok"]), chunk_size=2,
+                          bulk_fn=fake_streaming_bulk,
+                          on_chunk=lambda rows, new, present, failed: chunks.append((rows, new, present, failed)))
+
+    assert chunks == [(2, 2, 0, 0), (2, 1, 1, 0), (1, 1, 0, 0)]
+    assert (result.success, result.conflicts, result.failed) == (4, 1, 0)
+
+
+def test_make_es_client_without_cert_verification_warns_once_not_per_request(capsys):
+    import warnings
+
+    import urllib3
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("default")
+        make_es_client("https://es.example:9200", "u", "p", verify_certs=False)
+        warnings.warn("x", urllib3.exceptions.InsecureRequestWarning)
+    assert not [w for w in caught if "insecure" in str(w.message).lower() or w.category is urllib3.exceptions.InsecureRequestWarning]
+    assert "certificate verification is off" in capsys.readouterr().err
+
+
+def test_the_cert_verification_warning_is_logged_once_per_url(capsys):
+    for _ in range(3):  # the GUI's status check makes a client every minute
+        make_es_client("https://once.example:9200", "u", "p", verify_certs=False)
+    make_es_client("https://other.example:9200", "u", "p", verify_certs=False)
+    err = capsys.readouterr().err
+    assert err.count("certificate verification is off for https://once.example:9200") == 1
+    assert err.count("certificate verification is off for https://other.example:9200") == 1
+
+
+def test_make_es_client_max_retries_is_configurable(monkeypatch):
+    import es_index
+
+    seen = []
+    monkeypatch.setattr(es_index, "Elasticsearch", lambda *a, **k: seen.append(k))
+    make_es_client("https://es.example:9200", "u", "p")
+    make_es_client("https://es.example:9200", "u", "p", max_retries=0)
+    assert [k["max_retries"] for k in seen] == [5, 0]
+
+
+def test_rollover_rolls_the_artifacts_data_stream():
+    import es_index
+
+    class Indices:
+        def rollover(self, alias):
+            self.alias = alias
+            return {"new_index": ".ds-new"}
+
+    es = type("ES", (), {"indices": Indices()})()
+    assert es_index.rollover(es, "Windows.System.Pslist") == ".ds-new"
+    assert es.indices.alias == "logs-velociraptor.windows_system_pslist-default"
+
+
+def test_es_info_summarizes_the_cluster():
+    import es_index
+
+    es = type("ES", (), {"info": lambda self: {"cluster_name": "so", "version": {"number": "8.14.3"}}})()
+    assert es_index.es_info(es) == "so 8.14.3"
+
+
+def test_es_info_reports_a_rejected_login_as_such():
+    import es_index
+
+    class Rejected(es_index.AuthenticationException):
+        def __init__(self):
+            pass
+
+        def __str__(self):
+            return "AuthenticationException(401, 'security_exception')"
+
+    class ES:
+        def info(self):
+            raise Rejected()
+
+    with pytest.raises(es_index.LoginRejected) as info:
+        es_index.es_info(ES())
+    assert str(info.value).startswith(es_index.LOGIN_REJECTED) and "401" in str(info.value)
+
+
+def test_es_info_with_a_timeout_makes_one_short_attempt():
+    import es_index
+
+    seen = {}
+
+    class ES:
+        def options(self, **kw):
+            seen.update(kw)
+            return self
+
+        def info(self):
+            return {"cluster_name": "so", "version": {"number": "8.14.3"}}
+
+    assert es_index.es_info(ES(), timeout=10) == "so 8.14.3"
+    assert seen == {"request_timeout": 10, "max_retries": 0, "retry_on_timeout": False}
+
+
+
+def test_tls_warning_never_logs_url_credentials(capsys):
+    import es_index
+    es_index.make_es_client("https://user:secret@es:9200", "u", "p", verify_certs=False)
+    err = capsys.readouterr().err
+    assert "secret" not in err and "https://es:9200" in err
+
+
+def test_a_source_gets_its_own_data_stream():
+    from es_index import event_dataset, index_name_for_artifact, normalized_artifact_name
+    name = "Windows.Forensics.SRUM/Network Usage"
+
+    assert normalized_artifact_name(name) == "windows_forensics_srum_network_usage"
+    assert event_dataset(name) == "velociraptor.windows_forensics_srum_network_usage"
+    assert index_name_for_artifact(name) == "logs-velociraptor.windows_forensics_srum_network_usage-default"
+
+
+def test_artifact_names_without_source_keep_their_stream_name():
+    from es_index import normalized_artifact_name
+
+    assert normalized_artifact_name("Exchange.Windows.NTFS.Timestomp") == "exchange_windows_ntfs_timestomp"
+    assert normalized_artifact_name("Windows.System.Pslist") == "windows_system_pslist"

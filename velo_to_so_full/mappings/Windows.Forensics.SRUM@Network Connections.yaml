@@ -1,0 +1,18 @@
+# Fields of Windows.Forensics.SRUM, source "Network Connections", to index.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+#
+# - Data stream: logs-velociraptor.windows_forensics_srum_network_connections-default.
+# - How long the machine was connected to a network (interface): StartTime is when
+#   the connection began, ConnectedTime its length in seconds. App is usually empty
+#   here.
+artifact: "Windows.Forensics.SRUM/Network Connections"
+fields:
+  SRUMId:        {target: srum.record_id,                       type: long}
+  TimeStamp:     {target: "@timestamp",                         type: date}
+  App:           {target: [process.executable, srum.app],       type: keyword, lowercase: true}
+  UserSid:       {target: user.id,                              type: keyword, lowercase: false}
+  User:          {target: user.name,                            type: keyword, lowercase: false}
+  InterfaceLuid: {target: srum.interface_luid,                  type: keyword, lowercase: false}
+  ConnectedTime: {target: srum.connected_seconds,               type: long}
+  StartTime:     {target: event.start,                          type: date}

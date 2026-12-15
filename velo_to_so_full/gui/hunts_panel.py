@@ -1,0 +1,148 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+"""Side panel: hunts already processed (from state.json), newest first;
+optionally also the hunts the last poll found waiting (not finished yet, or
+no mapping for their artifacts)."""
+import datetime
+
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QGuiApplication
+from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+                             QListWidgetItem, QMenu, QVBoxLayout, QWidget)
+
+from gui.style import COLORS, bold, dot_icon, muted
+from state import ProcessedHunt, load_state, processed_hunts
+
+
+def format_when(iso: str) -> str:
+    if not iso:
+        return ""
+    try:
+        when = datetime.datetime.fromisoformat(iso).astimezone()
+    except ValueError:
+        return iso
+    if when.date() == datetime.datetime.now().astimezone().date():
+        return when.strftime("%H:%M")
+    return when.strftime("%b %d %H:%M")
+
+
+def _status_detail(hunt: ProcessedHunt) -> str:
+    if hunt.status == "exported":
+        return "exported"
+    if hunt.status == "retrying":
+        return f"retrying after {hunt.attempts} failed verification{'s' if hunt.attempts != 1 else ''}"
+    if hunt.status == "failed":
+        return f"failed after {hunt.attempts} attempts"
+    return f"waiting: {hunt.reason}"
+
+
+def item_text(hunt: ProcessedHunt) -> str:
+    details = [part for part in (hunt.description, _status_detail(hunt), format_when(hunt.when)) if part]
+    return f"{hunt.hunt_id}\n{' · '.join(details)}"
+
+
+class HuntsPanel(QWidget):
+    reexport_requested = pyqtSignal(str)
+    reset_requested = pyqtSignal(str)
+    show_in_log = pyqtSignal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._processed = []
+        self._pending = []
+
+        title = bold(QLabel("Processed hunts"))
+        self.count_label = muted(QLabel("0"))
+        header = QHBoxLayout()
+        header.addWidget(title)
+        header.addStretch(1)
+        header.addWidget(self.count_label)
+
+        self.filter_edit = QLineEdit()
+        self.filter_edit.setPlaceholderText("Filter hunts…")
+        self.filter_edit.setClearButtonEnabled(True)
+        self.filter_edit.textChanged.connect(self._rebuild)
+
+        self.show_pending = QCheckBox("Show waiting hunts")
+        self.show_pending.setToolTip("Also list prefixed hunts the last poll found not finished yet, "
+                                     "or without a mapping for their artifacts")
+        self.show_pending.toggled.connect(self._rebuild)
+
+        self.list = QListWidget()
+        self.list.setAlternatingRowColors(True)
+        self.list.setWordWrap(True)
+        self.list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.list.customContextMenuRequested.connect(self._menu)
+        self.list.itemDoubleClicked.connect(lambda item: self.show_in_log.emit(self._hunt_of(item)[0]))
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(header)
+        layout.addWidget(self.filter_edit)
+        layout.addWidget(self.show_pending)
+        layout.addWidget(self.list, 1)
+
+    def load_state_file(self, path: str) -> None:
+        self.set_processed(processed_hunts(load_state(path)))
+
+    def set_processed(self, hunts) -> None:
+        self._processed = list(hunts)
+        self._rebuild()
+
+    def set_pending(self, pending) -> None:
+        self._pending = [ProcessedHunt(hunt_id, "pending", description, "", 0, reason)
+                         for hunt_id, description, reason in pending]
+        self._rebuild()
+
+    def hunt_ids(self) -> list:
+        return [self._hunt_of(self.list.item(i))[0] for i in range(self.list.count())]
+
+    def _rebuild(self, *_args) -> None:
+        processed_ids = {h.hunt_id for h in self._processed}
+        pending = ([h for h in self._pending if h.hunt_id not in processed_ids]
+                   if self.show_pending.isChecked() else [])
+        needle = self.filter_edit.text().strip().lower()
+        current = self.list.currentItem()
+        selected = self._hunt_of(current)[0] if current is not None else None
+        scroll = self.list.verticalScrollBar().value()
+        self.list.clear()
+        for hunt in pending + self._processed:
+            if needle and needle not in f"{hunt.hunt_id} {hunt.description}".lower():
+                continue
+            item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])), item_text(hunt))
+            item.setData(Qt.ItemDataRole.UserRole, (hunt.hunt_id, hunt.status))
+            if hunt.reason:
+                item.setToolTip(hunt.reason)
+            self.list.addItem(item)
+            if hunt.hunt_id == selected:
+                self.list.setCurrentItem(item)
+        self.list.verticalScrollBar().setValue(scroll)
+        self.count_label.setText(str(len(self._processed)))
+
+    @staticmethod
+    def _hunt_of(item) -> tuple:
+        return item.data(Qt.ItemDataRole.UserRole)
+
+    def _menu(self, pos) -> None:
+        item = self.list.itemAt(pos)
+        if item is None:
+            return
+        hunt_id, status = self._hunt_of(item)
+        menu = QMenu(self)
+        copy_action = menu.addAction("Copy hunt ID")
+        log_action = menu.addAction("Show in log")
+        menu.addSeparator()
+        export_action = menu.addAction("Export again")
+        export_action.setEnabled(status != "pending")
+        reset_action = menu.addAction("Retry at next poll")
+        reset_action.setEnabled(status in ("failed", "retrying"))
+        chosen = menu.exec(self.list.viewport().mapToGlobal(pos))
+        if chosen is copy_action:
+            QGuiApplication.clipboard().setText(hunt_id)
+        elif chosen is log_action:
+            self.show_in_log.emit(hunt_id)
+        elif chosen is export_action:
+            self.reexport_requested.emit(hunt_id)
+        elif chosen is reset_action:
+            self.reset_requested.emit(hunt_id)
