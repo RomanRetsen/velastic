@@ -261,7 +261,7 @@ After the last row of an artifact, `verify_artifact()`:
 
 1. Fails if Elasticsearch rejected any row, logging the first error's status and reason.
 2. Refreshes the data stream and counts documents where `velociraptor.hunt_id` is this hunt.
-3. Compares that count with the number of unique `_id`s sent (identical rows share one `_id`, so they count once).
+3. Compares that count with the number of `_id`s sent, one per row (identical rows are numbered `-2`, `-3`, ..., so none collapses).
 4. Logs `verified N documents`, or raises `ExportVerificationError` so `--watch` retries it.
 
 Only verified hunts are marked exported.
@@ -278,7 +278,7 @@ _id = f"{hunt_id}-{normalized_artifact_name(artifact)}-{sha256(row)[:16]}"
 
 - Data streams are append-only, so the tool uses `create` operations. When a hunt is exported again, rows already present come back as **409 conflicts** and are counted as "already present". Only missing rows are added, so a retry fills gaps.
 - **Caveat**: `_id` uniqueness only holds within one backing index. A re-export after a data stream rollover can create duplicates.
-- **Known limitation**: the hash covers content only, with no row position, so two genuinely distinct rows with identical field values collide and are stored once.
+- **Identical rows**: the hash covers the row's content, so two identical rows (e.g. equal log lines in the same second) would share a hash. The second gets `-2`, the third `-3`, and so on. Identical rows are interchangeable, so the numbering is the same on every export and nothing collapses.
 
 ---
 
@@ -303,4 +303,3 @@ _id = f"{hunt_id}-{normalized_artifact_name(artifact)}-{sha256(row)[:16]}"
 
 **For the product:**
 - Pick the next 3–5 artifacts to map based on what analysts want to search and alert on.
-- The content-only `_id` collision (section 17) deserves an accepted-risk note for artifacts likely to have identical rows (for example, static config snapshots).

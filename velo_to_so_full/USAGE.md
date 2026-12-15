@@ -169,8 +169,8 @@ After indexing each artifact, the tool checks that the import succeeded:
 1. Any row Elasticsearch rejected (other than "already present") is a failure.
 2. It refreshes the data stream and counts the documents whose
    `velociraptor.hunt_id` is this hunt. The count must reach the number of
-   unique document IDs. Identical rows share an ID, so this can be lower than
-   the row count.
+   rows sent. Every row has its own document ID: a hash of the row, with
+   identical rows (e.g. two equal log lines) numbered `-2`, `-3`, ...
 
 A count that is too high is only a warning (duplicates after a rollover).
 Documents exported before `velociraptor.hunt_id` existed are not updated; on

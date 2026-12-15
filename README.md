@@ -39,8 +39,9 @@ anything that matches `logs-*` sees them.
   artifacts (e.g. SRUM) map per source.
 - **Streaming:** rows go from gRPC to the Elasticsearch bulk API without being
   held in memory, so million-row hunts are fine.
-- **Idempotent:** deterministic document IDs, so re-exporting a hunt does not
-  create duplicates.
+- **Idempotent:** deterministic document IDs (a hash of the row; identical
+  rows are numbered, so none is lost), so re-exporting a hunt does not create
+  duplicates.
 - **Verified:** every export is checked by counting the documents in
   Elasticsearch; failures are retried and recorded in `state.json`.
 - **GUI:** settings (applied at once), hunt launch, export with progress/ETA,
@@ -148,8 +149,6 @@ cd velo_to_so_full && pytest -v
 
 - A hunt is exported only once its state is `STOPPED`: launch it with a short
   `expires=` or stop it yourself.
-- Document IDs are content hashes, so two different rows with identical field
-  values collapse into one document.
 - After a data-stream rollover, re-exporting a hunt can create duplicates.
 - Changing a field's type in a mapping needs a `POST <data-stream>/_rollover`
   before it takes effect.

@@ -29,7 +29,7 @@
 <text x="690" y="141" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">one bulk action per row</text>
 <text x="690" y="156" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">+ normalize_row_full()</text>
 <text x="690" y="176" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">h   = sha256(row)[:16]</text>
-<text x="690" y="192" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">_id = H.xxxx-&lt;artifact&gt;-h</text>
+<text x="690" y="192" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">_id = H.xxxx-&lt;artifact&gt;-h[-2…]</text>
 <text x="690" y="208" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">_op_type = create</text>
 <text x="690" y="224" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">_index = logs-velociraptor.…</text>
 <text x="690" y="240" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">_source = YAML-mapped ECS doc</text>
@@ -118,13 +118,13 @@
 <circle cx="850" cy="558" r="10" fill="#FFFFFF" stroke="#D9661F" stroke-width="1.4"/>
 <text x="850" y="562" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#D9661F" text-anchor="middle" xml:space="preserve">3</text>
 <text x="870" y="562" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">Compare</text>
-<text x="1010" y="562" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">count ≥ number of unique _ids sent → "verified N documents"</text>
+<text x="1010" y="562" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">count ≥ number of rows sent → "verified N documents"</text>
 <circle cx="850" cy="588" r="10" fill="#FFFFFF" stroke="#D9661F" stroke-width="1.4"/>
 <text x="850" y="592" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#D9661F" text-anchor="middle" xml:space="preserve">4</text>
 <text x="870" y="592" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">Otherwise</text>
 <text x="1010" y="592" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">ExportVerificationError: in --watch the hunt is retried on the next poll,</text>
 <text x="1010" y="612" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#14213D" text-anchor="start" xml:space="preserve">up to --max-attempts (default 3), then listed under failed_hunts in state.json</text>
-<text x="836" y="672" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">Only verified hunts are marked exported. Identical rows share one _id, so they count once.</text>
+<text x="836" y="672" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" xml:space="preserve">Only verified hunts are marked exported. Identical rows are numbered -2, -3, ..., so none collapses.</text>
 <text x="20" y="730" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#14213D" text-anchor="start" xml:space="preserve">Example: one artifact returning 1,000,000 rows</text>
 <rect x="20" y="748" width="377" height="120" rx="10" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
 <text x="38" y="800" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="34" font-weight="bold" fill="#D9661F" text-anchor="start" xml:space="preserve">1</text>

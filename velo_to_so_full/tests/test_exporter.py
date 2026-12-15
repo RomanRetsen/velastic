@@ -320,21 +320,22 @@ def test_export_hunt_fails_when_documents_are_missing(monkeypatch, fake_export_d
         export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
 
 
-def test_export_hunt_expects_unique_ids_not_rows(monkeypatch, fake_export_deps, capsys):
+def test_identical_rows_are_all_expected(monkeypatch, fake_export_deps, capsys):
     _set_hunt_artifacts(monkeypatch, ["A1"])
-    _set_rows(monkeypatch, [{"x": 1}, {"x": 1}], _result(1, [CONFLICT]))
+    _set_rows(monkeypatch, [{"x": 1}, {"x": 1}], _result(2))
+    fake_export_deps["count"] = 2
 
     export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
 
-    assert "verified" in capsys.readouterr().out
+    assert "verified 2 documents" in capsys.readouterr().out
 
 
-def test_duplicate_rows_do_not_excuse_missing_documents(monkeypatch, fake_export_deps):
+def test_identical_rows_missing_a_document_fail(monkeypatch, fake_export_deps):
     _set_hunt_artifacts(monkeypatch, ["A1"])
-    _set_rows(monkeypatch, [{"x": 1}, {"x": 1}], _result(1, [CONFLICT]))
-    fake_export_deps["count"] = 0
+    _set_rows(monkeypatch, [{"x": 1}, {"x": 1}], _result(2))
+    fake_export_deps["count"] = 1
 
-    with pytest.raises(export_module.ExportVerificationError):
+    with pytest.raises(export_module.ExportVerificationError, match="expected 2 .* found 1"):
         export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
 
 
