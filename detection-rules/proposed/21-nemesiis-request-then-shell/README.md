@@ -9,7 +9,7 @@
 | Hunts | `Custom.Velastic.Applications.IISLogs` (new, see below), Evtx Security (4688). |
 | Kibana export | none yet (added when the rule is confirmed) |
 
-Rule 7 in the Part 2 deck (`Velastic_Part2.pptx`). [Rule 25](../../proposed/25-nemesiis-request-in-iis-log/) is the same request check on its own, for every attempt.
+[Rule 25](../../proposed/25-nemesiis-request-in-iis-log/) is the same request check on its own, for every attempt.
 
 ## Query
 

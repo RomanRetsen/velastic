@@ -10,7 +10,7 @@
 | Hunts | `Custom.Velastic.Applications.IISLogs` (see [rule 21](../../proposed/21-nemesiis-request-then-shell/)). |
 | Kibana export | none yet (added when the rule is confirmed) |
 
-Rule 8 in the Part 2 deck (`Velastic_Part2.pptx`). Step 1 of [rule 21](../../proposed/21-nemesiis-request-then-shell/) on its own, as an **ES|QL rule**: it fires on every request
+Step 1 of [rule 21](../../proposed/21-nemesiis-request-then-shell/) on its own, as an **ES|QL rule**: it fires on every request
 shaped like the exploit, including scans and attempts that failed, whatever
 status IIS returned. Severity medium, risk 47.
 
