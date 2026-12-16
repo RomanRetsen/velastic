@@ -24,33 +24,6 @@ sequence by host.name with maxspan=10m
      usn.reason == "FILE_DELETE"]                                 by file.name
 ```
 
-## Running it by hand
-
-In Kibana Dev Tools:
-
-```
-GET logs-velociraptor.windows_forensics_*/_eql/search
-{ "query": "<the rule above>" }
-```
-
-Over all the USN data this can outlast Dev Tools' request timeout. To check
-one case, limit the search with a time filter and pin each step to the program
-name (`and file.name == "<name>"`, `and process.name == "<name>"`). Write the
-filter's times in UTC with a trailing `Z`: Kibana shows local time, and a
-wrong offset silently searches an empty window.
-
-```
-GET logs-velociraptor.windows_forensics_*/_eql/search
-{
-  "filter": { "range": { "@timestamp": { "gte": "2026-12-05T19:50:00Z", "lte": "2026-12-05T20:00:00Z" } } },
-  "query": """ <the rule, steps pinned to one name> """
-}
-```
-
-For a longer search, run it asynchronously: add `"wait_for_completion_timeout":
-"5s", "keep_on_completion": true` and fetch the result with
-`GET _eql/search/<id>`.
-
 ## As a scheduled rule
 
 In Elastic Security, a rule only searches documents
