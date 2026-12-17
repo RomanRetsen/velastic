@@ -1,0 +1,29 @@
+# Fields of Rapid7Labs.Generic.Detection.VelociraptorInception/ProcessYara to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Tags: value shape not known, keyword assumed; rows are rejected if it holds a
+#   dictionary
+# - Meta: may be a dictionary, mapped as object; if it holds a plain value it is skipped,
+#   change it to keyword
+artifact: "Rapid7Labs.Generic.Detection.VelociraptorInception/ProcessYara"
+fields:
+  ProcessName:     {target: [process.name, rapid7_labs_generic_detection_velociraptor_inception.process_yara.process_name], type: keyword, lowercase: false}
+  ExePath:         {target: [process.executable, rapid7_labs_generic_detection_velociraptor_inception.process_yara.exe_path], type: keyword, lowercase: false}
+  CommandLine:     {target: [process.command_line, rapid7_labs_generic_detection_velociraptor_inception.process_yara.command_line], type: keyword, lowercase: false}
+  Pid:             {target: [process.pid, rapid7_labs_generic_detection_velociraptor_inception.process_yara.pid], type: long}
+  Rule:            {target: [rule.name, rapid7_labs_generic_detection_velociraptor_inception.process_yara.rule], type: keyword, lowercase: false}
+  Tags:            {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.tags, type: keyword, lowercase: false}
+  Meta:            {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.meta, type: object}
+  YaraString:      {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.yara_string, type: keyword, lowercase: false}
+  HitOffset:       {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.hit_offset, type: keyword, lowercase: false}
+  HitContext:      {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.hit_context, type: keyword, lowercase: false}
+  ProcessDump:     {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.process_dump, type: object}
+  _Source:         {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.source_artifact, type: keyword, lowercase: false}
+  ExeAuthenticode: {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.exe_authenticode, type: object}
+  ExeHash:         {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.exe_hash, type: object}
+  Tag:             {target: rapid7_labs_generic_detection_velociraptor_inception.process_yara.tag, type: keyword, lowercase: false}
+  ExeHash.MD5:     {target: [process.hash.md5, rapid7_labs_generic_detection_velociraptor_inception.process_yara.exe_hash_md5], type: keyword, lowercase: false}
+  ExeHash.SHA1:    {target: [process.hash.sha1, rapid7_labs_generic_detection_velociraptor_inception.process_yara.exe_hash_sha1], type: keyword, lowercase: false}
+  ExeHash.SHA256:  {target: [process.hash.sha256, rapid7_labs_generic_detection_velociraptor_inception.process_yara.exe_hash_sha256], type: keyword, lowercase: false}

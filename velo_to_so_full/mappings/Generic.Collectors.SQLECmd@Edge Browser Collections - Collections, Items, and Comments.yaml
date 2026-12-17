@@ -1,0 +1,48 @@
+# Fields of Generic.Collectors.SQLECmd/Edge Browser Collections - Collections, Items, and Comments to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Edge Browser Collections - Collections, Items, and Comments"
+fields:
+  Collection_CreationUTC:         {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_creation_utc, type: keyword, lowercase: false}
+  Collection_ModifiedUTC:         {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_modified_utc, type: keyword, lowercase: false}
+  Collection_Title:               {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_title, type: keyword, lowercase: false}
+  Collection_Position:            {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_position, type: keyword, lowercase: false}
+  Collection_IsSyncable:          {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_is_syncable, type: keyword, lowercase: false}
+  Collection_SuggestionUrl:       {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_suggestion_url, type: keyword, lowercase: false}
+  Collection_SuggestionDismissed: {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_suggestion_dismissed, type: keyword, lowercase: false}
+  Collection_SuggestionType:      {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_suggestion_type, type: keyword, lowercase: false}
+  Collection_Thumbnail:           {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_thumbnail, type: keyword, lowercase: false}
+  Collection_IsCustomThumbnail:   {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_is_custom_thumbnail, type: keyword, lowercase: false}
+  Collection_Tag:                 {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_tag, type: keyword, lowercase: false}
+  Collection_ThumbnailUrl:        {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_thumbnail_url, type: keyword, lowercase: false}
+  Collection_IsMarkedForDeletion: {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_is_marked_for_deletion, type: keyword, lowercase: false}
+  CollectionSync_DateLastSynced:  {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_sync_date_last_synced, type: keyword, lowercase: false}
+  CollectionSync_IsSyncable:      {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_sync_is_syncable, type: keyword, lowercase: false}
+  CollectionSync_ServerId:        {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_sync_server_id, type: keyword, lowercase: false}
+  Item_CreationUTC:               {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_creation_utc, type: keyword, lowercase: false}
+  Item_ModifiedUTC:               {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_modified_utc, type: keyword, lowercase: false}
+  Item_Source:                    {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_source, type: keyword, lowercase: false}
+  Item_Title:                     {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_title, type: keyword, lowercase: false}
+  Item_EntityBlob:                {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_entity_blob, type: keyword, lowercase: false}
+  Item_CanonicalImageData:        {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_canonical_image_data, type: keyword, lowercase: false}
+  Item_ThirdPartyData:            {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_third_party_data, type: keyword, lowercase: false}
+  Item_FaviconUrl:                {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_favicon_url, type: keyword, lowercase: false}
+  Item_TextContent:               {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_text_content, type: text, lowercase: false}
+  Item_HtmlContent:               {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_html_content, type: text, lowercase: false}
+  Item_Type:                      {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_type, type: keyword, lowercase: false}
+  Item_Tag:                       {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_tag, type: keyword, lowercase: false}
+  Item_OfflineFileData:           {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_offline_file_data, type: keyword, lowercase: false}
+  ItemSync_DateLastSynced:        {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_sync_date_last_synced, type: keyword, lowercase: false}
+  ItemSync_IsSyncable:            {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_sync_is_syncable, type: keyword, lowercase: false}
+  Comment_Text:                   {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.comment_text, type: keyword, lowercase: false}
+  Comment_Properties:             {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.comment_properties, type: keyword, lowercase: false}
+  collection_id:                  {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.collection_id, type: keyword, lowercase: false}
+  raw_collection_created:         {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.raw_collection_created, type: text, lowercase: false}
+  raw_collection_modified:        {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.raw_collection_modified, type: text, lowercase: false}
+  item_id:                        {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.item_id, type: keyword, lowercase: false}
+  raw_item_created:               {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.raw_item_created, type: text, lowercase: false}
+  raw_item_modified:              {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.raw_item_modified, type: text, lowercase: false}
+  comment_id:                     {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.comment_id, type: keyword, lowercase: false}
+  comment_parent_id:              {target: generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.comment_parent_id, type: keyword, lowercase: false}
+  OSPath:                         {target: [file.path, generic_collectors_sqle_cmd.edge_browser_collections_collections_items_and_comments.os_path], type: keyword, lowercase: false}

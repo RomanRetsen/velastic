@@ -1,0 +1,13 @@
+# Fields of Windows.Packs.LateralMovement/ShimCache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Packs.LateralMovement/ShimCache"
+fields:
+  Position:         {target: windows_packs_lateral_movement.shim_cache.position, type: long}
+  ModificationTime: {target: windows_packs_lateral_movement.shim_cache.modification_time, type: keyword, lowercase: false}
+  Path:             {target: windows_packs_lateral_movement.shim_cache.path, type: keyword, lowercase: false}
+  ExecutionFlag:    {target: windows_packs_lateral_movement.shim_cache.execution_flag, type: keyword, lowercase: false}
+  ControlSet:       {target: windows_packs_lateral_movement.shim_cache.control_set, type: keyword, lowercase: false}
+  Key:              {target: windows_packs_lateral_movement.shim_cache.key, type: keyword, lowercase: false}
+  _Source:          {target: windows_packs_lateral_movement.shim_cache.source_artifact, type: keyword, lowercase: false}

@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.System.IsClrProcess to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+artifact: Exchange.Windows.System.IsClrProcess
+fields:
+  Pid:              {target: [process.pid, exchange_windows_system_is_clr_process.pid], type: long}
+  Ppid:             {target: [process.parent.pid, exchange_windows_system_is_clr_process.ppid], type: long}
+  Name:             {target: [process.name, exchange_windows_system_is_clr_process.name], type: keyword, lowercase: false}
+  Exe:              {target: [process.executable, exchange_windows_system_is_clr_process.exe], type: keyword, lowercase: false}
+  CommandLine:      {target: [process.command_line, exchange_windows_system_is_clr_process.command_line], type: keyword, lowercase: false}
+  Username:         {target: [user.name, exchange_windows_system_is_clr_process.username], type: keyword, lowercase: false}
+  TokenIsElevated:  {target: exchange_windows_system_is_clr_process.token_is_elevated, type: boolean}
+  MscoreeImport:    {target: exchange_windows_system_is_clr_process.mscoree_import, type: keyword, lowercase: false}
+  Functions:        {target: exchange_windows_system_is_clr_process.functions, type: keyword, lowercase: false}
+  CLRmodule:        {target: exchange_windows_system_is_clr_process.cl_rmodule, type: keyword, lowercase: false}
+  PotentialPatches: {target: exchange_windows_system_is_clr_process.potential_patches, type: keyword, lowercase: false}
+  EnvDisabled:      {target: exchange_windows_system_is_clr_process.env_disabled, type: keyword, lowercase: false}

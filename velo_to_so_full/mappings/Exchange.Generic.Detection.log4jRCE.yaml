@@ -1,0 +1,23 @@
+# Fields of Exchange.Generic.Detection.log4jRCE to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Tags: value shape not known, keyword assumed; rows are rejected if it holds a
+#   dictionary
+# - Meta: may be a dictionary, mapped as object; if it holds a plain value it is skipped,
+#   change it to keyword
+artifact: Exchange.Generic.Detection.log4jRCE
+fields:
+  FullPath:   {target: [file.path, exchange_generic_detection_log4j_rce.full_path], type: keyword, lowercase: false}
+  Size:       {target: exchange_generic_detection_log4j_rce.size, type: keyword, lowercase: false}
+  Mtime:      {target: exchange_generic_detection_log4j_rce.mtime, type: keyword, lowercase: false}
+  Atime:      {target: exchange_generic_detection_log4j_rce.atime, type: keyword, lowercase: false}
+  Ctime:      {target: exchange_generic_detection_log4j_rce.ctime, type: keyword, lowercase: false}
+  Btime:      {target: exchange_generic_detection_log4j_rce.btime, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, exchange_generic_detection_log4j_rce.rule], type: keyword, lowercase: false}
+  Tags:       {target: exchange_generic_detection_log4j_rce.tags, type: keyword, lowercase: false}
+  Meta:       {target: exchange_generic_detection_log4j_rce.meta, type: object}
+  HitContext: {target: exchange_generic_detection_log4j_rce.hit_context, type: keyword, lowercase: false}
+  HitOffset:  {target: exchange_generic_detection_log4j_rce.hit_offset, type: keyword, lowercase: false}
+  Upload:     {target: exchange_generic_detection_log4j_rce.upload, type: object}

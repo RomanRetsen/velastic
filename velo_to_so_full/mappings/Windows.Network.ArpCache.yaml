@@ -1,0 +1,15 @@
+# Fields of Windows.Network.ArpCache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Network.ArpCache
+fields:
+  AddressFamily:    {target: windows_network_arp_cache.address_family, type: keyword, lowercase: false}
+  Store:            {target: windows_network_arp_cache.store, type: keyword, lowercase: false}
+  State:            {target: windows_network_arp_cache.state, type: keyword, lowercase: false}
+  InterfaceIndex:   {target: windows_network_arp_cache.interface_index, type: long}
+  LocalAddress:     {target: windows_network_arp_cache.local_address, type: keyword, lowercase: false}
+  HardwareAddr:     {target: windows_network_arp_cache.hardware_addr, type: keyword, lowercase: false}
+  RemoteAddress:    {target: windows_network_arp_cache.remote_address, type: keyword, lowercase: false}
+  InterfaceAlias:   {target: windows_network_arp_cache.interface_alias, type: keyword, lowercase: false}
+  RemoteMACAddress: {target: windows_network_arp_cache.remote_mac_address, type: keyword, lowercase: false}

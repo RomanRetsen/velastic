@@ -1,0 +1,15 @@
+# Fields of Generic.Collectors.SQLECmd/Google Drive CloudGraphDB to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Google Drive CloudGraphDB"
+fields:
+  Filename:        {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.filename, type: keyword, lowercase: false}
+  ModifiedTime:    {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.modified_time, type: keyword, lowercase: false}
+  "ACL Role":      {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.acl_role, type: keyword, lowercase: false}
+  Type:            {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.type, type: keyword, lowercase: false}
+  "Size in bytes": {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.size_in_bytes, type: keyword, lowercase: false}
+  "MD5 Hash":      {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.md5_hash, type: keyword, lowercase: false}
+  "Shared Status": {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.shared_status, type: keyword, lowercase: false}
+  "Cloud Status":  {target: generic_collectors_sqle_cmd.google_drive_cloud_graph_db.cloud_status, type: keyword, lowercase: false}
+  OSPath:          {target: [file.path, generic_collectors_sqle_cmd.google_drive_cloud_graph_db.os_path], type: keyword, lowercase: false}

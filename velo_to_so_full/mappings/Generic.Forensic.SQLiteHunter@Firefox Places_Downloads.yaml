@@ -1,0 +1,11 @@
+# Fields of Generic.Forensic.SQLiteHunter/Firefox Places_Downloads to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Firefox Places_Downloads"
+fields:
+  PlaceID:      {target: generic_forensic_sq_lite_hunter.firefox_places_downloads.place_id, type: keyword, lowercase: false}
+  Content:      {target: generic_forensic_sq_lite_hunter.firefox_places_downloads.content, type: text, lowercase: false}
+  DateAdded:    {target: generic_forensic_sq_lite_hunter.firefox_places_downloads.date_added, type: date}
+  LastModified: {target: generic_forensic_sq_lite_hunter.firefox_places_downloads.last_modified, type: date}
+  OSPath:       {target: [file.path, generic_forensic_sq_lite_hunter.firefox_places_downloads.os_path], type: keyword, lowercase: false}

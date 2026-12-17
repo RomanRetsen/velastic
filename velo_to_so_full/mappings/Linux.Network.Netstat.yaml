@@ -1,0 +1,12 @@
+# Fields of Linux.Network.Netstat to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Network.Netstat
+fields:
+  inode:       {target: linux_network_netstat.inode, type: keyword, lowercase: false}
+  State:       {target: linux_network_netstat.state, type: keyword, lowercase: false}
+  uid:         {target: linux_network_netstat.uid, type: keyword, lowercase: false}
+  ProcessInfo: {target: linux_network_netstat.process_info, type: object}
+  LocalAddr:   {target: linux_network_netstat.local_addr, type: object}
+  RemoteAddr:  {target: linux_network_netstat.remote_addr, type: object}

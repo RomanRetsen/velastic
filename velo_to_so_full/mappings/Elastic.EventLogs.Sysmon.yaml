@@ -1,0 +1,23 @@
+# Fields of Elastic.EventLogs.Sysmon to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from foreach column= (expands a column)
+artifact: Elastic.EventLogs.Sysmon
+fields:
+  ECS:         {target: elastic_event_logs_sysmon.ecs, type: keyword, lowercase: false}
+  ecs:         {target: elastic_event_logs_sysmon.ecs_2, type: object}
+  log:         {target: elastic_event_logs_sysmon.log, type: object}
+  event:       {target: elastic_event_logs_sysmon.event, type: object}
+  error:       {target: elastic_event_logs_sysmon.error, type: object}
+  rule:        {target: elastic_event_logs_sysmon.rule, type: object}
+  message:     {target: elastic_event_logs_sysmon.message, type: text, lowercase: false}
+  winlog:      {target: elastic_event_logs_sysmon.winlog, type: object}
+  process:     {target: elastic_event_logs_sysmon.process, type: object}
+  network:     {target: elastic_event_logs_sysmon.network, type: object}
+  source:      {target: elastic_event_logs_sysmon.source, type: object}
+  destination: {target: elastic_event_logs_sysmon.destination, type: object}
+  dns:         {target: elastic_event_logs_sysmon.dns, type: object}
+  file:        {target: elastic_event_logs_sysmon.file, type: object}
+  registry:    {target: elastic_event_logs_sysmon.registry, type: object}

@@ -1,0 +1,14 @@
+# Fields of Exchange.Windows.System.PrinterDriver to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Exchange.Windows.System.PrinterDriver
+fields:
+  Name:              {target: exchange_windows_system_printer_driver.name, type: keyword, lowercase: false}
+  SupportedPlatform: {target: exchange_windows_system_printer_driver.supported_platform, type: keyword, lowercase: false}
+  Version:           {target: exchange_windows_system_printer_driver.version, type: long}
+  DriverPath:        {target: exchange_windows_system_printer_driver.driver_path, type: keyword, lowercase: false}
+  ConfigFile:        {target: exchange_windows_system_printer_driver.config_file, type: keyword, lowercase: false}
+  DataFile:          {target: exchange_windows_system_printer_driver.data_file, type: keyword, lowercase: false}

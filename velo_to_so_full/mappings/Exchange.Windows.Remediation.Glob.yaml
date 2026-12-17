@@ -1,0 +1,14 @@
+# Fields of Exchange.Windows.Remediation.Glob to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Remediation.Glob
+fields:
+  OSPath:  {target: [file.path, exchange_windows_remediation_glob.os_path], type: keyword, lowercase: false}
+  Removed: {target: exchange_windows_remediation_glob.removed, type: keyword, lowercase: false}
+  Size:    {target: [file.size, exchange_windows_remediation_glob.size], type: long}
+  Mtime:   {target: [file.mtime, exchange_windows_remediation_glob.mtime], type: date}
+  Ctime:   {target: [file.ctime, exchange_windows_remediation_glob.ctime], type: date}
+  Btime:   {target: [file.created, exchange_windows_remediation_glob.btime], type: date}
+  IsDir:   {target: exchange_windows_remediation_glob.is_dir, type: boolean}
+  IsLink:  {target: exchange_windows_remediation_glob.is_link, type: boolean}

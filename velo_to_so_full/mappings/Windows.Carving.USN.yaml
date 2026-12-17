@@ -1,0 +1,25 @@
+# Fields of Windows.Carving.USN to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _Links: value shape not known, keyword assumed; rows are rejected if it holds a
+#   dictionary
+# - FileAttributes: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+# - SourceInfo: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: Windows.Carving.USN
+fields:
+  Timestamp:      {target: windows_carving_usn.timestamp, type: keyword, lowercase: false}
+  Filename:       {target: windows_carving_usn.filename, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, windows_carving_usn.os_path], type: keyword, lowercase: false}
+  _Links:         {target: windows_carving_usn.links, type: keyword, lowercase: false}
+  Reason:         {target: windows_carving_usn.reason, type: keyword, lowercase: false}
+  MFTId:          {target: windows_carving_usn.mft_id, type: keyword, lowercase: false}
+  Sequence:       {target: windows_carving_usn.sequence, type: keyword, lowercase: false}
+  ParentMFTId:    {target: windows_carving_usn.parent_mft_id, type: keyword, lowercase: false}
+  ParentSequence: {target: windows_carving_usn.parent_sequence, type: keyword, lowercase: false}
+  FileAttributes: {target: windows_carving_usn.file_attributes, type: object}
+  SourceInfo:     {target: windows_carving_usn.source_info, type: object}
+  Usn:            {target: windows_carving_usn.usn, type: keyword, lowercase: false}

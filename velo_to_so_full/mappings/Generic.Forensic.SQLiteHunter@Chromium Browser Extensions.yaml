@@ -1,0 +1,15 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Extensions to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Extensions"
+fields:
+  OSPath:      {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_extensions.os_path], type: keyword, lowercase: false}
+  Email:       {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.email, type: keyword, lowercase: false}
+  name:        {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.name, type: keyword, lowercase: false}
+  description: {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.description, type: text, lowercase: false}
+  Scopes:      {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.scopes, type: keyword, lowercase: false}
+  Permissions: {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.permissions, type: keyword, lowercase: false}
+  Key:         {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.key, type: keyword, lowercase: false}
+  Image:       {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.image, type: object}
+  _Manifest:   {target: generic_forensic_sq_lite_hunter.chromium_browser_extensions.manifest, type: object}

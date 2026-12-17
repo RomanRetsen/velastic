@@ -1,0 +1,13 @@
+# Fields of Windows.Registry.RecentDocs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Registry.RecentDocs
+fields:
+  LastWriteTime: {target: windows_registry_recent_docs.last_write_time, type: date}
+  Type:          {target: windows_registry_recent_docs.type, type: keyword, lowercase: false}
+  MruEntries:    {target: windows_registry_recent_docs.mru_entries, type: keyword, lowercase: false}
+  Key:           {target: windows_registry_recent_docs.key, type: keyword, lowercase: false}
+  HiveName:      {target: windows_registry_recent_docs.hive_name, type: keyword, lowercase: false}
+  Username:      {target: [user.name, windows_registry_recent_docs.username], type: keyword, lowercase: false}
+  UUID:          {target: windows_registry_recent_docs.uuid, type: keyword, lowercase: false}

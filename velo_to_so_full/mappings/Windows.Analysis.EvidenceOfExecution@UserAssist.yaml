@@ -1,0 +1,13 @@
+# Fields of Windows.Analysis.EvidenceOfExecution/UserAssist to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Analysis.EvidenceOfExecution/UserAssist"
+fields:
+  _KeyPath:           {target: windows_analysis_evidence_of_execution.user_assist.key_path, type: keyword, lowercase: false}
+  Name:               {target: windows_analysis_evidence_of_execution.user_assist.name, type: keyword, lowercase: false}
+  User:               {target: [user.name, windows_analysis_evidence_of_execution.user_assist.user], type: keyword, lowercase: false}
+  LastExecution:      {target: windows_analysis_evidence_of_execution.user_assist.last_execution, type: date}
+  LastExecutionTS:    {target: windows_analysis_evidence_of_execution.user_assist.last_execution_ts, type: long}
+  NumberOfExecutions: {target: windows_analysis_evidence_of_execution.user_assist.number_of_executions, type: long}
+  _Source:            {target: windows_analysis_evidence_of_execution.user_assist.source_artifact, type: keyword, lowercase: false}

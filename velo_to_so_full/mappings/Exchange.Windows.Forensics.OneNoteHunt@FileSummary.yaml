@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.Forensics.OneNoteHunt/FileSummary to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Forensics.OneNoteHunt/FileSummary"
+fields:
+  OSPath:               {target: [file.path, exchange_windows_forensics_one_note_hunt.file_summary.os_path], type: keyword, lowercase: false}
+  Name:                 {target: [file.name, exchange_windows_forensics_one_note_hunt.file_summary.name], type: keyword, lowercase: false}
+  Size:                 {target: [file.size, exchange_windows_forensics_one_note_hunt.file_summary.size], type: long}
+  Mtime:                {target: [file.mtime, exchange_windows_forensics_one_note_hunt.file_summary.mtime], type: date}
+  Btime:                {target: [file.created, exchange_windows_forensics_one_note_hunt.file_summary.btime], type: date}
+  Ctime:                {target: [file.ctime, exchange_windows_forensics_one_note_hunt.file_summary.ctime], type: date}
+  Atime:                {target: [file.accessed, exchange_windows_forensics_one_note_hunt.file_summary.atime], type: date}
+  RegexMatched:         {target: exchange_windows_forensics_one_note_hunt.file_summary.regex_matched, type: text, lowercase: false}
+  ImageSignatureCount:  {target: exchange_windows_forensics_one_note_hunt.file_summary.image_signature_count, type: long}
+  ImageSignaturesFound: {target: exchange_windows_forensics_one_note_hunt.file_summary.image_signatures_found, type: keyword, lowercase: false}
+  SHA256:               {target: [file.hash.sha256, exchange_windows_forensics_one_note_hunt.file_summary.sha256], type: keyword, lowercase: false}
+  OneNoteUpload:        {target: exchange_windows_forensics_one_note_hunt.file_summary.one_note_upload, type: object}

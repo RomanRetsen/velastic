@@ -1,0 +1,13 @@
+# Fields of Exchange.Linux.Persistence.LdPreload to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Persistence.LdPreload
+fields:
+  OSPath:  {target: [file.path, exchange_linux_persistence_ld_preload.os_path], type: keyword, lowercase: false}
+  Mtime:   {target: [file.mtime, exchange_linux_persistence_ld_preload.mtime], type: date}
+  Atime:   {target: [file.accessed, exchange_linux_persistence_ld_preload.atime], type: date}
+  Ctime:   {target: [file.ctime, exchange_linux_persistence_ld_preload.ctime], type: date}
+  Btime:   {target: [file.created, exchange_linux_persistence_ld_preload.btime], type: date}
+  Size:    {target: [file.size, exchange_linux_persistence_ld_preload.size], type: long}
+  Content: {target: exchange_linux_persistence_ld_preload.content, type: text, lowercase: false}

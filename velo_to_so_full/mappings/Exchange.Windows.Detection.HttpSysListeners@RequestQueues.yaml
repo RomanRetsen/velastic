@@ -1,0 +1,14 @@
+# Fields of Exchange.Windows.Detection.HttpSysListeners/RequestQueues to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.HttpSysListeners/RequestQueues"
+fields:
+  Queue:           {target: exchange_windows_detection_http_sys_listeners.request_queues.queue, type: keyword, lowercase: false}
+  Pid:             {target: exchange_windows_detection_http_sys_listeners.request_queues.pid, type: keyword, lowercase: false}
+  Image:           {target: [process.executable, exchange_windows_detection_http_sys_listeners.request_queues.image], type: keyword, lowercase: false}
+  ProcessName:     {target: [process.name, exchange_windows_detection_http_sys_listeners.request_queues.process_name], type: keyword, lowercase: false}
+  Urls:            {target: exchange_windows_detection_http_sys_listeners.request_queues.urls, type: keyword, lowercase: false}
+  IocUrl:          {target: exchange_windows_detection_http_sys_listeners.request_queues.ioc_url, type: keyword, lowercase: false}
+  UnexpectedOwner: {target: exchange_windows_detection_http_sys_listeners.request_queues.unexpected_owner, type: long}
+  NotInPslist:     {target: exchange_windows_detection_http_sys_listeners.request_queues.not_in_pslist, type: long}

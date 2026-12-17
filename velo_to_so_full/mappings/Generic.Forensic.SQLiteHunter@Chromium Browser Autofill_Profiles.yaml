@@ -1,0 +1,21 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Autofill_Profiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Autofill_Profiles"
+fields:
+  GUID:          {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.guid, type: keyword, lowercase: false}
+  DateModified:  {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.date_modified, type: date}
+  UseDate:       {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.use_date, type: date}
+  FirstName:     {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.first_name, type: keyword, lowercase: false}
+  MiddleName:    {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.middle_name, type: keyword, lowercase: false}
+  LastName:      {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.last_name, type: keyword, lowercase: false}
+  EmailAddress:  {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.email_address, type: keyword, lowercase: false}
+  PhoneNumber:   {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.phone_number, type: keyword, lowercase: false}
+  CompanyName:   {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.company_name, type: keyword, lowercase: false}
+  StreetAddress: {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.street_address, type: keyword, lowercase: false}
+  City:          {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.city, type: keyword, lowercase: false}
+  State:         {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.state, type: keyword, lowercase: false}
+  ZipCode:       {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.zip_code, type: keyword, lowercase: false}
+  UseCount:      {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.use_count, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_autofill_profiles.os_path], type: keyword, lowercase: false}

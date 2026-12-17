@@ -1,0 +1,30 @@
+# Fields of Exchange.MacOS.Applications.Notes to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Exchange.MacOS.Applications.Notes
+fields:
+  _Key:               {target: exchange_mac_os_applications_notes.key, type: keyword, lowercase: false}
+  User:               {target: [user.name, exchange_mac_os_applications_notes.user], type: keyword, lowercase: false}
+  Note:               {target: exchange_mac_os_applications_notes.note, type: keyword, lowercase: false}
+  Title:              {target: exchange_mac_os_applications_notes.title, type: keyword, lowercase: false}
+  Snippet:            {target: exchange_mac_os_applications_notes.snippet, type: text, lowercase: false}
+  _NoteID:            {target: exchange_mac_os_applications_notes.note_id, type: keyword, lowercase: false}
+  CreatedTime:        {target: exchange_mac_os_applications_notes.created_time, type: date}
+  LastOpenedTime:     {target: exchange_mac_os_applications_notes.last_opened_time, type: date}
+  LastDirModifcation: {target: exchange_mac_os_applications_notes.last_dir_modifcation, type: date}
+  _Account:           {target: exchange_mac_os_applications_notes.account, type: keyword, lowercase: false}
+  Directory:          {target: exchange_mac_os_applications_notes.directory, type: keyword, lowercase: false}
+  DirectoryID:        {target: exchange_mac_os_applications_notes.directory_id, type: keyword, lowercase: false}
+  AttachmentName:     {target: exchange_mac_os_applications_notes.attachment_name, type: keyword, lowercase: false}
+  AttachmentSize:     {target: exchange_mac_os_applications_notes.attachment_size, type: keyword, lowercase: false}
+  AttachmentUUID:     {target: exchange_mac_os_applications_notes.attachment_uuid, type: keyword, lowercase: false}
+  AttachmentLocation: {target: exchange_mac_os_applications_notes.attachment_location, type: keyword, lowercase: false}
+  _AccountName:       {target: exchange_mac_os_applications_notes.account_name, type: keyword, lowercase: false}
+  _AccountID:         {target: exchange_mac_os_applications_notes.account_id, type: keyword, lowercase: false}
+  _AccountType:       {target: exchange_mac_os_applications_notes.account_type, type: keyword, lowercase: false}
+  Data:               {target: exchange_mac_os_applications_notes.data, type: text, lowercase: false}
+  OSPath:             {target: [file.path, exchange_mac_os_applications_notes.os_path], type: keyword, lowercase: false}
+  Upload:             {target: exchange_mac_os_applications_notes.upload, type: object}

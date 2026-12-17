@@ -1,0 +1,19 @@
+# Fields of Rapid7Labs.Windows.Detection.ClickFix/PrefetchHunter Powershell from Mshta to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+artifact: "Rapid7Labs.Windows.Detection.ClickFix/PrefetchHunter Powershell from Mshta"
+fields:
+  Executable:       {target: [process.executable, rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.executable], type: keyword, lowercase: false}
+  Binary:           {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.binary, type: keyword, lowercase: false}
+  FileAccessed:     {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.file_accessed, type: keyword, lowercase: false}
+  Hash:             {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.hash, type: keyword, lowercase: false}
+  Version:          {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.version, type: keyword, lowercase: false}
+  LastRunTimes:     {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.last_run_times, type: keyword, lowercase: false}
+  RunCount:         {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.run_count, type: keyword, lowercase: false}
+  PrefetchFileName: {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.prefetch_file_name, type: keyword, lowercase: false}
+  CreationTime:     {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.creation_time, type: keyword, lowercase: false}
+  ModificationTime: {target: rapid7_labs_windows_detection_click_fix.prefetch_hunter_powershell_from_mshta.modification_time, type: keyword, lowercase: false}

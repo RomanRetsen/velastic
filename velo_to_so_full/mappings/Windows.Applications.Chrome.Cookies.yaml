@@ -1,0 +1,14 @@
+# Fields of Windows.Applications.Chrome.Cookies to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Applications.Chrome.Cookies
+fields:
+  Created:        {target: windows_applications_chrome_cookies.created, type: date}
+  LastAccess:     {target: windows_applications_chrome_cookies.last_access, type: date}
+  Expires:        {target: windows_applications_chrome_cookies.expires, type: date}
+  host_key:       {target: windows_applications_chrome_cookies.host_key, type: keyword, lowercase: false}
+  name:           {target: windows_applications_chrome_cookies.name, type: keyword, lowercase: false}
+  path:           {target: windows_applications_chrome_cookies.path, type: keyword, lowercase: false}
+  value:          {target: windows_applications_chrome_cookies.value, type: text, lowercase: false}
+  EncryptedValue: {target: windows_applications_chrome_cookies.encrypted_value, type: keyword, lowercase: false}

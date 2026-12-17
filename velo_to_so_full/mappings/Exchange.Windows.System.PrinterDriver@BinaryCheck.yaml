@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.System.PrinterDriver/BinaryCheck to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - DriverNames: a list of dictionaries; indexed as its JSON text (keyword), so its
+#   subfields are not separate fields
+artifact: "Exchange.Windows.System.PrinterDriver/BinaryCheck"
+fields:
+  Binary:       {target: exchange_windows_system_printer_driver.binary_check.binary, type: keyword, lowercase: false}
+  DriverNames:  {target: exchange_windows_system_printer_driver.binary_check.driver_names, type: keyword, lowercase: false}
+  Hash:         {target: exchange_windows_system_printer_driver.binary_check.hash, type: object}
+  PE:           {target: exchange_windows_system_printer_driver.binary_check.pe, type: object}
+  Authenticode: {target: exchange_windows_system_printer_driver.binary_check.authenticode, type: object}
+  Hash.MD5:     {target: [file.hash.md5, exchange_windows_system_printer_driver.binary_check.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:    {target: [file.hash.sha1, exchange_windows_system_printer_driver.binary_check.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:  {target: [file.hash.sha256, exchange_windows_system_printer_driver.binary_check.hash_sha256], type: keyword, lowercase: false}

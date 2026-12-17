@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.Applications.OfficeMacros.MacroRaptor to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Applications.OfficeMacros.MacroRaptor
+fields:
+  OSPath:         {target: [file.path, exchange_windows_applications_office_macros_macro_raptor.os_path], type: keyword, lowercase: false}
+  Name:           {target: exchange_windows_applications_office_macros_macro_raptor.name, type: keyword, lowercase: false}
+  Size:           {target: exchange_windows_applications_office_macros_macro_raptor.size, type: keyword, lowercase: false}
+  Timestamps:     {target: exchange_windows_applications_office_macros_macro_raptor.timestamps, type: object}
+  Suspicious:     {target: exchange_windows_applications_office_macros_macro_raptor.suspicious, type: keyword, lowercase: false}
+  MacroDetection: {target: exchange_windows_applications_office_macros_macro_raptor.macro_detection, type: object}
+  MacroCode:      {target: exchange_windows_applications_office_macros_macro_raptor.macro_code, type: object}
+  Upload:         {target: exchange_windows_applications_office_macros_macro_raptor.upload, type: object}
+  Hash:           {target: exchange_windows_applications_office_macros_macro_raptor.hash, type: object}
+  Hash.MD5:       {target: [file.hash.md5, exchange_windows_applications_office_macros_macro_raptor.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:      {target: [file.hash.sha1, exchange_windows_applications_office_macros_macro_raptor.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:    {target: [file.hash.sha256, exchange_windows_applications_office_macros_macro_raptor.hash_sha256], type: keyword, lowercase: false}

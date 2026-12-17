@@ -1,0 +1,9 @@
+# Fields of Exchange.Linux.Collection.SysConfig/uploadLinuxKernelBootloader to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Collection.SysConfig/uploadLinuxKernelBootloader"
+fields:
+  OSPath: {target: [file.path, exchange_linux_collection_sys_config.upload_linux_kernel_bootloader.os_path], type: keyword, lowercase: false}
+  Mtime:  {target: [file.mtime, exchange_linux_collection_sys_config.upload_linux_kernel_bootloader.mtime], type: date}
+  Upload: {target: exchange_linux_collection_sys_config.upload_linux_kernel_bootloader.upload, type: object}

@@ -1,0 +1,12 @@
+# Fields of Windows.Detection.ForwardedImports to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.ForwardedImports
+fields:
+  DllPath:         {target: windows_detection_forwarded_imports.dll_path, type: keyword, lowercase: false}
+  ForwardedImport: {target: windows_detection_forwarded_imports.forwarded_import, type: keyword, lowercase: false}
+  DllImportPath:   {target: windows_detection_forwarded_imports.dll_import_path, type: keyword, lowercase: false}
+  DLLExportFunc:   {target: windows_detection_forwarded_imports.dll_export_func, type: keyword, lowercase: false}
+  DLLBareName:     {target: windows_detection_forwarded_imports.dll_bare_name, type: keyword, lowercase: false}
+  ExportDLLName:   {target: windows_detection_forwarded_imports.export_dll_name, type: keyword, lowercase: false}

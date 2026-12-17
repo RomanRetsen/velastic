@@ -1,0 +1,20 @@
+# Fields of Exchange.Linux.Sys.JournalCtl to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.Linux.Sys.JournalCtl
+fields:
+  Timestamp:         {target: [exchange_linux_sys_journal_ctl.timestamp, "@timestamp"], type: date}
+  _Hostname:         {target: exchange_linux_sys_journal_ctl.hostname, type: keyword, lowercase: false}
+  Message:           {target: [message, exchange_linux_sys_journal_ctl.message], type: text, lowercase: false}
+  _MachineID:        {target: exchange_linux_sys_journal_ctl.machine_id, type: keyword, lowercase: false}
+  BootID:            {target: exchange_linux_sys_journal_ctl.boot_id, type: keyword, lowercase: false}
+  _SyslogIdentifier: {target: exchange_linux_sys_journal_ctl.syslog_identifier, type: keyword, lowercase: false}
+  _Priority:         {target: exchange_linux_sys_journal_ctl.priority, type: keyword, lowercase: false}
+  _SyslogFacility:   {target: exchange_linux_sys_journal_ctl.syslog_facility, type: keyword, lowercase: false}
+  _MonotonicTS:      {target: exchange_linux_sys_journal_ctl.monotonic_ts, type: keyword, lowercase: false}
+  _SourceMonoTS:     {target: exchange_linux_sys_journal_ctl.source_mono_ts, type: keyword, lowercase: false}
+  _Transport:        {target: exchange_linux_sys_journal_ctl.transport, type: keyword, lowercase: false}
+  Cursor:            {target: exchange_linux_sys_journal_ctl.cursor, type: keyword, lowercase: false}

@@ -1,0 +1,11 @@
+# Fields of Windows.Applications.OfficeMacros to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Applications.OfficeMacros
+fields:
+  Type:       {target: windows_applications_office_macros.type, type: keyword, lowercase: false}
+  StreamName: {target: windows_applications_office_macros.stream_name, type: keyword, lowercase: false}
+  ModuleName: {target: windows_applications_office_macros.module_name, type: keyword, lowercase: false}
+  Code:       {target: windows_applications_office_macros.code, type: text, lowercase: false}
+  Filename:   {target: windows_applications_office_macros.filename, type: keyword, lowercase: false}

@@ -1,0 +1,16 @@
+# Fields of MacOS.Applications.MRU to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - data (= TOCValue.data): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+artifact: MacOS.Applications.MRU
+fields:
+  Name:      {target: mac_os_applications_mru.name, type: keyword, lowercase: false}
+  Field:     {target: mac_os_applications_mru.field, type: keyword, lowercase: false}
+  FieldID:   {target: mac_os_applications_mru.field_id, type: keyword, lowercase: false}
+  data_type: {target: mac_os_applications_mru.data_type, type: keyword, lowercase: false}
+  type:      {target: mac_os_applications_mru.type, type: keyword, lowercase: false}
+  data:      {target: mac_os_applications_mru.data, type: object}
+  OSPath:    {target: [file.path, mac_os_applications_mru.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,14 @@
+# Fields of Exchange.Windows.Forensics.TabState to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Forensics.TabState
+fields:
+  Name:          {target: [file.name, exchange_windows_forensics_tab_state.name], type: keyword, lowercase: false}
+  Mtime:         {target: [file.mtime, exchange_windows_forensics_tab_state.mtime], type: date}
+  Atime:         {target: [file.accessed, exchange_windows_forensics_tab_state.atime], type: date}
+  Ctime:         {target: [file.ctime, exchange_windows_forensics_tab_state.ctime], type: date}
+  Btime:         {target: [file.created, exchange_windows_forensics_tab_state.btime], type: date}
+  SavedFilename: {target: exchange_windows_forensics_tab_state.saved_filename, type: keyword, lowercase: false}
+  StateData:     {target: exchange_windows_forensics_tab_state.state_data, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, exchange_windows_forensics_tab_state.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,9 @@
+# Fields of Exchange.Server.Utils.QuerySummary to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Server.Utils.QuerySummary
+fields:
+  Column:     {target: exchange_server_utils_query_summary.column, type: keyword, lowercase: false}
+  Top10:      {target: exchange_server_utils_query_summary.top10, type: object}
+  TotalCount: {target: exchange_server_utils_query_summary.total_count, type: long}

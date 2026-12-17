@@ -1,0 +1,8 @@
+# Fields of Exchange.Windows.Analysis.SuspiciousWMIConsumers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Analysis.SuspiciousWMIConsumers
+fields:
+  ConsumerDetails: {target: exchange_windows_analysis_suspicious_wmi_consumers.consumer_details, type: keyword, lowercase: false}
+  FilterDetails:   {target: exchange_windows_analysis_suspicious_wmi_consumers.filter_details, type: keyword, lowercase: false}

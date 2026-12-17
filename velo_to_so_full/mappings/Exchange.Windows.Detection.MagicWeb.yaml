@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Detection.MagicWeb to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Detection.MagicWeb
+fields:
+  OSPath:         {target: [file.path, exchange_windows_detection_magic_web.os_path], type: keyword, lowercase: false}
+  Size:           {target: exchange_windows_detection_magic_web.size, type: keyword, lowercase: false}
+  Timestamps:     {target: exchange_windows_detection_magic_web.timestamps, type: object}
+  PublicKeyToken: {target: exchange_windows_detection_magic_web.public_key_token, type: keyword, lowercase: false}
+  Data:           {target: exchange_windows_detection_magic_web.data, type: text, lowercase: false}
+  Upload:         {target: exchange_windows_detection_magic_web.upload, type: object}

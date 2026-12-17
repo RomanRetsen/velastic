@@ -1,0 +1,10 @@
+# Fields of Generic.Forensic.SQLiteHunter/Windows Search Service_UserActivityLogging to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Windows Search Service_UserActivityLogging"
+fields:
+  System_ItemPathDisplay:    {target: generic_forensic_sq_lite_hunter.windows_search_service_user_activity_logging.system_item_path_display, type: keyword, lowercase: false}
+  ActivityHistory_StartTime: {target: generic_forensic_sq_lite_hunter.windows_search_service_user_activity_logging.activity_history_start_time, type: keyword, lowercase: false}
+  ActivityHistory_EndTime:   {target: generic_forensic_sq_lite_hunter.windows_search_service_user_activity_logging.activity_history_end_time, type: keyword, lowercase: false}
+  ActivityHistory_AppId:     {target: generic_forensic_sq_lite_hunter.windows_search_service_user_activity_logging.activity_history_app_id, type: keyword, lowercase: false}

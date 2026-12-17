@@ -1,0 +1,17 @@
+# Fields of Windows.System.Amcache/InventoryApplicationFile to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.System.Amcache/InventoryApplicationFile"
+fields:
+  FileId:         {target: windows_system_amcache.inventory_application_file.file_id, type: keyword, lowercase: false}
+  Key:            {target: windows_system_amcache.inventory_application_file.key, type: keyword, lowercase: false}
+  Hive:           {target: windows_system_amcache.inventory_application_file.hive, type: keyword, lowercase: false}
+  LastModified:   {target: windows_system_amcache.inventory_application_file.last_modified, type: date}
+  Binary:         {target: windows_system_amcache.inventory_application_file.binary, type: keyword, lowercase: false}
+  Name:           {target: windows_system_amcache.inventory_application_file.name, type: keyword, lowercase: false}
+  Size:           {target: windows_system_amcache.inventory_application_file.size, type: keyword, lowercase: false}
+  ProductName:    {target: windows_system_amcache.inventory_application_file.product_name, type: keyword, lowercase: false}
+  Publisher:      {target: windows_system_amcache.inventory_application_file.publisher, type: keyword, lowercase: false}
+  Version:        {target: windows_system_amcache.inventory_application_file.version, type: keyword, lowercase: false}
+  BinFileVersion: {target: windows_system_amcache.inventory_application_file.bin_file_version, type: keyword, lowercase: false}

@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Registry.TaskCache.HiddenTasks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Registry.TaskCache.HiddenTasks
+fields:
+  Date:         {target: exchange_windows_registry_task_cache_hidden_tasks.date, type: keyword, lowercase: false}
+  Key.FullPath: {target: exchange_windows_registry_task_cache_hidden_tasks.key_full_path, type: keyword, lowercase: false}
+  Path:         {target: exchange_windows_registry_task_cache_hidden_tasks.path, type: keyword, lowercase: false}
+  TaskXML:      {target: exchange_windows_registry_task_cache_hidden_tasks.task_xml, type: object}
+  TaskID:       {target: exchange_windows_registry_task_cache_hidden_tasks.task_id, type: keyword, lowercase: false}

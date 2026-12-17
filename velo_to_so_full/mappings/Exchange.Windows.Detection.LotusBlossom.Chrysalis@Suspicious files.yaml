@@ -1,0 +1,21 @@
+# Fields of Exchange.Windows.Detection.LotusBlossom.Chrysalis/Suspicious files to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Mode (= Mode.String): value shape not known, keyword assumed; rows are rejected if it
+#   holds a dictionary
+artifact: "Exchange.Windows.Detection.LotusBlossom.Chrysalis/Suspicious files"
+fields:
+  OSPath:  {target: [file.path, exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.os_path], type: keyword, lowercase: false}
+  Inode:   {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.inode, type: keyword, lowercase: false}
+  Mode:    {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.mode, type: keyword, lowercase: false}
+  Size:    {target: [file.size, exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.size], type: long}
+  MTime:   {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.m_time, type: date}
+  ATime:   {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.a_time, type: date}
+  BTime:   {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.b_time, type: date}
+  CTime:   {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.c_time, type: date}
+  Magic:   {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.magic, type: object}
+  SHA1:    {target: [file.hash.sha1, exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.sha1], type: keyword, lowercase: false}
+  CetInfo: {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.cet_info, type: object}
+  PEInfo:  {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.pe_info, type: object}

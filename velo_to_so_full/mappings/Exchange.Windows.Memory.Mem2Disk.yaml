@@ -1,0 +1,16 @@
+# Fields of Exchange.Windows.Memory.Mem2Disk to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Memory.Mem2Disk
+fields:
+  Pid:         {target: exchange_windows_memory_mem2_disk.pid, type: keyword, lowercase: false}
+  Name:        {target: exchange_windows_memory_mem2_disk.name, type: keyword, lowercase: false}
+  Path:        {target: exchange_windows_memory_mem2_disk.path, type: keyword, lowercase: false}
+  ASLR:        {target: exchange_windows_memory_mem2_disk.aslr, type: keyword, lowercase: false}
+  MemAddress:  {target: exchange_windows_memory_mem2_disk.mem_address, type: keyword, lowercase: false}
+  DiskAddress: {target: exchange_windows_memory_mem2_disk.disk_address, type: keyword, lowercase: false}
+  SegmentSize: {target: exchange_windows_memory_mem2_disk.segment_size, type: keyword, lowercase: false}
+  UploadMem:   {target: exchange_windows_memory_mem2_disk.upload_mem, type: object}
+  UploadDisk:  {target: exchange_windows_memory_mem2_disk.upload_disk, type: object}
+  Differences: {target: exchange_windows_memory_mem2_disk.differences, type: object}

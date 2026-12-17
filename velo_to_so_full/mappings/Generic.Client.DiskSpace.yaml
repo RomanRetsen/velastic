@@ -1,0 +1,15 @@
+# Fields of Generic.Client.DiskSpace to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from dynamic plugin parse_csv() accessor="data"
+artifact: Generic.Client.DiskSpace
+fields:
+  DeviceID:           {target: generic_client_disk_space.device_id, type: keyword, lowercase: false}
+  Description:        {target: generic_client_disk_space.description, type: text, lowercase: false}
+  VolumeName:         {target: generic_client_disk_space.volume_name, type: keyword, lowercase: false}
+  VolumeSerialNumber: {target: generic_client_disk_space.volume_serial_number, type: keyword, lowercase: false}
+  Size:               {target: generic_client_disk_space.size, type: keyword, lowercase: false}
+  FreeSpace:          {target: generic_client_disk_space.free_space, type: keyword, lowercase: false}
+  "Free%":            {target: generic_client_disk_space.free, type: long}

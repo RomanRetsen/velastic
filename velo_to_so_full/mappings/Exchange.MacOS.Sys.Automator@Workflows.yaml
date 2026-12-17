@@ -1,0 +1,15 @@
+# Fields of Exchange.MacOS.Sys.Automator/Workflows to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.MacOS.Sys.Automator/Workflows"
+fields:
+  Timestamp:        {target: exchange_mac_os_sys_automator.workflows.timestamp, type: keyword, lowercase: false}
+  Name:             {target: exchange_mac_os_sys_automator.workflows.name, type: keyword, lowercase: false}
+  Actions:          {target: exchange_mac_os_sys_automator.workflows.actions, type: keyword, lowercase: false}
+  State:            {target: exchange_mac_os_sys_automator.workflows.state, type: keyword, lowercase: false}
+  Shared:           {target: exchange_mac_os_sys_automator.workflows.shared, type: keyword, lowercase: false}
+  WorkflowMetadata: {target: exchange_mac_os_sys_automator.workflows.workflow_metadata, type: keyword, lowercase: false}
+  Connectors:       {target: exchange_mac_os_sys_automator.workflows.connectors, type: keyword, lowercase: false}
+  Upload:           {target: exchange_mac_os_sys_automator.workflows.upload, type: object}
+  _Content:         {target: exchange_mac_os_sys_automator.workflows.content, type: text, lowercase: false}

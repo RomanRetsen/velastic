@@ -1,0 +1,18 @@
+# Fields of Generic.Collectors.SQLECmd/Microsoft Sticky Notes to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Microsoft Sticky Notes"
+fields:
+  CreatedAt:         {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.created_at, type: keyword, lowercase: false}
+  UpdatedAt:         {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.updated_at, type: keyword, lowercase: false}
+  DeletedAt:         {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.deleted_at, type: keyword, lowercase: false}
+  WindowPosition:    {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.window_position, type: keyword, lowercase: false}
+  IsOpen:            {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.is_open, type: keyword, lowercase: false}
+  IsAlwaysOnTop:     {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.is_always_on_top, type: keyword, lowercase: false}
+  Theme:             {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.theme, type: keyword, lowercase: false}
+  NoteID:            {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.note_id, type: keyword, lowercase: false}
+  ParentID:          {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.parent_id, type: keyword, lowercase: false}
+  Text:              {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.text, type: text, lowercase: false}
+  LastServerVersion: {target: generic_collectors_sqle_cmd.microsoft_sticky_notes.last_server_version, type: keyword, lowercase: false}
+  OSPath:            {target: [file.path, generic_collectors_sqle_cmd.microsoft_sticky_notes.os_path], type: keyword, lowercase: false}

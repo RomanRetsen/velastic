@@ -1,0 +1,12 @@
+# Fields of Generic.Applications.Office.Keywords to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Applications.Office.Keywords
+fields:
+  OfficePath:    {target: generic_applications_office_keywords.office_path, type: keyword, lowercase: false}
+  OfficeMtime:   {target: generic_applications_office_keywords.office_mtime, type: keyword, lowercase: false}
+  OfficeSize:    {target: generic_applications_office_keywords.office_size, type: keyword, lowercase: false}
+  InternalMtime: {target: generic_applications_office_keywords.internal_mtime, type: keyword, lowercase: false}
+  HexContext:    {target: generic_applications_office_keywords.hex_context, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, generic_applications_office_keywords.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,21 @@
+# Fields of Exchange.Windows.System.Services.SliverPsexec/Sliver PsExec - Service Installed Event Log to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.Windows.System.Services.SliverPsexec/Sliver PsExec - Service Installed Event Log"
+fields:
+  EventTime:     {target: [exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.event_time, "@timestamp"], type: date}
+  Computer:      {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.computer, type: keyword, lowercase: false}
+  Channel:       {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.channel, type: keyword, lowercase: false}
+  Provider:      {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.provider, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.event_record_id, type: keyword, lowercase: false}
+  UserSID:       {target: [user.id, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.user_sid], type: keyword, lowercase: false}
+  Username:      {target: [user.name, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.username], type: keyword, lowercase: false}
+  EventData:     {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.event_data, type: keyword, lowercase: false}
+  UserData:      {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.user_data, type: keyword, lowercase: false}
+  Message:       {target: [message, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.message], type: text, lowercase: false}
+  OSPath:        {target: [file.path, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.os_path], type: keyword, lowercase: false}
+  _Source:       {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_service_installed_event_log.source_artifact, type: keyword, lowercase: false}

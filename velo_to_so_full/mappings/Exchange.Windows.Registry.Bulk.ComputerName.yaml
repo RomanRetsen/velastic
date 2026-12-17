@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Registry.Bulk.ComputerName to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Registry.Bulk.ComputerName
+fields:
+  Drive:    {target: exchange_windows_registry_bulk_computer_name.drive, type: keyword, lowercase: false}
+  Name:     {target: [file.name, exchange_windows_registry_bulk_computer_name.name], type: keyword, lowercase: false}
+  FullPath: {target: [file.path, exchange_windows_registry_bulk_computer_name.full_path], type: keyword, lowercase: false}
+  Value:    {target: exchange_windows_registry_bulk_computer_name.value, type: text, lowercase: false}
+  Mtime:    {target: [file.mtime, exchange_windows_registry_bulk_computer_name.mtime], type: date}
+  Key:      {target: exchange_windows_registry_bulk_computer_name.key, type: keyword, lowercase: false}

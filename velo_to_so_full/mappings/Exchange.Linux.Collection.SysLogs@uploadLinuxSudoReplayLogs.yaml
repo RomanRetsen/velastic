@@ -1,0 +1,9 @@
+# Fields of Exchange.Linux.Collection.SysLogs/uploadLinuxSudoReplayLogs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Collection.SysLogs/uploadLinuxSudoReplayLogs"
+fields:
+  OSPath: {target: [file.path, exchange_linux_collection_sys_logs.upload_linux_sudo_replay_logs.os_path], type: keyword, lowercase: false}
+  Mtime:  {target: [file.mtime, exchange_linux_collection_sys_logs.upload_linux_sudo_replay_logs.mtime], type: date}
+  Upload: {target: exchange_linux_collection_sys_logs.upload_linux_sudo_replay_logs.upload, type: object}

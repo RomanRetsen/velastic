@@ -1,0 +1,19 @@
+# Fields of Exchange.Windows.Detection.SysAid/Forensic.Usn to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.SysAid/Forensic.Usn"
+fields:
+  Timestamp:      {target: exchange_windows_detection_sys_aid.forensic_usn.timestamp, type: date}
+  Filename:       {target: exchange_windows_detection_sys_aid.forensic_usn.filename, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, exchange_windows_detection_sys_aid.forensic_usn.os_path], type: keyword, lowercase: false}
+  _Links:         {target: exchange_windows_detection_sys_aid.forensic_usn.links, type: keyword, lowercase: false}
+  Reason:         {target: exchange_windows_detection_sys_aid.forensic_usn.reason, type: keyword, lowercase: false}
+  MFTId:          {target: exchange_windows_detection_sys_aid.forensic_usn.mft_id, type: keyword, lowercase: false}
+  Sequence:       {target: exchange_windows_detection_sys_aid.forensic_usn.sequence, type: keyword, lowercase: false}
+  ParentMFTId:    {target: exchange_windows_detection_sys_aid.forensic_usn.parent_mft_id, type: keyword, lowercase: false}
+  ParentSequence: {target: exchange_windows_detection_sys_aid.forensic_usn.parent_sequence, type: keyword, lowercase: false}
+  FileAttributes: {target: exchange_windows_detection_sys_aid.forensic_usn.file_attributes, type: keyword, lowercase: false}
+  SourceInfo:     {target: exchange_windows_detection_sys_aid.forensic_usn.source_info, type: keyword, lowercase: false}
+  Usn:            {target: exchange_windows_detection_sys_aid.forensic_usn.usn, type: long}
+  _Source:        {target: exchange_windows_detection_sys_aid.forensic_usn.source_artifact, type: keyword, lowercase: false}

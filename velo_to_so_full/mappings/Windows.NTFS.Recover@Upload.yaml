@@ -1,0 +1,13 @@
+# Fields of Windows.NTFS.Recover/Upload to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.NTFS.Recover/Upload"
+fields:
+  Type:        {target: windows_ntfs_recover.upload.type, type: keyword, lowercase: false}
+  TypeId:      {target: windows_ntfs_recover.upload.type_id, type: keyword, lowercase: false}
+  Id:          {target: windows_ntfs_recover.upload.id, type: keyword, lowercase: false}
+  Inode:       {target: windows_ntfs_recover.upload.inode, type: keyword, lowercase: false}
+  Size:        {target: windows_ntfs_recover.upload.size, type: keyword, lowercase: false}
+  Name:        {target: windows_ntfs_recover.upload.name, type: keyword, lowercase: false}
+  IndexUpload: {target: windows_ntfs_recover.upload.index_upload, type: object}

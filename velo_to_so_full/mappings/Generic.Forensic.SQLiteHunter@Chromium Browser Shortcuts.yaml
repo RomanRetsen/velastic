@@ -1,0 +1,17 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Shortcuts to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Shortcuts"
+fields:
+  ID:                  {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.id, type: keyword, lowercase: false}
+  LastAccessTime:      {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.last_access_time, type: date}
+  TextTyped:           {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.text_typed, type: keyword, lowercase: false}
+  FillIntoEdit:        {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.fill_into_edit, type: keyword, lowercase: false}
+  URL:                 {target: [url.full, generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.url], type: keyword, lowercase: false}
+  Contents:            {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.contents, type: text, lowercase: false}
+  Description:         {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.description, type: text, lowercase: false}
+  Type:                {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.type, type: keyword, lowercase: false}
+  Keyword:             {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.keyword, type: keyword, lowercase: false}
+  TimesSelectedByUser: {target: generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.times_selected_by_user, type: keyword, lowercase: false}
+  OSPath:              {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_shortcuts.os_path], type: keyword, lowercase: false}

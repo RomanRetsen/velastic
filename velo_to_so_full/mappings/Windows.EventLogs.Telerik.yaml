@@ -1,0 +1,21 @@
+# Fields of Windows.EventLogs.Telerik to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.EventLogs.Telerik
+fields:
+  EventTime:     {target: [windows_event_logs_telerik.event_time, "@timestamp"], type: date}
+  Computer:      {target: windows_event_logs_telerik.computer, type: keyword, lowercase: false}
+  Channel:       {target: windows_event_logs_telerik.channel, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, windows_event_logs_telerik.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: windows_event_logs_telerik.event_record_id, type: keyword, lowercase: false}
+  Exception:     {target: windows_event_logs_telerik.exception, type: keyword, lowercase: false}
+  User:          {target: [user.name, windows_event_logs_telerik.user], type: keyword, lowercase: false}
+  Process:       {target: windows_event_logs_telerik.process, type: keyword, lowercase: false}
+  Pid:           {target: windows_event_logs_telerik.pid, type: keyword, lowercase: false}
+  SourceIP:      {target: windows_event_logs_telerik.source_ip, type: keyword, lowercase: false}
+  Uri:           {target: windows_event_logs_telerik.uri, type: keyword, lowercase: false}
+  SitePath:      {target: windows_event_logs_telerik.site_path, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, windows_event_logs_telerik.os_path], type: keyword, lowercase: false}

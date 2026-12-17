@@ -1,0 +1,16 @@
+# Fields of Windows.Packs.LateralMovement/AlternateLogon to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Packs.LateralMovement/AlternateLogon"
+fields:
+  EventTime:        {target: ["@timestamp", windows_packs_lateral_movement.alternate_logon.event_time], type: date}
+  IpAddress:        {target: windows_packs_lateral_movement.alternate_logon.ip_address, type: keyword, lowercase: false}
+  Port:             {target: windows_packs_lateral_movement.alternate_logon.port, type: keyword, lowercase: false}
+  ProcessName:      {target: [process.name, windows_packs_lateral_movement.alternate_logon.process_name], type: keyword, lowercase: false}
+  SubjectUserSid:   {target: windows_packs_lateral_movement.alternate_logon.subject_user_sid, type: keyword, lowercase: false}
+  SubjectUserName:  {target: windows_packs_lateral_movement.alternate_logon.subject_user_name, type: keyword, lowercase: false}
+  TargetUserName:   {target: windows_packs_lateral_movement.alternate_logon.target_user_name, type: keyword, lowercase: false}
+  TargetServerName: {target: windows_packs_lateral_movement.alternate_logon.target_server_name, type: keyword, lowercase: false}
+  LogonTime:        {target: windows_packs_lateral_movement.alternate_logon.logon_time, type: double}
+  _Source:          {target: windows_packs_lateral_movement.alternate_logon.source_artifact, type: keyword, lowercase: false}

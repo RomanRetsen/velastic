@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.Services.Hijacking to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Services.Hijacking
+fields:
+  Name:                {target: exchange_windows_services_hijacking.name, type: keyword, lowercase: false}
+  DisplayName:         {target: exchange_windows_services_hijacking.display_name, type: keyword, lowercase: false}
+  State:               {target: exchange_windows_services_hijacking.state, type: keyword, lowercase: false}
+  Status:              {target: exchange_windows_services_hijacking.status, type: keyword, lowercase: false}
+  StartMode:           {target: exchange_windows_services_hijacking.start_mode, type: keyword, lowercase: false}
+  PathName:            {target: exchange_windows_services_hijacking.path_name, type: keyword, lowercase: false}
+  Command:             {target: exchange_windows_services_hijacking.command, type: text, lowercase: false}
+  UserAccount:         {target: exchange_windows_services_hijacking.user_account, type: keyword, lowercase: false}
+  Permissions:         {target: exchange_windows_services_hijacking.permissions, type: keyword, lowercase: false}
+  UserWithPermissions: {target: exchange_windows_services_hijacking.user_with_permissions, type: keyword, lowercase: false}
+  Created:             {target: exchange_windows_services_hijacking.created, type: date}

@@ -1,0 +1,15 @@
+# Fields of Windows.Memory.PEDump to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Memory.PEDump
+fields:
+  Address:       {target: windows_memory_pe_dump.address, type: keyword, lowercase: false}
+  Size:          {target: windows_memory_pe_dump.size, type: long}
+  MappingName:   {target: windows_memory_pe_dump.mapping_name, type: keyword, lowercase: false}
+  State:         {target: windows_memory_pe_dump.state, type: keyword, lowercase: false}
+  Type:          {target: windows_memory_pe_dump.type, type: keyword, lowercase: false}
+  Protection:    {target: windows_memory_pe_dump.protection, type: keyword, lowercase: false}
+  ProtectionMsg: {target: windows_memory_pe_dump.protection_msg, type: keyword, lowercase: false}
+  Header:        {target: windows_memory_pe_dump.header, type: text, lowercase: false}
+  Upload:        {target: windows_memory_pe_dump.upload, type: object}

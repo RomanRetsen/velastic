@@ -1,0 +1,15 @@
+# Fields of Linux.Network.NetstatEnriched to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Network.NetstatEnriched
+fields:
+  Laddr:        {target: linux_network_netstat_enriched.laddr, type: keyword, lowercase: false}
+  Lport:        {target: linux_network_netstat_enriched.lport, type: long}
+  Raddr:        {target: linux_network_netstat_enriched.raddr, type: keyword, lowercase: false}
+  Rport:        {target: linux_network_netstat_enriched.rport, type: long}
+  Pid:          {target: [process.pid, linux_network_netstat_enriched.pid], type: long}
+  Status:       {target: linux_network_netstat_enriched.status, type: keyword, lowercase: false}
+  ProcInfo:     {target: linux_network_netstat_enriched.proc_info, type: object}
+  CallChain:    {target: linux_network_netstat_enriched.call_chain, type: keyword, lowercase: false}
+  ChildrenTree: {target: linux_network_netstat_enriched.children_tree, type: object}

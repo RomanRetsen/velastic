@@ -1,0 +1,14 @@
+# Fields of Exchange.Windows.Detection.ReflectedAssemblies to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Detection.ReflectedAssemblies
+fields:
+  ProcessDetails:             {target: exchange_windows_detection_reflected_assemblies.process_details, type: object}
+  AppDomainName:              {target: exchange_windows_detection_reflected_assemblies.app_domain_name, type: keyword, lowercase: false}
+  ModuleID:                   {target: exchange_windows_detection_reflected_assemblies.module_id, type: keyword, lowercase: false}
+  AssemblyID:                 {target: exchange_windows_detection_reflected_assemblies.assembly_id, type: keyword, lowercase: false}
+  ModuleFlags:                {target: exchange_windows_detection_reflected_assemblies.module_flags, type: keyword, lowercase: false}
+  FullyQualifiedAssemblyName: {target: exchange_windows_detection_reflected_assemblies.fully_qualified_assembly_name, type: keyword, lowercase: false}
+  ModuleILPath:               {target: exchange_windows_detection_reflected_assemblies.module_il_path, type: keyword, lowercase: false}
+  ClrDetails:                 {target: exchange_windows_detection_reflected_assemblies.clr_details, type: keyword, lowercase: false}

@@ -1,0 +1,9 @@
+# Fields of Windows.Forensics.UserAccessLogs/SystemIdentity to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from dynamic plugin parse_ese()
+artifact: "Windows.Forensics.UserAccessLogs/SystemIdentity"
+fields:
+  _OSPath: {target: windows_forensics_user_access_logs.system_identity.os_path, type: keyword, lowercase: false}

@@ -1,0 +1,17 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Media_Playback Session to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Media_Playback Session"
+fields:
+  ID:                {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.id, type: keyword, lowercase: false}
+  LastUpdated:       {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.last_updated, type: date}
+  URL:               {target: [url.full, generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.url], type: keyword, lowercase: false}
+  DurationInSeconds: {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.duration_in_seconds, type: keyword, lowercase: false}
+  PositionInSeconds: {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.position_in_seconds, type: keyword, lowercase: false}
+  Title:             {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.title, type: keyword, lowercase: false}
+  Artist:            {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.artist, type: keyword, lowercase: false}
+  Album:             {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.album, type: keyword, lowercase: false}
+  SourceTitle:       {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.source_title, type: keyword, lowercase: false}
+  OriginID:          {target: generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.origin_id, type: keyword, lowercase: false}
+  OSPath:            {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_media_playback_session.os_path], type: keyword, lowercase: false}

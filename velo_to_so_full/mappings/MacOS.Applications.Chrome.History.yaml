@@ -1,0 +1,14 @@
+# Fields of MacOS.Applications.Chrome.History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.Applications.Chrome.History
+fields:
+  User:            {target: [user.name, mac_os_applications_chrome_history.user], type: keyword, lowercase: false}
+  OSPath:          {target: [file.path, mac_os_applications_chrome_history.os_path], type: keyword, lowercase: false}
+  Mtime:           {target: mac_os_applications_chrome_history.mtime, type: keyword, lowercase: false}
+  visited_url:     {target: [url.full, mac_os_applications_chrome_history.visited_url], type: keyword, lowercase: false}
+  title:           {target: mac_os_applications_chrome_history.title, type: keyword, lowercase: false}
+  visit_count:     {target: mac_os_applications_chrome_history.visit_count, type: keyword, lowercase: false}
+  typed_count:     {target: mac_os_applications_chrome_history.typed_count, type: keyword, lowercase: false}
+  last_visit_time: {target: mac_os_applications_chrome_history.last_visit_time, type: date}

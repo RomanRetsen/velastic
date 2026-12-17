@@ -1,0 +1,14 @@
+# Fields of Exchange.Windows.Detection.ProxyHunter/PortProxy to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.ProxyHunter/PortProxy"
+fields:
+  OSPath:       {target: [file.path, exchange_windows_detection_proxy_hunter.port_proxy.os_path], type: keyword, lowercase: false}
+  ProxyType:    {target: exchange_windows_detection_proxy_hunter.port_proxy.proxy_type, type: keyword, lowercase: false}
+  Protocol:     {target: exchange_windows_detection_proxy_hunter.port_proxy.protocol, type: keyword, lowercase: false}
+  Listening:    {target: exchange_windows_detection_proxy_hunter.port_proxy.listening, type: keyword, lowercase: false}
+  Destination:  {target: exchange_windows_detection_proxy_hunter.port_proxy.destination, type: keyword, lowercase: false}
+  ModifiedTime: {target: exchange_windows_detection_proxy_hunter.port_proxy.modified_time, type: date}
+  Type:         {target: exchange_windows_detection_proxy_hunter.port_proxy.type, type: keyword, lowercase: false}
+  _Source:      {target: exchange_windows_detection_proxy_hunter.port_proxy.source_artifact, type: keyword, lowercase: false}

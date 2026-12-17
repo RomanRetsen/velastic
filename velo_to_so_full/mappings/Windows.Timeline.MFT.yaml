@@ -1,0 +1,16 @@
+# Fields of Windows.Timeline.MFT to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Timeline.MFT
+fields:
+  event_time: {target: windows_timeline_mft.event_time, type: keyword, lowercase: false}
+  hostname:   {target: windows_timeline_mft.hostname, type: keyword, lowercase: false}
+  parser:     {target: windows_timeline_mft.parser, type: keyword, lowercase: false}
+  source:     {target: windows_timeline_mft.source, type: keyword, lowercase: false}
+  message:    {target: windows_timeline_mft.message, type: text, lowercase: false}
+  path:       {target: windows_timeline_mft.path, type: keyword, lowercase: false}
+  optional_1: {target: windows_timeline_mft.optional_1, type: object}
+  optional_2: {target: windows_timeline_mft.optional_2, type: object}
+  optional_3: {target: windows_timeline_mft.optional_3, type: object}
+  optional_4: {target: windows_timeline_mft.optional_4, type: object}

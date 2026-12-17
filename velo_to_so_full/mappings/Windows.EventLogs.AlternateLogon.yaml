@@ -1,0 +1,17 @@
+# Fields of Windows.EventLogs.AlternateLogon to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.EventLogs.AlternateLogon
+fields:
+  EventTime:        {target: [windows_event_logs_alternate_logon.event_time, "@timestamp"], type: date}
+  IpAddress:        {target: windows_event_logs_alternate_logon.ip_address, type: keyword, lowercase: false}
+  Port:             {target: windows_event_logs_alternate_logon.port, type: keyword, lowercase: false}
+  ProcessName:      {target: [process.name, windows_event_logs_alternate_logon.process_name], type: keyword, lowercase: false}
+  SubjectUserSid:   {target: windows_event_logs_alternate_logon.subject_user_sid, type: keyword, lowercase: false}
+  SubjectUserName:  {target: windows_event_logs_alternate_logon.subject_user_name, type: keyword, lowercase: false}
+  TargetUserName:   {target: windows_event_logs_alternate_logon.target_user_name, type: keyword, lowercase: false}
+  TargetServerName: {target: windows_event_logs_alternate_logon.target_server_name, type: keyword, lowercase: false}
+  LogonTime:        {target: windows_event_logs_alternate_logon.logon_time, type: keyword, lowercase: false}

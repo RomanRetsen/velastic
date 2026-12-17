@@ -1,0 +1,17 @@
+# Fields of Linux.Proc.Arp to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are the /proc/net/arp header split on 3+ spaces; confirm on a real collection
+artifact: Linux.Proc.Arp
+fields:
+  "IP address": {target: linux_proc_arp.ip_address, type: keyword, lowercase: false}
+  "HW type":    {target: linux_proc_arp.hw_type, type: keyword, lowercase: false}
+  Flags:        {target: linux_proc_arp.flags, type: keyword, lowercase: false}
+  "HW address": {target: linux_proc_arp.hw_address, type: keyword, lowercase: false}
+  Mask:         {target: linux_proc_arp.mask, type: keyword, lowercase: false}
+  Device:       {target: linux_proc_arp.device, type: keyword, lowercase: false}
+  IP_address:   {target: linux_proc_arp.ip_address_2, type: keyword, lowercase: false}
+  HW_type:      {target: linux_proc_arp.hw_type_2, type: keyword, lowercase: false}
+  HW_address:   {target: linux_proc_arp.hw_address_2, type: keyword, lowercase: false}

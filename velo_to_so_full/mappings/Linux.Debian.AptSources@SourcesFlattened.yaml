@@ -1,0 +1,19 @@
+# Fields of Linux.Debian.AptSources/SourcesFlattened to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from foreach column= (expands a column)
+artifact: "Linux.Debian.AptSources/SourcesFlattened"
+fields:
+  OSPath:         {target: [file.path, linux_debian_apt_sources.sources_flattened.os_path], type: keyword, lowercase: false}
+  Contents:       {target: linux_debian_apt_sources.sources_flattened.contents, type: text, lowercase: false}
+  _URIBase:       {target: linux_debian_apt_sources.sources_flattened.uri_base, type: keyword, lowercase: false}
+  _Transport:     {target: linux_debian_apt_sources.sources_flattened.transport, type: keyword, lowercase: false}
+  Types:          {target: linux_debian_apt_sources.sources_flattened.types, type: keyword, lowercase: false}
+  URIs:           {target: linux_debian_apt_sources.sources_flattened.ur_is, type: keyword, lowercase: false}
+  Suites:         {target: linux_debian_apt_sources.sources_flattened.suites, type: keyword, lowercase: false}
+  Components:     {target: linux_debian_apt_sources.sources_flattened.components, type: keyword, lowercase: false}
+  Architectures:  {target: linux_debian_apt_sources.sources_flattened.architectures, type: keyword, lowercase: false}
+  Signed-By:      {target: linux_debian_apt_sources.sources_flattened.signed_by, type: keyword, lowercase: false}
+  X-Repolib-Name: {target: linux_debian_apt_sources.sources_flattened.x_repolib_name, type: keyword, lowercase: false}

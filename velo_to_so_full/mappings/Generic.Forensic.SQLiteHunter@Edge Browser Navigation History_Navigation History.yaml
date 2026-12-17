@@ -1,0 +1,12 @@
+# Fields of Generic.Forensic.SQLiteHunter/Edge Browser Navigation History_Navigation History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Edge Browser Navigation History_Navigation History"
+fields:
+  ID:                  {target: generic_forensic_sq_lite_hunter.edge_browser_navigation_history_navigation_history.id, type: keyword, lowercase: false}
+  "Last Visited Time": {target: generic_forensic_sq_lite_hunter.edge_browser_navigation_history_navigation_history.last_visited_time, type: date}
+  Title:               {target: generic_forensic_sq_lite_hunter.edge_browser_navigation_history_navigation_history.title, type: keyword, lowercase: false}
+  URL:                 {target: [url.full, generic_forensic_sq_lite_hunter.edge_browser_navigation_history_navigation_history.url], type: keyword, lowercase: false}
+  VisitCount:          {target: generic_forensic_sq_lite_hunter.edge_browser_navigation_history_navigation_history.visit_count, type: keyword, lowercase: false}
+  OSPath:              {target: [file.path, generic_forensic_sq_lite_hunter.edge_browser_navigation_history_navigation_history.os_path], type: keyword, lowercase: false}

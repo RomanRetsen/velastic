@@ -1,0 +1,19 @@
+# Fields of Generic.Forensic.SQLiteHunter/iMessage_Profiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Generic.Forensic.SQLiteHunter/iMessage_Profiles"
+fields:
+  Timestamp:       {target: [generic_forensic_sq_lite_hunter.i_message_profiles.timestamp, "@timestamp"], type: date}
+  OSPath:          {target: [file.path, generic_forensic_sq_lite_hunter.i_message_profiles.os_path], type: keyword, lowercase: false}
+  rowid:           {target: generic_forensic_sq_lite_hunter.i_message_profiles.rowid, type: keyword, lowercase: false}
+  ThreadId:        {target: generic_forensic_sq_lite_hunter.i_message_profiles.thread_id, type: keyword, lowercase: false}
+  IsFromMe:        {target: generic_forensic_sq_lite_hunter.i_message_profiles.is_from_me, type: keyword, lowercase: false}
+  FromPhoneNumber: {target: generic_forensic_sq_lite_hunter.i_message_profiles.from_phone_number, type: keyword, lowercase: false}
+  ToPhoneNumber:   {target: generic_forensic_sq_lite_hunter.i_message_profiles.to_phone_number, type: keyword, lowercase: false}
+  Service:         {target: generic_forensic_sq_lite_hunter.i_message_profiles.service, type: keyword, lowercase: false}
+  date:            {target: generic_forensic_sq_lite_hunter.i_message_profiles.date, type: keyword, lowercase: false}
+  MessageText:     {target: generic_forensic_sq_lite_hunter.i_message_profiles.message_text, type: text, lowercase: false}
+  RoomName:        {target: generic_forensic_sq_lite_hunter.i_message_profiles.room_name, type: keyword, lowercase: false}

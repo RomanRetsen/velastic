@@ -1,0 +1,27 @@
+# Fields of Exchange.Windows.Detection.ProxyHunter/ActiveConnections to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.Windows.Detection.ProxyHunter/ActiveConnections"
+fields:
+  Pid:           {target: [process.pid, exchange_windows_detection_proxy_hunter.active_connections.pid], type: long}
+  Ppid:          {target: exchange_windows_detection_proxy_hunter.active_connections.ppid, type: keyword, lowercase: false}
+  Name:          {target: exchange_windows_detection_proxy_hunter.active_connections.name, type: keyword, lowercase: false}
+  Path:          {target: exchange_windows_detection_proxy_hunter.active_connections.path, type: keyword, lowercase: false}
+  CommandLine:   {target: [process.command_line, exchange_windows_detection_proxy_hunter.active_connections.command_line], type: keyword, lowercase: false}
+  Hash:          {target: exchange_windows_detection_proxy_hunter.active_connections.hash, type: keyword, lowercase: false}
+  Username:      {target: [user.name, exchange_windows_detection_proxy_hunter.active_connections.username], type: keyword, lowercase: false}
+  Authenticode:  {target: exchange_windows_detection_proxy_hunter.active_connections.authenticode, type: keyword, lowercase: false}
+  Family:        {target: exchange_windows_detection_proxy_hunter.active_connections.family, type: keyword, lowercase: false}
+  Type:          {target: exchange_windows_detection_proxy_hunter.active_connections.type, type: keyword, lowercase: false}
+  Status:        {target: exchange_windows_detection_proxy_hunter.active_connections.status, type: keyword, lowercase: false}
+  Laddr:         {target: exchange_windows_detection_proxy_hunter.active_connections.laddr, type: keyword, lowercase: false}
+  Lport:         {target: exchange_windows_detection_proxy_hunter.active_connections.lport, type: keyword, lowercase: false}
+  Raddr:         {target: exchange_windows_detection_proxy_hunter.active_connections.raddr, type: keyword, lowercase: false}
+  Rport:         {target: exchange_windows_detection_proxy_hunter.active_connections.rport, type: keyword, lowercase: false}
+  Timestamp:     {target: [exchange_windows_detection_proxy_hunter.active_connections.timestamp, "@timestamp"], type: date}
+  ProcessMemory: {target: exchange_windows_detection_proxy_hunter.active_connections.process_memory, type: object}
+  KillProcess:   {target: exchange_windows_detection_proxy_hunter.active_connections.kill_process, type: keyword, lowercase: false}
+  _Source:       {target: exchange_windows_detection_proxy_hunter.active_connections.source_artifact, type: keyword, lowercase: false}

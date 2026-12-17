@@ -1,0 +1,11 @@
+# Fields of Rapid7Labs.Generic.Detection.VelociraptorInception/Registry to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Rapid7Labs.Generic.Detection.VelociraptorInception/Registry"
+fields:
+  Mtime:            {target: [file.mtime, rapid7_labs_generic_detection_velociraptor_inception.registry.mtime], type: date}
+  KeyPath:          {target: [registry.path, rapid7_labs_generic_detection_velociraptor_inception.registry.key_path], type: keyword, lowercase: false}
+  CustomSource:     {target: rapid7_labs_generic_detection_velociraptor_inception.registry.custom_source, type: keyword, lowercase: false}
+  EventMessageFile: {target: rapid7_labs_generic_detection_velociraptor_inception.registry.event_message_file, type: text, lowercase: false}
+  TypesSupported:   {target: rapid7_labs_generic_detection_velociraptor_inception.registry.types_supported, type: keyword, lowercase: false}

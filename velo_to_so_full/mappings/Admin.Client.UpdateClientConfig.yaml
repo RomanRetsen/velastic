@@ -1,0 +1,7 @@
+# Fields of Admin.Client.UpdateClientConfig to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Admin.Client.UpdateClientConfig
+fields:
+  Success: {target: admin_client_update_client_config.success, type: keyword, lowercase: false}

@@ -1,0 +1,24 @@
+# Fields of Windows.Forensics.UEFI to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.UEFI
+fields:
+  Partition:    {target: windows_forensics_uefi.partition, type: object}
+  OSPath:       {target: [file.path, windows_forensics_uefi.os_path], type: keyword, lowercase: false}
+  Size:         {target: [file.size, windows_forensics_uefi.size], type: long}
+  Mtime:        {target: [file.mtime, windows_forensics_uefi.mtime], type: date}
+  Atime:        {target: [file.accessed, windows_forensics_uefi.atime], type: date}
+  Ctime:        {target: [file.ctime, windows_forensics_uefi.ctime], type: date}
+  Btime:        {target: [file.created, windows_forensics_uefi.btime], type: date}
+  FirstCluster: {target: windows_forensics_uefi.first_cluster, type: keyword, lowercase: false}
+  Attr:         {target: windows_forensics_uefi.attr, type: keyword, lowercase: false}
+  IsDeleted:    {target: windows_forensics_uefi.is_deleted, type: keyword, lowercase: false}
+  ShortName:    {target: windows_forensics_uefi.short_name, type: keyword, lowercase: false}
+  Hash:         {target: windows_forensics_uefi.hash, type: object}
+  Magic:        {target: windows_forensics_uefi.magic, type: object}
+  PEInfo:       {target: windows_forensics_uefi.pe_info, type: object}
+  Authenticode: {target: windows_forensics_uefi.authenticode, type: object}
+  Hash.MD5:     {target: [file.hash.md5, windows_forensics_uefi.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:    {target: [file.hash.sha1, windows_forensics_uefi.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:  {target: [file.hash.sha256, windows_forensics_uefi.hash_sha256], type: keyword, lowercase: false}

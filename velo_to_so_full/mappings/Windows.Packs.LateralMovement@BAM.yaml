@@ -1,0 +1,11 @@
+# Fields of Windows.Packs.LateralMovement/BAM to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Packs.LateralMovement/BAM"
+fields:
+  SID:      {target: [user.id, windows_packs_lateral_movement.bam.sid], type: keyword, lowercase: false}
+  UserName: {target: [user.name, windows_packs_lateral_movement.bam.user_name], type: keyword, lowercase: false}
+  Binary:   {target: windows_packs_lateral_movement.bam.binary, type: keyword, lowercase: false}
+  Bam_time: {target: windows_packs_lateral_movement.bam.bam_time, type: date}
+  _Source:  {target: windows_packs_lateral_movement.bam.source_artifact, type: keyword, lowercase: false}

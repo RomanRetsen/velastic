@@ -1,0 +1,13 @@
+# Fields of Exchange.Windows.System.Powershell.ISEAutoSave to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.System.Powershell.ISEAutoSave
+fields:
+  OSPath:  {target: [file.path, exchange_windows_system_powershell_ise_auto_save.os_path], type: keyword, lowercase: false}
+  Size:    {target: [file.size, exchange_windows_system_powershell_ise_auto_save.size], type: long}
+  Mtime:   {target: [file.mtime, exchange_windows_system_powershell_ise_auto_save.mtime], type: date}
+  Btime:   {target: [file.created, exchange_windows_system_powershell_ise_auto_save.btime], type: date}
+  Ctime:   {target: [file.ctime, exchange_windows_system_powershell_ise_auto_save.ctime], type: date}
+  Atime:   {target: [file.accessed, exchange_windows_system_powershell_ise_auto_save.atime], type: date}
+  Content: {target: exchange_windows_system_powershell_ise_auto_save.content, type: text, lowercase: false}

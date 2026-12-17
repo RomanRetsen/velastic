@@ -1,0 +1,27 @@
+# Fields of Generic.Forensic.SQLiteHunter/MacOS Notes to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/MacOS Notes"
+fields:
+  _Key:               {target: generic_forensic_sq_lite_hunter.mac_os_notes.key, type: keyword, lowercase: false}
+  User:               {target: [user.name, generic_forensic_sq_lite_hunter.mac_os_notes.user], type: keyword, lowercase: false}
+  Note:               {target: generic_forensic_sq_lite_hunter.mac_os_notes.note, type: keyword, lowercase: false}
+  Title:              {target: generic_forensic_sq_lite_hunter.mac_os_notes.title, type: keyword, lowercase: false}
+  Snippet:            {target: generic_forensic_sq_lite_hunter.mac_os_notes.snippet, type: text, lowercase: false}
+  _NoteID:            {target: generic_forensic_sq_lite_hunter.mac_os_notes.note_id, type: keyword, lowercase: false}
+  CreatedTime:        {target: generic_forensic_sq_lite_hunter.mac_os_notes.created_time, type: date}
+  LastOpenedTime:     {target: generic_forensic_sq_lite_hunter.mac_os_notes.last_opened_time, type: date}
+  LastDirModifcation: {target: generic_forensic_sq_lite_hunter.mac_os_notes.last_dir_modifcation, type: date}
+  _Account:           {target: generic_forensic_sq_lite_hunter.mac_os_notes.account, type: keyword, lowercase: false}
+  Directory:          {target: generic_forensic_sq_lite_hunter.mac_os_notes.directory, type: keyword, lowercase: false}
+  DirectoryID:        {target: generic_forensic_sq_lite_hunter.mac_os_notes.directory_id, type: keyword, lowercase: false}
+  AttachmentName:     {target: generic_forensic_sq_lite_hunter.mac_os_notes.attachment_name, type: keyword, lowercase: false}
+  AttachmentSize:     {target: generic_forensic_sq_lite_hunter.mac_os_notes.attachment_size, type: keyword, lowercase: false}
+  AttachmentUUID:     {target: generic_forensic_sq_lite_hunter.mac_os_notes.attachment_uuid, type: keyword, lowercase: false}
+  AttachmentLocation: {target: generic_forensic_sq_lite_hunter.mac_os_notes.attachment_location, type: keyword, lowercase: false}
+  _AccountName:       {target: generic_forensic_sq_lite_hunter.mac_os_notes.account_name, type: keyword, lowercase: false}
+  _AccountID:         {target: generic_forensic_sq_lite_hunter.mac_os_notes.account_id, type: keyword, lowercase: false}
+  _AccountType:       {target: generic_forensic_sq_lite_hunter.mac_os_notes.account_type, type: keyword, lowercase: false}
+  Data:               {target: generic_forensic_sq_lite_hunter.mac_os_notes.data, type: text, lowercase: false}
+  OSPath:             {target: [file.path, generic_forensic_sq_lite_hunter.mac_os_notes.os_path], type: keyword, lowercase: false}

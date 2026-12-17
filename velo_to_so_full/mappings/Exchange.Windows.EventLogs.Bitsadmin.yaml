@@ -1,0 +1,23 @@
+# Fields of Exchange.Windows.EventLogs.Bitsadmin to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.Windows.EventLogs.Bitsadmin
+fields:
+  EventTime:                          {target: [exchange_windows_event_logs_bitsadmin.event_time, "@timestamp"], type: date}
+  Computer:                           {target: exchange_windows_event_logs_bitsadmin.computer, type: keyword, lowercase: false}
+  EventId:                            {target: [event.code, exchange_windows_event_logs_bitsadmin.event_id], type: keyword, lowercase: false}
+  UserId:                             {target: exchange_windows_event_logs_bitsadmin.user_id, type: keyword, lowercase: false}
+  TransferId:                         {target: exchange_windows_event_logs_bitsadmin.transfer_id, type: keyword, lowercase: false}
+  Name:                               {target: exchange_windows_event_logs_bitsadmin.name, type: keyword, lowercase: false}
+  Id:                                 {target: exchange_windows_event_logs_bitsadmin.id, type: keyword, lowercase: false}
+  Url:                                {target: [url.full, exchange_windows_event_logs_bitsadmin.url], type: keyword, lowercase: false}
+  TLD:                                {target: exchange_windows_event_logs_bitsadmin.tld, type: keyword, lowercase: false}
+  Peer:                               {target: exchange_windows_event_logs_bitsadmin.peer, type: keyword, lowercase: false}
+  FileTime:                           {target: exchange_windows_event_logs_bitsadmin.file_time, type: date}
+  fileLength:                         {target: exchange_windows_event_logs_bitsadmin.file_length, type: keyword, lowercase: false}
+  bytesTotal:                         {target: exchange_windows_event_logs_bitsadmin.bytes_total, type: keyword, lowercase: false}
+  bytesTransferred:                   {target: exchange_windows_event_logs_bitsadmin.bytes_transferred, type: keyword, lowercase: false}
+  EventData.bytesTransferredFromPeer: {target: exchange_windows_event_logs_bitsadmin.event_data_bytes_transferred_from_peer, type: keyword, lowercase: false}

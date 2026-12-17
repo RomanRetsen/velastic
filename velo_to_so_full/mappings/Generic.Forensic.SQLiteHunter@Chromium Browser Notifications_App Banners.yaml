@@ -1,0 +1,10 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Notifications_App Banners to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Notifications_App Banners"
+fields:
+  Site:         {target: generic_forensic_sq_lite_hunter.chromium_browser_notifications_app_banners.site, type: keyword, lowercase: false}
+  LastModified: {target: generic_forensic_sq_lite_hunter.chromium_browser_notifications_app_banners.last_modified, type: date}
+  Setting:      {target: generic_forensic_sq_lite_hunter.chromium_browser_notifications_app_banners.setting, type: object}
+  OSPath:       {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_notifications_app_banners.os_path], type: keyword, lowercase: false}

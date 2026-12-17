@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.Applications.Cylance/Threats to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Applications.Cylance/Threats"
+fields:
+  time_stamp:     {target: exchange_windows_applications_cylance.threats.time_stamp, type: keyword, lowercase: false}
+  file_hash_id:   {target: exchange_windows_applications_cylance.threats.file_hash_id, type: keyword, lowercase: false}
+  file_md5:       {target: exchange_windows_applications_cylance.threats.file_md5, type: keyword, lowercase: false}
+  file_path:      {target: exchange_windows_applications_cylance.threats.file_path, type: keyword, lowercase: false}
+  full_file_path: {target: exchange_windows_applications_cylance.threats.full_file_path, type: keyword, lowercase: false}
+  is_running:     {target: exchange_windows_applications_cylance.threats.is_running, type: keyword, lowercase: false}
+  auto_run:       {target: exchange_windows_applications_cylance.threats.auto_run, type: keyword, lowercase: false}
+  file_status:    {target: exchange_windows_applications_cylance.threats.file_status, type: keyword, lowercase: false}
+  file_type:      {target: exchange_windows_applications_cylance.threats.file_type, type: keyword, lowercase: false}
+  score:          {target: exchange_windows_applications_cylance.threats.score, type: keyword, lowercase: false}
+  file_size:      {target: exchange_windows_applications_cylance.threats.file_size, type: keyword, lowercase: false}

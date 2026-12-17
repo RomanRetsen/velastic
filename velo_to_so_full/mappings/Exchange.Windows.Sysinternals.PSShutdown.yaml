@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Sysinternals.PSShutdown to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Sysinternals.PSShutdown
+fields:
+  Stdout:     {target: exchange_windows_sysinternals_ps_shutdown.stdout, type: text, lowercase: false}
+  Stderr:     {target: exchange_windows_sysinternals_ps_shutdown.stderr, type: text, lowercase: false}
+  ReturnCode: {target: exchange_windows_sysinternals_ps_shutdown.return_code, type: long}
+  Complete:   {target: exchange_windows_sysinternals_ps_shutdown.complete, type: boolean}
+  command:    {target: exchange_windows_sysinternals_ps_shutdown.command, type: text, lowercase: false}

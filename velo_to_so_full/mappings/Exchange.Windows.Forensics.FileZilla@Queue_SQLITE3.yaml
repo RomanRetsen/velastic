@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.Forensics.FileZilla/Queue_SQLITE3 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Forensics.FileZilla/Queue_SQLITE3"
+fields:
+  PATH:           {target: exchange_windows_forensics_file_zilla.queue_sqlite3.path, type: keyword, lowercase: false}
+  File:           {target: exchange_windows_forensics_file_zilla.queue_sqlite3.file, type: keyword, lowercase: false}
+  host:           {target: exchange_windows_forensics_file_zilla.queue_sqlite3.host, type: keyword, lowercase: false}
+  SourceFilePath: {target: exchange_windows_forensics_file_zilla.queue_sqlite3.source_file_path, type: keyword, lowercase: false}

@@ -1,0 +1,25 @@
+# Fields of Exchange.Windows.ESET.Logs/Firewall to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Event (= _value.Event): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+# - Target (= _value.Target): value shape not known, keyword assumed; rows are rejected if
+#   it holds a dictionary
+artifact: "Exchange.Windows.ESET.Logs/Firewall"
+fields:
+  ID:           {target: exchange_windows_eset_logs.firewall.id, type: keyword, lowercase: false}
+  Timestamp:    {target: exchange_windows_eset_logs.firewall.timestamp, type: keyword, lowercase: false}
+  Log:          {target: exchange_windows_eset_logs.firewall.log, type: keyword, lowercase: false}
+  Event:        {target: exchange_windows_eset_logs.firewall.event, type: object}
+  RuleName:     {target: [rule.name, exchange_windows_eset_logs.firewall.rule_name], type: keyword, lowercase: false}
+  Level:        {target: exchange_windows_eset_logs.firewall.level, type: keyword, lowercase: false}
+  Action:       {target: exchange_windows_eset_logs.firewall.action, type: keyword, lowercase: false}
+  Source:       {target: exchange_windows_eset_logs.firewall.source, type: keyword, lowercase: false}
+  Target:       {target: exchange_windows_eset_logs.firewall.target, type: keyword, lowercase: false}
+  Protocol:     {target: exchange_windows_eset_logs.firewall.protocol, type: keyword, lowercase: false}
+  Application:  {target: exchange_windows_eset_logs.firewall.application, type: keyword, lowercase: false}
+  SHA1:         {target: [file.hash.sha1, exchange_windows_eset_logs.firewall.sha1], type: keyword, lowercase: false}
+  User:         {target: [user.name, exchange_windows_eset_logs.firewall.user], type: keyword, lowercase: false}
+  DeletedInLog: {target: exchange_windows_eset_logs.firewall.deleted_in_log, type: keyword, lowercase: false}

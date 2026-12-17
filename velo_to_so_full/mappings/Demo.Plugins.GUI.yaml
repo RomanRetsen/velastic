@@ -1,0 +1,22 @@
+# Fields of Demo.Plugins.GUI to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Demo.Plugins.GUI
+fields:
+  Base64Hex:           {target: demo_plugins_gui.base64_hex, type: text, lowercase: false}
+  ChoiceSelector:      {target: demo_plugins_gui.choice_selector, type: keyword, lowercase: false}
+  MultiChoiceSelector: {target: demo_plugins_gui.multi_choice_selector, type: keyword, lowercase: false}
+  Flag:                {target: demo_plugins_gui.flag, type: keyword, lowercase: false}
+  Flag2:               {target: demo_plugins_gui.flag2, type: keyword, lowercase: false}
+  Flag3:               {target: demo_plugins_gui.flag3, type: keyword, lowercase: false}
+  OffFlag:             {target: demo_plugins_gui.off_flag, type: keyword, lowercase: false}
+  StartDate:           {target: demo_plugins_gui.start_date, type: keyword, lowercase: false}
+  StartDate2:          {target: demo_plugins_gui.start_date2, type: keyword, lowercase: false}
+  StartDate3:          {target: demo_plugins_gui.start_date3, type: keyword, lowercase: false}
+  CSVData:             {target: demo_plugins_gui.csv_data, type: keyword, lowercase: false}
+  CSVData2:            {target: demo_plugins_gui.csv_data2, type: keyword, lowercase: false}
+  JSONData:            {target: demo_plugins_gui.json_data, type: keyword, lowercase: false}
+  JSONData2:           {target: demo_plugins_gui.json_data2, type: keyword, lowercase: false}
+  FileUpload1Length:   {target: demo_plugins_gui.file_upload1_length, type: long}
+  FileUpload2Stats:    {target: demo_plugins_gui.file_upload2_stats, type: object}

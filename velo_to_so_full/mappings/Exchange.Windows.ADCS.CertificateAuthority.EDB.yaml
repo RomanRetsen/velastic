@@ -1,0 +1,23 @@
+# Fields of Exchange.Windows.ADCS.CertificateAuthority.EDB to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.ADCS.CertificateAuthority.EDB
+fields:
+  RequestID:           {target: exchange_windows_adcs_certificate_authority_edb.request_id, type: keyword, lowercase: false}
+  Disposition:         {target: exchange_windows_adcs_certificate_authority_edb.disposition, type: keyword, lowercase: false}
+  DispositionMessage:  {target: exchange_windows_adcs_certificate_authority_edb.disposition_message, type: text, lowercase: false}
+  RequesterName:       {target: exchange_windows_adcs_certificate_authority_edb.requester_name, type: keyword, lowercase: false}
+  CallerName:          {target: exchange_windows_adcs_certificate_authority_edb.caller_name, type: keyword, lowercase: false}
+  SubmittedWhen:       {target: exchange_windows_adcs_certificate_authority_edb.submitted_when, type: keyword, lowercase: false}
+  ResolvedWhen:        {target: exchange_windows_adcs_certificate_authority_edb.resolved_when, type: keyword, lowercase: false}
+  RevokedWhen:         {target: exchange_windows_adcs_certificate_authority_edb.revoked_when, type: keyword, lowercase: false}
+  RevokedReason:       {target: exchange_windows_adcs_certificate_authority_edb.revoked_reason, type: keyword, lowercase: false}
+  DistinguishedName:   {target: exchange_windows_adcs_certificate_authority_edb.distinguished_name, type: keyword, lowercase: false}
+  CommonName:          {target: exchange_windows_adcs_certificate_authority_edb.common_name, type: keyword, lowercase: false}
+  CertificateTemplate: {target: exchange_windows_adcs_certificate_authority_edb.certificate_template, type: keyword, lowercase: false}
+  SerialNumber:        {target: exchange_windows_adcs_certificate_authority_edb.serial_number, type: keyword, lowercase: false}
+  UPN:                 {target: exchange_windows_adcs_certificate_authority_edb.upn, type: keyword, lowercase: false}
+  NotBefore:           {target: exchange_windows_adcs_certificate_authority_edb.not_before, type: keyword, lowercase: false}
+  NotAfter:            {target: exchange_windows_adcs_certificate_authority_edb.not_after, type: keyword, lowercase: false}
+  DatabasePath:        {target: exchange_windows_adcs_certificate_authority_edb.database_path, type: keyword, lowercase: false}

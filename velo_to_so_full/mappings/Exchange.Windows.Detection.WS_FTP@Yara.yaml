@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.Detection.WS_FTP/Yara to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.WS_FTP/Yara"
+fields:
+  FileName:   {target: exchange_windows_detection_ws_ftp.yara.file_name, type: keyword, lowercase: false}
+  OSPath:     {target: [file.path, exchange_windows_detection_ws_ftp.yara.os_path], type: keyword, lowercase: false}
+  Size:       {target: exchange_windows_detection_ws_ftp.yara.size, type: keyword, lowercase: false}
+  ModTime:    {target: exchange_windows_detection_ws_ftp.yara.mod_time, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, exchange_windows_detection_ws_ftp.yara.rule], type: keyword, lowercase: false}
+  Tags:       {target: exchange_windows_detection_ws_ftp.yara.tags, type: keyword, lowercase: false}
+  Meta:       {target: exchange_windows_detection_ws_ftp.yara.meta, type: object}
+  YaraString: {target: exchange_windows_detection_ws_ftp.yara.yara_string, type: keyword, lowercase: false}
+  HitOffset:  {target: exchange_windows_detection_ws_ftp.yara.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: exchange_windows_detection_ws_ftp.yara.hit_context, type: object}
+  Upload:     {target: exchange_windows_detection_ws_ftp.yara.upload, type: object}

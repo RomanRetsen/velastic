@@ -1,0 +1,17 @@
+# Fields of Exchange.MacOS.System.LocationServices to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _Data (= _value): may be a dictionary, mapped as object; if it holds a plain value it
+#   is skipped, change it to keyword
+artifact: Exchange.MacOS.System.LocationServices
+fields:
+  BundleId:    {target: exchange_mac_os_system_location_services.bundle_id, type: keyword, lowercase: false}
+  BundlePath:  {target: exchange_mac_os_system_location_services.bundle_path, type: keyword, lowercase: false}
+  Whitelisted: {target: exchange_mac_os_system_location_services.whitelisted, type: keyword, lowercase: false}
+  Authorized:  {target: exchange_mac_os_system_location_services.authorized, type: keyword, lowercase: false}
+  Hide:        {target: exchange_mac_os_system_location_services.hide, type: keyword, lowercase: false}
+  Registered:  {target: exchange_mac_os_system_location_services.registered, type: keyword, lowercase: false}
+  Requirement: {target: exchange_mac_os_system_location_services.requirement, type: keyword, lowercase: false}
+  _Data:       {target: exchange_mac_os_system_location_services.data, type: object}

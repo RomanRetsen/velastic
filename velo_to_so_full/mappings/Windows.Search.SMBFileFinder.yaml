@@ -1,0 +1,25 @@
+# Fields of Windows.Search.SMBFileFinder to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Data: may be a dictionary, mapped as object; if it holds a plain value it is skipped,
+#   change it to keyword
+artifact: Windows.Search.SMBFileFinder
+fields:
+  OSPath:      {target: [file.path, windows_search_smb_file_finder.os_path], type: keyword, lowercase: false}
+  Inode:       {target: windows_search_smb_file_finder.inode, type: keyword, lowercase: false}
+  Mode:        {target: windows_search_smb_file_finder.mode, type: keyword, lowercase: false}
+  Size:        {target: windows_search_smb_file_finder.size, type: keyword, lowercase: false}
+  MTime:       {target: windows_search_smb_file_finder.m_time, type: keyword, lowercase: false}
+  ATime:       {target: windows_search_smb_file_finder.a_time, type: keyword, lowercase: false}
+  CTime:       {target: windows_search_smb_file_finder.c_time, type: keyword, lowercase: false}
+  BTime:       {target: windows_search_smb_file_finder.b_time, type: keyword, lowercase: false}
+  Keywords:    {target: windows_search_smb_file_finder.keywords, type: keyword, lowercase: false}
+  IsDir:       {target: windows_search_smb_file_finder.is_dir, type: keyword, lowercase: false}
+  Upload:      {target: windows_search_smb_file_finder.upload, type: object}
+  Hash:        {target: windows_search_smb_file_finder.hash, type: object}
+  Data:        {target: windows_search_smb_file_finder.data, type: object}
+  Hash.MD5:    {target: [file.hash.md5, windows_search_smb_file_finder.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [file.hash.sha1, windows_search_smb_file_finder.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [file.hash.sha256, windows_search_smb_file_finder.hash_sha256], type: keyword, lowercase: false}

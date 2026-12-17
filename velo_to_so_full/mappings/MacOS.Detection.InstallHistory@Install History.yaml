@@ -1,0 +1,12 @@
+# Fields of MacOS.Detection.InstallHistory/Install History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "MacOS.Detection.InstallHistory/Install History"
+fields:
+  DisplayName:        {target: mac_os_detection_install_history.install_history.display_name, type: keyword, lowercase: false}
+  DisplayVersion:     {target: mac_os_detection_install_history.install_history.display_version, type: keyword, lowercase: false}
+  ProcessName:        {target: [process.name, mac_os_detection_install_history.install_history.process_name], type: keyword, lowercase: false}
+  InstallDate:        {target: mac_os_detection_install_history.install_history.install_date, type: keyword, lowercase: false}
+  ContentType:        {target: mac_os_detection_install_history.install_history.content_type, type: text, lowercase: false}
+  PackageIdentifiers: {target: mac_os_detection_install_history.install_history.package_identifiers, type: keyword, lowercase: false}

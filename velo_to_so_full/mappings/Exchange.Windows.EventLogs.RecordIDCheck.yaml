@@ -1,0 +1,23 @@
+# Fields of Exchange.Windows.EventLogs.RecordIDCheck to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.EventLogs.RecordIDCheck
+fields:
+  FullPath:          {target: [file.path, exchange_windows_event_logs_record_id_check.full_path], type: keyword, lowercase: false}
+  Computer:          {target: exchange_windows_event_logs_record_id_check.computer, type: keyword, lowercase: false}
+  Channel:           {target: exchange_windows_event_logs_record_id_check.channel, type: keyword, lowercase: false}
+  FirstEventTime:    {target: exchange_windows_event_logs_record_id_check.first_event_time, type: keyword, lowercase: false}
+  _SetOLDFullPath:   {target: exchange_windows_event_logs_record_id_check.set_old_full_path, type: keyword, lowercase: false}
+  _SetFullPath:      {target: exchange_windows_event_logs_record_id_check.set_full_path, type: keyword, lowercase: false}
+  _SetOLDRecordID:   {target: exchange_windows_event_logs_record_id_check.set_old_record_id, type: keyword, lowercase: false}
+  _SetRecordID:      {target: exchange_windows_event_logs_record_id_check.set_record_id, type: keyword, lowercase: false}
+  _SetOLDEventTime:  {target: exchange_windows_event_logs_record_id_check.set_old_event_time, type: keyword, lowercase: false}
+  _SetEventTime:     {target: exchange_windows_event_logs_record_id_check.set_event_time, type: keyword, lowercase: false}
+  FirstRecordID:     {target: exchange_windows_event_logs_record_id_check.first_record_id, type: keyword, lowercase: false}
+  SecondEventTime:   {target: exchange_windows_event_logs_record_id_check.second_event_time, type: date}
+  SecondRecordID:    {target: exchange_windows_event_logs_record_id_check.second_record_id, type: keyword, lowercase: false}
+  _RecordIDSequence: {target: exchange_windows_event_logs_record_id_check.record_id_sequence, type: keyword, lowercase: false}
+  _OLDFullPath:      {target: exchange_windows_event_logs_record_id_check.old_full_path, type: keyword, lowercase: false}
+  SecondsGap:        {target: exchange_windows_event_logs_record_id_check.seconds_gap, type: keyword, lowercase: false}
+  Description:       {target: exchange_windows_event_logs_record_id_check.description, type: text, lowercase: false}

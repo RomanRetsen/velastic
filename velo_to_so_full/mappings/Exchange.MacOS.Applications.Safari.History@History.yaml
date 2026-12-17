@@ -1,0 +1,14 @@
+# Fields of Exchange.MacOS.Applications.Safari.History/History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.MacOS.Applications.Safari.History/History"
+fields:
+  VisitTime:        {target: exchange_mac_os_applications_safari_history.history.visit_time, type: date}
+  User:             {target: [user.name, exchange_mac_os_applications_safari_history.history.user], type: keyword, lowercase: false}
+  PageTitle:        {target: exchange_mac_os_applications_safari_history.history.page_title, type: keyword, lowercase: false}
+  URL:              {target: [url.full, exchange_mac_os_applications_safari_history.history.url], type: keyword, lowercase: false}
+  Domain:           {target: exchange_mac_os_applications_safari_history.history.domain, type: keyword, lowercase: false}
+  VisitCount:       {target: exchange_mac_os_applications_safari_history.history.visit_count, type: keyword, lowercase: false}
+  IsLoadSuccessful: {target: exchange_mac_os_applications_safari_history.history.is_load_successful, type: keyword, lowercase: false}
+  FilePath:         {target: [file.path, exchange_mac_os_applications_safari_history.history.file_path], type: keyword, lowercase: false}

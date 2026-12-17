@@ -1,0 +1,11 @@
+# Fields of Windows.System.Powershell.PSReadline to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.Powershell.PSReadline
+fields:
+  Stat:     {target: windows_system_powershell_ps_readline.stat, type: object}
+  LineNum:  {target: windows_system_powershell_ps_readline.line_num, type: long}
+  Line:     {target: windows_system_powershell_ps_readline.line, type: text, lowercase: false}
+  Username: {target: [user.name, windows_system_powershell_ps_readline.username], type: keyword, lowercase: false}
+  OSPath:   {target: [file.path, windows_system_powershell_ps_readline.os_path], type: keyword, lowercase: false}

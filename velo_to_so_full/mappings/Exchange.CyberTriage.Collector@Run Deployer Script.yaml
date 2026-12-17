@@ -1,0 +1,10 @@
+# Fields of Exchange.CyberTriage.Collector/Run Deployer Script to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.CyberTriage.Collector/Run Deployer Script"
+fields:
+  Stdout:     {target: exchange_cyber_triage_collector.run_deployer_script.stdout, type: text, lowercase: false}
+  Stderr:     {target: exchange_cyber_triage_collector.run_deployer_script.stderr, type: text, lowercase: false}
+  ReturnCode: {target: exchange_cyber_triage_collector.run_deployer_script.return_code, type: long}
+  Complete:   {target: exchange_cyber_triage_collector.run_deployer_script.complete, type: boolean}

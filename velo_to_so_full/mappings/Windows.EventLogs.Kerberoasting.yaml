@@ -1,0 +1,22 @@
+# Fields of Windows.EventLogs.Kerberoasting to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.EventLogs.Kerberoasting
+fields:
+  EventTime:            {target: [windows_event_logs_kerberoasting.event_time, "@timestamp"], type: date}
+  EventID:              {target: [event.code, windows_event_logs_kerberoasting.event_id], type: keyword, lowercase: false}
+  Computer:             {target: windows_event_logs_kerberoasting.computer, type: keyword, lowercase: false}
+  ServiceName:          {target: [service.name, windows_event_logs_kerberoasting.service_name], type: keyword, lowercase: false}
+  ServiceSid:           {target: windows_event_logs_kerberoasting.service_sid, type: keyword, lowercase: false}
+  TargetUserName:       {target: windows_event_logs_kerberoasting.target_user_name, type: keyword, lowercase: false}
+  Status:               {target: windows_event_logs_kerberoasting.status, type: keyword, lowercase: false}
+  TargetDomainName:     {target: windows_event_logs_kerberoasting.target_domain_name, type: keyword, lowercase: false}
+  TicketEncryptionType: {target: windows_event_logs_kerberoasting.ticket_encryption_type, type: keyword, lowercase: false}
+  TicketOptions:        {target: windows_event_logs_kerberoasting.ticket_options, type: keyword, lowercase: false}
+  TransmittedServices:  {target: windows_event_logs_kerberoasting.transmitted_services, type: keyword, lowercase: false}
+  IpAddress:            {target: windows_event_logs_kerberoasting.ip_address, type: keyword, lowercase: false}
+  IpPort:               {target: windows_event_logs_kerberoasting.ip_port, type: keyword, lowercase: false}
+  OSPath:               {target: [file.path, windows_event_logs_kerberoasting.os_path], type: keyword, lowercase: false}

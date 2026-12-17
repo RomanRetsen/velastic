@@ -1,0 +1,11 @@
+# Fields of Generic.Collectors.SQLECmd/Bitdefender es DB to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Bitdefender es DB"
+fields:
+  URL:              {target: [url.full, generic_collectors_sqle_cmd.bitdefender_es_db.url], type: keyword, lowercase: false}
+  MD5:              {target: [file.hash.md5, generic_collectors_sqle_cmd.bitdefender_es_db.md5], type: keyword, lowercase: false}
+  ContentSizeBytes: {target: generic_collectors_sqle_cmd.bitdefender_es_db.content_size_bytes, type: text, lowercase: false}
+  ExpireTime:       {target: generic_collectors_sqle_cmd.bitdefender_es_db.expire_time, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, generic_collectors_sqle_cmd.bitdefender_es_db.os_path], type: keyword, lowercase: false}

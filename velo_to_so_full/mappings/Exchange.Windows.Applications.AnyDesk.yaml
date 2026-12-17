@@ -1,0 +1,16 @@
+# Fields of Exchange.Windows.Applications.AnyDesk to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.Windows.Applications.AnyDesk
+fields:
+  Timestamp:             {target: [exchange_windows_applications_any_desk.timestamp, "@timestamp"], type: date}
+  Message:               {target: [message, exchange_windows_applications_any_desk.message], type: text, lowercase: false}
+  ComputerName:          {target: exchange_windows_applications_any_desk.computer_name, type: keyword, lowercase: false}
+  LoggedInFromIP:        {target: exchange_windows_applications_any_desk.logged_in_from_ip, type: keyword, lowercase: false}
+  PotentialFileTransfer: {target: exchange_windows_applications_any_desk.potential_file_transfer, type: keyword, lowercase: false}
+  AnyDeskID:             {target: exchange_windows_applications_any_desk.any_desk_id, type: keyword, lowercase: false}
+  ExternalAddress:       {target: exchange_windows_applications_any_desk.external_address, type: keyword, lowercase: false}
+  OSPath:                {target: [file.path, exchange_windows_applications_any_desk.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,15 @@
+# Fields of Generic.Collectors.SQLECmd/TeraCopy History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/TeraCopy History"
+fields:
+  Source:         {target: generic_collectors_sqle_cmd.tera_copy_history.source, type: keyword, lowercase: false}
+  "Size (Bytes)": {target: generic_collectors_sqle_cmd.tera_copy_history.size_bytes, type: keyword, lowercase: false}
+  IsFolder:       {target: generic_collectors_sqle_cmd.tera_copy_history.is_folder, type: keyword, lowercase: false}
+  Marked:         {target: generic_collectors_sqle_cmd.tera_copy_history.marked, type: keyword, lowercase: false}
+  Hidden:         {target: generic_collectors_sqle_cmd.tera_copy_history.hidden, type: keyword, lowercase: false}
+  Creation:       {target: generic_collectors_sqle_cmd.tera_copy_history.creation, type: keyword, lowercase: false}
+  Access:         {target: generic_collectors_sqle_cmd.tera_copy_history.access, type: keyword, lowercase: false}
+  Write:          {target: generic_collectors_sqle_cmd.tera_copy_history.write, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, generic_collectors_sqle_cmd.tera_copy_history.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,13 @@
+# Fields of Windows.Forensics.RecentApps to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.RecentApps
+fields:
+  LastExecution:    {target: windows_forensics_recent_apps.last_execution, type: date}
+  _LastExecutionTS: {target: windows_forensics_recent_apps.last_execution_ts, type: keyword, lowercase: false}
+  _OSPath:          {target: windows_forensics_recent_apps.os_path, type: keyword, lowercase: false}
+  User:             {target: [user.name, windows_forensics_recent_apps.user], type: keyword, lowercase: false}
+  AppId:            {target: windows_forensics_recent_apps.app_id, type: keyword, lowercase: false}
+  AppPath:          {target: windows_forensics_recent_apps.app_path, type: keyword, lowercase: false}
+  LaunchCount:      {target: windows_forensics_recent_apps.launch_count, type: keyword, lowercase: false}

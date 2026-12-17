@@ -1,0 +1,27 @@
+# Fields of Generic.Detection.Yara.Zip to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from recursion
+artifact: Generic.Detection.Yara.Zip
+fields:
+  Container:       {target: generic_detection_yara_zip.container, type: keyword, lowercase: false}
+  ExtractedPath:   {target: generic_detection_yara_zip.extracted_path, type: keyword, lowercase: false}
+  FilePath:        {target: [file.path, generic_detection_yara_zip.file_path], type: keyword, lowercase: false}
+  Hash:            {target: generic_detection_yara_zip.hash, type: object}
+  Size:            {target: generic_detection_yara_zip.size, type: keyword, lowercase: false}
+  Mtime:           {target: generic_detection_yara_zip.mtime, type: keyword, lowercase: false}
+  Atime:           {target: generic_detection_yara_zip.atime, type: keyword, lowercase: false}
+  Ctime:           {target: generic_detection_yara_zip.ctime, type: keyword, lowercase: false}
+  Btime:           {target: generic_detection_yara_zip.btime, type: keyword, lowercase: false}
+  Rule:            {target: [rule.name, generic_detection_yara_zip.rule], type: keyword, lowercase: false}
+  Tags:            {target: generic_detection_yara_zip.tags, type: keyword, lowercase: false}
+  Meta:            {target: generic_detection_yara_zip.meta, type: object}
+  YaraString:      {target: generic_detection_yara_zip.yara_string, type: keyword, lowercase: false}
+  HitOffset:       {target: generic_detection_yara_zip.hit_offset, type: keyword, lowercase: false}
+  HitContext:      {target: generic_detection_yara_zip.hit_context, type: object}
+  ContainerUpload: {target: generic_detection_yara_zip.container_upload, type: object}
+  Hash.MD5:        {target: [file.hash.md5, generic_detection_yara_zip.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:       {target: [file.hash.sha1, generic_detection_yara_zip.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:     {target: [file.hash.sha256, generic_detection_yara_zip.hash_sha256], type: keyword, lowercase: false}

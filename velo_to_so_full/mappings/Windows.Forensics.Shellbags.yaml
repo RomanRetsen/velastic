@@ -1,0 +1,15 @@
+# Fields of Windows.Forensics.Shellbags to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.Shellbags
+fields:
+  ModTime:     {target: windows_forensics_shellbags.mod_time, type: keyword, lowercase: false}
+  _OSPath:     {target: windows_forensics_shellbags.os_path, type: keyword, lowercase: false}
+  Hive:        {target: windows_forensics_shellbags.hive, type: keyword, lowercase: false}
+  KeyPath:     {target: [registry.path, windows_forensics_shellbags.key_path], type: keyword, lowercase: false}
+  ValueName:   {target: windows_forensics_shellbags.value_name, type: keyword, lowercase: false}
+  Description: {target: windows_forensics_shellbags.description, type: text, lowercase: false}
+  Path:        {target: windows_forensics_shellbags.path, type: keyword, lowercase: false}
+  _RawData:    {target: windows_forensics_shellbags.raw_data, type: keyword, lowercase: false}
+  _Parsed:     {target: windows_forensics_shellbags.parsed, type: object}

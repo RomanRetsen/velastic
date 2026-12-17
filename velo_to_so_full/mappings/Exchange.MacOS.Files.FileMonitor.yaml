@@ -1,0 +1,24 @@
+# Fields of Exchange.MacOS.Files.FileMonitor to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Event (= event): may be a dictionary, mapped as object; if it holds a plain value it
+#   is skipped, change it to keyword
+# Time is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.MacOS.Files.FileMonitor
+fields:
+  Time:                      {target: [exchange_mac_os_files_file_monitor.time, "@timestamp"], type: date}
+  Event:                     {target: exchange_mac_os_files_file_monitor.event, type: object}
+  File:                      {target: exchange_mac_os_files_file_monitor.file, type: keyword, lowercase: false}
+  PID:                       {target: exchange_mac_os_files_file_monitor.pid, type: keyword, lowercase: false}
+  Process:                   {target: exchange_mac_os_files_file_monitor.process, type: keyword, lowercase: false}
+  Path:                      {target: exchange_mac_os_files_file_monitor.path, type: keyword, lowercase: false}
+  UID:                       {target: exchange_mac_os_files_file_monitor.uid, type: keyword, lowercase: false}
+  Arguments:                 {target: exchange_mac_os_files_file_monitor.arguments, type: text, lowercase: false}
+  "Parent PID":              {target: exchange_mac_os_files_file_monitor.parent_pid, type: keyword, lowercase: false}
+  Ancestors:                 {target: exchange_mac_os_files_file_monitor.ancestors, type: keyword, lowercase: false}
+  "Signing Info (Reported)": {target: exchange_mac_os_files_file_monitor.signing_info_reported, type: keyword, lowercase: false}
+  "Signing Info (Computed)": {target: exchange_mac_os_files_file_monitor.signing_info_computed, type: keyword, lowercase: false}
+  _Content:                  {target: exchange_mac_os_files_file_monitor.content, type: object}

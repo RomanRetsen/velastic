@@ -1,0 +1,22 @@
+# Fields of Generic.Collectors.SQLECmd/FileZilla Client Queue to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/FileZilla Client Queue"
+fields:
+  source_file:              {target: generic_collectors_sqle_cmd.file_zilla_client_queue.source_file, type: keyword, lowercase: false}
+  download:                 {target: generic_collectors_sqle_cmd.file_zilla_client_queue.download, type: keyword, lowercase: false}
+  size:                     {target: generic_collectors_sqle_cmd.file_zilla_client_queue.size, type: keyword, lowercase: false}
+  error_count:              {target: generic_collectors_sqle_cmd.file_zilla_client_queue.error_count, type: keyword, lowercase: false}
+  priority:                 {target: generic_collectors_sqle_cmd.file_zilla_client_queue.priority, type: keyword, lowercase: false}
+  Local_Path:               {target: generic_collectors_sqle_cmd.file_zilla_client_queue.local_path, type: keyword, lowercase: false}
+  Remote_Path:              {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_path, type: keyword, lowercase: false}
+  Remote_Server_IP:         {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_ip, type: keyword, lowercase: false}
+  Remote_Server_Port:       {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_port, type: keyword, lowercase: false}
+  Remote_Server_User:       {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_user, type: keyword, lowercase: false}
+  Remote_Server_Password:   {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_password, type: keyword, lowercase: false}
+  Remote_Server_Account:    {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_account, type: keyword, lowercase: false}
+  Remote_Server_Name:       {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_name, type: keyword, lowercase: false}
+  Remote_Server_Parameters: {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_parameters, type: keyword, lowercase: false}
+  Remote_Server_Site_Path:  {target: generic_collectors_sqle_cmd.file_zilla_client_queue.remote_server_site_path, type: keyword, lowercase: false}
+  OSPath:                   {target: [file.path, generic_collectors_sqle_cmd.file_zilla_client_queue.os_path], type: keyword, lowercase: false}

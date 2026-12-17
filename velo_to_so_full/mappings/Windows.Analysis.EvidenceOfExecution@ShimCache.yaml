@@ -1,0 +1,13 @@
+# Fields of Windows.Analysis.EvidenceOfExecution/ShimCache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Analysis.EvidenceOfExecution/ShimCache"
+fields:
+  Position:         {target: windows_analysis_evidence_of_execution.shim_cache.position, type: long}
+  ModificationTime: {target: windows_analysis_evidence_of_execution.shim_cache.modification_time, type: date}
+  Path:             {target: windows_analysis_evidence_of_execution.shim_cache.path, type: keyword, lowercase: false}
+  ExecutionFlag:    {target: windows_analysis_evidence_of_execution.shim_cache.execution_flag, type: long}
+  ControlSet:       {target: windows_analysis_evidence_of_execution.shim_cache.control_set, type: keyword, lowercase: false}
+  Key:              {target: windows_analysis_evidence_of_execution.shim_cache.key, type: keyword, lowercase: false}
+  _Source:          {target: windows_analysis_evidence_of_execution.shim_cache.source_artifact, type: keyword, lowercase: false}

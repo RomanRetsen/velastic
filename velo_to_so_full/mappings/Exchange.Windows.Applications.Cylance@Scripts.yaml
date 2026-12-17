@@ -1,0 +1,22 @@
+# Fields of Exchange.Windows.Applications.Cylance/Scripts to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - groups: value shape not known, keyword assumed; rows are rejected if it holds a
+#   dictionary
+artifact: "Exchange.Windows.Applications.Cylance/Scripts"
+fields:
+  EventDetail:   {target: exchange_windows_applications_cylance.scripts.event_detail, type: keyword, lowercase: false}
+  script_path:   {target: exchange_windows_applications_cylance.scripts.script_path, type: text, lowercase: false}
+  script_name:   {target: exchange_windows_applications_cylance.scripts.script_name, type: text, lowercase: false}
+  file_hash_id:  {target: exchange_windows_applications_cylance.scripts.file_hash_id, type: keyword, lowercase: false}
+  file_md5:      {target: exchange_windows_applications_cylance.scripts.file_md5, type: keyword, lowercase: false}
+  file_sha1:     {target: exchange_windows_applications_cylance.scripts.file_sha1, type: keyword, lowercase: false}
+  drive_type:    {target: exchange_windows_applications_cylance.scripts.drive_type, type: keyword, lowercase: false}
+  last_modified: {target: exchange_windows_applications_cylance.scripts.last_modified, type: keyword, lowercase: false}
+  interpreter:   {target: exchange_windows_applications_cylance.scripts.interpreter, type: keyword, lowercase: false}
+  username:      {target: exchange_windows_applications_cylance.scripts.username, type: keyword, lowercase: false}
+  groups:        {target: exchange_windows_applications_cylance.scripts.groups, type: keyword, lowercase: false}
+  sid:           {target: exchange_windows_applications_cylance.scripts.sid, type: keyword, lowercase: false}
+  action:        {target: exchange_windows_applications_cylance.scripts.action, type: keyword, lowercase: false}

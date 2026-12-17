@@ -1,0 +1,18 @@
+# Fields of MacOS.System.Users to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.System.Users
+fields:
+  Name:                 {target: mac_os_system_users.name, type: keyword, lowercase: false}
+  RealName:             {target: mac_os_system_users.real_name, type: keyword, lowercase: false}
+  Uid:                  {target: [user.id, mac_os_system_users.uid], type: keyword, lowercase: false}
+  Gid:                  {target: mac_os_system_users.gid, type: keyword, lowercase: false}
+  UUid:                 {target: mac_os_system_users.u_uid, type: keyword, lowercase: false}
+  UserShell:            {target: mac_os_system_users.user_shell, type: keyword, lowercase: false}
+  HomeDir:              {target: mac_os_system_users.home_dir, type: keyword, lowercase: false}
+  AppleId:              {target: mac_os_system_users.apple_id, type: keyword, lowercase: false}
+  CreationTime:         {target: mac_os_system_users.creation_time, type: date}
+  FailedLoginCount:     {target: mac_os_system_users.failed_login_count, type: keyword, lowercase: false}
+  FailedLoginTimestamp: {target: mac_os_system_users.failed_login_timestamp, type: date}
+  PasswordLastSetTime:  {target: mac_os_system_users.password_last_set_time, type: date}

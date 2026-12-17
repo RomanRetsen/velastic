@@ -1,0 +1,14 @@
+# Fields of Windows.Persistence.PowershellProfile to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Persistence.PowershellProfile
+fields:
+  OSPath:      {target: [file.path, windows_persistence_powershell_profile.os_path], type: keyword, lowercase: false}
+  Size:        {target: [file.size, windows_persistence_powershell_profile.size], type: long}
+  Content:     {target: windows_persistence_powershell_profile.content, type: text, lowercase: false}
+  Timestamps:  {target: windows_persistence_powershell_profile.timestamps, type: object}
+  Hash:        {target: windows_persistence_powershell_profile.hash, type: object}
+  Hash.MD5:    {target: [file.hash.md5, windows_persistence_powershell_profile.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [file.hash.sha1, windows_persistence_powershell_profile.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [file.hash.sha256, windows_persistence_powershell_profile.hash_sha256], type: keyword, lowercase: false}

@@ -1,0 +1,11 @@
+# Fields of Exchange.HashRunKeys to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.HashRunKeys
+fields:
+  FullPath: {target: [file.path, exchange_hash_run_keys.full_path], type: keyword, lowercase: false}
+  Name:     {target: [file.name, exchange_hash_run_keys.name], type: keyword, lowercase: false}
+  Value:    {target: exchange_hash_run_keys.value, type: text, lowercase: false}
+  RealPath: {target: exchange_hash_run_keys.real_path, type: keyword, lowercase: false}
+  Hash:     {target: exchange_hash_run_keys.hash, type: keyword, lowercase: false}

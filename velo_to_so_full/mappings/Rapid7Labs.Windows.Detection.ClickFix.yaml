@@ -1,0 +1,18 @@
+# Fields of Rapid7Labs.Windows.Detection.ClickFix to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Rapid7Labs.Windows.Detection.ClickFix
+fields:
+  event_time: {target: rapid7_labs_windows_detection_click_fix.event_time, type: date}
+  hostname:   {target: rapid7_labs_windows_detection_click_fix.hostname, type: keyword, lowercase: false}
+  parser:     {target: rapid7_labs_windows_detection_click_fix.parser, type: keyword, lowercase: false}
+  message:    {target: rapid7_labs_windows_detection_click_fix.message, type: text, lowercase: false}
+  source:     {target: rapid7_labs_windows_detection_click_fix.source, type: keyword, lowercase: false}
+  user:       {target: rapid7_labs_windows_detection_click_fix.user, type: keyword, lowercase: false}
+  reg_key:    {target: rapid7_labs_windows_detection_click_fix.reg_key, type: keyword, lowercase: false}
+  reg_mtime:  {target: rapid7_labs_windows_detection_click_fix.reg_mtime, type: date}
+  reg_name:   {target: rapid7_labs_windows_detection_click_fix.reg_name, type: keyword, lowercase: false}
+  reg_value:  {target: rapid7_labs_windows_detection_click_fix.reg_value, type: keyword, lowercase: false}
+  reg_type:   {target: rapid7_labs_windows_detection_click_fix.reg_type, type: keyword, lowercase: false}
+  _Source:    {target: rapid7_labs_windows_detection_click_fix.source_artifact, type: keyword, lowercase: false}

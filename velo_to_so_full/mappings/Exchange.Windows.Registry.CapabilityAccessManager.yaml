@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Registry.CapabilityAccessManager to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Registry.CapabilityAccessManager
+fields:
+  SourceLocation:    {target: exchange_windows_registry_capability_access_manager.source_location, type: keyword, lowercase: false}
+  Accessed:          {target: exchange_windows_registry_capability_access_manager.accessed, type: keyword, lowercase: false}
+  Program:           {target: exchange_windows_registry_capability_access_manager.program, type: keyword, lowercase: false}
+  LastUsedTimeStart: {target: exchange_windows_registry_capability_access_manager.last_used_time_start, type: date}
+  LastUsedTimeStop:  {target: exchange_windows_registry_capability_access_manager.last_used_time_stop, type: date}
+  KeyPath:           {target: [registry.path, exchange_windows_registry_capability_access_manager.key_path], type: keyword, lowercase: false}

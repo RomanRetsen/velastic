@@ -1,0 +1,12 @@
+# Fields of Linux.Debian.Packages/DebPackages to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Linux.Debian.Packages/DebPackages"
+fields:
+  Package:       {target: linux_debian_packages.deb_packages.package, type: keyword, lowercase: false}
+  InstalledSize: {target: linux_debian_packages.deb_packages.installed_size, type: keyword, lowercase: false}
+  Version:       {target: linux_debian_packages.deb_packages.version, type: keyword, lowercase: false}
+  Source:        {target: linux_debian_packages.deb_packages.source, type: keyword, lowercase: false}
+  _Description:  {target: linux_debian_packages.deb_packages.description, type: text, lowercase: false}
+  Architecture:  {target: linux_debian_packages.deb_packages.architecture, type: keyword, lowercase: false}

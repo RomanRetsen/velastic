@@ -1,0 +1,24 @@
+# Fields of Exchange.Windows.Detection.Malfind to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from enumerate(): keyword assumed (rejected if its items are dictionaries)
+# - ProcessChain (= process_tracker_callchain(id=Pid).Data): may be a dictionary, mapped
+#   as object; if it holds a plain value it is skipped, change it to keyword
+artifact: Exchange.Windows.Detection.Malfind
+fields:
+  CreateTime:   {target: exchange_windows_detection_malfind.create_time, type: keyword, lowercase: false}
+  Pid:          {target: exchange_windows_detection_malfind.pid, type: keyword, lowercase: false}
+  Name:         {target: exchange_windows_detection_malfind.name, type: keyword, lowercase: false}
+  _Address:     {target: exchange_windows_detection_malfind.address, type: keyword, lowercase: false}
+  AddressRange: {target: exchange_windows_detection_malfind.address_range, type: keyword, lowercase: false}
+  Protection:   {target: exchange_windows_detection_malfind.protection, type: keyword, lowercase: false}
+  SectionSize:  {target: exchange_windows_detection_malfind.section_size, type: keyword, lowercase: false}
+  YaraHit:      {target: exchange_windows_detection_malfind.yara_hit, type: keyword, lowercase: false}
+  _PathSpec:    {target: exchange_windows_detection_malfind.path_spec, type: keyword, lowercase: false}
+  HexHeader:    {target: exchange_windows_detection_malfind.hex_header, type: keyword, lowercase: false}
+  DataMagic:    {target: exchange_windows_detection_malfind.data_magic, type: object}
+  SectionData:  {target: exchange_windows_detection_malfind.section_data, type: keyword, lowercase: false}
+  SectionDump:  {target: exchange_windows_detection_malfind.section_dump, type: object}
+  ProcessChain: {target: exchange_windows_detection_malfind.process_chain, type: object}

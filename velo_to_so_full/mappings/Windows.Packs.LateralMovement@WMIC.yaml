@@ -1,0 +1,24 @@
+# Fields of Windows.Packs.LateralMovement/WMIC to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+artifact: "Windows.Packs.LateralMovement/WMIC"
+fields:
+  _SCCAHeader:      {target: windows_packs_lateral_movement.wmic.scca_header, type: object}
+  Executable:       {target: [process.executable, windows_packs_lateral_movement.wmic.executable], type: keyword, lowercase: false}
+  FileSize:         {target: windows_packs_lateral_movement.wmic.file_size, type: keyword, lowercase: false}
+  Hash:             {target: windows_packs_lateral_movement.wmic.hash, type: keyword, lowercase: false}
+  Version:          {target: windows_packs_lateral_movement.wmic.version, type: keyword, lowercase: false}
+  LastRunTimes:     {target: windows_packs_lateral_movement.wmic.last_run_times, type: keyword, lowercase: false}
+  RunCount:         {target: windows_packs_lateral_movement.wmic.run_count, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, windows_packs_lateral_movement.wmic.os_path], type: keyword, lowercase: false}
+  PrefetchFileName: {target: windows_packs_lateral_movement.wmic.prefetch_file_name, type: keyword, lowercase: false}
+  CreationTime:     {target: windows_packs_lateral_movement.wmic.creation_time, type: keyword, lowercase: false}
+  ModificationTime: {target: windows_packs_lateral_movement.wmic.modification_time, type: keyword, lowercase: false}
+  Binary:           {target: windows_packs_lateral_movement.wmic.binary, type: keyword, lowercase: false}
+  FilesAccessed:    {target: windows_packs_lateral_movement.wmic.files_accessed, type: keyword, lowercase: false}
+  VolumeInfo:       {target: windows_packs_lateral_movement.wmic.volume_info, type: keyword, lowercase: false}
+  _Source:          {target: windows_packs_lateral_movement.wmic.source_artifact, type: keyword, lowercase: false}

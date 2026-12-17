@@ -1,0 +1,8 @@
+# Fields of Exchange.Server.Enrichment.Gimphash to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Server.Enrichment.Gimphash
+fields:
+  File:     {target: exchange_server_enrichment_gimphash.file, type: keyword, lowercase: false}
+  Gimphash: {target: exchange_server_enrichment_gimphash.gimphash, type: keyword, lowercase: false}

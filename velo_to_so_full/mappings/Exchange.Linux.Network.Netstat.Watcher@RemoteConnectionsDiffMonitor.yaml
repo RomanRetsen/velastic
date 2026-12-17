@@ -1,0 +1,15 @@
+# Fields of Exchange.Linux.Network.Netstat.Watcher/RemoteConnectionsDiffMonitor to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Network.Netstat.Watcher/RemoteConnectionsDiffMonitor"
+fields:
+  now_utc:      {target: exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.now_utc, type: date}
+  Diff:         {target: exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.diff, type: keyword, lowercase: false}
+  Timestamp:    {target: ["@timestamp", exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.timestamp], type: date}
+  Pid:          {target: [process.pid, exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.pid], type: long}
+  Status:       {target: exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.status, type: keyword, lowercase: false}
+  FamilyString: {target: exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.family_string, type: keyword, lowercase: false}
+  Laddr:        {target: exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.laddr, type: object}
+  Raddr:        {target: exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.raddr, type: object}
+  ProcInfo:     {target: exchange_linux_network_netstat_watcher.remote_connections_diff_monitor.proc_info, type: object}

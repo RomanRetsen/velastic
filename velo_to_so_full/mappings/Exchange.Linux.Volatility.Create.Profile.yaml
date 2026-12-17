@@ -1,0 +1,11 @@
+# Fields of Exchange.Linux.Volatility.Create.Profile to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Volatility.Create.Profile
+fields:
+  Stdout:     {target: exchange_linux_volatility_create_profile.stdout, type: text, lowercase: false}
+  Stderr:     {target: exchange_linux_volatility_create_profile.stderr, type: text, lowercase: false}
+  ReturnCode: {target: exchange_linux_volatility_create_profile.return_code, type: long}
+  Complete:   {target: exchange_linux_volatility_create_profile.complete, type: boolean}
+  Upload:     {target: exchange_linux_volatility_create_profile.upload, type: object}

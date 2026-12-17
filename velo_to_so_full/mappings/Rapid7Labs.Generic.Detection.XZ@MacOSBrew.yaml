@@ -1,0 +1,22 @@
+# Fields of Rapid7Labs.Generic.Detection.XZ/MacOSBrew to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Rapid7Labs.Generic.Detection.XZ/MacOSBrew"
+fields:
+  OSPath:      {target: [file.path, rapid7_labs_generic_detection_xz.mac_os_brew.os_path], type: keyword, lowercase: false}
+  Inode:       {target: rapid7_labs_generic_detection_xz.mac_os_brew.inode, type: keyword, lowercase: false}
+  Mode:        {target: rapid7_labs_generic_detection_xz.mac_os_brew.mode, type: keyword, lowercase: false}
+  Size:        {target: rapid7_labs_generic_detection_xz.mac_os_brew.size, type: keyword, lowercase: false}
+  ATime:       {target: rapid7_labs_generic_detection_xz.mac_os_brew.a_time, type: keyword, lowercase: false}
+  MTime:       {target: rapid7_labs_generic_detection_xz.mac_os_brew.m_time, type: keyword, lowercase: false}
+  CTime:       {target: rapid7_labs_generic_detection_xz.mac_os_brew.c_time, type: keyword, lowercase: false}
+  BTime:       {target: rapid7_labs_generic_detection_xz.mac_os_brew.b_time, type: keyword, lowercase: false}
+  Keywords:    {target: rapid7_labs_generic_detection_xz.mac_os_brew.keywords, type: keyword, lowercase: false}
+  Upload:      {target: rapid7_labs_generic_detection_xz.mac_os_brew.upload, type: object}
+  XAttr:       {target: rapid7_labs_generic_detection_xz.mac_os_brew.x_attr, type: keyword, lowercase: false}
+  Hash:        {target: rapid7_labs_generic_detection_xz.mac_os_brew.hash, type: object}
+  _Source:     {target: rapid7_labs_generic_detection_xz.mac_os_brew.source_artifact, type: keyword, lowercase: false}
+  Hash.MD5:    {target: [file.hash.md5, rapid7_labs_generic_detection_xz.mac_os_brew.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [file.hash.sha1, rapid7_labs_generic_detection_xz.mac_os_brew.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [file.hash.sha256, rapid7_labs_generic_detection_xz.mac_os_brew.hash_sha256], type: keyword, lowercase: false}

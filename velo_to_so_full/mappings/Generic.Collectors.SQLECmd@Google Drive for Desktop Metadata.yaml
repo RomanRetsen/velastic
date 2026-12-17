@@ -1,0 +1,18 @@
+# Fields of Generic.Collectors.SQLECmd/Google Drive for Desktop Metadata to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Google Drive for Desktop Metadata"
+fields:
+  stable_id:           {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.stable_id, type: keyword, lowercase: false}
+  Name:                {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.name, type: keyword, lowercase: false}
+  SizeInBytes:         {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.size_in_bytes, type: keyword, lowercase: false}
+  mime_type:           {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.mime_type, type: keyword, lowercase: false}
+  ModifiedTime:        {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.modified_time, type: keyword, lowercase: false}
+  LastInteractionTime: {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.last_interaction_time, type: keyword, lowercase: false}
+  IsFolder:            {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.is_folder, type: keyword, lowercase: false}
+  DeletionStatus:      {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.deletion_status, type: keyword, lowercase: false}
+  Ownership:           {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.ownership, type: keyword, lowercase: false}
+  SharedWithUser:      {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.shared_with_user, type: keyword, lowercase: false}
+  CloudIdentifier:     {target: generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.cloud_identifier, type: keyword, lowercase: false}
+  OSPath:              {target: [file.path, generic_collectors_sqle_cmd.google_drive_for_desktop_metadata.os_path], type: keyword, lowercase: false}

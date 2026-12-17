@@ -1,0 +1,19 @@
+# Fields of Linux.Debian.AptSources/SourcesCacheFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Record: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: "Linux.Debian.AptSources/SourcesCacheFiles"
+fields:
+  OSPath:        {target: [file.path, linux_debian_apt_sources.sources_cache_files.os_path], type: keyword, lowercase: false}
+  Mtime:         {target: [file.mtime, linux_debian_apt_sources.sources_cache_files.mtime], type: date}
+  Ctime:         {target: [file.ctime, linux_debian_apt_sources.sources_cache_files.ctime], type: date}
+  Atime:         {target: [file.accessed, linux_debian_apt_sources.sources_cache_files.atime], type: date}
+  Record:        {target: linux_debian_apt_sources.sources_cache_files.record, type: object}
+  Types:         {target: linux_debian_apt_sources.sources_cache_files.types, type: keyword, lowercase: false}
+  Name:          {target: [file.name, linux_debian_apt_sources.sources_cache_files.name], type: keyword, lowercase: false}
+  Architectures: {target: linux_debian_apt_sources.sources_cache_files.architectures, type: keyword, lowercase: false}
+  URIs:          {target: linux_debian_apt_sources.sources_cache_files.ur_is, type: keyword, lowercase: false}
+  Source:        {target: linux_debian_apt_sources.sources_cache_files.source, type: keyword, lowercase: false}

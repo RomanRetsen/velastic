@@ -1,0 +1,16 @@
+# Fields of Linux.Detection.Yara.Process to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Detection.Yara.Process
+fields:
+  ProcessName: {target: [process.name, linux_detection_yara_process.process_name], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, linux_detection_yara_process.command_line], type: keyword, lowercase: false}
+  Pid:         {target: [process.pid, linux_detection_yara_process.pid], type: long}
+  Rule:        {target: [rule.name, linux_detection_yara_process.rule], type: keyword, lowercase: false}
+  Tag:         {target: linux_detection_yara_process.tag, type: keyword, lowercase: false}
+  Meta:        {target: linux_detection_yara_process.meta, type: object}
+  YaraString:  {target: linux_detection_yara_process.yara_string, type: keyword, lowercase: false}
+  HitOffset:   {target: linux_detection_yara_process.hit_offset, type: keyword, lowercase: false}
+  HitContext:  {target: linux_detection_yara_process.hit_context, type: object}
+  ProcessDump: {target: linux_detection_yara_process.process_dump, type: object}

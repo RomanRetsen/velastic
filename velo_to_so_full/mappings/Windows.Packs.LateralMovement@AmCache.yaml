@@ -1,0 +1,22 @@
+# Fields of Windows.Packs.LateralMovement/AmCache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Packs.LateralMovement/AmCache"
+fields:
+  FileId:          {target: windows_packs_lateral_movement.am_cache.file_id, type: keyword, lowercase: false}
+  Key:             {target: windows_packs_lateral_movement.am_cache.key, type: keyword, lowercase: false}
+  Hive:            {target: windows_packs_lateral_movement.am_cache.hive, type: keyword, lowercase: false}
+  LastModified:    {target: windows_packs_lateral_movement.am_cache.last_modified, type: date}
+  Binary:          {target: windows_packs_lateral_movement.am_cache.binary, type: keyword, lowercase: false}
+  Name:            {target: windows_packs_lateral_movement.am_cache.name, type: keyword, lowercase: false}
+  Size:            {target: windows_packs_lateral_movement.am_cache.size, type: keyword, lowercase: false}
+  ProductName:     {target: windows_packs_lateral_movement.am_cache.product_name, type: keyword, lowercase: false}
+  Publisher:       {target: windows_packs_lateral_movement.am_cache.publisher, type: keyword, lowercase: false}
+  Version:         {target: windows_packs_lateral_movement.am_cache.version, type: keyword, lowercase: false}
+  BinFileVersion:  {target: windows_packs_lateral_movement.am_cache.bin_file_version, type: keyword, lowercase: false}
+  ProductId:       {target: windows_packs_lateral_movement.am_cache.product_id, type: keyword, lowercase: false}
+  SHA1:            {target: [file.hash.sha1, windows_packs_lateral_movement.am_cache.sha1], type: keyword, lowercase: false}
+  OSPath:          {target: [file.path, windows_packs_lateral_movement.am_cache.os_path], type: keyword, lowercase: false}
+  LastModifiedKey: {target: windows_packs_lateral_movement.am_cache.last_modified_key, type: date}
+  _Source:         {target: windows_packs_lateral_movement.am_cache.source_artifact, type: keyword, lowercase: false}

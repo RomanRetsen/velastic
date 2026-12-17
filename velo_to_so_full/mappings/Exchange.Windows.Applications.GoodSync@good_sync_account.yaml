@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Applications.GoodSync/good_sync_account to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Applications.GoodSync/good_sync_account"
+fields:
+  Date:               {target: exchange_windows_applications_good_sync.good_sync_account.date, type: keyword, lowercase: false}
+  GoodSync_Account:   {target: exchange_windows_applications_good_sync.good_sync_account.good_sync_account, type: keyword, lowercase: false}
+  Active_Licence:     {target: exchange_windows_applications_good_sync.good_sync_account.active_licence, type: keyword, lowercase: false}
+  Licence_Expiration: {target: exchange_windows_applications_good_sync.good_sync_account.licence_expiration, type: keyword, lowercase: false}
+  Account_Creation:   {target: exchange_windows_applications_good_sync.good_sync_account.account_creation, type: keyword, lowercase: false}

@@ -1,0 +1,12 @@
+# Fields of Exchange.Linux.Detection.CVE202685706.GitLabFileRead/TargetedFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from enumerate(): keyword assumed (rejected if its items are dictionaries)
+artifact: "Exchange.Linux.Detection.CVE202685706.GitLabFileRead/TargetedFiles"
+fields:
+  TargetFile:  {target: exchange_linux_detection_cve202685706_git_lab_file_read.targeted_files.target_file, type: keyword, lowercase: false}
+  RemoteIP:    {target: exchange_linux_detection_cve202685706_git_lab_file_read.targeted_files.remote_ip, type: keyword, lowercase: false}
+  Attempts:    {target: exchange_linux_detection_cve202685706_git_lab_file_read.targeted_files.attempts, type: long}
+  StatusCodes: {target: exchange_linux_detection_cve202685706_git_lab_file_read.targeted_files.status_codes, type: keyword, lowercase: false}

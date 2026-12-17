@@ -1,0 +1,38 @@
+# Fields of Linux.Applications.Docker.Info to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Applications.Docker.Info
+fields:
+  ID:                {target: linux_applications_docker_info.id, type: keyword, lowercase: false}
+  Containers:        {target: linux_applications_docker_info.containers, type: keyword, lowercase: false}
+  ContainersRunning: {target: linux_applications_docker_info.containers_running, type: keyword, lowercase: false}
+  ContainersPaused:  {target: linux_applications_docker_info.containers_paused, type: keyword, lowercase: false}
+  ContainersStopped: {target: linux_applications_docker_info.containers_stopped, type: keyword, lowercase: false}
+  Images:            {target: linux_applications_docker_info.images, type: keyword, lowercase: false}
+  Driver:            {target: linux_applications_docker_info.driver, type: keyword, lowercase: false}
+  MemoryLimit:       {target: linux_applications_docker_info.memory_limit, type: keyword, lowercase: false}
+  SwapLimit:         {target: linux_applications_docker_info.swap_limit, type: keyword, lowercase: false}
+  KernelMemory:      {target: linux_applications_docker_info.kernel_memory, type: keyword, lowercase: false}
+  CpuCfsPeriod:      {target: linux_applications_docker_info.cpu_cfs_period, type: keyword, lowercase: false}
+  CpuCfsQuota:       {target: linux_applications_docker_info.cpu_cfs_quota, type: keyword, lowercase: false}
+  CPUShares:         {target: linux_applications_docker_info.cpu_shares, type: keyword, lowercase: false}
+  CPUSet:            {target: linux_applications_docker_info.cpu_set, type: keyword, lowercase: false}
+  IPv4Forwarding:    {target: linux_applications_docker_info.i_pv4_forwarding, type: keyword, lowercase: false}
+  BridgeNfIptables:  {target: linux_applications_docker_info.bridge_nf_iptables, type: keyword, lowercase: false}
+  BridgeNfIp6tables: {target: linux_applications_docker_info.bridge_nf_ip6tables, type: keyword, lowercase: false}
+  OomKillDisable:    {target: linux_applications_docker_info.oom_kill_disable, type: keyword, lowercase: false}
+  LoggingDriver:     {target: linux_applications_docker_info.logging_driver, type: keyword, lowercase: false}
+  CgroupDriver:      {target: linux_applications_docker_info.cgroup_driver, type: keyword, lowercase: false}
+  KernelVersion:     {target: linux_applications_docker_info.kernel_version, type: keyword, lowercase: false}
+  OperatingSystem:   {target: linux_applications_docker_info.operating_system, type: keyword, lowercase: false}
+  OSType:            {target: linux_applications_docker_info.os_type, type: keyword, lowercase: false}
+  Architecture:      {target: linux_applications_docker_info.architecture, type: keyword, lowercase: false}
+  NCPU:              {target: linux_applications_docker_info.ncpu, type: keyword, lowercase: false}
+  MemTotal:          {target: linux_applications_docker_info.mem_total, type: keyword, lowercase: false}
+  HttpProxy:         {target: linux_applications_docker_info.http_proxy, type: keyword, lowercase: false}
+  HttpsProxy:        {target: linux_applications_docker_info.https_proxy, type: keyword, lowercase: false}
+  NoProxy:           {target: linux_applications_docker_info.no_proxy, type: keyword, lowercase: false}
+  Name:              {target: linux_applications_docker_info.name, type: keyword, lowercase: false}
+  ServerVersion:     {target: linux_applications_docker_info.server_version, type: keyword, lowercase: false}
+  DockerRootDir:     {target: linux_applications_docker_info.docker_root_dir, type: keyword, lowercase: false}

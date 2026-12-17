@@ -1,0 +1,16 @@
+# Fields of Linux.Detection.AnomalousFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Mode (= Mode.String): value shape not known, keyword assumed; rows are rejected if it
+#   holds a dictionary
+artifact: Linux.Detection.AnomalousFiles
+fields:
+  Host:     {target: linux_detection_anomalous_files.host, type: keyword, lowercase: false}
+  OSPath:   {target: [file.path, linux_detection_anomalous_files.os_path], type: keyword, lowercase: false}
+  IsHidden: {target: linux_detection_anomalous_files.is_hidden, type: keyword, lowercase: false}
+  Size:     {target: [file.size, linux_detection_anomalous_files.size], type: long}
+  IsLarge:  {target: linux_detection_anomalous_files.is_large, type: keyword, lowercase: false}
+  Mode:     {target: linux_detection_anomalous_files.mode, type: keyword, lowercase: false}
+  HasSUID:  {target: linux_detection_anomalous_files.has_suid, type: keyword, lowercase: false}

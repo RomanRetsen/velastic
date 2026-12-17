@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.EventLogs.LogonSessions to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.EventLogs.LogonSessions
+fields:
+  Start:             {target: exchange_windows_event_logs_logon_sessions.start, type: date}
+  End:               {target: exchange_windows_event_logs_logon_sessions.end, type: date}
+  Duration:          {target: exchange_windows_event_logs_logon_sessions.duration, type: double}
+  SourceHost:        {target: exchange_windows_event_logs_logon_sessions.source_host, type: keyword, lowercase: false}
+  SubjectUserSid:    {target: exchange_windows_event_logs_logon_sessions.subject_user_sid, type: keyword, lowercase: false}
+  SubjectUserName:   {target: exchange_windows_event_logs_logon_sessions.subject_user_name, type: keyword, lowercase: false}
+  SubjectDomainName: {target: exchange_windows_event_logs_logon_sessions.subject_domain_name, type: keyword, lowercase: false}
+  TargetLogonId:     {target: exchange_windows_event_logs_logon_sessions.target_logon_id, type: long}
+  TargetUserName:    {target: exchange_windows_event_logs_logon_sessions.target_user_name, type: keyword, lowercase: false}
+  TargetDomainName:  {target: exchange_windows_event_logs_logon_sessions.target_domain_name, type: keyword, lowercase: false}
+  LogonType:         {target: exchange_windows_event_logs_logon_sessions.logon_type, type: long}
+  LogonProcessName:  {target: exchange_windows_event_logs_logon_sessions.logon_process_name, type: keyword, lowercase: false}
+  ProcessName:       {target: [process.name, exchange_windows_event_logs_logon_sessions.process_name], type: keyword, lowercase: false}
+  IpAddress:         {target: exchange_windows_event_logs_logon_sessions.ip_address, type: keyword, lowercase: false}

@@ -1,0 +1,10 @@
+# Fields of Windows.System.UntrustedBinaries to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.UntrustedBinaries
+fields:
+  Filename: {target: windows_system_untrusted_binaries.filename, type: keyword, lowercase: false}
+  Issuer:   {target: windows_system_untrusted_binaries.issuer, type: keyword, lowercase: false}
+  Subject:  {target: windows_system_untrusted_binaries.subject, type: keyword, lowercase: false}
+  Trusted:  {target: windows_system_untrusted_binaries.trusted, type: keyword, lowercase: false}

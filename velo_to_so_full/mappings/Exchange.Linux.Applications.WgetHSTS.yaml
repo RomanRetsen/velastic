@@ -1,0 +1,11 @@
+# Fields of Exchange.Linux.Applications.WgetHSTS to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Applications.WgetHSTS
+fields:
+  Domain:        {target: exchange_linux_applications_wget_hsts.domain, type: keyword, lowercase: false}
+  Port:          {target: exchange_linux_applications_wget_hsts.port, type: long}
+  IncSubdomains: {target: exchange_linux_applications_wget_hsts.inc_subdomains, type: keyword, lowercase: false}
+  Created:       {target: exchange_linux_applications_wget_hsts.created, type: date}
+  MaxAge:        {target: exchange_linux_applications_wget_hsts.max_age, type: long}

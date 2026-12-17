@@ -1,0 +1,12 @@
+# Fields of Generic.Collectors.SQLECmd/Chromium Browser Network Action Predictor to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Chromium Browser Network Action Predictor"
+fields:
+  ID:             {target: generic_collectors_sqle_cmd.chromium_browser_network_action_predictor.id, type: keyword, lowercase: false}
+  UserText:       {target: generic_collectors_sqle_cmd.chromium_browser_network_action_predictor.user_text, type: keyword, lowercase: false}
+  URL:            {target: [url.full, generic_collectors_sqle_cmd.chromium_browser_network_action_predictor.url], type: keyword, lowercase: false}
+  NumberOfHits:   {target: generic_collectors_sqle_cmd.chromium_browser_network_action_predictor.number_of_hits, type: keyword, lowercase: false}
+  NumberOfMisses: {target: generic_collectors_sqle_cmd.chromium_browser_network_action_predictor.number_of_misses, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, generic_collectors_sqle_cmd.chromium_browser_network_action_predictor.os_path], type: keyword, lowercase: false}

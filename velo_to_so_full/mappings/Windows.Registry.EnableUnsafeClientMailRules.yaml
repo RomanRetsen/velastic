@@ -1,0 +1,12 @@
+# Fields of Windows.Registry.EnableUnsafeClientMailRules to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Registry.EnableUnsafeClientMailRules
+fields:
+  Username:                    {target: [user.name, windows_registry_enable_unsafe_client_mail_rules.username], type: keyword, lowercase: false}
+  Userhive:                    {target: windows_registry_enable_unsafe_client_mail_rules.userhive, type: keyword, lowercase: false}
+  Key:                         {target: windows_registry_enable_unsafe_client_mail_rules.key, type: keyword, lowercase: false}
+  LastModified:                {target: windows_registry_enable_unsafe_client_mail_rules.last_modified, type: date}
+  EnableUnsafeClientMailRules: {target: windows_registry_enable_unsafe_client_mail_rules.enable_unsafe_client_mail_rules, type: keyword, lowercase: false}
+  OutlookSecureTempFolder:     {target: windows_registry_enable_unsafe_client_mail_rules.outlook_secure_temp_folder, type: keyword, lowercase: false}

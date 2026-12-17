@@ -1,0 +1,18 @@
+# Fields of Windows.Detection.BinaryRename to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.BinaryRename
+fields:
+  OSPath:             {target: [file.path, windows_detection_binary_rename.os_path], type: keyword, lowercase: false}
+  Name:               {target: [file.name, windows_detection_binary_rename.name], type: keyword, lowercase: false}
+  Size:               {target: [file.size, windows_detection_binary_rename.size], type: long}
+  VersionInformation: {target: windows_detection_binary_rename.version_information, type: keyword, lowercase: false}
+  Hash:               {target: windows_detection_binary_rename.hash, type: object}
+  Mtime:              {target: [file.mtime, windows_detection_binary_rename.mtime], type: date}
+  Atime:              {target: [file.accessed, windows_detection_binary_rename.atime], type: date}
+  Ctime:              {target: [file.ctime, windows_detection_binary_rename.ctime], type: date}
+  Btime:              {target: [file.created, windows_detection_binary_rename.btime], type: date}
+  Hash.MD5:           {target: [file.hash.md5, windows_detection_binary_rename.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:          {target: [file.hash.sha1, windows_detection_binary_rename.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:        {target: [file.hash.sha256, windows_detection_binary_rename.hash_sha256], type: keyword, lowercase: false}

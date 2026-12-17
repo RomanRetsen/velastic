@@ -1,0 +1,13 @@
+# Fields of Windows.System.Shares to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.Shares
+fields:
+  Name:           {target: windows_system_shares.name, type: keyword, lowercase: false}
+  Path:           {target: windows_system_shares.path, type: keyword, lowercase: false}
+  Caption:        {target: windows_system_shares.caption, type: keyword, lowercase: false}
+  Status:         {target: windows_system_shares.status, type: keyword, lowercase: false}
+  MaximumAllowed: {target: windows_system_shares.maximum_allowed, type: keyword, lowercase: false}
+  AllowMaximum:   {target: windows_system_shares.allow_maximum, type: keyword, lowercase: false}
+  InstallDate:    {target: windows_system_shares.install_date, type: keyword, lowercase: false}

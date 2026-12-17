@@ -1,0 +1,24 @@
+# Fields of Generic.Collectors.SQLECmd/Knowledge Stacks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Knowledge Stacks"
+fields:
+  StackID:        {target: generic_collectors_sqle_cmd.knowledge_stacks.stack_id, type: keyword, lowercase: false}
+  Title:          {target: generic_collectors_sqle_cmd.knowledge_stacks.title, type: keyword, lowercase: false}
+  Status:         {target: generic_collectors_sqle_cmd.knowledge_stacks.status, type: keyword, lowercase: false}
+  Files:          {target: generic_collectors_sqle_cmd.knowledge_stacks.files, type: keyword, lowercase: false}
+  Notes:          {target: generic_collectors_sqle_cmd.knowledge_stacks.notes, type: keyword, lowercase: false}
+  YouTubeLinks:   {target: generic_collectors_sqle_cmd.knowledge_stacks.you_tube_links, type: keyword, lowercase: false}
+  Directories:    {target: generic_collectors_sqle_cmd.knowledge_stacks.directories, type: keyword, lowercase: false}
+  ObsidianVaults: {target: generic_collectors_sqle_cmd.knowledge_stacks.obsidian_vaults, type: keyword, lowercase: false}
+  VectorInfo:     {target: generic_collectors_sqle_cmd.knowledge_stacks.vector_info, type: keyword, lowercase: false}
+  Config:         {target: generic_collectors_sqle_cmd.knowledge_stacks.config, type: keyword, lowercase: false}
+  Tags:           {target: generic_collectors_sqle_cmd.knowledge_stacks.tags, type: keyword, lowercase: false}
+  IsBookmarked:   {target: generic_collectors_sqle_cmd.knowledge_stacks.is_bookmarked, type: keyword, lowercase: false}
+  CreatedAt:      {target: generic_collectors_sqle_cmd.knowledge_stacks.created_at, type: keyword, lowercase: false}
+  UpdatedAt:      {target: generic_collectors_sqle_cmd.knowledge_stacks.updated_at, type: keyword, lowercase: false}
+  ComposeStats:   {target: generic_collectors_sqle_cmd.knowledge_stacks.compose_stats, type: keyword, lowercase: false}
+  ReRanking:      {target: generic_collectors_sqle_cmd.knowledge_stacks.re_ranking, type: keyword, lowercase: false}
+  ComposedAt:     {target: generic_collectors_sqle_cmd.knowledge_stacks.composed_at, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, generic_collectors_sqle_cmd.knowledge_stacks.os_path], type: keyword, lowercase: false}

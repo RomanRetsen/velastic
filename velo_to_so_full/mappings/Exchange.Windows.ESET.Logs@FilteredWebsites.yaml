@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.ESET.Logs/FilteredWebsites to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.ESET.Logs/FilteredWebsites"
+fields:
+  ID:           {target: exchange_windows_eset_logs.filtered_websites.id, type: keyword, lowercase: false}
+  Timestamp:    {target: exchange_windows_eset_logs.filtered_websites.timestamp, type: keyword, lowercase: false}
+  Log:          {target: exchange_windows_eset_logs.filtered_websites.log, type: keyword, lowercase: false}
+  URL:          {target: [url.full, exchange_windows_eset_logs.filtered_websites.url], type: keyword, lowercase: false}
+  Action:       {target: exchange_windows_eset_logs.filtered_websites.action, type: keyword, lowercase: false}
+  Threat:       {target: exchange_windows_eset_logs.filtered_websites.threat, type: keyword, lowercase: false}
+  Level:        {target: exchange_windows_eset_logs.filtered_websites.level, type: keyword, lowercase: false}
+  Application:  {target: exchange_windows_eset_logs.filtered_websites.application, type: keyword, lowercase: false}
+  SHA1:         {target: [file.hash.sha1, exchange_windows_eset_logs.filtered_websites.sha1], type: keyword, lowercase: false}
+  User:         {target: [user.name, exchange_windows_eset_logs.filtered_websites.user], type: keyword, lowercase: false}
+  IPAddress:    {target: exchange_windows_eset_logs.filtered_websites.ip_address, type: keyword, lowercase: false}
+  DeletedInLog: {target: exchange_windows_eset_logs.filtered_websites.deleted_in_log, type: keyword, lowercase: false}

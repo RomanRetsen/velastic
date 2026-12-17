@@ -1,0 +1,15 @@
+# Fields of Exchange.Detection.Application.CursedChrome to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - FileHandle: shape unknown (yara()); object assumed, scalars would be skipped
+artifact: Exchange.Detection.Application.CursedChrome
+fields:
+  Rule:       {target: [rule.name, exchange_detection_application_cursed_chrome.rule], type: keyword, lowercase: false}
+  Meta:       {target: exchange_detection_application_cursed_chrome.meta, type: object}
+  Tags:       {target: exchange_detection_application_cursed_chrome.tags, type: keyword, lowercase: false}
+  String:     {target: exchange_detection_application_cursed_chrome.string, type: object}
+  File:       {target: exchange_detection_application_cursed_chrome.file, type: object}
+  FileHandle: {target: exchange_detection_application_cursed_chrome.file_handle, type: object}
+  Namespace:  {target: exchange_detection_application_cursed_chrome.namespace, type: keyword, lowercase: false}

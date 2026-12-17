@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.Detection.LotusBlossom.Chrysalis to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Detection.LotusBlossom.Chrysalis
+fields:
+  KeyName:               {target: exchange_windows_detection_lotus_blossom_chrysalis.key_name, type: keyword, lowercase: false}
+  KeyLastWriteTimestamp: {target: exchange_windows_detection_lotus_blossom_chrysalis.key_last_write_timestamp, type: date}
+  DisplayName:           {target: exchange_windows_detection_lotus_blossom_chrysalis.display_name, type: keyword, lowercase: false}
+  DisplayVersion:        {target: exchange_windows_detection_lotus_blossom_chrysalis.display_version, type: keyword, lowercase: false}
+  InstallLocation:       {target: exchange_windows_detection_lotus_blossom_chrysalis.install_location, type: keyword, lowercase: false}
+  InstallSource:         {target: exchange_windows_detection_lotus_blossom_chrysalis.install_source, type: keyword, lowercase: false}
+  Language:              {target: exchange_windows_detection_lotus_blossom_chrysalis.language, type: keyword, lowercase: false}
+  Publisher:             {target: exchange_windows_detection_lotus_blossom_chrysalis.publisher, type: keyword, lowercase: false}
+  UninstallString:       {target: exchange_windows_detection_lotus_blossom_chrysalis.uninstall_string, type: keyword, lowercase: false}
+  InstallDate:           {target: exchange_windows_detection_lotus_blossom_chrysalis.install_date, type: keyword, lowercase: false}
+  KeyPath:               {target: [registry.path, exchange_windows_detection_lotus_blossom_chrysalis.key_path], type: keyword, lowercase: false}
+  _Source:               {target: exchange_windows_detection_lotus_blossom_chrysalis.source_artifact, type: keyword, lowercase: false}

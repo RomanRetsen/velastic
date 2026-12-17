@@ -1,0 +1,18 @@
+# Fields of Windows.Analysis.EvidenceOfDownload to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Windows.Analysis.EvidenceOfDownload
+fields:
+  DownloadedFilePath:     {target: windows_analysis_evidence_of_download.downloaded_file_path, type: keyword, lowercase: false}
+  Mtime:                  {target: [file.mtime, windows_analysis_evidence_of_download.mtime], type: date}
+  _ZoneIdentifierContent: {target: windows_analysis_evidence_of_download.zone_identifier_content, type: text, lowercase: false}
+  FileHash:               {target: windows_analysis_evidence_of_download.file_hash, type: object}
+  ZoneId:                 {target: windows_analysis_evidence_of_download.zone_id, type: keyword, lowercase: false}
+  HostUrl:                {target: windows_analysis_evidence_of_download.host_url, type: keyword, lowercase: false}
+  ReferrerUrl:            {target: windows_analysis_evidence_of_download.referrer_url, type: keyword, lowercase: false}
+  FileHash.MD5:           {target: [file.hash.md5, windows_analysis_evidence_of_download.file_hash_md5], type: keyword, lowercase: false}
+  FileHash.SHA1:          {target: [file.hash.sha1, windows_analysis_evidence_of_download.file_hash_sha1], type: keyword, lowercase: false}
+  FileHash.SHA256:        {target: [file.hash.sha256, windows_analysis_evidence_of_download.file_hash_sha256], type: keyword, lowercase: false}

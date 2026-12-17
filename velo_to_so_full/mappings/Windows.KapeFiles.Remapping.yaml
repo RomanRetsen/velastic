@@ -1,0 +1,7 @@
+# Fields of Windows.KapeFiles.Remapping to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.KapeFiles.Remapping
+fields:
+  Remapping: {target: windows_kape_files_remapping.remapping, type: keyword, lowercase: false}

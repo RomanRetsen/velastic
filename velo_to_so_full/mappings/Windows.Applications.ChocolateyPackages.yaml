@@ -1,0 +1,12 @@
+# Fields of Windows.Applications.ChocolateyPackages to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Applications.ChocolateyPackages
+fields:
+  OSPath:  {target: [file.path, windows_applications_chocolatey_packages.os_path], type: keyword, lowercase: false}
+  Name:    {target: windows_applications_chocolatey_packages.name, type: keyword, lowercase: false}
+  Version: {target: windows_applications_chocolatey_packages.version, type: keyword, lowercase: false}
+  Summary: {target: windows_applications_chocolatey_packages.summary, type: text, lowercase: false}
+  Authors: {target: windows_applications_chocolatey_packages.authors, type: keyword, lowercase: false}
+  License: {target: windows_applications_chocolatey_packages.license, type: keyword, lowercase: false}

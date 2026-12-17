@@ -1,0 +1,15 @@
+# Fields of Exchange.Windows.Detection.LOLBins to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Detection.LOLBins
+fields:
+  Pid:         {target: [process.pid, exchange_windows_detection_lol_bins.pid], type: long}
+  Ppid:        {target: [process.parent.pid, exchange_windows_detection_lol_bins.ppid], type: long}
+  Name:        {target: [process.name, exchange_windows_detection_lol_bins.name], type: keyword, lowercase: false}
+  Exe:         {target: [process.executable, exchange_windows_detection_lol_bins.exe], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, exchange_windows_detection_lol_bins.command_line], type: keyword, lowercase: false}
+  Username:    {target: [user.name, exchange_windows_detection_lol_bins.username], type: keyword, lowercase: false}
+  MatchedRule: {target: exchange_windows_detection_lol_bins.matched_rule, type: keyword, lowercase: false}
+  Technique:   {target: exchange_windows_detection_lol_bins.technique, type: keyword, lowercase: false}
+  RuleNote:    {target: exchange_windows_detection_lol_bins.rule_note, type: keyword, lowercase: false}

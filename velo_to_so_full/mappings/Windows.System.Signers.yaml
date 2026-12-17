@@ -1,0 +1,9 @@
+# Fields of Windows.System.Signers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.Signers
+fields:
+  OSPath: {target: [file.path, windows_system_signers.os_path], type: keyword, lowercase: false}
+  Signer: {target: windows_system_signers.signer, type: keyword, lowercase: false}
+  Count:  {target: windows_system_signers.count, type: long}

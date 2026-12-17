@@ -1,0 +1,54 @@
+# Fields of Windows.System.WMIQuery to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - mapped for the default query (SELECT * FROM Win32_Process); a hunt with another
+#   WMIQuery returns other columns, which are not indexed
+artifact: Windows.System.WMIQuery
+fields:
+  Caption:                    {target: windows_system_wmi_query.caption, type: keyword, lowercase: false}
+  CreationClassName:          {target: windows_system_wmi_query.creation_class_name, type: keyword, lowercase: false}
+  CreationDate:               {target: windows_system_wmi_query.creation_date, type: keyword, lowercase: false}
+  CSCreationClassName:        {target: windows_system_wmi_query.cs_creation_class_name, type: keyword, lowercase: false}
+  CSName:                     {target: windows_system_wmi_query.cs_name, type: keyword, lowercase: false}
+  Description:                {target: windows_system_wmi_query.description, type: keyword, lowercase: false}
+  ExecutablePath:             {target: windows_system_wmi_query.executable_path, type: keyword, lowercase: false}
+  ExecutionState:             {target: windows_system_wmi_query.execution_state, type: keyword, lowercase: false}
+  Handle:                     {target: windows_system_wmi_query.handle, type: keyword, lowercase: false}
+  HandleCount:                {target: windows_system_wmi_query.handle_count, type: keyword, lowercase: false}
+  InstallDate:                {target: windows_system_wmi_query.install_date, type: keyword, lowercase: false}
+  KernelModeTime:             {target: windows_system_wmi_query.kernel_mode_time, type: keyword, lowercase: false}
+  MaximumWorkingSetSize:      {target: windows_system_wmi_query.maximum_working_set_size, type: keyword, lowercase: false}
+  MinimumWorkingSetSize:      {target: windows_system_wmi_query.minimum_working_set_size, type: keyword, lowercase: false}
+  Name:                       {target: windows_system_wmi_query.name, type: keyword, lowercase: false}
+  OSCreationClassName:        {target: windows_system_wmi_query.os_creation_class_name, type: keyword, lowercase: false}
+  OSName:                     {target: windows_system_wmi_query.os_name, type: keyword, lowercase: false}
+  OtherOperationCount:        {target: windows_system_wmi_query.other_operation_count, type: keyword, lowercase: false}
+  OtherTransferCount:         {target: windows_system_wmi_query.other_transfer_count, type: keyword, lowercase: false}
+  PageFaults:                 {target: windows_system_wmi_query.page_faults, type: keyword, lowercase: false}
+  PageFileUsage:              {target: windows_system_wmi_query.page_file_usage, type: keyword, lowercase: false}
+  PeakPageFileUsage:          {target: windows_system_wmi_query.peak_page_file_usage, type: keyword, lowercase: false}
+  PeakVirtualSize:            {target: windows_system_wmi_query.peak_virtual_size, type: keyword, lowercase: false}
+  PeakWorkingSetSize:         {target: windows_system_wmi_query.peak_working_set_size, type: keyword, lowercase: false}
+  Priority:                   {target: windows_system_wmi_query.priority, type: keyword, lowercase: false}
+  PrivatePageCount:           {target: windows_system_wmi_query.private_page_count, type: keyword, lowercase: false}
+  QuotaNonPagedPoolUsage:     {target: windows_system_wmi_query.quota_non_paged_pool_usage, type: keyword, lowercase: false}
+  QuotaPagedPoolUsage:        {target: windows_system_wmi_query.quota_paged_pool_usage, type: keyword, lowercase: false}
+  QuotaPeakNonPagedPoolUsage: {target: windows_system_wmi_query.quota_peak_non_paged_pool_usage, type: keyword, lowercase: false}
+  QuotaPeakPagedPoolUsage:    {target: windows_system_wmi_query.quota_peak_paged_pool_usage, type: keyword, lowercase: false}
+  ReadOperationCount:         {target: windows_system_wmi_query.read_operation_count, type: keyword, lowercase: false}
+  ReadTransferCount:          {target: windows_system_wmi_query.read_transfer_count, type: keyword, lowercase: false}
+  SessionId:                  {target: windows_system_wmi_query.session_id, type: keyword, lowercase: false}
+  Status:                     {target: windows_system_wmi_query.status, type: keyword, lowercase: false}
+  TerminationDate:            {target: windows_system_wmi_query.termination_date, type: keyword, lowercase: false}
+  ThreadCount:                {target: windows_system_wmi_query.thread_count, type: keyword, lowercase: false}
+  UserModeTime:               {target: windows_system_wmi_query.user_mode_time, type: keyword, lowercase: false}
+  VirtualSize:                {target: windows_system_wmi_query.virtual_size, type: keyword, lowercase: false}
+  WindowsVersion:             {target: windows_system_wmi_query.windows_version, type: keyword, lowercase: false}
+  WorkingSetSize:             {target: windows_system_wmi_query.working_set_size, type: keyword, lowercase: false}
+  WriteOperationCount:        {target: windows_system_wmi_query.write_operation_count, type: keyword, lowercase: false}
+  WriteTransferCount:         {target: windows_system_wmi_query.write_transfer_count, type: keyword, lowercase: false}
+  ProcessId:                  {target: [process.pid, windows_system_wmi_query.process_id], type: long}
+  ParentProcessId:            {target: [process.parent.pid, windows_system_wmi_query.parent_process_id], type: long}
+  CommandLine:                {target: [process.command_line, windows_system_wmi_query.command_line], type: keyword, lowercase: false}
