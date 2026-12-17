@@ -1,0 +1,35 @@
+# Fields of Generic.Collectors.SQLECmd/Simple Sticky Notes DB to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Simple Sticky Notes DB"
+fields:
+  ID:             {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.id, type: keyword, lowercase: false}
+  NAME:           {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.name, type: keyword, lowercase: false}
+  STATE:          {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.state, type: keyword, lowercase: false}
+  CREATED_UTC:    {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.created_utc, type: keyword, lowercase: false}
+  UPDATED_UTC:    {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.updated_utc, type: keyword, lowercase: false}
+  DELETED_TEXT:   {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.deleted_text, type: keyword, lowercase: false}
+  STARRED_TEXT:   {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.starred_text, type: keyword, lowercase: false}
+  AOT:            {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.aot, type: keyword, lowercase: false}
+  MINIMIZED_TEXT: {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.minimized_text, type: keyword, lowercase: false}
+  COLOR:          {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.color, type: keyword, lowercase: false}
+  OPACITY:        {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.opacity, type: keyword, lowercase: false}
+  LEFT:           {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.left, type: keyword, lowercase: false}
+  TOP:            {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.top, type: keyword, lowercase: false}
+  WIDTH:          {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.width, type: keyword, lowercase: false}
+  HEIGHT:         {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.height, type: keyword, lowercase: false}
+  LOCKED:         {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.locked, type: keyword, lowercase: false}
+  ZORDER:         {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.zorder, type: keyword, lowercase: false}
+  ALARM:          {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.alarm, type: keyword, lowercase: false}
+  ALARM_CURRENT:  {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.alarm_current, type: keyword, lowercase: false}
+  ALARM_PERIOD:   {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.alarm_period, type: keyword, lowercase: false}
+  ALARM_DAY:      {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.alarm_day, type: keyword, lowercase: false}
+  ALARM_SNOOZE:   {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.alarm_snooze, type: keyword, lowercase: false}
+  ALARM_SOUND:    {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.alarm_sound, type: keyword, lowercase: false}
+  NotebookName:   {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.notebook_name, type: keyword, lowercase: false}
+  TITLE:          {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.title, type: keyword, lowercase: false}
+  TYPE:           {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.type, type: keyword, lowercase: false}
+  DATA:           {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.data, type: text, lowercase: false}
+  TEXT:           {target: generic_collectors_sqle_cmd.simple_sticky_notes_db.text, type: text, lowercase: false}
+  OSPath:         {target: [file.path, generic_collectors_sqle_cmd.simple_sticky_notes_db.os_path], type: keyword, lowercase: false}

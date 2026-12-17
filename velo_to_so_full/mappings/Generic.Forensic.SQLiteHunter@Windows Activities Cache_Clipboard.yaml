@@ -1,0 +1,16 @@
+# Fields of Generic.Forensic.SQLiteHunter/Windows Activities Cache_Clipboard to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Windows Activities Cache_Clipboard"
+fields:
+  CreatedTime:          {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.created_time, type: keyword, lowercase: false}
+  LastModifiedTime:     {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.last_modified_time, type: date}
+  LastModifiedOnClient: {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.last_modified_on_client, type: date}
+  StartTime:            {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.start_time, type: keyword, lowercase: false}
+  EndTime:              {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.end_time, type: keyword, lowercase: false}
+  Payload:              {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.payload, type: text, lowercase: false}
+  User:                 {target: [user.name, generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.user], type: keyword, lowercase: false}
+  ClipboardPayload:     {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.clipboard_payload, type: text, lowercase: false}
+  Path:                 {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.path, type: keyword, lowercase: false}
+  Mtime:                {target: generic_forensic_sq_lite_hunter.windows_activities_cache_clipboard.mtime, type: keyword, lowercase: false}

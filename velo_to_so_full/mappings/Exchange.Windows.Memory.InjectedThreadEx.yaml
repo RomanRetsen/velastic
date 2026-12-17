@@ -1,0 +1,38 @@
+# Fields of Exchange.Windows.Memory.InjectedThreadEx to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Memory.InjectedThreadEx
+fields:
+  ProcessName:                   {target: [process.name, exchange_windows_memory_injected_thread_ex.process_name], type: keyword, lowercase: false}
+  ProcessId:                     {target: exchange_windows_memory_injected_thread_ex.process_id, type: keyword, lowercase: false}
+  ProcessLogonId:                {target: exchange_windows_memory_injected_thread_ex.process_logon_id, type: keyword, lowercase: false}
+  Wow64:                         {target: exchange_windows_memory_injected_thread_ex.wow64, type: keyword, lowercase: false}
+  Path:                          {target: exchange_windows_memory_injected_thread_ex.path, type: keyword, lowercase: false}
+  KernelPath:                    {target: exchange_windows_memory_injected_thread_ex.kernel_path, type: keyword, lowercase: false}
+  CommandLine:                   {target: [process.command_line, exchange_windows_memory_injected_thread_ex.command_line], type: keyword, lowercase: false}
+  PathMismatch:                  {target: exchange_windows_memory_injected_thread_ex.path_mismatch, type: keyword, lowercase: false}
+  ProcessIntegrity:              {target: exchange_windows_memory_injected_thread_ex.process_integrity, type: keyword, lowercase: false}
+  ProcessPrivilege:              {target: exchange_windows_memory_injected_thread_ex.process_privilege, type: keyword, lowercase: false}
+  ProcessSecurityIdentifier:     {target: exchange_windows_memory_injected_thread_ex.process_security_identifier, type: keyword, lowercase: false}
+  ProcessUserName:               {target: exchange_windows_memory_injected_thread_ex.process_user_name, type: keyword, lowercase: false}
+  ProcessLogonSessionStartTime:  {target: exchange_windows_memory_injected_thread_ex.process_logon_session_start_time, type: keyword, lowercase: false}
+  ProcessLogonType:              {target: exchange_windows_memory_injected_thread_ex.process_logon_type, type: keyword, lowercase: false}
+  ProcessAuthenticationPackage:  {target: exchange_windows_memory_injected_thread_ex.process_authentication_package, type: keyword, lowercase: false}
+  ThreadId:                      {target: exchange_windows_memory_injected_thread_ex.thread_id, type: keyword, lowercase: false}
+  ThreadStartTime:               {target: exchange_windows_memory_injected_thread_ex.thread_start_time, type: keyword, lowercase: false}
+  BasePriority:                  {target: exchange_windows_memory_injected_thread_ex.base_priority, type: keyword, lowercase: false}
+  WaitReason:                    {target: exchange_windows_memory_injected_thread_ex.wait_reason, type: keyword, lowercase: false}
+  IsUniqueThreadToken:           {target: exchange_windows_memory_injected_thread_ex.is_unique_thread_token, type: keyword, lowercase: false}
+  AllocatedMemoryProtection:     {target: exchange_windows_memory_injected_thread_ex.allocated_memory_protection, type: keyword, lowercase: false}
+  MemoryProtection:              {target: exchange_windows_memory_injected_thread_ex.memory_protection, type: keyword, lowercase: false}
+  MemoryState:                   {target: exchange_windows_memory_injected_thread_ex.memory_state, type: keyword, lowercase: false}
+  MemoryType:                    {target: exchange_windows_memory_injected_thread_ex.memory_type, type: keyword, lowercase: false}
+  Win32StartAddress:             {target: exchange_windows_memory_injected_thread_ex.win32_start_address, type: keyword, lowercase: false}
+  Win32StartAddressModule:       {target: exchange_windows_memory_injected_thread_ex.win32_start_address_module, type: keyword, lowercase: false}
+  Win32StartAddressModuleSigned: {target: exchange_windows_memory_injected_thread_ex.win32_start_address_module_signed, type: keyword, lowercase: false}
+  Win32StartAddressPrivate:      {target: exchange_windows_memory_injected_thread_ex.win32_start_address_private, type: keyword, lowercase: false}
+  Size:                          {target: exchange_windows_memory_injected_thread_ex.size, type: keyword, lowercase: false}
+  TailBytes:                     {target: exchange_windows_memory_injected_thread_ex.tail_bytes, type: keyword, lowercase: false}
+  StartBytes:                    {target: exchange_windows_memory_injected_thread_ex.start_bytes, type: keyword, lowercase: false}
+  Detections:                    {target: exchange_windows_memory_injected_thread_ex.detections, type: keyword, lowercase: false}

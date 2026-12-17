@@ -1,0 +1,10 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Notifications_Site Engagements to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Notifications_Site Engagements"
+fields:
+  Site:               {target: generic_forensic_sq_lite_hunter.chromium_browser_notifications_site_engagements.site, type: keyword, lowercase: false}
+  LastModified:       {target: generic_forensic_sq_lite_hunter.chromium_browser_notifications_site_engagements.last_modified, type: date}
+  LastEngagementTime: {target: generic_forensic_sq_lite_hunter.chromium_browser_notifications_site_engagements.last_engagement_time, type: date}
+  OSPath:             {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_notifications_site_engagements.os_path], type: keyword, lowercase: false}

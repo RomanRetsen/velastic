@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.Bulk.File to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Bulk.File
+fields:
+  OSPath:                {target: [file.path, exchange_windows_bulk_file.os_path], type: keyword, lowercase: false}
+  Name:                  {target: [file.name, exchange_windows_bulk_file.name], type: keyword, lowercase: false}
+  IocDetails:            {target: exchange_windows_bulk_file.ioc_details, type: object}
+  Mtime:                 {target: [file.mtime, exchange_windows_bulk_file.mtime], type: date}
+  Atime:                 {target: [file.accessed, exchange_windows_bulk_file.atime], type: date}
+  Ctime:                 {target: [file.ctime, exchange_windows_bulk_file.ctime], type: date}
+  Btime:                 {target: [file.created, exchange_windows_bulk_file.btime], type: date}
+  Size:                  {target: [file.size, exchange_windows_bulk_file.size], type: long}
+  IsLink:                {target: exchange_windows_bulk_file.is_link, type: boolean}
+  "upload(file=OSPath)": {target: exchange_windows_bulk_file.upload_file_os_path, type: object}
+  Hash:                  {target: exchange_windows_bulk_file.hash, type: object}
+  Hash.MD5:              {target: [file.hash.md5, exchange_windows_bulk_file.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:             {target: [file.hash.sha1, exchange_windows_bulk_file.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:           {target: [file.hash.sha256, exchange_windows_bulk_file.hash_sha256], type: keyword, lowercase: false}

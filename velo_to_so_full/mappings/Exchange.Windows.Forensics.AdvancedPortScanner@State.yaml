@@ -1,0 +1,13 @@
+# Fields of Exchange.Windows.Forensics.AdvancedPortScanner/State to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Forensics.AdvancedPortScanner/State"
+fields:
+  FullPath:         {target: [file.path, exchange_windows_forensics_advanced_port_scanner.state.full_path], type: keyword, lowercase: false}
+  ModificationTime: {target: exchange_windows_forensics_advanced_port_scanner.state.modification_time, type: keyword, lowercase: false}
+  LastPortsUsed:    {target: exchange_windows_forensics_advanced_port_scanner.state.last_ports_used, type: keyword, lowercase: false}
+  LastRangeUsed:    {target: exchange_windows_forensics_advanced_port_scanner.state.last_range_used, type: keyword, lowercase: false}
+  IpRangesMruList:  {target: exchange_windows_forensics_advanced_port_scanner.state.ip_ranges_mru_list, type: keyword, lowercase: false}
+  PortsMruList:     {target: exchange_windows_forensics_advanced_port_scanner.state.ports_mru_list, type: keyword, lowercase: false}
+  SearchMruList:    {target: exchange_windows_forensics_advanced_port_scanner.state.search_mru_list, type: keyword, lowercase: false}

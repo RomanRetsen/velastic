@@ -1,0 +1,12 @@
+# Fields of Windows.Sys.AppcompatShims to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sys.AppcompatShims
+fields:
+  Executable:               {target: [process.executable, windows_sys_appcompat_shims.executable], type: keyword, lowercase: false}
+  DatabasePath:             {target: windows_sys_appcompat_shims.database_path, type: keyword, lowercase: false}
+  DatabaseType:             {target: windows_sys_appcompat_shims.database_type, type: keyword, lowercase: false}
+  DatabaseDescription:      {target: windows_sys_appcompat_shims.database_description, type: text, lowercase: false}
+  DatabaseInstallTimeStamp: {target: windows_sys_appcompat_shims.database_install_time_stamp, type: keyword, lowercase: false}
+  SdbGUID:                  {target: windows_sys_appcompat_shims.sdb_guid, type: keyword, lowercase: false}

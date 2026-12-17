@@ -1,0 +1,13 @@
+# Fields of Windows.Network.InterfaceAddresses to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Network.InterfaceAddresses
+fields:
+  Index:        {target: windows_network_interface_addresses.index, type: long}
+  MTU:          {target: windows_network_interface_addresses.mtu, type: long}
+  Name:         {target: windows_network_interface_addresses.name, type: keyword, lowercase: false}
+  HardwareAddr: {target: windows_network_interface_addresses.hardware_addr, type: keyword, lowercase: false}
+  Flags:        {target: windows_network_interface_addresses.flags, type: keyword, lowercase: false}
+  IP:           {target: windows_network_interface_addresses.ip, type: keyword, lowercase: false}
+  Mask:         {target: windows_network_interface_addresses.mask, type: keyword, lowercase: false}

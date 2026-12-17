@@ -1,0 +1,13 @@
+# Fields of Exchange.FreeBSD.Sys.Utx to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.FreeBSD.Sys.Utx
+fields:
+  user:           {target: exchange_free_bsd_sys_utx.user, type: keyword, lowercase: false}
+  login_time:     {target: exchange_free_bsd_sys_utx.login_time, type: date}
+  logout_time:    {target: exchange_free_bsd_sys_utx.logout_time, type: keyword, lowercase: false}
+  session_length: {target: exchange_free_bsd_sys_utx.session_length, type: keyword, lowercase: false}
+  tty:            {target: exchange_free_bsd_sys_utx.tty, type: keyword, lowercase: false}
+  remote:         {target: exchange_free_bsd_sys_utx.remote, type: keyword, lowercase: false}
+  utx_log:        {target: exchange_free_bsd_sys_utx.utx_log, type: keyword, lowercase: false}

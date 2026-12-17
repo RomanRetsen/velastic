@@ -1,0 +1,25 @@
+# Fields of Exchange.Windows.ESET.Logs/Antivirus to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Information (= _value.Info): may be a dictionary, mapped as object; if it holds a
+#   plain value it is skipped, change it to keyword
+# - ObjectType (= _value.Object): may be a dictionary, mapped as object; if it holds a
+#   plain value it is skipped, change it to keyword
+artifact: "Exchange.Windows.ESET.Logs/Antivirus"
+fields:
+  ID:           {target: exchange_windows_eset_logs.antivirus.id, type: keyword, lowercase: false}
+  Timestamp:    {target: exchange_windows_eset_logs.antivirus.timestamp, type: keyword, lowercase: false}
+  Log:          {target: exchange_windows_eset_logs.antivirus.log, type: keyword, lowercase: false}
+  Threat:       {target: exchange_windows_eset_logs.antivirus.threat, type: keyword, lowercase: false}
+  Level:        {target: exchange_windows_eset_logs.antivirus.level, type: keyword, lowercase: false}
+  Action:       {target: exchange_windows_eset_logs.antivirus.action, type: keyword, lowercase: false}
+  Object:       {target: exchange_windows_eset_logs.antivirus.object, type: keyword, lowercase: false}
+  SHA1:         {target: [file.hash.sha1, exchange_windows_eset_logs.antivirus.sha1], type: keyword, lowercase: false}
+  Information:  {target: exchange_windows_eset_logs.antivirus.information, type: object}
+  Firstseen:    {target: exchange_windows_eset_logs.antivirus.firstseen, type: keyword, lowercase: false}
+  Scanner:      {target: exchange_windows_eset_logs.antivirus.scanner, type: keyword, lowercase: false}
+  ObjectType:   {target: exchange_windows_eset_logs.antivirus.object_type, type: object}
+  User:         {target: [user.name, exchange_windows_eset_logs.antivirus.user], type: keyword, lowercase: false}
+  DeletedInLog: {target: exchange_windows_eset_logs.antivirus.deleted_in_log, type: keyword, lowercase: false}

@@ -1,0 +1,10 @@
+# Fields of Generic.Forensic.SQLiteHunter/MacOS XProtect Detections to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from dynamic plugin sqlite() query=get(item=Specs.sources,
+#   field=SourceName).SQL
+artifact: "Generic.Forensic.SQLiteHunter/MacOS XProtect Detections"
+fields:
+  OSPath: {target: [file.path, generic_forensic_sq_lite_hunter.mac_os_x_protect_detections.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,15 @@
+# Fields of Exchange.Windows.Memory.DotnetDumper to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Memory.DotnetDumper
+fields:
+  Pid:                      {target: exchange_windows_memory_dotnet_dumper.pid, type: keyword, lowercase: false}
+  ProcessName:              {target: [process.name, exchange_windows_memory_dotnet_dumper.process_name], type: keyword, lowercase: false}
+  CommandLine:              {target: [process.command_line, exchange_windows_memory_dotnet_dumper.command_line], type: keyword, lowercase: false}
+  Type:                     {target: exchange_windows_memory_dotnet_dumper.type, type: keyword, lowercase: false}
+  Assemblies:               {target: exchange_windows_memory_dotnet_dumper.assemblies, type: keyword, lowercase: false}
+  SuspiciousManagedStrings: {target: exchange_windows_memory_dotnet_dumper.suspicious_managed_strings, type: object}
+  AllManagedStrings:        {target: exchange_windows_memory_dotnet_dumper.all_managed_strings, type: object}
+  __Outpath:                {target: exchange_windows_memory_dotnet_dumper.outpath, type: keyword, lowercase: false}
+  Dmp:                      {target: exchange_windows_memory_dotnet_dumper.dmp, type: object}

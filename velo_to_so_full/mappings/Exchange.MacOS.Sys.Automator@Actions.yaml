@@ -1,0 +1,18 @@
+# Fields of Exchange.MacOS.Sys.Automator/Actions to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.MacOS.Sys.Automator/Actions"
+fields:
+  Timestamp:         {target: exchange_mac_os_sys_automator.actions.timestamp, type: keyword, lowercase: false}
+  Name:              {target: exchange_mac_os_sys_automator.actions.name, type: keyword, lowercase: false}
+  Application:       {target: exchange_mac_os_sys_automator.actions.application, type: keyword, lowercase: false}
+  IconName:          {target: exchange_mac_os_sys_automator.actions.icon_name, type: keyword, lowercase: false}
+  ExecutableName:    {target: exchange_mac_os_sys_automator.actions.executable_name, type: keyword, lowercase: false}
+  PrincipalClass:    {target: exchange_mac_os_sys_automator.actions.principal_class, type: keyword, lowercase: false}
+  BundleIdentifier:  {target: exchange_mac_os_sys_automator.actions.bundle_identifier, type: keyword, lowercase: false}
+  DefaultParameters: {target: exchange_mac_os_sys_automator.actions.default_parameters, type: keyword, lowercase: false}
+  Copyright:         {target: exchange_mac_os_sys_automator.actions.copyright, type: keyword, lowercase: false}
+  Description:       {target: exchange_mac_os_sys_automator.actions.description, type: text, lowercase: false}
+  Upload:            {target: exchange_mac_os_sys_automator.actions.upload, type: object}
+  _Content:          {target: exchange_mac_os_sys_automator.actions.content, type: text, lowercase: false}

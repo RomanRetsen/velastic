@@ -1,0 +1,20 @@
+# Fields of Windows.EventLogs.EvtxHunter to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.EventLogs.EvtxHunter
+fields:
+  EventTime:     {target: [windows_event_logs_evtx_hunter.event_time, "@timestamp"], type: date}
+  Computer:      {target: windows_event_logs_evtx_hunter.computer, type: keyword, lowercase: false}
+  Channel:       {target: windows_event_logs_evtx_hunter.channel, type: keyword, lowercase: false}
+  Provider:      {target: windows_event_logs_evtx_hunter.provider, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, windows_event_logs_evtx_hunter.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: windows_event_logs_evtx_hunter.event_record_id, type: keyword, lowercase: false}
+  UserSID:       {target: [user.id, windows_event_logs_evtx_hunter.user_sid], type: keyword, lowercase: false}
+  Username:      {target: [user.name, windows_event_logs_evtx_hunter.username], type: keyword, lowercase: false}
+  EventData:     {target: windows_event_logs_evtx_hunter.event_data, type: keyword, lowercase: false}
+  UserData:      {target: windows_event_logs_evtx_hunter.user_data, type: keyword, lowercase: false}
+  Message:       {target: [message, windows_event_logs_evtx_hunter.message], type: text, lowercase: false}
+  OSPath:        {target: [file.path, windows_event_logs_evtx_hunter.os_path], type: keyword, lowercase: false}

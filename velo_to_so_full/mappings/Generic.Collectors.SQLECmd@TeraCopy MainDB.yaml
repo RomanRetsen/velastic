@@ -1,0 +1,14 @@
+# Fields of Generic.Collectors.SQLECmd/TeraCopy MainDB to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/TeraCopy MainDB"
+fields:
+  "Name of SQLite DB": {target: generic_collectors_sqle_cmd.tera_copy_main_db.name_of_sq_lite_db, type: keyword, lowercase: false}
+  "Transfer Started":  {target: generic_collectors_sqle_cmd.tera_copy_main_db.transfer_started, type: keyword, lowercase: false}
+  "Transfer Finished": {target: generic_collectors_sqle_cmd.tera_copy_main_db.transfer_finished, type: keyword, lowercase: false}
+  Source:              {target: generic_collectors_sqle_cmd.tera_copy_main_db.source, type: keyword, lowercase: false}
+  Target:              {target: generic_collectors_sqle_cmd.tera_copy_main_db.target, type: keyword, lowercase: false}
+  "Number of Files":   {target: generic_collectors_sqle_cmd.tera_copy_main_db.number_of_files, type: keyword, lowercase: false}
+  "Size (Bytes)":      {target: generic_collectors_sqle_cmd.tera_copy_main_db.size_bytes, type: keyword, lowercase: false}
+  OSPath:              {target: [file.path, generic_collectors_sqle_cmd.tera_copy_main_db.os_path], type: keyword, lowercase: false}

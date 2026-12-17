@@ -1,0 +1,13 @@
+# Fields of Windows.Detection.BinaryHunter to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.BinaryHunter
+fields:
+  File:         {target: windows_detection_binary_hunter.file, type: object}
+  Authenticode: {target: windows_detection_binary_hunter.authenticode, type: object}
+  PE:           {target: windows_detection_binary_hunter.pe, type: object}
+  Hash:         {target: windows_detection_binary_hunter.hash, type: object}
+  Hash.MD5:     {target: [file.hash.md5, windows_detection_binary_hunter.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:    {target: [file.hash.sha1, windows_detection_binary_hunter.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:  {target: [file.hash.sha256, windows_detection_binary_hunter.hash_sha256], type: keyword, lowercase: false}

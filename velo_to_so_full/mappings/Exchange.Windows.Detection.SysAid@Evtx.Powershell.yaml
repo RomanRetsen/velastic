@@ -1,0 +1,19 @@
+# Fields of Exchange.Windows.Detection.SysAid/Evtx.Powershell to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.SysAid/Evtx.Powershell"
+fields:
+  EventTime:     {target: exchange_windows_detection_sys_aid.evtx_powershell.event_time, type: date}
+  Computer:      {target: exchange_windows_detection_sys_aid.evtx_powershell.computer, type: keyword, lowercase: false}
+  Channel:       {target: exchange_windows_detection_sys_aid.evtx_powershell.channel, type: keyword, lowercase: false}
+  Provider:      {target: exchange_windows_detection_sys_aid.evtx_powershell.provider, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, exchange_windows_detection_sys_aid.evtx_powershell.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: exchange_windows_detection_sys_aid.evtx_powershell.event_record_id, type: keyword, lowercase: false}
+  UserSID:       {target: [user.id, exchange_windows_detection_sys_aid.evtx_powershell.user_sid], type: keyword, lowercase: false}
+  Username:      {target: [user.name, exchange_windows_detection_sys_aid.evtx_powershell.username], type: keyword, lowercase: false}
+  EventData:     {target: exchange_windows_detection_sys_aid.evtx_powershell.event_data, type: keyword, lowercase: false}
+  UserData:      {target: exchange_windows_detection_sys_aid.evtx_powershell.user_data, type: keyword, lowercase: false}
+  Message:       {target: [message, exchange_windows_detection_sys_aid.evtx_powershell.message], type: text, lowercase: false}
+  OSPath:        {target: [file.path, exchange_windows_detection_sys_aid.evtx_powershell.os_path], type: keyword, lowercase: false}
+  _Source:       {target: exchange_windows_detection_sys_aid.evtx_powershell.source_artifact, type: keyword, lowercase: false}

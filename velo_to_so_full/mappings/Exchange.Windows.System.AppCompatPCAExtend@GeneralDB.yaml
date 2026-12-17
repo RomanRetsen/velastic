@@ -1,0 +1,16 @@
+# Fields of Exchange.Windows.System.AppCompatPCAExtend/GeneralDB to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.System.AppCompatPCAExtend/GeneralDB"
+fields:
+  SourceFile:       {target: exchange_windows_system_app_compat_pca_extend.general_db.source_file, type: keyword, lowercase: false}
+  RuntimeTimestamp: {target: exchange_windows_system_app_compat_pca_extend.general_db.runtime_timestamp, type: keyword, lowercase: false}
+  RunStatus:        {target: exchange_windows_system_app_compat_pca_extend.general_db.run_status, type: keyword, lowercase: false}
+  RunStatusLabel:   {target: exchange_windows_system_app_compat_pca_extend.general_db.run_status_label, type: keyword, lowercase: false}
+  ExePath:          {target: [process.executable, exchange_windows_system_app_compat_pca_extend.general_db.exe_path], type: keyword, lowercase: false}
+  Description:      {target: exchange_windows_system_app_compat_pca_extend.general_db.description, type: text, lowercase: false}
+  Vendor:           {target: exchange_windows_system_app_compat_pca_extend.general_db.vendor, type: keyword, lowercase: false}
+  FileVersion:      {target: exchange_windows_system_app_compat_pca_extend.general_db.file_version, type: keyword, lowercase: false}
+  ProgramID:        {target: exchange_windows_system_app_compat_pca_extend.general_db.program_id, type: keyword, lowercase: false}
+  Status:           {target: exchange_windows_system_app_compat_pca_extend.general_db.status, type: keyword, lowercase: false}

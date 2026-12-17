@@ -1,0 +1,12 @@
+# Fields of Windows.Network.ListeningPorts to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Network.ListeningPorts
+fields:
+  Pid:      {target: [process.pid, windows_network_listening_ports.pid], type: long}
+  Name:     {target: [process.name, windows_network_listening_ports.name], type: keyword, lowercase: false}
+  Port:     {target: windows_network_listening_ports.port, type: keyword, lowercase: false}
+  Protocol: {target: windows_network_listening_ports.protocol, type: keyword, lowercase: false}
+  Family:   {target: windows_network_listening_ports.family, type: keyword, lowercase: false}
+  Address:  {target: windows_network_listening_ports.address, type: keyword, lowercase: false}

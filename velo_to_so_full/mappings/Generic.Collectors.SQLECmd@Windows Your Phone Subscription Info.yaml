@@ -1,0 +1,33 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Your Phone Subscription Info to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Your Phone Subscription Info"
+fields:
+  SubscriptionID:                           {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.subscription_id, type: text, lowercase: false}
+  SimSlotIndex:                             {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.sim_slot_index, type: keyword, lowercase: false}
+  CountryISO:                               {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.country_iso, type: keyword, lowercase: false}
+  WirelessProviderName:                     {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.wireless_provider_name, type: keyword, lowercase: false}
+  IsRoaming:                                {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_roaming, type: keyword, lowercase: false}
+  PhoneNumber:                              {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.phone_number, type: keyword, lowercase: false}
+  IsMMSEnabled:                             {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_mms_enabled, type: keyword, lowercase: false}
+  IsAudioAttachmentAllowed:                 {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_audio_attachment_allowed, type: keyword, lowercase: false}
+  IsMultiPartSMSEnabled:                    {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_multi_part_sms_enabled, type: keyword, lowercase: false}
+  IsGroupMMSEnabled:                        {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_group_mms_enabled, type: keyword, lowercase: false}
+  ShouldSendMultiPartSMSAsSeparateMessages: {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.should_send_multi_part_sms_as_separate_messages, type: text, lowercase: false}
+  "MaxMessageSize (Bytes)":                 {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.max_message_size_bytes, type: text, lowercase: false}
+  RecipientLimit:                           {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.recipient_limit, type: keyword, lowercase: false}
+  MaxImageHeight:                           {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.max_image_height, type: keyword, lowercase: false}
+  MaxImageWidth:                            {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.max_image_width, type: keyword, lowercase: false}
+  SMSMultiParttoMMSTextThreshold:           {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.sms_multi_partto_mms_text_threshold, type: keyword, lowercase: false}
+  SMStoMMSTextLengthThreshold:              {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.sm_sto_mms_text_length_threshold, type: keyword, lowercase: false}
+  MaxMessageTextLength:                     {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.max_message_text_length, type: text, lowercase: false}
+  MaxSubjectLength:                         {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.max_subject_length, type: keyword, lowercase: false}
+  IsDefaultDataSubscription:                {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_default_data_subscription, type: text, lowercase: false}
+  IsDefaultSMSSubscription:                 {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_default_sms_subscription, type: text, lowercase: false}
+  IsDefaultSubscription:                    {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_default_subscription, type: text, lowercase: false}
+  IsDefaultVoiceSubscription:               {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_default_voice_subscription, type: text, lowercase: false}
+  IsRCSSupported:                           {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.is_rcs_supported, type: keyword, lowercase: false}
+  "MaxRCSMessageSize (Bytes)":              {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.max_rcs_message_size_bytes, type: text, lowercase: false}
+  "MaxRCSFileSize (Bytes)":                 {target: generic_collectors_sqle_cmd.windows_your_phone_subscription_info.max_rcs_file_size_bytes, type: keyword, lowercase: false}
+  OSPath:                                   {target: [file.path, generic_collectors_sqle_cmd.windows_your_phone_subscription_info.os_path], type: keyword, lowercase: false}

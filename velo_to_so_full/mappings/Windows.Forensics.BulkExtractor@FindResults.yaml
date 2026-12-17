@@ -1,0 +1,9 @@
+# Fields of Windows.Forensics.BulkExtractor/FindResults to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Forensics.BulkExtractor/FindResults"
+fields:
+  Location: {target: windows_forensics_bulk_extractor.find_results.location, type: keyword, lowercase: false}
+  Match:    {target: windows_forensics_bulk_extractor.find_results.match, type: keyword, lowercase: false}
+  Data:     {target: windows_forensics_bulk_extractor.find_results.data, type: keyword, lowercase: false}

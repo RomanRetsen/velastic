@@ -1,0 +1,16 @@
+# Fields of Exchange.Windows.EventLogs.DeepBlueCLI to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are DeepBlueCLI's output object (Date, Log, EventID, Message, Results,
+#   Command, Decoded); confirm on a real collection
+artifact: Exchange.Windows.EventLogs.DeepBlueCLI
+fields:
+  Date:    {target: exchange_windows_event_logs_deep_blue_cli.date, type: keyword, lowercase: false}
+  Log:     {target: exchange_windows_event_logs_deep_blue_cli.log, type: keyword, lowercase: false}
+  EventID: {target: [event.code, exchange_windows_event_logs_deep_blue_cli.event_id], type: keyword, lowercase: false}
+  Message: {target: [message, exchange_windows_event_logs_deep_blue_cli.message], type: text, lowercase: false}
+  Results: {target: exchange_windows_event_logs_deep_blue_cli.results, type: text, lowercase: false}
+  Command: {target: exchange_windows_event_logs_deep_blue_cli.command, type: text, lowercase: false}
+  Decoded: {target: exchange_windows_event_logs_deep_blue_cli.decoded, type: text, lowercase: false}

@@ -1,0 +1,12 @@
+# Fields of Windows.Collectors.File/All Matches Metadata to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Collectors.File/All Matches Metadata"
+fields:
+  Created:      {target: windows_collectors_file.all_matches_metadata.created, type: date}
+  Changed:      {target: windows_collectors_file.all_matches_metadata.changed, type: date}
+  LastAccessed: {target: windows_collectors_file.all_matches_metadata.last_accessed, type: date}
+  Modified:     {target: windows_collectors_file.all_matches_metadata.modified, type: date}
+  Size:         {target: [file.size, windows_collectors_file.all_matches_metadata.size], type: long}
+  SourceFile:   {target: windows_collectors_file.all_matches_metadata.source_file, type: keyword, lowercase: false}

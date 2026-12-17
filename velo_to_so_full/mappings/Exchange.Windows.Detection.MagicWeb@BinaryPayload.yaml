@@ -1,0 +1,16 @@
+# Fields of Exchange.Windows.Detection.MagicWeb/BinaryPayload to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.MagicWeb/BinaryPayload"
+fields:
+  OSPath:       {target: [file.path, exchange_windows_detection_magic_web.binary_payload.os_path], type: keyword, lowercase: false}
+  Size:         {target: [file.size, exchange_windows_detection_magic_web.binary_payload.size], type: long}
+  Authenticode: {target: exchange_windows_detection_magic_web.binary_payload.authenticode, type: keyword, lowercase: false}
+  Timestamps:   {target: exchange_windows_detection_magic_web.binary_payload.timestamps, type: object}
+  PE:           {target: exchange_windows_detection_magic_web.binary_payload.pe, type: object}
+  Hash:         {target: exchange_windows_detection_magic_web.binary_payload.hash, type: object}
+  Upload:       {target: exchange_windows_detection_magic_web.binary_payload.upload, type: object}
+  Hash.MD5:     {target: [file.hash.md5, exchange_windows_detection_magic_web.binary_payload.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:    {target: [file.hash.sha1, exchange_windows_detection_magic_web.binary_payload.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:  {target: [file.hash.sha256, exchange_windows_detection_magic_web.binary_payload.hash_sha256], type: keyword, lowercase: false}

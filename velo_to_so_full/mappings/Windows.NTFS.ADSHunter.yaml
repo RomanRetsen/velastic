@@ -1,0 +1,16 @@
+# Fields of Windows.NTFS.ADSHunter to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Windows.NTFS.ADSHunter
+fields:
+  OSPath:           {target: [file.path, windows_ntfs_ads_hunter.os_path], type: keyword, lowercase: false}
+  AdsName:          {target: windows_ntfs_ads_hunter.ads_name, type: keyword, lowercase: false}
+  Inode:            {target: windows_ntfs_ads_hunter.inode, type: keyword, lowercase: false}
+  Size:             {target: [file.size, windows_ntfs_ads_hunter.size], type: long}
+  HostObject:       {target: windows_ntfs_ads_hunter.host_object, type: keyword, lowercase: false}
+  HostTimestampsSI: {target: windows_ntfs_ads_hunter.host_timestamps_si, type: object}
+  AdsContent:       {target: windows_ntfs_ads_hunter.ads_content, type: text, lowercase: false}
+  Upload:           {target: windows_ntfs_ads_hunter.upload, type: object}

@@ -1,0 +1,8 @@
+# Fields of Exchange.Windows.Scanner.Yara.Parsed to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Scanner.Yara.Parsed
+fields:
+  Category:    {target: exchange_windows_scanner_yara_parsed.category, type: keyword, lowercase: false}
+  "File Path": {target: exchange_windows_scanner_yara_parsed.file_path, type: keyword, lowercase: false}

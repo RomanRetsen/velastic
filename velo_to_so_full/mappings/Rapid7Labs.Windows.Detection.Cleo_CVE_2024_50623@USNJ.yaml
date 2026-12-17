@@ -1,0 +1,21 @@
+# Fields of Rapid7Labs.Windows.Detection.Cleo_CVE_2024_50623/USNJ to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Rapid7Labs.Windows.Detection.Cleo_CVE_2024_50623/USNJ"
+fields:
+  Timestamp:      {target: [rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.timestamp, "@timestamp"], type: date}
+  Filename:       {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.filename, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.os_path], type: keyword, lowercase: false}
+  _Links:         {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.links, type: keyword, lowercase: false}
+  Reason:         {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.reason, type: keyword, lowercase: false}
+  MFTId:          {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.mft_id, type: keyword, lowercase: false}
+  Sequence:       {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.sequence, type: keyword, lowercase: false}
+  ParentMFTId:    {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.parent_mft_id, type: keyword, lowercase: false}
+  ParentSequence: {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.parent_sequence, type: keyword, lowercase: false}
+  FileAttributes: {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.file_attributes, type: keyword, lowercase: false}
+  SourceInfo:     {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.source_info, type: keyword, lowercase: false}
+  Usn:            {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.usn, type: long}
+  _Source:        {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.usnj.source_artifact, type: keyword, lowercase: false}

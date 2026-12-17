@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.Detection.PrintNightmare to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Exchange.Windows.Detection.PrintNightmare
+fields:
+  FullPath:     {target: [file.path, exchange_windows_detection_print_nightmare.full_path], type: keyword, lowercase: false}
+  InUse:        {target: exchange_windows_detection_print_nightmare.in_use, type: boolean}
+  FileName:     {target: exchange_windows_detection_print_nightmare.file_name, type: keyword, lowercase: false}
+  FileSize:     {target: [file.size, exchange_windows_detection_print_nightmare.file_size], type: long}
+  SI:           {target: exchange_windows_detection_print_nightmare.si, type: object}
+  FN:           {target: exchange_windows_detection_print_nightmare.fn, type: object}
+  PE:           {target: exchange_windows_detection_print_nightmare.pe, type: object}
+  Authenticode: {target: exchange_windows_detection_print_nightmare.authenticode, type: object}
+  Hash:         {target: exchange_windows_detection_print_nightmare.hash, type: object}
+  Hash.MD5:     {target: [file.hash.md5, exchange_windows_detection_print_nightmare.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:    {target: [file.hash.sha1, exchange_windows_detection_print_nightmare.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:  {target: [file.hash.sha256, exchange_windows_detection_print_nightmare.hash_sha256], type: keyword, lowercase: false}

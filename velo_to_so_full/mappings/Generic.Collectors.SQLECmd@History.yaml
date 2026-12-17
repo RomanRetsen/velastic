@@ -1,0 +1,19 @@
+# Fields of Generic.Collectors.SQLECmd/History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/History"
+fields:
+  VisitID:         {target: generic_collectors_sqle_cmd.history.visit_id, type: keyword, lowercase: false}
+  FromVisitID:     {target: generic_collectors_sqle_cmd.history.from_visit_id, type: keyword, lowercase: false}
+  LastVisitDate:   {target: generic_collectors_sqle_cmd.history.last_visit_date, type: keyword, lowercase: false}
+  VisitCount:      {target: generic_collectors_sqle_cmd.history.visit_count, type: keyword, lowercase: false}
+  URL:             {target: [url.full, generic_collectors_sqle_cmd.history.url], type: keyword, lowercase: false}
+  Title:           {target: generic_collectors_sqle_cmd.history.title, type: keyword, lowercase: false}
+  Description:     {target: generic_collectors_sqle_cmd.history.description, type: text, lowercase: false}
+  VisitType:       {target: generic_collectors_sqle_cmd.history.visit_type, type: keyword, lowercase: false}
+  Hidden:          {target: generic_collectors_sqle_cmd.history.hidden, type: keyword, lowercase: false}
+  Typed:           {target: generic_collectors_sqle_cmd.history.typed, type: keyword, lowercase: false}
+  Frecency:        {target: generic_collectors_sqle_cmd.history.frecency, type: keyword, lowercase: false}
+  PreviewImageURL: {target: generic_collectors_sqle_cmd.history.preview_image_url, type: keyword, lowercase: false}
+  OSPath:          {target: [file.path, generic_collectors_sqle_cmd.history.os_path], type: keyword, lowercase: false}

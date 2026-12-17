@@ -1,0 +1,20 @@
+# Fields of Rapid7Labs.Windows.Detection.Cleo_CVE_2024_50623/Yara Disk to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Rapid7Labs.Windows.Detection.Cleo_CVE_2024_50623/Yara Disk"
+fields:
+  OSPath:     {target: [file.path, rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.os_path], type: keyword, lowercase: false}
+  Size:       {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.size, type: keyword, lowercase: false}
+  Mtime:      {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.mtime, type: keyword, lowercase: false}
+  Atime:      {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.atime, type: keyword, lowercase: false}
+  Ctime:      {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.ctime, type: keyword, lowercase: false}
+  Btime:      {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.btime, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.rule], type: keyword, lowercase: false}
+  Tags:       {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.tags, type: keyword, lowercase: false}
+  Meta:       {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.meta, type: object}
+  YaraString: {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.yara_string, type: keyword, lowercase: false}
+  HitOffset:  {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.hit_context, type: object}
+  Upload:     {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.upload, type: object}
+  _Source:    {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.yara_disk.source_artifact, type: keyword, lowercase: false}

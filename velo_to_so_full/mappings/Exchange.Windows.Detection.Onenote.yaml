@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.Detection.Onenote to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Detection.Onenote
+fields:
+  OSPath:          {target: [file.path, exchange_windows_detection_onenote.os_path], type: keyword, lowercase: false}
+  Name:            {target: exchange_windows_detection_onenote.name, type: keyword, lowercase: false}
+  Size:            {target: exchange_windows_detection_onenote.size, type: keyword, lowercase: false}
+  Timestamps:      {target: exchange_windows_detection_onenote.timestamps, type: object}
+  OneFileHash:     {target: exchange_windows_detection_onenote.one_file_hash, type: keyword, lowercase: false}
+  Offset:          {target: exchange_windows_detection_onenote.offset, type: keyword, lowercase: false}
+  Type:            {target: exchange_windows_detection_onenote.type, type: keyword, lowercase: false}
+  Extracted:       {target: exchange_windows_detection_onenote.extracted, type: object}
+  EmbeddedPreview: {target: exchange_windows_detection_onenote.embedded_preview, type: text, lowercase: false}
+  EmbeddedUpload:  {target: exchange_windows_detection_onenote.embedded_upload, type: object}
+  OneFileUpload:   {target: exchange_windows_detection_onenote.one_file_upload, type: object}

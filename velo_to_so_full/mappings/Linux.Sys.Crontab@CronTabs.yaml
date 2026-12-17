@@ -1,0 +1,18 @@
+# Fields of Linux.Sys.Crontab/CronTabs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Event (= Record.Event): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+artifact: "Linux.Sys.Crontab/CronTabs"
+fields:
+  Event:      {target: linux_sys_crontab.cron_tabs.event, type: object}
+  User:       {target: [user.name, linux_sys_crontab.cron_tabs.user], type: keyword, lowercase: false}
+  Minute:     {target: linux_sys_crontab.cron_tabs.minute, type: keyword, lowercase: false}
+  Hour:       {target: linux_sys_crontab.cron_tabs.hour, type: keyword, lowercase: false}
+  DayOfMonth: {target: linux_sys_crontab.cron_tabs.day_of_month, type: keyword, lowercase: false}
+  Month:      {target: linux_sys_crontab.cron_tabs.month, type: keyword, lowercase: false}
+  DayOfWeek:  {target: linux_sys_crontab.cron_tabs.day_of_week, type: keyword, lowercase: false}
+  Command:    {target: linux_sys_crontab.cron_tabs.command, type: text, lowercase: false}
+  Path:       {target: linux_sys_crontab.cron_tabs.path, type: keyword, lowercase: false}

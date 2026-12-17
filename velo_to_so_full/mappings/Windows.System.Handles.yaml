@@ -1,0 +1,13 @@
+# Fields of Windows.System.Handles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.Handles
+fields:
+  ProcPid:         {target: windows_system_handles.proc_pid, type: keyword, lowercase: false}
+  ProcName:        {target: windows_system_handles.proc_name, type: keyword, lowercase: false}
+  Exe:             {target: [process.executable, windows_system_handles.exe], type: keyword, lowercase: false}
+  Type:            {target: windows_system_handles.type, type: keyword, lowercase: false}
+  Name:            {target: windows_system_handles.name, type: keyword, lowercase: false}
+  Handle:          {target: windows_system_handles.handle, type: long}
+  AccessMaskPerms: {target: windows_system_handles.access_mask_perms, type: keyword, lowercase: false}

@@ -1,0 +1,17 @@
+# Fields of Rapid7Labs.Windows.Detection.CVE_2024_37085 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Rapid7Labs.Windows.Detection.CVE_2024_37085
+fields:
+  EventTime:     {target: [rapid7_labs_windows_detection_cve_2024_37085.event_time, "@timestamp"], type: date}
+  Computer:      {target: rapid7_labs_windows_detection_cve_2024_37085.computer, type: keyword, lowercase: false}
+  Channel:       {target: rapid7_labs_windows_detection_cve_2024_37085.channel, type: keyword, lowercase: false}
+  Provider:      {target: rapid7_labs_windows_detection_cve_2024_37085.provider, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, rapid7_labs_windows_detection_cve_2024_37085.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: rapid7_labs_windows_detection_cve_2024_37085.event_record_id, type: keyword, lowercase: false}
+  EventData:     {target: rapid7_labs_windows_detection_cve_2024_37085.event_data, type: keyword, lowercase: false}
+  Message:       {target: [message, rapid7_labs_windows_detection_cve_2024_37085.message], type: text, lowercase: false}
+  OSPath:        {target: [file.path, rapid7_labs_windows_detection_cve_2024_37085.os_path], type: keyword, lowercase: false}

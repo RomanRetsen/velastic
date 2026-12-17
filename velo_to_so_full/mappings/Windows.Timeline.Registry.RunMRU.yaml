@@ -1,0 +1,17 @@
+# Fields of Windows.Timeline.Registry.RunMRU to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Timeline.Registry.RunMRU
+fields:
+  event_time: {target: windows_timeline_registry_run_mru.event_time, type: date}
+  hostname:   {target: windows_timeline_registry_run_mru.hostname, type: keyword, lowercase: false}
+  parser:     {target: windows_timeline_registry_run_mru.parser, type: keyword, lowercase: false}
+  message:    {target: windows_timeline_registry_run_mru.message, type: text, lowercase: false}
+  source:     {target: windows_timeline_registry_run_mru.source, type: keyword, lowercase: false}
+  user:       {target: windows_timeline_registry_run_mru.user, type: keyword, lowercase: false}
+  reg_key:    {target: windows_timeline_registry_run_mru.reg_key, type: keyword, lowercase: false}
+  reg_mtime:  {target: windows_timeline_registry_run_mru.reg_mtime, type: date}
+  reg_name:   {target: windows_timeline_registry_run_mru.reg_name, type: keyword, lowercase: false}
+  reg_value:  {target: windows_timeline_registry_run_mru.reg_value, type: keyword, lowercase: false}
+  reg_type:   {target: windows_timeline_registry_run_mru.reg_type, type: keyword, lowercase: false}

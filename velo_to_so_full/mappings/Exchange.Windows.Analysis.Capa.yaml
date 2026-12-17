@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.Analysis.Capa to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Matches (= _value.matches): value shape not known, keyword assumed; rows are rejected
+#   if it holds a dictionary
+artifact: Exchange.Windows.Analysis.Capa
+fields:
+  Rule:      {target: [rule.name, exchange_windows_analysis_capa.rule], type: keyword, lowercase: false}
+  Matches:   {target: exchange_windows_analysis_capa.matches, type: keyword, lowercase: false}
+  Namespace: {target: exchange_windows_analysis_capa.namespace, type: keyword, lowercase: false}
+  _Scope:    {target: exchange_windows_analysis_capa.scope, type: keyword, lowercase: false}
+  Tactic:    {target: exchange_windows_analysis_capa.tactic, type: keyword, lowercase: false}
+  Technique: {target: exchange_windows_analysis_capa.technique, type: keyword, lowercase: false}
+  _Author:   {target: exchange_windows_analysis_capa.author, type: keyword, lowercase: false}
+  _Meta:     {target: exchange_windows_analysis_capa.meta, type: keyword, lowercase: false}

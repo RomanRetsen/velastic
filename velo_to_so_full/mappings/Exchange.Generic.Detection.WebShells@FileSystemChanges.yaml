@@ -1,0 +1,18 @@
+# Fields of Exchange.Generic.Detection.WebShells/FileSystemChanges to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Generic.Detection.WebShells/FileSystemChanges"
+fields:
+  OSPath:   {target: [file.path, exchange_generic_detection_web_shells.file_system_changes.os_path], type: keyword, lowercase: false}
+  Name:     {target: [file.name, exchange_generic_detection_web_shells.file_system_changes.name], type: keyword, lowercase: false}
+  Size:     {target: [file.size, exchange_generic_detection_web_shells.file_system_changes.size], type: long}
+  Mode:     {target: exchange_generic_detection_web_shells.file_system_changes.mode, type: keyword, lowercase: false}
+  Mtime:    {target: [file.mtime, exchange_generic_detection_web_shells.file_system_changes.mtime], type: date}
+  Atime:    {target: [file.accessed, exchange_generic_detection_web_shells.file_system_changes.atime], type: date}
+  Ctime:    {target: [file.ctime, exchange_generic_detection_web_shells.file_system_changes.ctime], type: date}
+  Btime:    {target: [file.created, exchange_generic_detection_web_shells.file_system_changes.btime], type: date}
+  IsDir:    {target: exchange_generic_detection_web_shells.file_system_changes.is_dir, type: boolean}
+  IsLink:   {target: exchange_generic_detection_web_shells.file_system_changes.is_link, type: boolean}
+  Data:     {target: exchange_generic_detection_web_shells.file_system_changes.data, type: object}
+  FullPath: {target: exchange_generic_detection_web_shells.file_system_changes.full_path, type: keyword, lowercase: false}

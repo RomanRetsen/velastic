@@ -1,0 +1,14 @@
+# Fields of Windows.EventLogs.Cleared to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.EventLogs.Cleared
+fields:
+  EventTime:  {target: [windows_event_logs_cleared.event_time, "@timestamp"], type: date}
+  ClearedLog: {target: windows_event_logs_cleared.cleared_log, type: keyword, lowercase: false}
+  Message:    {target: [message, windows_event_logs_cleared.message], type: text, lowercase: false}
+  Username:   {target: [user.name, windows_event_logs_cleared.username], type: keyword, lowercase: false}
+  UserSID:    {target: [user.id, windows_event_logs_cleared.user_sid], type: keyword, lowercase: false}
+  EventData:  {target: windows_event_logs_cleared.event_data, type: object}

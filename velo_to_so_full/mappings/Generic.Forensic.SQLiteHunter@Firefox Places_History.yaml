@@ -1,0 +1,19 @@
+# Fields of Generic.Forensic.SQLiteHunter/Firefox Places_History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Firefox Places_History"
+fields:
+  VisitID:         {target: generic_forensic_sq_lite_hunter.firefox_places_history.visit_id, type: keyword, lowercase: false}
+  FromVisitID:     {target: generic_forensic_sq_lite_hunter.firefox_places_history.from_visit_id, type: keyword, lowercase: false}
+  LastVisitDate:   {target: generic_forensic_sq_lite_hunter.firefox_places_history.last_visit_date, type: date}
+  VisitCount:      {target: generic_forensic_sq_lite_hunter.firefox_places_history.visit_count, type: keyword, lowercase: false}
+  URL:             {target: [url.full, generic_forensic_sq_lite_hunter.firefox_places_history.url], type: keyword, lowercase: false}
+  Title:           {target: generic_forensic_sq_lite_hunter.firefox_places_history.title, type: keyword, lowercase: false}
+  Description:     {target: generic_forensic_sq_lite_hunter.firefox_places_history.description, type: text, lowercase: false}
+  VisitType:       {target: generic_forensic_sq_lite_hunter.firefox_places_history.visit_type, type: keyword, lowercase: false}
+  Hidden:          {target: generic_forensic_sq_lite_hunter.firefox_places_history.hidden, type: keyword, lowercase: false}
+  Typed:           {target: generic_forensic_sq_lite_hunter.firefox_places_history.typed, type: keyword, lowercase: false}
+  Frecency:        {target: generic_forensic_sq_lite_hunter.firefox_places_history.frecency, type: keyword, lowercase: false}
+  PreviewImageURL: {target: generic_forensic_sq_lite_hunter.firefox_places_history.preview_image_url, type: keyword, lowercase: false}
+  OSPath:          {target: [file.path, generic_forensic_sq_lite_hunter.firefox_places_history.os_path], type: keyword, lowercase: false}

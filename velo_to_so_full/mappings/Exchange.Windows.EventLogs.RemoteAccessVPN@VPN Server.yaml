@@ -1,0 +1,22 @@
+# Fields of Exchange.Windows.EventLogs.RemoteAccessVPN/VPN Server to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _RawData (= EventData.Data): may be a dictionary, mapped as object; if it holds a
+#   plain value it is skipped, change it to keyword
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.Windows.EventLogs.RemoteAccessVPN/VPN Server"
+fields:
+  EventTime:  {target: [exchange_windows_event_logs_remote_access_vpn.vpn_server.event_time, "@timestamp"], type: date}
+  Computer:   {target: exchange_windows_event_logs_remote_access_vpn.vpn_server.computer, type: keyword, lowercase: false}
+  Channel:    {target: exchange_windows_event_logs_remote_access_vpn.vpn_server.channel, type: keyword, lowercase: false}
+  Provider:   {target: exchange_windows_event_logs_remote_access_vpn.vpn_server.provider, type: keyword, lowercase: false}
+  EventID:    {target: [event.code, exchange_windows_event_logs_remote_access_vpn.vpn_server.event_id], type: keyword, lowercase: false}
+  User:       {target: [user.name, exchange_windows_event_logs_remote_access_vpn.vpn_server.user], type: keyword, lowercase: false}
+  TunnelIP:   {target: exchange_windows_event_logs_remote_access_vpn.vpn_server.tunnel_ip, type: keyword, lowercase: false}
+  ExternalIP: {target: exchange_windows_event_logs_remote_access_vpn.vpn_server.external_ip, type: keyword, lowercase: false}
+  ExtraInfo:  {target: exchange_windows_event_logs_remote_access_vpn.vpn_server.extra_info, type: keyword, lowercase: false}
+  Message:    {target: [message, exchange_windows_event_logs_remote_access_vpn.vpn_server.message], type: text, lowercase: false}
+  _RawData:   {target: exchange_windows_event_logs_remote_access_vpn.vpn_server.raw_data, type: object}

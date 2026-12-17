@@ -1,0 +1,12 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Photos Folders to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Photos Folders"
+fields:
+  Folder_Path:         {target: generic_collectors_sqle_cmd.windows_photos_folders.folder_path, type: keyword, lowercase: false}
+  Folder_DisplayName:  {target: generic_collectors_sqle_cmd.windows_photos_folders.folder_display_name, type: keyword, lowercase: false}
+  Folder_ItemCount:    {target: generic_collectors_sqle_cmd.windows_photos_folders.folder_item_count, type: keyword, lowercase: false}
+  Folder_DateCreated:  {target: generic_collectors_sqle_cmd.windows_photos_folders.folder_date_created, type: keyword, lowercase: false}
+  Folder_DateModified: {target: generic_collectors_sqle_cmd.windows_photos_folders.folder_date_modified, type: keyword, lowercase: false}
+  OSPath:              {target: [file.path, generic_collectors_sqle_cmd.windows_photos_folders.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,15 @@
+# Fields of Windows.Sys.AllUsers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sys.AllUsers
+fields:
+  Uid:          {target: [user.id, windows_sys_all_users.uid], type: keyword, lowercase: false}
+  Gid:          {target: windows_sys_all_users.gid, type: keyword, lowercase: false}
+  Name:         {target: windows_sys_all_users.name, type: keyword, lowercase: false}
+  Description:  {target: windows_sys_all_users.description, type: text, lowercase: false}
+  Directory:    {target: windows_sys_all_users.directory, type: keyword, lowercase: false}
+  UUID:         {target: windows_sys_all_users.uuid, type: keyword, lowercase: false}
+  Mtime:        {target: [file.mtime, windows_sys_all_users.mtime], type: date}
+  HomedirMtime: {target: windows_sys_all_users.homedir_mtime, type: keyword, lowercase: false}
+  Data:         {target: windows_sys_all_users.data, type: text, lowercase: false}

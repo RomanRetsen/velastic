@@ -1,0 +1,20 @@
+# Fields of Generic.Collectors.SQLECmd/Firefox Downloads to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Firefox Downloads"
+fields:
+  PlaceID:      {target: generic_collectors_sqle_cmd.firefox_downloads.place_id, type: keyword, lowercase: false}
+  Content:      {target: generic_collectors_sqle_cmd.firefox_downloads.content, type: text, lowercase: false}
+  DateAdded:    {target: generic_collectors_sqle_cmd.firefox_downloads.date_added, type: keyword, lowercase: false}
+  LastModified: {target: generic_collectors_sqle_cmd.firefox_downloads.last_modified, type: keyword, lowercase: false}
+  OSPath:       {target: [file.path, generic_collectors_sqle_cmd.firefox_downloads.os_path], type: keyword, lowercase: false}
+  ID:           {target: generic_collectors_sqle_cmd.firefox_downloads.id, type: keyword, lowercase: false}
+  Name:         {target: generic_collectors_sqle_cmd.firefox_downloads.name, type: keyword, lowercase: false}
+  MIMEType:     {target: generic_collectors_sqle_cmd.firefox_downloads.mime_type, type: keyword, lowercase: false}
+  Source:       {target: generic_collectors_sqle_cmd.firefox_downloads.source, type: keyword, lowercase: false}
+  Target:       {target: generic_collectors_sqle_cmd.firefox_downloads.target, type: keyword, lowercase: false}
+  StartTime:    {target: generic_collectors_sqle_cmd.firefox_downloads.start_time, type: keyword, lowercase: false}
+  EndTime:      {target: generic_collectors_sqle_cmd.firefox_downloads.end_time, type: keyword, lowercase: false}
+  CurrentBytes: {target: generic_collectors_sqle_cmd.firefox_downloads.current_bytes, type: keyword, lowercase: false}
+  MaxBytes:     {target: generic_collectors_sqle_cmd.firefox_downloads.max_bytes, type: keyword, lowercase: false}

@@ -1,0 +1,13 @@
+# Fields of Exchange.Linux.Detection.CVE20214034 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Detection.CVE20214034
+fields:
+  Pid:      {target: [process.pid, exchange_linux_detection_cve20214034.pid], type: long}
+  Ppid:     {target: [process.parent.pid, exchange_linux_detection_cve20214034.ppid], type: long}
+  Cmdline:  {target: exchange_linux_detection_cve20214034.cmdline, type: text, lowercase: false}
+  Exe:      {target: [process.executable, exchange_linux_detection_cve20214034.exe], type: keyword, lowercase: false}
+  Uids:     {target: exchange_linux_detection_cve20214034.uids, type: keyword, lowercase: false}
+  Username: {target: [user.name, exchange_linux_detection_cve20214034.username], type: keyword, lowercase: false}
+  Parent:   {target: exchange_linux_detection_cve20214034.parent, type: object}

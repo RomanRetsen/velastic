@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.Applications.DefenderQuarantineExtract to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Applications.DefenderQuarantineExtract
+fields:
+  Magic:          {target: exchange_windows_applications_defender_quarantine_extract.magic, type: object}
+  Hash:           {target: exchange_windows_applications_defender_quarantine_extract.hash, type: object}
+  Name:           {target: [file.name, exchange_windows_applications_defender_quarantine_extract.name], type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, exchange_windows_applications_defender_quarantine_extract.os_path], type: keyword, lowercase: false}
+  Mtime:          {target: [file.mtime, exchange_windows_applications_defender_quarantine_extract.mtime], type: date}
+  MalfileLen:     {target: exchange_windows_applications_defender_quarantine_extract.malfile_len, type: keyword, lowercase: false}
+  UnparsedFooter: {target: exchange_windows_applications_defender_quarantine_extract.unparsed_footer, type: keyword, lowercase: false}
+  ParsedPE:       {target: exchange_windows_applications_defender_quarantine_extract.parsed_pe, type: object}
+  Upload:         {target: exchange_windows_applications_defender_quarantine_extract.upload, type: object}
+  Hash.MD5:       {target: [file.hash.md5, exchange_windows_applications_defender_quarantine_extract.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:      {target: [file.hash.sha1, exchange_windows_applications_defender_quarantine_extract.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:    {target: [file.hash.sha256, exchange_windows_applications_defender_quarantine_extract.hash_sha256], type: keyword, lowercase: false}

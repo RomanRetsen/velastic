@@ -1,0 +1,10 @@
+# Fields of MacOS.System.Plist to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.System.Plist
+fields:
+  OSPath:  {target: [file.path, mac_os_system_plist.os_path], type: keyword, lowercase: false}
+  Mtime:   {target: [file.mtime, mac_os_system_plist.mtime], type: date}
+  Content: {target: mac_os_system_plist.content, type: text, lowercase: false}
+  Upload:  {target: mac_os_system_plist.upload, type: object}

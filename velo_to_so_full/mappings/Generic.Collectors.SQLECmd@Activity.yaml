@@ -1,0 +1,21 @@
+# Fields of Generic.Collectors.SQLECmd/Activity to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Activity"
+fields:
+  Id:                           {target: generic_collectors_sqle_cmd.activity.id, type: keyword, lowercase: false}
+  payload:                      {target: generic_collectors_sqle_cmd.activity.payload, type: text, lowercase: false}
+  LastModifiedTime:             {target: generic_collectors_sqle_cmd.activity.last_modified_time, type: keyword, lowercase: false}
+  ExpirationTime:               {target: generic_collectors_sqle_cmd.activity.expiration_time, type: keyword, lowercase: false}
+  CreatedInCloud:               {target: generic_collectors_sqle_cmd.activity.created_in_cloud, type: keyword, lowercase: false}
+  StartTime:                    {target: generic_collectors_sqle_cmd.activity.start_time, type: keyword, lowercase: false}
+  EndTime:                      {target: generic_collectors_sqle_cmd.activity.end_time, type: keyword, lowercase: false}
+  LastModifiedOnClient:         {target: generic_collectors_sqle_cmd.activity.last_modified_on_client, type: keyword, lowercase: false}
+  OriginalLastModifiedOnClient: {target: generic_collectors_sqle_cmd.activity.original_last_modified_on_client, type: keyword, lowercase: false}
+  ActivityType:                 {target: generic_collectors_sqle_cmd.activity.activity_type, type: keyword, lowercase: false}
+  IsLocalOnly:                  {target: generic_collectors_sqle_cmd.activity.is_local_only, type: keyword, lowercase: false}
+  ETag:                         {target: generic_collectors_sqle_cmd.activity.e_tag, type: keyword, lowercase: false}
+  PackageIdHash:                {target: generic_collectors_sqle_cmd.activity.package_id_hash, type: keyword, lowercase: false}
+  PlatformDeviceId:             {target: generic_collectors_sqle_cmd.activity.platform_device_id, type: keyword, lowercase: false}
+  OSPath:                       {target: [file.path, generic_collectors_sqle_cmd.activity.os_path], type: keyword, lowercase: false}

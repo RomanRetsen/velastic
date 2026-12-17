@@ -1,0 +1,13 @@
+# Fields of Windows.Memory.ProcessInfo to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Memory.ProcessInfo
+fields:
+  Name:             {target: [process.name, windows_memory_process_info.name], type: keyword, lowercase: false}
+  PebBaseAddress:   {target: windows_memory_process_info.peb_base_address, type: keyword, lowercase: false}
+  Pid:              {target: [process.pid, windows_memory_process_info.pid], type: long}
+  ImagePathName:    {target: windows_memory_process_info.image_path_name, type: keyword, lowercase: false}
+  CommandLine:      {target: [process.command_line, windows_memory_process_info.command_line], type: keyword, lowercase: false}
+  CurrentDirectory: {target: windows_memory_process_info.current_directory, type: keyword, lowercase: false}
+  Env:              {target: windows_memory_process_info.env, type: object}

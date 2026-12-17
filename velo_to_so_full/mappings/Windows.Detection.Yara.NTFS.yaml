@@ -1,0 +1,17 @@
+# Fields of Windows.Detection.Yara.NTFS to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.Yara.NTFS
+fields:
+  FileName:   {target: windows_detection_yara_ntfs.file_name, type: keyword, lowercase: false}
+  OSPath:     {target: [file.path, windows_detection_yara_ntfs.os_path], type: keyword, lowercase: false}
+  Size:       {target: windows_detection_yara_ntfs.size, type: keyword, lowercase: false}
+  ModTime:    {target: windows_detection_yara_ntfs.mod_time, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, windows_detection_yara_ntfs.rule], type: keyword, lowercase: false}
+  Tags:       {target: windows_detection_yara_ntfs.tags, type: keyword, lowercase: false}
+  Meta:       {target: windows_detection_yara_ntfs.meta, type: object}
+  YaraString: {target: windows_detection_yara_ntfs.yara_string, type: keyword, lowercase: false}
+  HitOffset:  {target: windows_detection_yara_ntfs.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: windows_detection_yara_ntfs.hit_context, type: object}
+  Upload:     {target: windows_detection_yara_ntfs.upload, type: object}

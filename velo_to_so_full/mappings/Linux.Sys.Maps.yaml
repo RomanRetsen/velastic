@@ -1,0 +1,16 @@
+# Fields of Linux.Sys.Maps to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Sys.Maps
+fields:
+  Pid:      {target: linux_sys_maps.pid, type: keyword, lowercase: false}
+  Name:     {target: linux_sys_maps.name, type: keyword, lowercase: false}
+  Username: {target: [user.name, linux_sys_maps.username], type: keyword, lowercase: false}
+  StartHex: {target: linux_sys_maps.start_hex, type: keyword, lowercase: false}
+  EndHex:   {target: linux_sys_maps.end_hex, type: keyword, lowercase: false}
+  Perm:     {target: linux_sys_maps.perm, type: keyword, lowercase: false}
+  Size:     {target: linux_sys_maps.size, type: long}
+  SizeHex:  {target: linux_sys_maps.size_hex, type: keyword, lowercase: false}
+  Filename: {target: linux_sys_maps.filename, type: keyword, lowercase: false}
+  Deleted:  {target: linux_sys_maps.deleted, type: keyword, lowercase: false}

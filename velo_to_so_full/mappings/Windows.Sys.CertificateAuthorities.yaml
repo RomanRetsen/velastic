@@ -1,0 +1,21 @@
+# Fields of Windows.Sys.CertificateAuthorities to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sys.CertificateAuthorities
+fields:
+  Store:              {target: windows_sys_certificate_authorities.store, type: keyword, lowercase: false}
+  IsCA:               {target: windows_sys_certificate_authorities.is_ca, type: boolean}
+  Subject:            {target: windows_sys_certificate_authorities.subject, type: keyword, lowercase: false}
+  SubjectKeyId:       {target: windows_sys_certificate_authorities.subject_key_id, type: keyword, lowercase: false}
+  AuthorityKeyId:     {target: windows_sys_certificate_authorities.authority_key_id, type: keyword, lowercase: false}
+  Issuer:             {target: windows_sys_certificate_authorities.issuer, type: keyword, lowercase: false}
+  KeyUsageString:     {target: windows_sys_certificate_authorities.key_usage_string, type: keyword, lowercase: false}
+  IsSelfSigned:       {target: windows_sys_certificate_authorities.is_self_signed, type: boolean}
+  SHA1:               {target: [file.hash.sha1, windows_sys_certificate_authorities.sha1], type: keyword, lowercase: false}
+  SignatureAlgorithm: {target: windows_sys_certificate_authorities.signature_algorithm, type: keyword, lowercase: false}
+  PublicKeyAlgorithm: {target: windows_sys_certificate_authorities.public_key_algorithm, type: keyword, lowercase: false}
+  KeyStrength:        {target: windows_sys_certificate_authorities.key_strength, type: long}
+  NotBefore:          {target: windows_sys_certificate_authorities.not_before, type: date}
+  NotAfter:           {target: windows_sys_certificate_authorities.not_after, type: date}
+  HexSerialNumber:    {target: windows_sys_certificate_authorities.hex_serial_number, type: keyword, lowercase: false}

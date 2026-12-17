@@ -1,0 +1,10 @@
+# Fields of Windows.System.Amcache/File to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.System.Amcache/File"
+fields:
+  ProductId:       {target: windows_system_amcache.file.product_id, type: keyword, lowercase: false}
+  SHA1:            {target: [file.hash.sha1, windows_system_amcache.file.sha1], type: keyword, lowercase: false}
+  OSPath:          {target: [file.path, windows_system_amcache.file.os_path], type: keyword, lowercase: false}
+  LastModifiedKey: {target: windows_system_amcache.file.last_modified_key, type: date}

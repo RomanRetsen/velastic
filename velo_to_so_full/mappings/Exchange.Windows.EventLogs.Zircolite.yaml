@@ -1,0 +1,13 @@
+# Fields of Exchange.Windows.EventLogs.Zircolite to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.EventLogs.Zircolite
+fields:
+  Detection:   {target: exchange_windows_event_logs_zircolite.detection, type: keyword, lowercase: false}
+  Description: {target: exchange_windows_event_logs_zircolite.description, type: text, lowercase: false}
+  Severity:    {target: exchange_windows_event_logs_zircolite.severity, type: keyword, lowercase: false}
+  Count:       {target: exchange_windows_event_logs_zircolite.count, type: keyword, lowercase: false}
+  Tags:        {target: exchange_windows_event_logs_zircolite.tags, type: keyword, lowercase: false}
+  Matches:     {target: exchange_windows_event_logs_zircolite.matches, type: keyword, lowercase: false}
+  _Sigma:      {target: exchange_windows_event_logs_zircolite.sigma, type: keyword, lowercase: false}

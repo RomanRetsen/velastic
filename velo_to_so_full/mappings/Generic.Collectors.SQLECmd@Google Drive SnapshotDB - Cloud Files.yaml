@@ -1,0 +1,17 @@
+# Fields of Generic.Collectors.SQLECmd/Google Drive SnapshotDB - Cloud Files to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Google Drive SnapshotDB - Cloud Files"
+fields:
+  ID:            {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.id, type: keyword, lowercase: false}
+  ParentFolder:  {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.parent_folder, type: keyword, lowercase: false}
+  Filename:      {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.filename, type: keyword, lowercase: false}
+  ModifiedTime:  {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.modified_time, type: keyword, lowercase: false}
+  ACLRole:       {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.acl_role, type: keyword, lowercase: false}
+  Type:          {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.type, type: keyword, lowercase: false}
+  SizeInBytes:   {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.size_in_bytes, type: keyword, lowercase: false}
+  Checksum:      {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.checksum, type: keyword, lowercase: false}
+  SharedStatus:  {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.shared_status, type: keyword, lowercase: false}
+  RemovedStatus: {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.removed_status, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, generic_collectors_sqle_cmd.google_drive_snapshot_db_cloud_files.os_path], type: keyword, lowercase: false}

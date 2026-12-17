@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.Detection.LotusBlossom.Chrysalis/Disk YARA to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.LotusBlossom.Chrysalis/Disk YARA"
+fields:
+  OSPath:     {target: [file.path, exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.os_path], type: keyword, lowercase: false}
+  Size:       {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.size, type: keyword, lowercase: false}
+  Mtime:      {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.mtime, type: keyword, lowercase: false}
+  Atime:      {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.atime, type: keyword, lowercase: false}
+  Ctime:      {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.ctime, type: keyword, lowercase: false}
+  Btime:      {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.btime, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.rule], type: keyword, lowercase: false}
+  Tags:       {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.tags, type: keyword, lowercase: false}
+  Meta:       {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.meta, type: object}
+  YaraString: {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.yara_string, type: keyword, lowercase: false}
+  HitOffset:  {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.hit_context, type: object}
+  Upload:     {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.upload, type: object}
+  _Source:    {target: exchange_windows_detection_lotus_blossom_chrysalis.disk_yara.source_artifact, type: keyword, lowercase: false}

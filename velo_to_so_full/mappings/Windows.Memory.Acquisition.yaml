@@ -1,0 +1,11 @@
+# Fields of Windows.Memory.Acquisition to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - ImageInfo: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: Windows.Memory.Acquisition
+fields:
+  ImageInfo: {target: windows_memory_acquisition.image_info, type: object}
+  Upload:    {target: windows_memory_acquisition.upload, type: object}

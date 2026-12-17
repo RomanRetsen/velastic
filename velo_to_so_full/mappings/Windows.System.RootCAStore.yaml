@@ -1,0 +1,11 @@
+# Fields of Windows.System.RootCAStore to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.RootCAStore
+fields:
+  _RegistryValue: {target: windows_system_root_ca_store.registry_value, type: keyword, lowercase: false}
+  ModTime:        {target: windows_system_root_ca_store.mod_time, type: keyword, lowercase: false}
+  Name:           {target: windows_system_root_ca_store.name, type: keyword, lowercase: false}
+  FingerPrint:    {target: windows_system_root_ca_store.finger_print, type: keyword, lowercase: false}
+  Certificate:    {target: windows_system_root_ca_store.certificate, type: keyword, lowercase: false}

@@ -1,0 +1,23 @@
+# Fields of Exchange.Windows.Carving.BRc4 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _RawConfig (= parse_binary(accessor="data",filename=String.Data,profile=PROFILE,struct
+#   ='BRc4Config').Config): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+artifact: Exchange.Windows.Carving.BRc4
+fields:
+  Rule:        {target: [rule.name, exchange_windows_carving_b_rc4.rule], type: keyword, lowercase: false}
+  Size:        {target: exchange_windows_carving_b_rc4.size, type: long}
+  Hash:        {target: exchange_windows_carving_b_rc4.hash, type: object}
+  HitOffset:   {target: exchange_windows_carving_b_rc4.hit_offset, type: keyword, lowercase: false}
+  _RawConfig:  {target: exchange_windows_carving_b_rc4.raw_config, type: object}
+  OSPath:      {target: [file.path, exchange_windows_carving_b_rc4.os_path], type: keyword, lowercase: false}
+  Pid:         {target: exchange_windows_carving_b_rc4.pid, type: keyword, lowercase: false}
+  ProcessName: {target: [process.name, exchange_windows_carving_b_rc4.process_name], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, exchange_windows_carving_b_rc4.command_line], type: keyword, lowercase: false}
+  BRc4Config:  {target: exchange_windows_carving_b_rc4.b_rc4_config, type: keyword, lowercase: false}
+  Hash.MD5:    {target: [file.hash.md5, exchange_windows_carving_b_rc4.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [file.hash.sha1, exchange_windows_carving_b_rc4.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [file.hash.sha256, exchange_windows_carving_b_rc4.hash_sha256], type: keyword, lowercase: false}

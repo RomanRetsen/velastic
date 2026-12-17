@@ -1,0 +1,12 @@
+# Fields of Windows.EventLogs.Modifications/Providers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.EventLogs.Modifications/Providers"
+fields:
+  Mtime:        {target: [file.mtime, windows_event_logs_modifications.providers.mtime], type: date}
+  GUID:         {target: windows_event_logs_modifications.providers.guid, type: keyword, lowercase: false}
+  _RegKey:      {target: windows_event_logs_modifications.providers.reg_key, type: keyword, lowercase: false}
+  ProviderName: {target: windows_event_logs_modifications.providers.provider_name, type: keyword, lowercase: false}
+  Enabled:      {target: windows_event_logs_modifications.providers.enabled, type: keyword, lowercase: false}
+  Content:      {target: windows_event_logs_modifications.providers.content, type: object}

@@ -1,0 +1,18 @@
+# Fields of Exchange.MacOS.Network.DHCP to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Network.DHCP
+fields:
+  Mtime:                  {target: exchange_mac_os_network_dhcp.mtime, type: keyword, lowercase: false}
+  OSPath:                 {target: [file.path, exchange_mac_os_network_dhcp.os_path], type: keyword, lowercase: false}
+  Interface:              {target: exchange_mac_os_network_dhcp.interface, type: keyword, lowercase: false}
+  RouterIPAddress:        {target: exchange_mac_os_network_dhcp.router_ip_address, type: keyword, lowercase: false}
+  SSID:                   {target: exchange_mac_os_network_dhcp.ssid, type: keyword, lowercase: false}
+  _ClientIdentifier:      {target: exchange_mac_os_network_dhcp.client_identifier, type: keyword, lowercase: false}
+  IPAddress:              {target: exchange_mac_os_network_dhcp.ip_address, type: keyword, lowercase: false}
+  LeaseLength:            {target: exchange_mac_os_network_dhcp.lease_length, type: keyword, lowercase: false}
+  LeaseStartDate:         {target: exchange_mac_os_network_dhcp.lease_start_date, type: keyword, lowercase: false}
+  _PacketData:            {target: exchange_mac_os_network_dhcp.packet_data, type: keyword, lowercase: false}
+  _RouterHardwareAddress: {target: exchange_mac_os_network_dhcp.router_hardware_address, type: keyword, lowercase: false}
+  _FullPath:              {target: exchange_mac_os_network_dhcp.full_path, type: keyword, lowercase: false}

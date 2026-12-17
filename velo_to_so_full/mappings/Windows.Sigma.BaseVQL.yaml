@@ -1,0 +1,21 @@
+# Fields of Windows.Sigma.BaseVQL to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Details: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+# - not found: columns from dynamic plugin sigma()
+artifact: Windows.Sigma.BaseVQL
+fields:
+  Timestamp:  {target: windows_sigma_base_vql.timestamp, type: keyword, lowercase: false}
+  Computer:   {target: windows_sigma_base_vql.computer, type: keyword, lowercase: false}
+  Channel:    {target: windows_sigma_base_vql.channel, type: keyword, lowercase: false}
+  EID:        {target: windows_sigma_base_vql.eid, type: keyword, lowercase: false}
+  Level:      {target: windows_sigma_base_vql.level, type: keyword, lowercase: false}
+  Title:      {target: windows_sigma_base_vql.title, type: keyword, lowercase: false}
+  RecordID:   {target: windows_sigma_base_vql.record_id, type: keyword, lowercase: false}
+  Details:    {target: windows_sigma_base_vql.details, type: object}
+  _Event:     {target: windows_sigma_base_vql.event, type: object}
+  _Match:     {target: windows_sigma_base_vql.match, type: keyword, lowercase: false}
+  Enrichment: {target: windows_sigma_base_vql.enrichment, type: keyword, lowercase: false}

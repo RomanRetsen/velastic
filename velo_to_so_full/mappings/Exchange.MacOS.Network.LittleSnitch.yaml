@@ -1,0 +1,24 @@
+# Fields of Exchange.MacOS.Network.LittleSnitch to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Parent (= parentAppExecutable): value shape not known, keyword assumed; rows are
+#   rejected if it holds a dictionary
+# Time is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.MacOS.Network.LittleSnitch
+fields:
+  Time:              {target: [exchange_mac_os_network_little_snitch.time, "@timestamp"], type: date}
+  Direction:         {target: exchange_mac_os_network_little_snitch.direction, type: keyword, lowercase: false}
+  UID:               {target: exchange_mac_os_network_little_snitch.uid, type: keyword, lowercase: false}
+  "IP Address":      {target: exchange_mac_os_network_little_snitch.ip_address, type: keyword, lowercase: false}
+  "Remote Hostname": {target: exchange_mac_os_network_little_snitch.remote_hostname, type: keyword, lowercase: false}
+  Protocol:          {target: exchange_mac_os_network_little_snitch.protocol, type: keyword, lowercase: false}
+  Port:              {target: exchange_mac_os_network_little_snitch.port, type: keyword, lowercase: false}
+  "Connect Count":   {target: exchange_mac_os_network_little_snitch.connect_count, type: keyword, lowercase: false}
+  "Deny Count":      {target: exchange_mac_os_network_little_snitch.deny_count, type: keyword, lowercase: false}
+  "Bytes In":        {target: exchange_mac_os_network_little_snitch.bytes_in, type: keyword, lowercase: false}
+  "Bytes Out":       {target: exchange_mac_os_network_little_snitch.bytes_out, type: keyword, lowercase: false}
+  Executable:        {target: [process.executable, exchange_mac_os_network_little_snitch.executable], type: keyword, lowercase: false}
+  Parent:            {target: exchange_mac_os_network_little_snitch.parent, type: keyword, lowercase: false}

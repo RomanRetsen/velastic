@@ -1,0 +1,8 @@
+# Fields of Exchange.Linux.Detection.ConfluenceLogs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Detection.ConfluenceLogs
+fields:
+  OSPath: {target: [file.path, exchange_linux_detection_confluence_logs.os_path], type: keyword, lowercase: false}
+  Line:   {target: exchange_linux_detection_confluence_logs.line, type: text, lowercase: false}

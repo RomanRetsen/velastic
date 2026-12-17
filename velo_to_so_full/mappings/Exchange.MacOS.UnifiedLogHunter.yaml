@@ -1,0 +1,30 @@
+# Fields of Exchange.MacOS.UnifiedLogHunter to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.MacOS.UnifiedLogHunter
+fields:
+  EventTime:            {target: [exchange_mac_os_unified_log_hunter.event_time, "@timestamp"], type: date}
+  _TimeSinceBoot:       {target: exchange_mac_os_unified_log_hunter.time_since_boot, type: keyword, lowercase: false}
+  _TraceID:             {target: exchange_mac_os_unified_log_hunter.trace_id, type: keyword, lowercase: false}
+  EventMessage:         {target: exchange_mac_os_unified_log_hunter.event_message, type: text, lowercase: false}
+  EventType:            {target: exchange_mac_os_unified_log_hunter.event_type, type: keyword, lowercase: false}
+  MessageType:          {target: exchange_mac_os_unified_log_hunter.message_type, type: text, lowercase: false}
+  Category:             {target: exchange_mac_os_unified_log_hunter.category, type: keyword, lowercase: false}
+  Subsystem:            {target: exchange_mac_os_unified_log_hunter.subsystem, type: keyword, lowercase: false}
+  PID:                  {target: exchange_mac_os_unified_log_hunter.pid, type: keyword, lowercase: false}
+  ProcessImagePath:     {target: exchange_mac_os_unified_log_hunter.process_image_path, type: keyword, lowercase: false}
+  ProcessImageUUID:     {target: exchange_mac_os_unified_log_hunter.process_image_uuid, type: keyword, lowercase: false}
+  SenderImagePath:      {target: exchange_mac_os_unified_log_hunter.sender_image_path, type: keyword, lowercase: false}
+  SenderImageUUID:      {target: exchange_mac_os_unified_log_hunter.sender_image_uuid, type: keyword, lowercase: false}
+  SenderProgramCounter: {target: exchange_mac_os_unified_log_hunter.sender_program_counter, type: keyword, lowercase: false}
+  _Source:              {target: exchange_mac_os_unified_log_hunter.source_artifact, type: keyword, lowercase: false}
+  _FormatString:        {target: exchange_mac_os_unified_log_hunter.format_string, type: keyword, lowercase: false}
+  ActivityID:           {target: exchange_mac_os_unified_log_hunter.activity_id, type: keyword, lowercase: false}
+  ParentActivityID:     {target: exchange_mac_os_unified_log_hunter.parent_activity_id, type: keyword, lowercase: false}
+  _ThreadID:            {target: exchange_mac_os_unified_log_hunter.thread_id, type: keyword, lowercase: false}
+  _Backtrace:           {target: exchange_mac_os_unified_log_hunter.backtrace, type: keyword, lowercase: false}
+  _BootUUID:            {target: exchange_mac_os_unified_log_hunter.boot_uuid, type: keyword, lowercase: false}
+  _TimezoneName:        {target: exchange_mac_os_unified_log_hunter.timezone_name, type: keyword, lowercase: false}

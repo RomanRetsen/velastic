@@ -1,0 +1,18 @@
+# Fields of Windows.NTFS.I30/AnalyzeI30 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.NTFS.I30/AnalyzeI30"
+fields:
+  OSPath:        {target: [file.path, windows_ntfs_i30.analyze_i30.os_path], type: keyword, lowercase: false}
+  Name:          {target: windows_ntfs_i30.analyze_i30.name, type: keyword, lowercase: false}
+  NameType:      {target: windows_ntfs_i30.analyze_i30.name_type, type: keyword, lowercase: false}
+  Size:          {target: windows_ntfs_i30.analyze_i30.size, type: keyword, lowercase: false}
+  AllocatedSize: {target: windows_ntfs_i30.analyze_i30.allocated_size, type: keyword, lowercase: false}
+  IsSlack:       {target: windows_ntfs_i30.analyze_i30.is_slack, type: keyword, lowercase: false}
+  SlackOffset:   {target: windows_ntfs_i30.analyze_i30.slack_offset, type: keyword, lowercase: false}
+  Mtime:         {target: windows_ntfs_i30.analyze_i30.mtime, type: keyword, lowercase: false}
+  Atime:         {target: windows_ntfs_i30.analyze_i30.atime, type: keyword, lowercase: false}
+  Ctime:         {target: windows_ntfs_i30.analyze_i30.ctime, type: keyword, lowercase: false}
+  Btime:         {target: windows_ntfs_i30.analyze_i30.btime, type: keyword, lowercase: false}
+  MFTId:         {target: windows_ntfs_i30.analyze_i30.mft_id, type: keyword, lowercase: false}

@@ -1,0 +1,19 @@
+# Fields of Exchange.Linux.Sys.Modinfo to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Sys.Modinfo
+fields:
+  SourceInfo:  {target: exchange_linux_sys_modinfo.source_info, type: object}
+  Filename:    {target: exchange_linux_sys_modinfo.filename, type: keyword, lowercase: false}
+  Name:        {target: exchange_linux_sys_modinfo.name, type: keyword, lowercase: false}
+  Alias:       {target: exchange_linux_sys_modinfo.alias, type: keyword, lowercase: false}
+  License:     {target: exchange_linux_sys_modinfo.license, type: keyword, lowercase: false}
+  Description: {target: exchange_linux_sys_modinfo.description, type: text, lowercase: false}
+  Author:      {target: exchange_linux_sys_modinfo.author, type: keyword, lowercase: false}
+  SrcVersion:  {target: exchange_linux_sys_modinfo.src_version, type: keyword, lowercase: false}
+  Depends:     {target: exchange_linux_sys_modinfo.depends, type: keyword, lowercase: false}
+  Retpoline:   {target: exchange_linux_sys_modinfo.retpoline, type: keyword, lowercase: false}
+  Intree:      {target: exchange_linux_sys_modinfo.intree, type: keyword, lowercase: false}
+  Vermagic:    {target: exchange_linux_sys_modinfo.vermagic, type: keyword, lowercase: false}
+  Signature:   {target: exchange_linux_sys_modinfo.signature, type: object}

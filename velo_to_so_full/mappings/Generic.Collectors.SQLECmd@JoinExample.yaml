@@ -1,0 +1,22 @@
+# Fields of Generic.Collectors.SQLECmd/JoinExample to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/JoinExample"
+fields:
+  ID:           {target: generic_collectors_sqle_cmd.join_example.id, type: keyword, lowercase: false}
+  CustomerName: {target: generic_collectors_sqle_cmd.join_example.customer_name, type: keyword, lowercase: false}
+  Year:         {target: generic_collectors_sqle_cmd.join_example.year, type: keyword, lowercase: false}
+  January:      {target: generic_collectors_sqle_cmd.join_example.january, type: keyword, lowercase: false}
+  February:     {target: generic_collectors_sqle_cmd.join_example.february, type: keyword, lowercase: false}
+  March:        {target: generic_collectors_sqle_cmd.join_example.march, type: keyword, lowercase: false}
+  April:        {target: generic_collectors_sqle_cmd.join_example.april, type: keyword, lowercase: false}
+  May:          {target: generic_collectors_sqle_cmd.join_example.may, type: keyword, lowercase: false}
+  June:         {target: generic_collectors_sqle_cmd.join_example.june, type: keyword, lowercase: false}
+  July:         {target: generic_collectors_sqle_cmd.join_example.july, type: keyword, lowercase: false}
+  August:       {target: generic_collectors_sqle_cmd.join_example.august, type: keyword, lowercase: false}
+  September:    {target: generic_collectors_sqle_cmd.join_example.september, type: keyword, lowercase: false}
+  October:      {target: generic_collectors_sqle_cmd.join_example.october, type: keyword, lowercase: false}
+  November:     {target: generic_collectors_sqle_cmd.join_example.november, type: keyword, lowercase: false}
+  December:     {target: generic_collectors_sqle_cmd.join_example.december, type: keyword, lowercase: false}
+  OSPath:       {target: [file.path, generic_collectors_sqle_cmd.join_example.os_path], type: keyword, lowercase: false}

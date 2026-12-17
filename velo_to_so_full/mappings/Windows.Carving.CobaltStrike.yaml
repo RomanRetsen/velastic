@@ -1,0 +1,20 @@
+# Fields of Windows.Carving.CobaltStrike to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Carving.CobaltStrike
+fields:
+  Rule:             {target: [rule.name, windows_carving_cobalt_strike.rule], type: keyword, lowercase: false}
+  Size:             {target: windows_carving_cobalt_strike.size, type: long}
+  Hash:             {target: windows_carving_cobalt_strike.hash, type: object}
+  _DecodedDataName: {target: windows_carving_cobalt_strike.decoded_data_name, type: keyword, lowercase: false}
+  Xor:              {target: windows_carving_cobalt_strike.xor, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, windows_carving_cobalt_strike.os_path], type: keyword, lowercase: false}
+  Pid:              {target: windows_carving_cobalt_strike.pid, type: keyword, lowercase: false}
+  ProcessName:      {target: [process.name, windows_carving_cobalt_strike.process_name], type: keyword, lowercase: false}
+  CommandLine:      {target: [process.command_line, windows_carving_cobalt_strike.command_line], type: keyword, lowercase: false}
+  DecodedConfig:    {target: windows_carving_cobalt_strike.decoded_config, type: keyword, lowercase: false}
+  DecodedData:      {target: windows_carving_cobalt_strike.decoded_data, type: object}
+  Hash.MD5:         {target: [file.hash.md5, windows_carving_cobalt_strike.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:        {target: [file.hash.sha1, windows_carving_cobalt_strike.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:      {target: [file.hash.sha256, windows_carving_cobalt_strike.hash_sha256], type: keyword, lowercase: false}

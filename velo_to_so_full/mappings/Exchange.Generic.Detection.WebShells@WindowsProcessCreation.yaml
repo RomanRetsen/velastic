@@ -1,0 +1,18 @@
+# Fields of Exchange.Generic.Detection.WebShells/WindowsProcessCreation to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# TimeCreated is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.Generic.Detection.WebShells/WindowsProcessCreation"
+fields:
+  System:        {target: exchange_generic_detection_web_shells.windows_process_creation.system, type: object}
+  EventData:     {target: exchange_generic_detection_web_shells.windows_process_creation.event_data, type: object}
+  UserData:      {target: exchange_generic_detection_web_shells.windows_process_creation.user_data, type: object}
+  Message:       {target: [message, exchange_generic_detection_web_shells.windows_process_creation.message], type: text, lowercase: false}
+  TimeCreated:   {target: [exchange_generic_detection_web_shells.windows_process_creation.time_created, "@timestamp"], type: date}
+  Channel:       {target: exchange_generic_detection_web_shells.windows_process_creation.channel, type: keyword, lowercase: false}
+  EventRecordID: {target: exchange_generic_detection_web_shells.windows_process_creation.event_record_id, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, exchange_generic_detection_web_shells.windows_process_creation.event_id], type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, exchange_generic_detection_web_shells.windows_process_creation.os_path], type: keyword, lowercase: false}
+  _Source:       {target: exchange_generic_detection_web_shells.windows_process_creation.source_artifact, type: keyword, lowercase: false}

@@ -1,0 +1,19 @@
+# Fields of MacOS.Sys.Pslist to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.Sys.Pslist
+fields:
+  Pid:         {target: mac_os_sys_pslist.pid, type: keyword, lowercase: false}
+  Ppid:        {target: mac_os_sys_pslist.ppid, type: keyword, lowercase: false}
+  Name:        {target: mac_os_sys_pslist.name, type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, mac_os_sys_pslist.command_line], type: keyword, lowercase: false}
+  Exe:         {target: [process.executable, mac_os_sys_pslist.exe], type: keyword, lowercase: false}
+  Hash:        {target: mac_os_sys_pslist.hash, type: object}
+  Username:    {target: [user.name, mac_os_sys_pslist.username], type: keyword, lowercase: false}
+  CreatedTime: {target: mac_os_sys_pslist.created_time, type: date}
+  RSS:         {target: mac_os_sys_pslist.rss, type: keyword, lowercase: false}
+  Deleted:     {target: mac_os_sys_pslist.deleted, type: keyword, lowercase: false}
+  Hash.MD5:    {target: [process.hash.md5, mac_os_sys_pslist.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [process.hash.sha1, mac_os_sys_pslist.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [process.hash.sha256, mac_os_sys_pslist.hash_sha256], type: keyword, lowercase: false}

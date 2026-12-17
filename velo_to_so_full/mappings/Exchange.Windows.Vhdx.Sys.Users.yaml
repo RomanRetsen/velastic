@@ -1,0 +1,15 @@
+# Fields of Exchange.Windows.Vhdx.Sys.Users to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Vhdx.Sys.Users
+fields:
+  Uid:          {target: [user.id, exchange_windows_vhdx_sys_users.uid], type: keyword, lowercase: false}
+  Directory:    {target: exchange_windows_vhdx_sys_users.directory, type: keyword, lowercase: false}
+  UUID:         {target: exchange_windows_vhdx_sys_users.uuid, type: keyword, lowercase: false}
+  Name:         {target: exchange_windows_vhdx_sys_users.name, type: keyword, lowercase: false}
+  Gid:          {target: exchange_windows_vhdx_sys_users.gid, type: keyword, lowercase: false}
+  Mtime:        {target: [file.mtime, exchange_windows_vhdx_sys_users.mtime], type: date}
+  HomedirMtime: {target: exchange_windows_vhdx_sys_users.homedir_mtime, type: date}
+  Description:  {target: exchange_windows_vhdx_sys_users.description, type: text, lowercase: false}
+  Data:         {target: exchange_windows_vhdx_sys_users.data, type: object}

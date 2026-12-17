@@ -1,0 +1,21 @@
+# Fields of Rapid7Labs.Generic.Detection.CVE2024_3400 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - StringData (= String.Data): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+artifact: Rapid7Labs.Generic.Detection.CVE2024_3400
+fields:
+  OSPath:     {target: [file.path, rapid7_labs_generic_detection_cve2024_3400.os_path], type: keyword, lowercase: false}
+  Size:       {target: rapid7_labs_generic_detection_cve2024_3400.size, type: keyword, lowercase: false}
+  Mtime:      {target: rapid7_labs_generic_detection_cve2024_3400.mtime, type: keyword, lowercase: false}
+  Atime:      {target: rapid7_labs_generic_detection_cve2024_3400.atime, type: keyword, lowercase: false}
+  Ctime:      {target: rapid7_labs_generic_detection_cve2024_3400.ctime, type: keyword, lowercase: false}
+  Btime:      {target: rapid7_labs_generic_detection_cve2024_3400.btime, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, rapid7_labs_generic_detection_cve2024_3400.rule], type: keyword, lowercase: false}
+  Tags:       {target: rapid7_labs_generic_detection_cve2024_3400.tags, type: keyword, lowercase: false}
+  Meta:       {target: rapid7_labs_generic_detection_cve2024_3400.meta, type: object}
+  YaraString: {target: rapid7_labs_generic_detection_cve2024_3400.yara_string, type: keyword, lowercase: false}
+  StringData: {target: rapid7_labs_generic_detection_cve2024_3400.string_data, type: object}
+  HitOffset:  {target: rapid7_labs_generic_detection_cve2024_3400.hit_offset, type: keyword, lowercase: false}

@@ -1,0 +1,25 @@
+# Fields of Windows.Forensics.JumpLists to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+# - _PropertyStore: a list of dictionaries; indexed as its JSON text (keyword), so its
+#   subfields are not separate fields
+artifact: Windows.Forensics.JumpLists
+fields:
+  AutomaticDestinationsPath: {target: windows_forensics_jump_lists.automatic_destinations_path, type: keyword, lowercase: false}
+  Stream:                    {target: windows_forensics_jump_lists.stream, type: keyword, lowercase: false}
+  ApplicationId:             {target: windows_forensics_jump_lists.application_id, type: keyword, lowercase: false}
+  _ShellLinkHeader:          {target: windows_forensics_jump_lists.shell_link_header, type: object}
+  _LinkInfo:                 {target: windows_forensics_jump_lists.link_info, type: object}
+  _LinkTarget:               {target: windows_forensics_jump_lists.link_target, type: object}
+  _StringData:               {target: windows_forensics_jump_lists.string_data, type: object}
+  _ExtraData:                {target: windows_forensics_jump_lists.extra_data, type: object}
+  _PropertyStore:            {target: windows_forensics_jump_lists.property_store, type: keyword, lowercase: false}
+  Application:               {target: windows_forensics_jump_lists.application, type: keyword, lowercase: false}
+  LinkTarget:                {target: windows_forensics_jump_lists.link_target_2, type: keyword, lowercase: false}
+  FileSize:                  {target: [file.size, windows_forensics_jump_lists.file_size], type: long}
+  CreationTime:              {target: windows_forensics_jump_lists.creation_time, type: date}
+  AccessTime:                {target: windows_forensics_jump_lists.access_time, type: date}
+  WriteTime:                 {target: windows_forensics_jump_lists.write_time, type: date}

@@ -1,0 +1,13 @@
+# Fields of Windows.Forensics.RecycleBin to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.RecycleBin
+fields:
+  DeletedTimestamp: {target: windows_forensics_recycle_bin.deleted_timestamp, type: date}
+  Name:             {target: windows_forensics_recycle_bin.name, type: keyword, lowercase: false}
+  OriginalFilePath: {target: windows_forensics_recycle_bin.original_file_path, type: keyword, lowercase: false}
+  FileSize:         {target: windows_forensics_recycle_bin.file_size, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, windows_forensics_recycle_bin.os_path], type: keyword, lowercase: false}
+  RecyclePath:      {target: windows_forensics_recycle_bin.recycle_path, type: keyword, lowercase: false}
+  Upload:           {target: windows_forensics_recycle_bin.upload, type: object}

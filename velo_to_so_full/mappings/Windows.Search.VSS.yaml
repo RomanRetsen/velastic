@@ -1,0 +1,18 @@
+# Fields of Windows.Search.VSS to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Search.VSS
+fields:
+  OSPath:   {target: [file.path, windows_search_vss.os_path], type: keyword, lowercase: false}
+  Name:     {target: [file.name, windows_search_vss.name], type: keyword, lowercase: false}
+  Size:     {target: [file.size, windows_search_vss.size], type: long}
+  Mode:     {target: windows_search_vss.mode, type: keyword, lowercase: false}
+  Mtime:    {target: [file.mtime, windows_search_vss.mtime], type: date}
+  Atime:    {target: [file.accessed, windows_search_vss.atime], type: date}
+  Ctime:    {target: [file.ctime, windows_search_vss.ctime], type: date}
+  Btime:    {target: [file.created, windows_search_vss.btime], type: date}
+  IsDir:    {target: windows_search_vss.is_dir, type: boolean}
+  IsLink:   {target: windows_search_vss.is_link, type: boolean}
+  Data:     {target: windows_search_vss.data, type: object}
+  FullPath: {target: windows_search_vss.full_path, type: keyword, lowercase: false}

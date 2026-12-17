@@ -1,0 +1,21 @@
+# Fields of Generic.Collectors.SQLECmd/Windows EventTranscript.db BrowsingHistory to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows EventTranscript.db BrowsingHistory"
+fields:
+  UserSID:                   {target: [user.id, generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.user_sid], type: keyword, lowercase: false}
+  Timestamp:                 {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.timestamp, type: keyword, lowercase: false}
+  LocaleName:                {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.locale_name, type: keyword, lowercase: false}
+  ProducerIDText:            {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.producer_id_text, type: keyword, lowercase: false}
+  TagName:                   {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.tag_name, type: keyword, lowercase: false}
+  FullEventName:             {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.full_event_name, type: keyword, lowercase: false}
+  LoggingBinaryName:         {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.logging_binary_name, type: keyword, lowercase: false}
+  FriendlyLoggingBinaryName: {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.friendly_logging_binary_name, type: keyword, lowercase: false}
+  FullEventNameHash:         {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.full_event_name_hash, type: keyword, lowercase: false}
+  Keywords:                  {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.keywords, type: keyword, lowercase: false}
+  GroupGUID:                 {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.group_guid, type: keyword, lowercase: false}
+  IsCore:                    {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.is_core, type: keyword, lowercase: false}
+  CompressedPayloadSize:     {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.compressed_payload_size, type: text, lowercase: false}
+  JSONPayload:               {target: generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.json_payload, type: text, lowercase: false}
+  OSPath:                    {target: [file.path, generic_collectors_sqle_cmd.windows_event_transcript_db_browsing_history.os_path], type: keyword, lowercase: false}

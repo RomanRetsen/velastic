@@ -1,0 +1,14 @@
+# Fields of Exchange.Windows.Applications.Cylance to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - ProductInfo (= json.ProductInfo): may be a dictionary, mapped as object; if it holds a
+#   plain value it is skipped, change it to keyword
+artifact: Exchange.Windows.Applications.Cylance
+fields:
+  FullPath:     {target: [file.path, exchange_windows_applications_cylance.full_path], type: keyword, lowercase: false}
+  SnapshotTime: {target: exchange_windows_applications_cylance.snapshot_time, type: keyword, lowercase: false}
+  ProductInfo:  {target: exchange_windows_applications_cylance.product_info, type: object}
+  Policy:       {target: exchange_windows_applications_cylance.policy, type: keyword, lowercase: false}
+  ScanState:    {target: exchange_windows_applications_cylance.scan_state, type: keyword, lowercase: false}

@@ -1,0 +1,15 @@
+# Fields of Exchange.Windows.System.WindowsErrorReporting/WERInternalMetadata to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.System.WindowsErrorReporting/WERInternalMetadata"
+fields:
+  timestamp:       {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.timestamp, type: keyword, lowercase: false}
+  ImageName:       {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.image_name, type: keyword, lowercase: false}
+  Pid:             {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.pid, type: keyword, lowercase: false}
+  ParentImageName: {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.parent_image_name, type: keyword, lowercase: false}
+  ParentPid:       {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.parent_pid, type: keyword, lowercase: false}
+  EventType:       {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.event_type, type: keyword, lowercase: false}
+  Parameter0:      {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.parameter0, type: keyword, lowercase: false}
+  XML:             {target: exchange_windows_system_windows_error_reporting.wer_internal_metadata.xml, type: object}
+  OSPath:          {target: [file.path, exchange_windows_system_windows_error_reporting.wer_internal_metadata.os_path], type: keyword, lowercase: false}

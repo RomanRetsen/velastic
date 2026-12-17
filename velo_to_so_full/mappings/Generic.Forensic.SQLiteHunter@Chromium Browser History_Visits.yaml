@@ -1,0 +1,18 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser History_Visits to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser History_Visits"
+fields:
+  ID:                     {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.id, type: keyword, lowercase: false}
+  VisitTime:              {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.visit_time, type: date}
+  LastVisitedTime:        {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.last_visited_time, type: date}
+  URLTitle:               {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.url_title, type: keyword, lowercase: false}
+  URL:                    {target: [url.full, generic_forensic_sq_lite_hunter.chromium_browser_history_visits.url], type: keyword, lowercase: false}
+  VisitCount:             {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.visit_count, type: keyword, lowercase: false}
+  TypedCount:             {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.typed_count, type: keyword, lowercase: false}
+  Hidden:                 {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.hidden, type: keyword, lowercase: false}
+  VisitID:                {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.visit_id, type: keyword, lowercase: false}
+  FromVisitID:            {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.from_visit_id, type: keyword, lowercase: false}
+  VisitDurationInSeconds: {target: generic_forensic_sq_lite_hunter.chromium_browser_history_visits.visit_duration_in_seconds, type: keyword, lowercase: false}
+  OSPath:                 {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_history_visits.os_path], type: keyword, lowercase: false}

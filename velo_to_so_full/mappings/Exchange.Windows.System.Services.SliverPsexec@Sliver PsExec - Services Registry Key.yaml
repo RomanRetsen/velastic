@@ -1,0 +1,32 @@
+# Fields of Exchange.Windows.System.Services.SliverPsexec/Sliver PsExec - Services Registry Key to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.System.Services.SliverPsexec/Sliver PsExec - Services Registry Key"
+fields:
+  State:                 {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.state, type: keyword, lowercase: false}
+  Name:                  {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.name, type: keyword, lowercase: false}
+  DisplayName:           {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.display_name, type: keyword, lowercase: false}
+  Status:                {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.status, type: keyword, lowercase: false}
+  Pid:                   {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.pid, type: keyword, lowercase: false}
+  ExitCode:              {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.exit_code, type: keyword, lowercase: false}
+  StartMode:             {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.start_mode, type: keyword, lowercase: false}
+  PathName:              {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.path_name, type: keyword, lowercase: false}
+  ServiceType:           {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.service_type, type: keyword, lowercase: false}
+  UserAccount:           {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.user_account, type: keyword, lowercase: false}
+  Created:               {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.created, type: date}
+  ServiceDll:            {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.service_dll, type: keyword, lowercase: false}
+  FailureCommand:        {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.failure_command, type: keyword, lowercase: false}
+  FailureActions:        {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.failure_actions, type: object}
+  AbsoluteExePath:       {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.absolute_exe_path, type: keyword, lowercase: false}
+  HashServiceExe:        {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_exe, type: object}
+  CertinfoServiceExe:    {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.certinfo_service_exe, type: object}
+  HashServiceDll:        {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_dll, type: object}
+  CertinfoServiceDll:    {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.certinfo_service_dll, type: object}
+  _Source:               {target: exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.source_artifact, type: keyword, lowercase: false}
+  HashServiceExe.MD5:    {target: [file.hash.md5, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_exe_md5], type: keyword, lowercase: false}
+  HashServiceExe.SHA1:   {target: [file.hash.sha1, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_exe_sha1], type: keyword, lowercase: false}
+  HashServiceExe.SHA256: {target: [file.hash.sha256, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_exe_sha256], type: keyword, lowercase: false}
+  HashServiceDll.MD5:    {target: [dll.hash.md5, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_dll_md5], type: keyword, lowercase: false}
+  HashServiceDll.SHA1:   {target: [dll.hash.sha1, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_dll_sha1], type: keyword, lowercase: false}
+  HashServiceDll.SHA256: {target: [dll.hash.sha256, exchange_windows_system_services_sliver_psexec.sliver_ps_exec_services_registry_key.hash_service_dll_sha256], type: keyword, lowercase: false}

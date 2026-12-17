@@ -1,0 +1,9 @@
+# Fields of Windows.Attack.Prefetch to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Attack.Prefetch
+fields:
+  Name:     {target: [file.name, windows_attack_prefetch.name], type: keyword, lowercase: false}
+  ModTime:  {target: windows_attack_prefetch.mod_time, type: keyword, lowercase: false}
+  modified: {target: windows_attack_prefetch.modified, type: date}

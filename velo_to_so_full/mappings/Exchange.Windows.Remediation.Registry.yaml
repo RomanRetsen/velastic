@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Remediation.Registry to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Remediation.Registry
+fields:
+  OSPath:   {target: [file.path, exchange_windows_remediation_registry.os_path], type: keyword, lowercase: false}
+  Name:     {target: [file.name, exchange_windows_remediation_registry.name], type: keyword, lowercase: false}
+  Type:     {target: exchange_windows_remediation_registry.type, type: keyword, lowercase: false}
+  Value:    {target: exchange_windows_remediation_registry.value, type: text, lowercase: false}
+  Modified: {target: exchange_windows_remediation_registry.modified, type: date}
+  Deleted:  {target: exchange_windows_remediation_registry.deleted, type: keyword, lowercase: false}

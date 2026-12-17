@@ -1,0 +1,15 @@
+# Fields of Exchange.MacOS.Applications.Safari.Downloads/Downloads to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.MacOS.Applications.Safari.Downloads/Downloads"
+fields:
+  StartTime:         {target: exchange_mac_os_applications_safari_downloads.downloads.start_time, type: keyword, lowercase: false}
+  EndTime:           {target: exchange_mac_os_applications_safari_downloads.downloads.end_time, type: keyword, lowercase: false}
+  User:              {target: [user.name, exchange_mac_os_applications_safari_downloads.downloads.user], type: keyword, lowercase: false}
+  DownloadPath:      {target: exchange_mac_os_applications_safari_downloads.downloads.download_path, type: keyword, lowercase: false}
+  URL:               {target: [url.full, exchange_mac_os_applications_safari_downloads.downloads.url], type: keyword, lowercase: false}
+  BytesDownloaded:   {target: exchange_mac_os_applications_safari_downloads.downloads.bytes_downloaded, type: keyword, lowercase: false}
+  BytesTotal:        {target: exchange_mac_os_applications_safari_downloads.downloads.bytes_total, type: keyword, lowercase: false}
+  IncognitoDownload: {target: exchange_mac_os_applications_safari_downloads.downloads.incognito_download, type: keyword, lowercase: false}
+  FilePath:          {target: [file.path, exchange_mac_os_applications_safari_downloads.downloads.file_path], type: keyword, lowercase: false}

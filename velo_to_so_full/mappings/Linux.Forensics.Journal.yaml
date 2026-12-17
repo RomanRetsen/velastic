@@ -1,0 +1,11 @@
+# Fields of Linux.Forensics.Journal to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - assumed parse_journald() returns System and EventData dictionaries (like parse_evtx);
+#   confirm on a real collection
+artifact: Linux.Forensics.Journal
+fields:
+  System:    {target: linux_forensics_journal.system, type: object}
+  EventData: {target: linux_forensics_journal.event_data, type: object}

@@ -1,0 +1,16 @@
+# Fields of Exchange.Generic.VSCode.Extensions to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Generic.VSCode.Extensions
+fields:
+  _ExtensionsFile: {target: exchange_generic_vs_code_extensions.extensions_file, type: keyword, lowercase: false}
+  ID:              {target: exchange_generic_vs_code_extensions.id, type: keyword, lowercase: false}
+  _UUID:           {target: exchange_generic_vs_code_extensions.uuid, type: keyword, lowercase: false}
+  Version:         {target: exchange_generic_vs_code_extensions.version, type: keyword, lowercase: false}
+  UpToDate:        {target: exchange_generic_vs_code_extensions.up_to_date, type: keyword, lowercase: false}
+  Publisher:       {target: exchange_generic_vs_code_extensions.publisher, type: keyword, lowercase: false}
+  _PublisherID:    {target: exchange_generic_vs_code_extensions.publisher_id, type: keyword, lowercase: false}
+  InstalledAt:     {target: exchange_generic_vs_code_extensions.installed_at, type: date}
+  _Location:       {target: exchange_generic_vs_code_extensions.location, type: keyword, lowercase: false}
+  _Info:           {target: exchange_generic_vs_code_extensions.info, type: object}

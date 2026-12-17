@@ -1,0 +1,15 @@
+# Fields of Windows.Registry.NTUser to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Registry.NTUser
+fields:
+  OSPath:      {target: [file.path, windows_registry_nt_user.os_path], type: keyword, lowercase: false}
+  Data:        {target: windows_registry_nt_user.data, type: object}
+  Mtime:       {target: [file.mtime, windows_registry_nt_user.mtime], type: date}
+  Username:    {target: [user.name, windows_registry_nt_user.username], type: keyword, lowercase: false}
+  Description: {target: windows_registry_nt_user.description, type: text, lowercase: false}
+  Uid:         {target: [user.id, windows_registry_nt_user.uid], type: keyword, lowercase: false}
+  Gid:         {target: windows_registry_nt_user.gid, type: keyword, lowercase: false}
+  UUID:        {target: windows_registry_nt_user.uuid, type: keyword, lowercase: false}
+  Directory:   {target: windows_registry_nt_user.directory, type: keyword, lowercase: false}

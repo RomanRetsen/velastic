@@ -1,0 +1,11 @@
+# Fields of Generic.Client.Info/WindowsInfo to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Network Info: a list of dictionaries; indexed as its JSON text (keyword), so its
+#   subfields are not separate fields
+artifact: "Generic.Client.Info/WindowsInfo"
+fields:
+  "Computer Info": {target: generic_client_info.windows_info.computer_info, type: object}
+  "Network Info":  {target: generic_client_info.windows_info.network_info, type: keyword, lowercase: false}

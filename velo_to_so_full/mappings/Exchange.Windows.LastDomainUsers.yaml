@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.LastDomainUsers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.LastDomainUsers
+fields:
+  Name:           {target: exchange_windows_last_domain_users.name, type: keyword, lowercase: false}
+  SAMAccountName: {target: exchange_windows_last_domain_users.sam_account_name, type: keyword, lowercase: false}
+  Created:        {target: exchange_windows_last_domain_users.created, type: keyword, lowercase: false}
+  LastLogon:      {target: exchange_windows_last_domain_users.last_logon, type: keyword, lowercase: false}

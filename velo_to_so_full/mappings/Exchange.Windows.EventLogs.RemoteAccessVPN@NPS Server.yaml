@@ -1,0 +1,72 @@
+# Fields of Exchange.Windows.EventLogs.RemoteAccessVPN/NPS Server to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.EventLogs.RemoteAccessVPN/NPS Server"
+fields:
+  ComputerName:                       {target: exchange_windows_event_logs_remote_access_vpn.nps_server.computer_name, type: keyword, lowercase: false}
+  ServiceName:                        {target: [service.name, exchange_windows_event_logs_remote_access_vpn.nps_server.service_name], type: keyword, lowercase: false}
+  Record-Date:                        {target: exchange_windows_event_logs_remote_access_vpn.nps_server.record_date, type: keyword, lowercase: false}
+  Record-Time:                        {target: exchange_windows_event_logs_remote_access_vpn.nps_server.record_time, type: keyword, lowercase: false}
+  Packet-Type:                        {target: exchange_windows_event_logs_remote_access_vpn.nps_server.packet_type, type: keyword, lowercase: false}
+  User-Name:                          {target: exchange_windows_event_logs_remote_access_vpn.nps_server.user_name, type: keyword, lowercase: false}
+  Fully-Qualified-Distinguished-Name: {target: exchange_windows_event_logs_remote_access_vpn.nps_server.fully_qualified_distinguished_name, type: keyword, lowercase: false}
+  Called-Station-ID:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.called_station_id, type: keyword, lowercase: false}
+  Calling-Station-ID:                 {target: exchange_windows_event_logs_remote_access_vpn.nps_server.calling_station_id, type: keyword, lowercase: false}
+  Callback-Number:                    {target: exchange_windows_event_logs_remote_access_vpn.nps_server.callback_number, type: keyword, lowercase: false}
+  Framed-IP-Address:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.framed_ip_address, type: keyword, lowercase: false}
+  NAS-Identifier:                     {target: exchange_windows_event_logs_remote_access_vpn.nps_server.nas_identifier, type: keyword, lowercase: false}
+  NAS-IP-Address:                     {target: exchange_windows_event_logs_remote_access_vpn.nps_server.nas_ip_address, type: keyword, lowercase: false}
+  NAS-Port:                           {target: exchange_windows_event_logs_remote_access_vpn.nps_server.nas_port, type: keyword, lowercase: false}
+  Client-Vendor:                      {target: exchange_windows_event_logs_remote_access_vpn.nps_server.client_vendor, type: keyword, lowercase: false}
+  Client-IP-Address:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.client_ip_address, type: keyword, lowercase: false}
+  Client-Friendly-Name:               {target: exchange_windows_event_logs_remote_access_vpn.nps_server.client_friendly_name, type: keyword, lowercase: false}
+  Event-Timestamp:                    {target: exchange_windows_event_logs_remote_access_vpn.nps_server.event_timestamp, type: keyword, lowercase: false}
+  Port-Limit:                         {target: exchange_windows_event_logs_remote_access_vpn.nps_server.port_limit, type: keyword, lowercase: false}
+  NAS-Port-Type:                      {target: exchange_windows_event_logs_remote_access_vpn.nps_server.nas_port_type, type: keyword, lowercase: false}
+  Connect-Info:                       {target: exchange_windows_event_logs_remote_access_vpn.nps_server.connect_info, type: keyword, lowercase: false}
+  Framed-Protocol:                    {target: exchange_windows_event_logs_remote_access_vpn.nps_server.framed_protocol, type: keyword, lowercase: false}
+  Service-Type:                       {target: exchange_windows_event_logs_remote_access_vpn.nps_server.service_type, type: keyword, lowercase: false}
+  Authentication-Type:                {target: exchange_windows_event_logs_remote_access_vpn.nps_server.authentication_type, type: keyword, lowercase: false}
+  Policy-Name:                        {target: exchange_windows_event_logs_remote_access_vpn.nps_server.policy_name, type: keyword, lowercase: false}
+  Reason-Code:                        {target: exchange_windows_event_logs_remote_access_vpn.nps_server.reason_code, type: keyword, lowercase: false}
+  Class:                              {target: exchange_windows_event_logs_remote_access_vpn.nps_server.class, type: keyword, lowercase: false}
+  Session-Timeout:                    {target: exchange_windows_event_logs_remote_access_vpn.nps_server.session_timeout, type: keyword, lowercase: false}
+  Idle-Timeout:                       {target: exchange_windows_event_logs_remote_access_vpn.nps_server.idle_timeout, type: keyword, lowercase: false}
+  Termination-Action:                 {target: exchange_windows_event_logs_remote_access_vpn.nps_server.termination_action, type: keyword, lowercase: false}
+  EAP-Friendly-Name:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.eap_friendly_name, type: keyword, lowercase: false}
+  Acct-Status-Type:                   {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_status_type, type: keyword, lowercase: false}
+  Acct-Delay-Time:                    {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_delay_time, type: keyword, lowercase: false}
+  Acct-Input-Octets:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_input_octets, type: keyword, lowercase: false}
+  Acct-Output-Octets:                 {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_output_octets, type: keyword, lowercase: false}
+  Acct-Session-Id:                    {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_session_id, type: keyword, lowercase: false}
+  Acct-Authentic:                     {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_authentic, type: keyword, lowercase: false}
+  Acct-Session-Time:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_session_time, type: keyword, lowercase: false}
+  Acct-Input-Packets:                 {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_input_packets, type: keyword, lowercase: false}
+  Acct-Output-Packets:                {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_output_packets, type: keyword, lowercase: false}
+  Acct-Terminate-Cause:               {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_terminate_cause, type: keyword, lowercase: false}
+  Acct-Multi-Ssn-ID:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_multi_ssn_id, type: keyword, lowercase: false}
+  Acct-Link-Count:                    {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_link_count, type: keyword, lowercase: false}
+  Acct-Interim-Interval:              {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_interim_interval, type: keyword, lowercase: false}
+  Tunnel-Type:                        {target: exchange_windows_event_logs_remote_access_vpn.nps_server.tunnel_type, type: keyword, lowercase: false}
+  Tunnel-Medium-Type:                 {target: exchange_windows_event_logs_remote_access_vpn.nps_server.tunnel_medium_type, type: keyword, lowercase: false}
+  Tunnel-Client-Endpt:                {target: exchange_windows_event_logs_remote_access_vpn.nps_server.tunnel_client_endpt, type: keyword, lowercase: false}
+  Tunnel-Server-Endpt:                {target: exchange_windows_event_logs_remote_access_vpn.nps_server.tunnel_server_endpt, type: keyword, lowercase: false}
+  Acct-Tunnel-Conn:                   {target: exchange_windows_event_logs_remote_access_vpn.nps_server.acct_tunnel_conn, type: keyword, lowercase: false}
+  Tunnel-Pvt-Group-ID:                {target: exchange_windows_event_logs_remote_access_vpn.nps_server.tunnel_pvt_group_id, type: keyword, lowercase: false}
+  Tunnel-Assignment-ID:               {target: exchange_windows_event_logs_remote_access_vpn.nps_server.tunnel_assignment_id, type: keyword, lowercase: false}
+  Tunnel-Preference:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.tunnel_preference, type: keyword, lowercase: false}
+  MS-Acct-Auth-Type:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_acct_auth_type, type: keyword, lowercase: false}
+  MS-Acct-EAP-Type:                   {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_acct_eap_type, type: keyword, lowercase: false}
+  MS-RAS-Version:                     {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_ras_version, type: keyword, lowercase: false}
+  MS-RAS-Vendor:                      {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_ras_vendor, type: keyword, lowercase: false}
+  MS-CHAP-Error:                      {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_chap_error, type: keyword, lowercase: false}
+  MS-CHAP-Domain:                     {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_chap_domain, type: keyword, lowercase: false}
+  MS-MPPE-Encryption-Types:           {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_mppe_encryption_types, type: keyword, lowercase: false}
+  MS-MPPE-Encryption-Policy:          {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_mppe_encryption_policy, type: keyword, lowercase: false}
+  Proxy-Policy-Name:                  {target: exchange_windows_event_logs_remote_access_vpn.nps_server.proxy_policy_name, type: keyword, lowercase: false}
+  Provider-Type:                      {target: exchange_windows_event_logs_remote_access_vpn.nps_server.provider_type, type: keyword, lowercase: false}
+  Provider-Name:                      {target: exchange_windows_event_logs_remote_access_vpn.nps_server.provider_name, type: keyword, lowercase: false}
+  Remote-Server-Address:              {target: exchange_windows_event_logs_remote_access_vpn.nps_server.remote_server_address, type: keyword, lowercase: false}
+  MS-RAS-Client-Name:                 {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_ras_client_name, type: keyword, lowercase: false}
+  MS-RAS-Client-Version:              {target: exchange_windows_event_logs_remote_access_vpn.nps_server.ms_ras_client_version, type: keyword, lowercase: false}

@@ -1,0 +1,17 @@
+# Fields of Rapid7Labs.Windows.Detection.ClickFix/Triage Package to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Rapid7Labs.Windows.Detection.ClickFix/Triage Package"
+fields:
+  Created:           {target: rapid7_labs_windows_detection_click_fix.triage_package.created, type: date}
+  Changed:           {target: rapid7_labs_windows_detection_click_fix.triage_package.changed, type: date}
+  LastAccessed:      {target: rapid7_labs_windows_detection_click_fix.triage_package.last_accessed, type: date}
+  Modified:          {target: rapid7_labs_windows_detection_click_fix.triage_package.modified, type: date}
+  Size:              {target: [file.size, rapid7_labs_windows_detection_click_fix.triage_package.size], type: long}
+  SourceFile:        {target: rapid7_labs_windows_detection_click_fix.triage_package.source_file, type: keyword, lowercase: false}
+  CopiedOnTimestamp: {target: rapid7_labs_windows_detection_click_fix.triage_package.copied_on_timestamp, type: long}
+  DestinationFile:   {target: rapid7_labs_windows_detection_click_fix.triage_package.destination_file, type: keyword, lowercase: false}
+  FileSize:          {target: rapid7_labs_windows_detection_click_fix.triage_package.file_size, type: keyword, lowercase: false}
+  SourceFileSha256:  {target: rapid7_labs_windows_detection_click_fix.triage_package.source_file_sha256, type: keyword, lowercase: false}
+  _Source:           {target: rapid7_labs_windows_detection_click_fix.triage_package.source_artifact, type: keyword, lowercase: false}

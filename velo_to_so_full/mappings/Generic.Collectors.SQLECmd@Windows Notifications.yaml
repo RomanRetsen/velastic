@@ -1,0 +1,32 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Notifications to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Notifications"
+fields:
+  ID:                {target: generic_collectors_sqle_cmd.windows_notifications.id, type: keyword, lowercase: false}
+  Order:             {target: generic_collectors_sqle_cmd.windows_notifications.order, type: keyword, lowercase: false}
+  HandlerId:         {target: generic_collectors_sqle_cmd.windows_notifications.handler_id, type: keyword, lowercase: false}
+  Application:       {target: generic_collectors_sqle_cmd.windows_notifications.application, type: keyword, lowercase: false}
+  Parent:            {target: generic_collectors_sqle_cmd.windows_notifications.parent, type: keyword, lowercase: false}
+  HandlerType:       {target: generic_collectors_sqle_cmd.windows_notifications.handler_type, type: keyword, lowercase: false}
+  Type:              {target: generic_collectors_sqle_cmd.windows_notifications.type, type: keyword, lowercase: false}
+  Payload:           {target: generic_collectors_sqle_cmd.windows_notifications.payload, type: text, lowercase: false}
+  PayloadType:       {target: generic_collectors_sqle_cmd.windows_notifications.payload_type, type: text, lowercase: false}
+  Tag:               {target: generic_collectors_sqle_cmd.windows_notifications.tag, type: keyword, lowercase: false}
+  Group:             {target: generic_collectors_sqle_cmd.windows_notifications.group, type: keyword, lowercase: false}
+  ArrivalTime:       {target: generic_collectors_sqle_cmd.windows_notifications.arrival_time, type: keyword, lowercase: false}
+  ExpirationTime:    {target: generic_collectors_sqle_cmd.windows_notifications.expiration_time, type: keyword, lowercase: false}
+  HandlerCreated:    {target: generic_collectors_sqle_cmd.windows_notifications.handler_created, type: keyword, lowercase: false}
+  HandlerModified:   {target: generic_collectors_sqle_cmd.windows_notifications.handler_modified, type: keyword, lowercase: false}
+  WNSId:             {target: generic_collectors_sqle_cmd.windows_notifications.wns_id, type: keyword, lowercase: false}
+  WNFEventName:      {target: generic_collectors_sqle_cmd.windows_notifications.wnf_event_name, type: keyword, lowercase: false}
+  ChannelID:         {target: generic_collectors_sqle_cmd.windows_notifications.channel_id, type: keyword, lowercase: false}
+  URI:               {target: generic_collectors_sqle_cmd.windows_notifications.uri, type: keyword, lowercase: false}
+  WNSCreatedTime:    {target: generic_collectors_sqle_cmd.windows_notifications.wns_created_time, type: keyword, lowercase: false}
+  WNSExpirationTime: {target: generic_collectors_sqle_cmd.windows_notifications.wns_expiration_time, type: keyword, lowercase: false}
+  ActivityId:        {target: generic_collectors_sqle_cmd.windows_notifications.activity_id, type: keyword, lowercase: false}
+  OSPath:            {target: [file.path, generic_collectors_sqle_cmd.windows_notifications.os_path], type: keyword, lowercase: false}
+  PrimaryID:         {target: generic_collectors_sqle_cmd.windows_notifications.primary_id, type: keyword, lowercase: false}
+  HandlerID:         {target: generic_collectors_sqle_cmd.windows_notifications.handler_id_2, type: keyword, lowercase: false}
+  CreatedTime:       {target: generic_collectors_sqle_cmd.windows_notifications.created_time, type: keyword, lowercase: false}

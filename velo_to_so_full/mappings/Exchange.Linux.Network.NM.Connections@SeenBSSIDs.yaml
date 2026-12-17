@@ -1,0 +1,10 @@
+# Fields of Exchange.Linux.Network.NM.Connections/SeenBSSIDs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Network.NM.Connections/SeenBSSIDs"
+fields:
+  Name:   {target: exchange_linux_network_nm_connections.seen_bssi_ds.name, type: keyword, lowercase: false}
+  UUID:   {target: exchange_linux_network_nm_connections.seen_bssi_ds.uuid, type: keyword, lowercase: false}
+  Device: {target: exchange_linux_network_nm_connections.seen_bssi_ds.device, type: keyword, lowercase: false}
+  BSSIDs: {target: exchange_linux_network_nm_connections.seen_bssi_ds.bssi_ds, type: keyword, lowercase: false}

@@ -1,0 +1,13 @@
+# Fields of Windows.Forensics.RDPCache/TargetFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Forensics.RDPCache/TargetFiles"
+fields:
+  OSPath:      {target: [file.path, windows_forensics_rdp_cache.target_files.os_path], type: keyword, lowercase: false}
+  Size:        {target: [file.size, windows_forensics_rdp_cache.target_files.size], type: long}
+  Mtime:       {target: [file.mtime, windows_forensics_rdp_cache.target_files.mtime], type: date}
+  Atime:       {target: [file.accessed, windows_forensics_rdp_cache.target_files.atime], type: date}
+  Ctime:       {target: [file.ctime, windows_forensics_rdp_cache.target_files.ctime], type: date}
+  Btime:       {target: [file.created, windows_forensics_rdp_cache.target_files.btime], type: date}
+  CacheUpload: {target: windows_forensics_rdp_cache.target_files.cache_upload, type: object}

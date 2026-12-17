@@ -1,0 +1,29 @@
+# Fields of Windows.Network.NetstatEnriched/Netstat to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Windows.Network.NetstatEnriched/Netstat"
+fields:
+  Pid:           {target: [process.pid, windows_network_netstat_enriched.netstat.pid], type: long}
+  Ppid:          {target: windows_network_netstat_enriched.netstat.ppid, type: keyword, lowercase: false}
+  Name:          {target: windows_network_netstat_enriched.netstat.name, type: keyword, lowercase: false}
+  Path:          {target: windows_network_netstat_enriched.netstat.path, type: keyword, lowercase: false}
+  CommandLine:   {target: [process.command_line, windows_network_netstat_enriched.netstat.command_line], type: keyword, lowercase: false}
+  Hash:          {target: windows_network_netstat_enriched.netstat.hash, type: object}
+  Username:      {target: [user.name, windows_network_netstat_enriched.netstat.username], type: keyword, lowercase: false}
+  Authenticode:  {target: windows_network_netstat_enriched.netstat.authenticode, type: object}
+  Family:        {target: windows_network_netstat_enriched.netstat.family, type: keyword, lowercase: false}
+  Type:          {target: windows_network_netstat_enriched.netstat.type, type: keyword, lowercase: false}
+  Status:        {target: windows_network_netstat_enriched.netstat.status, type: keyword, lowercase: false}
+  Laddr:         {target: windows_network_netstat_enriched.netstat.laddr, type: keyword, lowercase: false}
+  Lport:         {target: windows_network_netstat_enriched.netstat.lport, type: keyword, lowercase: false}
+  Raddr:         {target: windows_network_netstat_enriched.netstat.raddr, type: keyword, lowercase: false}
+  Rport:         {target: windows_network_netstat_enriched.netstat.rport, type: keyword, lowercase: false}
+  Timestamp:     {target: [windows_network_netstat_enriched.netstat.timestamp, "@timestamp"], type: date}
+  ProcessMemory: {target: windows_network_netstat_enriched.netstat.process_memory, type: object}
+  KillProcess:   {target: windows_network_netstat_enriched.netstat.kill_process, type: keyword, lowercase: false}
+  Hash.MD5:      {target: [file.hash.md5, windows_network_netstat_enriched.netstat.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:     {target: [file.hash.sha1, windows_network_netstat_enriched.netstat.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:   {target: [file.hash.sha256, windows_network_netstat_enriched.netstat.hash_sha256], type: keyword, lowercase: false}

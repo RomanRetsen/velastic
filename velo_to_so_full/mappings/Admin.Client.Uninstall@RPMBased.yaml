@@ -1,0 +1,10 @@
+# Fields of Admin.Client.Uninstall/RPMBased to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Admin.Client.Uninstall/RPMBased"
+fields:
+  Stdout:     {target: admin_client_uninstall.rpm_based.stdout, type: text, lowercase: false}
+  Stderr:     {target: admin_client_uninstall.rpm_based.stderr, type: text, lowercase: false}
+  ReturnCode: {target: admin_client_uninstall.rpm_based.return_code, type: long}
+  Complete:   {target: admin_client_uninstall.rpm_based.complete, type: boolean}

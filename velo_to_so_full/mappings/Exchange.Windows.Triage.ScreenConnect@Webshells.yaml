@@ -1,0 +1,9 @@
+# Fields of Exchange.Windows.Triage.ScreenConnect/Webshells to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Triage.ScreenConnect/Webshells"
+fields:
+  OSPath:     {target: [file.path, exchange_windows_triage_screen_connect.webshells.os_path], type: keyword, lowercase: false}
+  Timestamps: {target: exchange_windows_triage_screen_connect.webshells.timestamps, type: object}
+  Contents:   {target: exchange_windows_triage_screen_connect.webshells.contents, type: text, lowercase: false}

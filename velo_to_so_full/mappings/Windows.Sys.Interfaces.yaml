@@ -1,0 +1,8 @@
+# Fields of Windows.Sys.Interfaces to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sys.Interfaces
+fields:
+  Name:    {target: windows_sys_interfaces.name, type: keyword, lowercase: false}
+  Details: {target: windows_sys_interfaces.details, type: object}

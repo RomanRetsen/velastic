@@ -1,0 +1,25 @@
+# Fields of Exchange.Windows.Kerberos.GoldenTicketTriage/CacheTickets to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Kerberos.GoldenTicketTriage/CacheTickets"
+fields:
+  Source:              {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.source, type: keyword, lowercase: false}
+  LogonIdHex:          {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.logon_id_hex, type: keyword, lowercase: false}
+  TicketType:          {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.ticket_type, type: keyword, lowercase: false}
+  TicketIndex:         {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.ticket_index, type: keyword, lowercase: false}
+  Client:              {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.client, type: keyword, lowercase: false}
+  Server:              {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.server, type: keyword, lowercase: false}
+  EncType:             {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.enc_type, type: keyword, lowercase: false}
+  TicketFlags:         {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.ticket_flags, type: keyword, lowercase: false}
+  StartTime:           {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.start_time, type: keyword, lowercase: false}
+  EndTime:             {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.end_time, type: keyword, lowercase: false}
+  RenewTime:           {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.renew_time, type: keyword, lowercase: false}
+  KdcCalled:           {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.kdc_called, type: keyword, lowercase: false}
+  LifetimeYears:       {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.lifetime_years, type: keyword, lowercase: false}
+  LifetimeDays:        {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.lifetime_days, type: keyword, lowercase: false}
+  LifetimeHours:       {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.lifetime_hours, type: keyword, lowercase: false}
+  Lifetime:            {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.lifetime, type: keyword, lowercase: false}
+  Flag_LongLifetime:   {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.flag_long_lifetime, type: keyword, lowercase: false}
+  Flag_EmptyKdcCalled: {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.flag_empty_kdc_called, type: keyword, lowercase: false}
+  Suspicious:          {target: exchange_windows_kerberos_golden_ticket_triage.cache_tickets.suspicious, type: keyword, lowercase: false}

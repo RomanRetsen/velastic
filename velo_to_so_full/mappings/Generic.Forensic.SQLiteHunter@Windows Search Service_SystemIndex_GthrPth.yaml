@@ -1,0 +1,12 @@
+# Fields of Generic.Forensic.SQLiteHunter/Windows Search Service_SystemIndex_GthrPth to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Parent: value shape not known, keyword assumed; rows are rejected if it holds a
+#   dictionary
+artifact: "Generic.Forensic.SQLiteHunter/Windows Search Service_SystemIndex_GthrPth"
+fields:
+  Scope:  {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_gthr_pth.scope, type: keyword, lowercase: false}
+  Parent: {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_gthr_pth.parent, type: keyword, lowercase: false}
+  Name:   {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_gthr_pth.name, type: keyword, lowercase: false}

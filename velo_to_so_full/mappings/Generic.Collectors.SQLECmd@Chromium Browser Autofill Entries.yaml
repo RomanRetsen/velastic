@@ -1,0 +1,13 @@
+# Fields of Generic.Collectors.SQLECmd/Chromium Browser Autofill Entries to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Chromium Browser Autofill Entries"
+fields:
+  Name:           {target: generic_collectors_sqle_cmd.chromium_browser_autofill_entries.name, type: keyword, lowercase: false}
+  Value:          {target: generic_collectors_sqle_cmd.chromium_browser_autofill_entries.value, type: text, lowercase: false}
+  ValueLowercase: {target: generic_collectors_sqle_cmd.chromium_browser_autofill_entries.value_lowercase, type: keyword, lowercase: false}
+  DateCreated:    {target: generic_collectors_sqle_cmd.chromium_browser_autofill_entries.date_created, type: keyword, lowercase: false}
+  LastUsed:       {target: generic_collectors_sqle_cmd.chromium_browser_autofill_entries.last_used, type: keyword, lowercase: false}
+  Count:          {target: generic_collectors_sqle_cmd.chromium_browser_autofill_entries.count, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, generic_collectors_sqle_cmd.chromium_browser_autofill_entries.os_path], type: keyword, lowercase: false}

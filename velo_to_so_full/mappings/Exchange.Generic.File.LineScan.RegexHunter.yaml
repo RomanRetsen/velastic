@@ -1,0 +1,9 @@
+# Fields of Exchange.Generic.File.LineScan.RegexHunter to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Generic.File.LineScan.RegexHunter
+fields:
+  FileName:     {target: exchange_generic_file_line_scan_regex_hunter.file_name, type: keyword, lowercase: false}
+  LineMatch:    {target: exchange_generic_file_line_scan_regex_hunter.line_match, type: text, lowercase: false}
+  UploadedFile: {target: exchange_generic_file_line_scan_regex_hunter.uploaded_file, type: object}

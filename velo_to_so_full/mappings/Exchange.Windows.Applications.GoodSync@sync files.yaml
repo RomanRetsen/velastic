@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Applications.GoodSync/sync files to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Applications.GoodSync/sync files"
+fields:
+  Date:        {target: exchange_windows_applications_good_sync.sync_files.date, type: keyword, lowercase: false}
+  Protocol:    {target: exchange_windows_applications_good_sync.sync_files.protocol, type: keyword, lowercase: false}
+  Operation:   {target: exchange_windows_applications_good_sync.sync_files.operation, type: keyword, lowercase: false}
+  Source:      {target: exchange_windows_applications_good_sync.sync_files.source, type: keyword, lowercase: false}
+  Destination: {target: exchange_windows_applications_good_sync.sync_files.destination, type: keyword, lowercase: false}
+  Size:        {target: exchange_windows_applications_good_sync.sync_files.size, type: keyword, lowercase: false}

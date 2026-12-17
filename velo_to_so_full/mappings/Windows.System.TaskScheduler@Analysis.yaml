@@ -1,0 +1,20 @@
+# Fields of Windows.System.TaskScheduler/Analysis to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.System.TaskScheduler/Analysis"
+fields:
+  TaskName:         {target: windows_system_task_scheduler.analysis.task_name, type: keyword, lowercase: false}
+  Mtime:            {target: windows_system_task_scheduler.analysis.mtime, type: keyword, lowercase: false}
+  Command:          {target: windows_system_task_scheduler.analysis.command, type: text, lowercase: false}
+  Arguments:        {target: windows_system_task_scheduler.analysis.arguments, type: text, lowercase: false}
+  UserId:           {target: windows_system_task_scheduler.analysis.user_id, type: keyword, lowercase: false}
+  RunLevel:         {target: windows_system_task_scheduler.analysis.run_level, type: keyword, lowercase: false}
+  LogonType:        {target: windows_system_task_scheduler.analysis.logon_type, type: keyword, lowercase: false}
+  StateChange:      {target: windows_system_task_scheduler.analysis.state_change, type: keyword, lowercase: false}
+  ComHandler:       {target: windows_system_task_scheduler.analysis.com_handler, type: keyword, lowercase: false}
+  RegistrationTime: {target: windows_system_task_scheduler.analysis.registration_time, type: date}
+  StartBoundary:    {target: windows_system_task_scheduler.analysis.start_boundary, type: date}
+  _XML:             {target: windows_system_task_scheduler.analysis.xml, type: object}
+  Authenticode:     {target: windows_system_task_scheduler.analysis.authenticode, type: object}
+  Upload:           {target: windows_system_task_scheduler.analysis.upload, type: object}

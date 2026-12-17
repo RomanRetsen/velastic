@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Forensics.AdvancedPortScanner/AdvancedPortScanner to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Forensics.AdvancedPortScanner/AdvancedPortScanner"
+fields:
+  FullPath:         {target: [file.path, exchange_windows_forensics_advanced_port_scanner.advanced_port_scanner.full_path], type: keyword, lowercase: false}
+  ModificationTime: {target: exchange_windows_forensics_advanced_port_scanner.advanced_port_scanner.modification_time, type: keyword, lowercase: false}
+  run:              {target: exchange_windows_forensics_advanced_port_scanner.advanced_port_scanner.run, type: keyword, lowercase: false}
+  locale:           {target: exchange_windows_forensics_advanced_port_scanner.advanced_port_scanner.locale, type: keyword, lowercase: false}
+  locale_timestamp: {target: exchange_windows_forensics_advanced_port_scanner.advanced_port_scanner.locale_timestamp, type: keyword, lowercase: false}

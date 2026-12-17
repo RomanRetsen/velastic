@@ -1,0 +1,14 @@
+# Fields of Exchange.MacOS.Network.ApplicationLayerFirewall to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Network.ApplicationLayerFirewall
+fields:
+  GlobalState:    {target: exchange_mac_os_network_application_layer_firewall.global_state, type: keyword, lowercase: false}
+  AllowSigned:    {target: exchange_mac_os_network_application_layer_firewall.allow_signed, type: keyword, lowercase: false}
+  AllowDLSigned:  {target: exchange_mac_os_network_application_layer_firewall.allow_dl_signed, type: keyword, lowercase: false}
+  LoggingEnabled: {target: exchange_mac_os_network_application_layer_firewall.logging_enabled, type: keyword, lowercase: false}
+  StealthEnabled: {target: exchange_mac_os_network_application_layer_firewall.stealth_enabled, type: keyword, lowercase: false}
+  Version:        {target: exchange_mac_os_network_application_layer_firewall.version, type: keyword, lowercase: false}
+  ExplicitAuths:  {target: exchange_mac_os_network_application_layer_firewall.explicit_auths, type: keyword, lowercase: false}
+  Applications:   {target: exchange_mac_os_network_application_layer_firewall.applications, type: keyword, lowercase: false}

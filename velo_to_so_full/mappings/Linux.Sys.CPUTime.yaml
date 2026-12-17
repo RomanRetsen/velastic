@@ -1,0 +1,17 @@
+# Fields of Linux.Sys.CPUTime to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Sys.CPUTime
+fields:
+  Core:      {target: linux_sys_cpu_time.core, type: keyword, lowercase: false}
+  User:      {target: linux_sys_cpu_time.user, type: long}
+  Nice:      {target: linux_sys_cpu_time.nice, type: long}
+  System:    {target: linux_sys_cpu_time.system, type: long}
+  Idle:      {target: linux_sys_cpu_time.idle, type: long}
+  IOWait:    {target: linux_sys_cpu_time.io_wait, type: long}
+  IRQ:       {target: linux_sys_cpu_time.irq, type: long}
+  SoftIRQ:   {target: linux_sys_cpu_time.soft_irq, type: long}
+  Steal:     {target: linux_sys_cpu_time.steal, type: long}
+  Guest:     {target: linux_sys_cpu_time.guest, type: long}
+  GuestNice: {target: linux_sys_cpu_time.guest_nice, type: long}

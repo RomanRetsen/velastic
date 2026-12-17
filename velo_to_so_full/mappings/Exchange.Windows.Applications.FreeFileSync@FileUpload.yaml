@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Applications.FreeFileSync/FileUpload to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Applications.FreeFileSync/FileUpload"
+fields:
+  OSPath: {target: [file.path, exchange_windows_applications_free_file_sync.file_upload.os_path], type: keyword, lowercase: false}
+  Size:   {target: [file.size, exchange_windows_applications_free_file_sync.file_upload.size], type: long}
+  BTime:  {target: exchange_windows_applications_free_file_sync.file_upload.b_time, type: date}
+  MTime:  {target: exchange_windows_applications_free_file_sync.file_upload.m_time, type: date}
+  ATime:  {target: exchange_windows_applications_free_file_sync.file_upload.a_time, type: date}
+  Upload: {target: exchange_windows_applications_free_file_sync.file_upload.upload, type: object}

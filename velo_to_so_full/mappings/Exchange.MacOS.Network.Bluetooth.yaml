@@ -1,0 +1,20 @@
+# Fields of Exchange.MacOS.Network.Bluetooth to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Network.Bluetooth
+fields:
+  Name:                 {target: exchange_mac_os_network_bluetooth.name, type: keyword, lowercase: false}
+  LastSeen:             {target: exchange_mac_os_network_bluetooth.last_seen, type: date}
+  Description:          {target: exchange_mac_os_network_bluetooth.description, type: text, lowercase: false}
+  _DeviceClass:         {target: exchange_mac_os_network_bluetooth.device_class, type: keyword, lowercase: false}
+  DeviceIDProduct:      {target: exchange_mac_os_network_bluetooth.device_id_product, type: keyword, lowercase: false}
+  DeviceIdVendor:       {target: exchange_mac_os_network_bluetooth.device_id_vendor, type: keyword, lowercase: false}
+  DeviceIdVendorSource: {target: exchange_mac_os_network_bluetooth.device_id_vendor_source, type: keyword, lowercase: false}
+  DeviceIdVersion:      {target: exchange_mac_os_network_bluetooth.device_id_version, type: keyword, lowercase: false}
+  SerialPort:           {target: exchange_mac_os_network_bluetooth.serial_port, type: keyword, lowercase: false}
+  SerialRemote:         {target: exchange_mac_os_network_bluetooth.serial_remote, type: keyword, lowercase: false}
+  SDPMirroring:         {target: exchange_mac_os_network_bluetooth.sdp_mirroring, type: keyword, lowercase: false}
+  MACAddress:           {target: exchange_mac_os_network_bluetooth.mac_address, type: keyword, lowercase: false}
+  DevicePrimaryHash:    {target: exchange_mac_os_network_bluetooth.device_primary_hash, type: keyword, lowercase: false}
+  _Value:               {target: exchange_mac_os_network_bluetooth.value, type: object}

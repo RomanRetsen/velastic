@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.ESET.Logs/BlockedFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.ESET.Logs/BlockedFiles"
+fields:
+  ID:           {target: exchange_windows_eset_logs.blocked_files.id, type: keyword, lowercase: false}
+  Timestamp:    {target: exchange_windows_eset_logs.blocked_files.timestamp, type: keyword, lowercase: false}
+  Log:          {target: exchange_windows_eset_logs.blocked_files.log, type: keyword, lowercase: false}
+  File:         {target: exchange_windows_eset_logs.blocked_files.file, type: keyword, lowercase: false}
+  Blocker:      {target: exchange_windows_eset_logs.blocked_files.blocker, type: keyword, lowercase: false}
+  Reason:       {target: exchange_windows_eset_logs.blocked_files.reason, type: keyword, lowercase: false}
+  Level:        {target: exchange_windows_eset_logs.blocked_files.level, type: keyword, lowercase: false}
+  Application:  {target: exchange_windows_eset_logs.blocked_files.application, type: keyword, lowercase: false}
+  SHA1:         {target: [file.hash.sha1, exchange_windows_eset_logs.blocked_files.sha1], type: keyword, lowercase: false}
+  User:         {target: [user.name, exchange_windows_eset_logs.blocked_files.user], type: keyword, lowercase: false}
+  FirstSeen:    {target: exchange_windows_eset_logs.blocked_files.first_seen, type: keyword, lowercase: false}
+  DeletedInLog: {target: exchange_windows_eset_logs.blocked_files.deleted_in_log, type: keyword, lowercase: false}

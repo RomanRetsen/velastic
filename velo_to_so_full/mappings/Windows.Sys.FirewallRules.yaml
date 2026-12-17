@@ -1,0 +1,15 @@
+# Fields of Windows.Sys.FirewallRules to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sys.FirewallRules
+fields:
+  Value:       {target: windows_sys_firewall_rules.value, type: keyword, lowercase: false}
+  Name:        {target: windows_sys_firewall_rules.name, type: keyword, lowercase: false}
+  Description: {target: windows_sys_firewall_rules.description, type: text, lowercase: false}
+  App:         {target: windows_sys_firewall_rules.app, type: keyword, lowercase: false}
+  Active:      {target: windows_sys_firewall_rules.active, type: keyword, lowercase: false}
+  Action:      {target: windows_sys_firewall_rules.action, type: keyword, lowercase: false}
+  Dir:         {target: windows_sys_firewall_rules.dir, type: keyword, lowercase: false}
+  Protocol:    {target: windows_sys_firewall_rules.protocol, type: keyword, lowercase: false}
+  LPort:       {target: windows_sys_firewall_rules.l_port, type: keyword, lowercase: false}

@@ -1,0 +1,12 @@
+# Fields of Exchange.MacOS.System.MountedDiskImages to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - ImageDetails (= _value): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+artifact: Exchange.MacOS.System.MountedDiskImages
+fields:
+  Image:        {target: [process.executable, exchange_mac_os_system_mounted_disk_images.image], type: keyword, lowercase: false}
+  MountPoint:   {target: exchange_mac_os_system_mounted_disk_images.mount_point, type: keyword, lowercase: false}
+  ImageDetails: {target: exchange_mac_os_system_mounted_disk_images.image_details, type: object}

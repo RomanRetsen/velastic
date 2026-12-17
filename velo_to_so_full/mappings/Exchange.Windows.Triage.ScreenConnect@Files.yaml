@@ -1,0 +1,26 @@
+# Fields of Exchange.Windows.Triage.ScreenConnect/Files to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Data: may be a dictionary, mapped as object; if it holds a plain value it is skipped,
+#   change it to keyword
+artifact: "Exchange.Windows.Triage.ScreenConnect/Files"
+fields:
+  OSPath:      {target: [file.path, exchange_windows_triage_screen_connect.files.os_path], type: keyword, lowercase: false}
+  Inode:       {target: exchange_windows_triage_screen_connect.files.inode, type: keyword, lowercase: false}
+  Mode:        {target: exchange_windows_triage_screen_connect.files.mode, type: keyword, lowercase: false}
+  Size:        {target: exchange_windows_triage_screen_connect.files.size, type: keyword, lowercase: false}
+  MTime:       {target: exchange_windows_triage_screen_connect.files.m_time, type: keyword, lowercase: false}
+  ATime:       {target: exchange_windows_triage_screen_connect.files.a_time, type: keyword, lowercase: false}
+  CTime:       {target: exchange_windows_triage_screen_connect.files.c_time, type: keyword, lowercase: false}
+  BTime:       {target: exchange_windows_triage_screen_connect.files.b_time, type: keyword, lowercase: false}
+  Keywords:    {target: exchange_windows_triage_screen_connect.files.keywords, type: keyword, lowercase: false}
+  IsDir:       {target: exchange_windows_triage_screen_connect.files.is_dir, type: keyword, lowercase: false}
+  Upload:      {target: exchange_windows_triage_screen_connect.files.upload, type: object}
+  Hash:        {target: exchange_windows_triage_screen_connect.files.hash, type: object}
+  Data:        {target: exchange_windows_triage_screen_connect.files.data, type: object}
+  _Source:     {target: exchange_windows_triage_screen_connect.files.source_artifact, type: keyword, lowercase: false}
+  Hash.MD5:    {target: [file.hash.md5, exchange_windows_triage_screen_connect.files.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [file.hash.sha1, exchange_windows_triage_screen_connect.files.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [file.hash.sha256, exchange_windows_triage_screen_connect.files.hash_sha256], type: keyword, lowercase: false}

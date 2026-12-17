@@ -1,0 +1,16 @@
+# Fields of Windows.Detection.Amcache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.Amcache
+fields:
+  HivePath:         {target: windows_detection_amcache.hive_path, type: keyword, lowercase: false}
+  EntryKey:         {target: windows_detection_amcache.entry_key, type: keyword, lowercase: false}
+  KeyMTime:         {target: windows_detection_amcache.key_m_time, type: keyword, lowercase: false}
+  EntryType:        {target: windows_detection_amcache.entry_type, type: keyword, lowercase: false}
+  SHA1:             {target: [file.hash.sha1, windows_detection_amcache.sha1], type: keyword, lowercase: false}
+  EntryName:        {target: windows_detection_amcache.entry_name, type: keyword, lowercase: false}
+  EntryPath:        {target: windows_detection_amcache.entry_path, type: keyword, lowercase: false}
+  Publisher:        {target: windows_detection_amcache.publisher, type: keyword, lowercase: false}
+  OriginalFileName: {target: windows_detection_amcache.original_file_name, type: keyword, lowercase: false}
+  BinaryType:       {target: windows_detection_amcache.binary_type, type: keyword, lowercase: false}

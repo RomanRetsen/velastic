@@ -1,0 +1,15 @@
+# Fields of Exchange.PSList.VTLookup to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.PSList.VTLookup
+fields:
+  Name:        {target: [process.name, exchange_ps_list_vt_lookup.name], type: keyword, lowercase: false}
+  Pid:         {target: [process.pid, exchange_ps_list_vt_lookup.pid], type: long}
+  Ppid:        {target: [process.parent.pid, exchange_ps_list_vt_lookup.ppid], type: long}
+  Username:    {target: [user.name, exchange_ps_list_vt_lookup.username], type: keyword, lowercase: false}
+  ParentName:  {target: [process.parent.name, exchange_ps_list_vt_lookup.parent_name], type: keyword, lowercase: false}
+  SHA1:        {target: [file.hash.sha1, exchange_ps_list_vt_lookup.sha1], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, exchange_ps_list_vt_lookup.command_line], type: keyword, lowercase: false}
+  Exe:         {target: [process.executable, exchange_ps_list_vt_lookup.exe], type: keyword, lowercase: false}
+  VTResults:   {target: exchange_ps_list_vt_lookup.vt_results, type: keyword, lowercase: false}

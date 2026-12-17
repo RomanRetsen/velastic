@@ -1,0 +1,19 @@
+# Fields of Generic.Forensic.Timeline to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Mode (= Mode.String): value shape not known, keyword assumed; rows are rejected if it
+#   holds a dictionary
+artifact: Generic.Forensic.Timeline
+fields:
+  Md5:    {target: generic_forensic_timeline.md5, type: long}
+  OSPath: {target: [file.path, generic_forensic_timeline.os_path], type: keyword, lowercase: false}
+  Inode:  {target: generic_forensic_timeline.inode, type: keyword, lowercase: false}
+  Mode:   {target: generic_forensic_timeline.mode, type: keyword, lowercase: false}
+  Uid:    {target: generic_forensic_timeline.uid, type: long}
+  Gid:    {target: generic_forensic_timeline.gid, type: long}
+  Size:   {target: [file.size, generic_forensic_timeline.size], type: long}
+  Atime:  {target: [file.accessed, generic_forensic_timeline.atime], type: date}
+  Mtime:  {target: [file.mtime, generic_forensic_timeline.mtime], type: date}
+  Ctime:  {target: [file.ctime, generic_forensic_timeline.ctime], type: date}

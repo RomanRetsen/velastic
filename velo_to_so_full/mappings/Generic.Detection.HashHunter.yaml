@@ -1,0 +1,14 @@
+# Fields of Generic.Detection.HashHunter to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Detection.HashHunter
+fields:
+  OSPath:      {target: [file.path, generic_detection_hash_hunter.os_path], type: keyword, lowercase: false}
+  Name:        {target: [file.name, generic_detection_hash_hunter.name], type: keyword, lowercase: false}
+  Size:        {target: [file.size, generic_detection_hash_hunter.size], type: long}
+  Timestamps:  {target: generic_detection_hash_hunter.timestamps, type: object}
+  Hash:        {target: generic_detection_hash_hunter.hash, type: object}
+  Hash.MD5:    {target: [file.hash.md5, generic_detection_hash_hunter.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [file.hash.sha1, generic_detection_hash_hunter.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [file.hash.sha256, generic_detection_hash_hunter.hash_sha256], type: keyword, lowercase: false}

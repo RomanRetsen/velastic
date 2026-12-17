@@ -1,0 +1,15 @@
+# Fields of Exchange.Linux.Sysinternals.Sysmon to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# TimeCreated is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.Linux.Sysinternals.Sysmon
+fields:
+  TimeCreated:   {target: [exchange_linux_sysinternals_sysmon.time_created, "@timestamp"], type: date}
+  EventID:       {target: [event.code, exchange_linux_sysinternals_sysmon.event_id], type: keyword, lowercase: false}
+  _Channel:      {target: exchange_linux_sysinternals_sysmon.channel, type: keyword, lowercase: false}
+  EventRecordID: {target: exchange_linux_sysinternals_sysmon.event_record_id, type: keyword, lowercase: false}
+  Computer:      {target: exchange_linux_sysinternals_sysmon.computer, type: keyword, lowercase: false}
+  System:        {target: exchange_linux_sysinternals_sysmon.system, type: object}
+  EventData:     {target: exchange_linux_sysinternals_sysmon.event_data, type: object}

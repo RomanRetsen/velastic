@@ -1,0 +1,13 @@
+# Fields of Rapid7Labs.Windows.Detection.Cleo_CVE_2024_50623/DBGLogFile to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Rapid7Labs.Windows.Detection.Cleo_CVE_2024_50623/DBGLogFile"
+fields:
+  OSPath:    {target: [file.path, rapid7_labs_windows_detection_cleo_cve_2024_50623.dbg_log_file.os_path], type: keyword, lowercase: false}
+  Size:      {target: [file.size, rapid7_labs_windows_detection_cleo_cve_2024_50623.dbg_log_file.size], type: long}
+  Mtime:     {target: [file.mtime, rapid7_labs_windows_detection_cleo_cve_2024_50623.dbg_log_file.mtime], type: date}
+  Atime:     {target: [file.accessed, rapid7_labs_windows_detection_cleo_cve_2024_50623.dbg_log_file.atime], type: date}
+  Ctime:     {target: [file.ctime, rapid7_labs_windows_detection_cleo_cve_2024_50623.dbg_log_file.ctime], type: date}
+  Btime:     {target: [file.created, rapid7_labs_windows_detection_cleo_cve_2024_50623.dbg_log_file.btime], type: date}
+  UploadLog: {target: rapid7_labs_windows_detection_cleo_cve_2024_50623.dbg_log_file.upload_log, type: object}

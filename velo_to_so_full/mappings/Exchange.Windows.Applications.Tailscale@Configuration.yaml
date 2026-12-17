@@ -1,0 +1,9 @@
+# Fields of Exchange.Windows.Applications.Tailscale/Configuration to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Applications.Tailscale/Configuration"
+fields:
+  Key:           {target: exchange_windows_applications_tailscale.configuration.key, type: keyword, lowercase: false}
+  Decoded_Value: {target: exchange_windows_applications_tailscale.configuration.decoded_value, type: keyword, lowercase: false}
+  OriginalValue: {target: exchange_windows_applications_tailscale.configuration.original_value, type: keyword, lowercase: false}

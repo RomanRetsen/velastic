@@ -1,0 +1,16 @@
+# Fields of Exchange.MacOS.Applications.SavedState to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Applications.SavedState
+fields:
+  ModTime:        {target: exchange_mac_os_applications_saved_state.mod_time, type: keyword, lowercase: false}
+  Btime:          {target: [file.created, exchange_mac_os_applications_saved_state.btime], type: date}
+  OSPath:         {target: [file.path, exchange_mac_os_applications_saved_state.os_path], type: keyword, lowercase: false}
+  Name:           {target: exchange_mac_os_applications_saved_state.name, type: keyword, lowercase: false}
+  _User:          {target: exchange_mac_os_applications_saved_state.user, type: keyword, lowercase: false}
+  _WindowsPlist:  {target: exchange_mac_os_applications_saved_state.windows_plist, type: keyword, lowercase: false}
+  DockMenuName:   {target: exchange_mac_os_applications_saved_state.dock_menu_name, type: keyword, lowercase: false}
+  WindowTitle:    {target: exchange_mac_os_applications_saved_state.window_title, type: keyword, lowercase: false}
+  WindowID:       {target: exchange_mac_os_applications_saved_state.window_id, type: keyword, lowercase: false}
+  _WindowDetails: {target: exchange_mac_os_applications_saved_state.window_details, type: keyword, lowercase: false}

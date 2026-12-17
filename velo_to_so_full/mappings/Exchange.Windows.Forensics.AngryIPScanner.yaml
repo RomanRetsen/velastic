@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Forensics.AngryIPScanner to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Forensics.AngryIPScanner
+fields:
+  FullPath:              {target: [file.path, exchange_windows_forensics_angry_ip_scanner.full_path], type: keyword, lowercase: false}
+  ModificationTime:      {target: exchange_windows_forensics_angry_ip_scanner.modification_time, type: keyword, lowercase: false}
+  language:              {target: exchange_windows_forensics_angry_ip_scanner.language, type: keyword, lowercase: false}
+  Version:               {target: exchange_windows_forensics_angry_ip_scanner.version, type: keyword, lowercase: false}
+  PortScanConfiguration: {target: exchange_windows_forensics_angry_ip_scanner.port_scan_configuration, type: keyword, lowercase: false}
+  LastVersionCheck:      {target: exchange_windows_forensics_angry_ip_scanner.last_version_check, type: keyword, lowercase: false}

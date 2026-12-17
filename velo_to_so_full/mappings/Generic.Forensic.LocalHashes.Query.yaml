@@ -1,0 +1,12 @@
+# Fields of Generic.Forensic.LocalHashes.Query to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Generic.Forensic.LocalHashes.Query
+fields:
+  Path:      {target: generic_forensic_local_hashes_query.path, type: keyword, lowercase: false}
+  MD5:       {target: [file.hash.md5, generic_forensic_local_hashes_query.md5], type: keyword, lowercase: false}
+  Size:      {target: generic_forensic_local_hashes_query.size, type: keyword, lowercase: false}
+  Timestamp: {target: [generic_forensic_local_hashes_query.timestamp, "@timestamp"], type: date}

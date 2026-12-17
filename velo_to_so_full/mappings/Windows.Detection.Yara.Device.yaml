@@ -1,0 +1,16 @@
+# Fields of Windows.Detection.Yara.Device to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.Yara.Device
+fields:
+  DevicePath:  {target: windows_detection_yara_device.device_path, type: keyword, lowercase: false}
+  StartOffest: {target: windows_detection_yara_device.start_offest, type: keyword, lowercase: false}
+  ScanLength:  {target: windows_detection_yara_device.scan_length, type: keyword, lowercase: false}
+  Namespace:   {target: windows_detection_yara_device.namespace, type: keyword, lowercase: false}
+  Rule:        {target: [rule.name, windows_detection_yara_device.rule], type: keyword, lowercase: false}
+  Meta:        {target: windows_detection_yara_device.meta, type: object}
+  Tags:        {target: windows_detection_yara_device.tags, type: keyword, lowercase: false}
+  YaraString:  {target: windows_detection_yara_device.yara_string, type: keyword, lowercase: false}
+  HitOffset:   {target: windows_detection_yara_device.hit_offset, type: keyword, lowercase: false}
+  HitContext:  {target: windows_detection_yara_device.hit_context, type: object}

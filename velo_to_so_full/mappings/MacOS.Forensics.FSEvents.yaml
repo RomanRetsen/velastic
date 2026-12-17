@@ -1,0 +1,14 @@
+# Fields of MacOS.Forensics.FSEvents to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.Forensics.FSEvents
+fields:
+  EntryPath:   {target: mac_os_forensics_fs_events.entry_path, type: keyword, lowercase: false}
+  EntryId:     {target: mac_os_forensics_fs_events.entry_id, type: keyword, lowercase: false}
+  EntryFlags:  {target: mac_os_forensics_fs_events.entry_flags, type: keyword, lowercase: false}
+  FileId:      {target: mac_os_forensics_fs_events.file_id, type: keyword, lowercase: false}
+  SourceFile:  {target: mac_os_forensics_fs_events.source_file, type: keyword, lowercase: false}
+  SourceMtime: {target: mac_os_forensics_fs_events.source_mtime, type: keyword, lowercase: false}
+  SourceBtime: {target: mac_os_forensics_fs_events.source_btime, type: keyword, lowercase: false}
+  Version:     {target: mac_os_forensics_fs_events.version, type: keyword, lowercase: false}

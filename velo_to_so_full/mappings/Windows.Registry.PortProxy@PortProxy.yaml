@@ -1,0 +1,13 @@
+# Fields of Windows.Registry.PortProxy/PortProxy to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Registry.PortProxy/PortProxy"
+fields:
+  OSPath:       {target: [file.path, windows_registry_port_proxy.port_proxy.os_path], type: keyword, lowercase: false}
+  ProxyType:    {target: windows_registry_port_proxy.port_proxy.proxy_type, type: keyword, lowercase: false}
+  Protocol:     {target: windows_registry_port_proxy.port_proxy.protocol, type: keyword, lowercase: false}
+  Listening:    {target: windows_registry_port_proxy.port_proxy.listening, type: keyword, lowercase: false}
+  Destination:  {target: windows_registry_port_proxy.port_proxy.destination, type: keyword, lowercase: false}
+  ModifiedTime: {target: windows_registry_port_proxy.port_proxy.modified_time, type: date}
+  Type:         {target: windows_registry_port_proxy.port_proxy.type, type: keyword, lowercase: false}
