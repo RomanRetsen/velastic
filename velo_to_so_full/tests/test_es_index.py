@@ -236,7 +236,7 @@ def test_make_es_client_without_cert_verification_warns_once_not_per_request(cap
 
 
 def test_the_cert_verification_warning_is_logged_once_per_url(capsys):
-    for _ in range(3):  # the GUI's status check makes a client every minute
+    for _ in range(3):  # the GUI's status check makes a client every 30 seconds
         make_es_client("https://once.example:9200", "u", "p", verify_certs=False)
     make_es_client("https://other.example:9200", "u", "p", verify_certs=False)
     err = capsys.readouterr().err

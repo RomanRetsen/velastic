@@ -257,7 +257,7 @@ fields:
   Pid:         {target: process.pid,          type: long}
   Ppid:        {target: process.parent.pid,   type: long}
   Name:        {target: process.name,         type: keyword}
-  CommandLine: {target: process.command_line, type: text}
+  CommandLine: {target: process.command_line, type: keyword}
   Exe:         {target: process.executable,   type: keyword}
 ```
 
@@ -276,7 +276,20 @@ fields:
   affected; no rollover is needed. In the GUI's mapping editor it's the
   Lowercase column.
 - **Unlisted fields** are not indexed. If a listed field is missing from a
-  row, it's left out of that document.
+  row, or null, it's left out of that document.
+- **Values the type can't hold** never get a row rejected: a dictionary (or a
+  list of them) in a `keyword` or `text` field is indexed as its JSON text; an
+  empty string or a dictionary in a `long`, `double`, `date`, `ip` or
+  `boolean` field is left out. A `keyword` value longer than 8,191 characters
+  is kept in the document but isn't searchable.
+
+**Sensitive data.** Some mappings export secrets or personal data: saved
+passwords, SSH private keys, BitLocker recovery passwords, browser cookies,
+autofill and card data, clipboard and SMS contents. They are listed, with what
+they hold, in `SENSITIVE` in `sensitive.py`. Launching a hunt that collects one
+(CLI `--launch` or the GUI) and exporting one log a warning naming the hunt and
+the data, since it becomes searchable by anyone who can read the data stream.
+To stop exporting one, delete its mapping file.
 
 For artifacts with nested results (see `mappings/Windows.EventLogs.Evtx.yaml`):
 
@@ -291,7 +304,8 @@ For artifacts with nested results (see `mappings/Windows.EventLogs.Evtx.yaml`):
   but isn't searchable. A row whose value isn't a dictionary skips the field.
 - **`target: "@timestamp"`** (type `date` only) uses the row's own time as
   the document time. The export time then goes to `event.ingested`. Without
-  it, `@timestamp` is the export time.
+  it, `@timestamp` is the export time, as it is for a row whose time is
+  empty, unreadable or unset (`0001-01-01`, epoch 0).
 - **Checking:** files are checked when the tool starts. Bad YAML, an unknown
   type, a missing `target`, a duplicate target, or a target that clashes with
   another target or with the base fields (`@timestamp`, `host.*`, `event.dataset`, `velociraptor.hunt_id`) stops the

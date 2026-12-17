@@ -78,8 +78,9 @@ that.
   [rule 2](../../confirmed/02-suspicious-services/)) and matches anything with tmux in its path, e.g. a renamed copy
   under `/tmp/tmux-…`. A renamed binary (say `/tmp/.x`) is not caught. The
   Linux Pslist mapping has no hash (`Hash` is a nested object it leaves out),
-  and its `process.command_line` is `text`, where a word query such as
-  `process.command_line : tmux` works but `*…*` wildcards don't span words.
+  and its `process.command_line` is a `keyword` (the whole command line, as
+  in every mapping), so `process.command_line : *tmux*` also works.
+  Data streams exported while it was still `text` need a rollover first.
 - screen (`*/screen*`) and `nohup` serve the same purpose and can be added
   the same way.
 

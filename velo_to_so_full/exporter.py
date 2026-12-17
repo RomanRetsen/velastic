@@ -22,6 +22,7 @@ from velociraptor import (
     DEFAULT_QUERY_TIMEOUT,
 )
 from mappings import MappingError, load_mappings
+from sensitive import SENSITIVE, sensitive_mappings, warn_sensitive
 from normalize import normalize_row_full
 from es_index import (
     stream_index,
@@ -201,6 +202,7 @@ def export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict,
     for artifact in artifacts:
         if not mapped_names(artifact, mappings):
             log.warning(f"skipping {hunt_id}/{artifact}: no mapping for {artifact}")
+    warn_sensitive(hunt_id, sensitive_mappings(to_export, SENSITIVE), "exporting")
     observer.hunt_started(hunt_id, to_export)
     try:
         totals = hunt_row_counts(velo_config, hunt_id)  # only for progress: an export never fails on it

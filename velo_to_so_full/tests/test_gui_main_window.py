@@ -205,7 +205,7 @@ def test_status_dots_are_checked_at_startup_and_every_minute(window):
     from gui.lookups import es_check, velo_check
     from gui.main_window import HEALTH_INTERVAL_MS
     assert [c[0] for c in window.health_checks] == [velo_check, es_check]
-    assert window.health_timer.isActive() and window.health_timer.interval() == HEALTH_INTERVAL_MS == 60_000
+    assert window.health_timer.isActive() and window.health_timer.interval() == HEALTH_INTERVAL_MS == 30_000
     window.health_checks[0][2]("connected")
     window.health_checks[1][3]("connection refused")
     assert window.velo_dot.toolTip() == "Velociraptor: connected"

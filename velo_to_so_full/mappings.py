@@ -41,6 +41,11 @@ DATE_FORMAT = "strict_date_optional_time||epoch_second||epoch_millis"
 # still work). normalize.py writes @timestamp as an ISO string.
 TIMESTAMP_PROPERTY = {"type": "date"}
 
+# A keyword term over 32,766 bytes gets the whole document rejected. Longer
+# values of a mapped keyword field stay in _source but aren't indexed; 8,191
+# characters are at most 32,764 bytes in UTF-8.
+KEYWORD_IGNORE_ABOVE = 8191
+
 # Fields normalize.py adds to every document regardless of the mapping.
 BASE_FIELDS = {
     "@timestamp": "date",
@@ -65,10 +70,12 @@ def _es_type(field_type: str) -> dict:
         return {"type": "object"}
     if field_type == "date":
         return {"type": "date", "format": DATE_FORMAT}
+    if field_type == "keyword":
+        return {"type": "keyword", "ignore_above": KEYWORD_IGNORE_ABOVE}
     return {"type": field_type}
 
 
-def _add_property(props: dict, target: str, field_type: str) -> None:
+def _add_property(props: dict, target: str, field_type: str, prop: dict = None) -> None:
     parts = target.split(".")
     node = props
     for i, part in enumerate(parts[:-1]):
@@ -80,13 +87,13 @@ def _add_property(props: dict, target: str, field_type: str) -> None:
         node = child["properties"]
     if parts[-1] in node:
         raise MappingError(f"target '{target}' conflicts with another target")
-    node[parts[-1]] = _es_type(field_type)
+    node[parts[-1]] = prop if prop is not None else _es_type(field_type)
 
 
 def template_properties(mapping: dict) -> dict:
     props = {}
     for target, field_type in BASE_FIELDS.items():
-        _add_property(props, target, field_type)
+        _add_property(props, target, field_type, {"type": field_type})
     props[TIMESTAMP] = dict(TIMESTAMP_PROPERTY)
     for spec in mapping.values():
         for target in targets_of(spec):
@@ -221,16 +228,42 @@ def _lowercased(value):
     return value
 
 
+def _is_nested(value) -> bool:
+    """A dictionary, or a list holding a dictionary or a list."""
+    if isinstance(value, dict):
+        return True
+    return isinstance(value, list) and any(isinstance(v, (dict, list)) for v in value)
+
+
+def _indexable(value, field_type: str):
+    """`value` as a field of `field_type` can hold it, or _MISSING to leave it
+    out. One value Elasticsearch can't parse gets the whole row rejected."""
+    if field_type == "object":
+        # A non-dictionary value would clash with the object mapping.
+        return value if isinstance(value, dict) else _MISSING
+    if field_type in LOWERCASE_TYPES:
+        # A dictionary (or a list of them) in a keyword/text field is rejected:
+        # index it as its JSON text instead.
+        if _is_nested(value):
+            return json.dumps(value, ensure_ascii=False, default=str)
+        return value
+    # long, double, date, ip, boolean: "" or a dictionary can't be parsed.
+    if value == "" or _is_nested(value):
+        return _MISSING
+    return value
+
+
 def apply_mapping(row: dict, mapping: dict, doc: dict) -> set:
-    """Copy the mapped fields of `row` into `doc`; return the targets written."""
+    """Copy the mapped fields of `row` into `doc`; return the targets written.
+    Null values are left out, as are values a field of the mapped type can't
+    hold (see _indexable())."""
     written = set()
     for source, spec in mapping.items():
         value = _lookup(row, source)
-        if value is _MISSING:
+        if value is _MISSING or value is None:
             continue
-        # A non-dictionary value would clash with the object mapping and get
-        # the whole document rejected.
-        if spec["type"] == "object" and not isinstance(value, dict):
+        value = _indexable(value, spec["type"])
+        if value is _MISSING:
             continue
         if spec.get("lowercase"):
             value = _lowercased(value)
@@ -245,8 +278,9 @@ def apply_mapping(row: dict, mapping: dict, doc: dict) -> set:
 ARTIFACT_NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*")
 # A mapping is for an artifact or for one source of a multi-source artifact,
 # named as Velociraptor names its results: Artifact/Source. A source name may
-# hold spaces (Windows.Forensics.SRUM/Network Usage).
-SOURCE_NAME_RE = r"[A-Za-z0-9](?:[A-Za-z0-9 _()\-]*[A-Za-z0-9_)])?"
+# hold spaces, dots and commas (Windows.Forensics.SRUM/Network Usage,
+# Generic.Collectors.SQLECmd/Windows Update Store.db), but no "/".
+SOURCE_NAME_RE = r"[A-Za-z0-9](?:[A-Za-z0-9 _()\-.,]*[A-Za-z0-9_)])?"
 MAPPING_NAME_RE = re.compile(ARTIFACT_NAME_RE.pattern + r"(?:/" + SOURCE_NAME_RE + r")?")
 # "/" can't be in a file name: Artifact/Source is stored as Artifact@Source.yaml.
 _FILE_SOURCE_SEPARATOR = "@"

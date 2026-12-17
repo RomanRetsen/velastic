@@ -19,7 +19,7 @@ fields:
   Pid:         {target: process.pid,          type: long}
   PPid:        {target: process.parent.pid,   type: long}
   Name:        {target: process.name,         type: keyword}
-  CommandLine: {target: process.command_line, type: text}
+  CommandLine: {target: process.command_line, type: keyword}
 """
 
 
@@ -156,6 +156,60 @@ def test_template_properties_nests_targets_and_includes_base_fields():
     assert "epoch_second" in props["process"]["properties"]["start"]["format"]
 
 
+def test_template_keyword_fields_ignore_values_too_long_to_index():
+    # A keyword term over 32,766 bytes would get the whole row rejected.
+    props = template_properties({"Name": {"target": "process.name", "type": "keyword"}})
+
+    assert props["process"]["properties"]["name"] == {"type": "keyword", "ignore_above": 8191}
+    assert 8191 * 4 <= 32766
+
+
+def test_apply_mapping_indexes_nested_values_of_keyword_and_text_fields_as_json():
+    mapping = {
+        "Info": {"target": "a.info", "type": "keyword"},
+        "Items": {"target": "a.items", "type": "text"},
+        "Tags": {"target": "a.tags", "type": "keyword"},
+    }
+    doc = {}
+    apply_mapping({"Info": {"b": 1, "c": "ü"}, "Items": [{"x": 1}], "Tags": ["p", "q"]}, mapping, doc)
+
+    assert doc == {"a": {"info": '{"b": 1, "c": "ü"}', "items": '[{"x": 1}]', "tags": ["p", "q"]}}
+
+
+def test_apply_mapping_lowercases_the_json_of_a_nested_value():
+    mapping = {"Info": {"target": "a.info", "type": "keyword", "lowercase": True}}
+    doc = {}
+    apply_mapping({"Info": {"Name": "CMD.EXE"}}, mapping, doc)
+
+    assert doc == {"a": {"info": '{"name": "cmd.exe"}'}}
+
+
+@pytest.mark.parametrize("field_type", ["long", "double", "date", "ip", "boolean"])
+@pytest.mark.parametrize("value", ["", None, {"a": 1}, [{"a": 1}]])
+def test_apply_mapping_leaves_out_values_a_typed_field_cannot_parse(field_type, value):
+    mapping = {"X": {"target": "a.x", "type": field_type}}
+    doc = {}
+
+    assert apply_mapping({"X": value}, mapping, doc) == set()
+    assert doc == {}
+
+
+def test_apply_mapping_leaves_out_null_values():
+    mapping = {"X": {"target": "@timestamp", "type": "date"}, "Y": {"target": "a.y", "type": "keyword"}}
+    doc = {}
+
+    assert apply_mapping({"X": None, "Y": None}, mapping, doc) == set()
+    assert doc == {}
+
+
+def test_apply_mapping_keeps_empty_strings_of_keyword_fields():
+    mapping = {"Y": {"target": "a.y", "type": "keyword"}}
+    doc = {}
+    apply_mapping({"Y": ""}, mapping, doc)
+
+    assert doc == {"a": {"y": ""}}
+
+
 def test_shipped_mappings_dir_is_valid():
     mappings = load_mappings(str(REPO_MAPPINGS_DIR))
     assert {"Windows.System.Pslist", "Linux.Sys.Pslist",
@@ -283,7 +337,8 @@ def test_save_mapping_rejects_invalid_fields_and_writes_nothing(tmp_path):
     assert not (tmp_path / "A.B.yaml").exists()
 
 
-@pytest.mark.parametrize("name", ["../evil", "A B", "", "a/../b", "A/", "A/ x", "A/b/c", "A/b\n"])
+@pytest.mark.parametrize("name", ["../evil", "A B", "", "a/../b", "A/", "A/ x", "A/b/c", "A/b\n",
+                                  "A/.b", "A/b.", "A/b,"])
 def test_save_mapping_rejects_unsafe_artifact_names(tmp_path, name):
     with pytest.raises(MappingError, match="artifact name"):
         save_mapping(str(tmp_path), name, {"X": {"target": "x", "type": "keyword"}})
@@ -449,9 +504,22 @@ def test_source_mapping_save_list_read_and_delete(tmp_path):
 
 @pytest.mark.parametrize("name", ["Generic.Client.Info/BasicInformation",
                                   "Windows.Forensics.SRUM/Application Resource Usage",
-                                  "A.B/Source-1 (x)"])
+                                  "A.B/Source-1 (x)",
+                                  # Real source names with dots and commas.
+                                  "Exchange.Linux.Detection.BruteForce/btmp.logs",
+                                  "Generic.Collectors.SQLECmd/Windows Update Store.db",
+                                  "Generic.Collectors.SQLECmd/Order payment type and amount, ordered",
+                                  "Exchange.MacOS.Forensics.KnockKnock/Dir. Services Plugins"])
 def test_mapping_name_accepts_artifact_and_source(name):
     assert MAPPING_NAME_RE.fullmatch(name)
+
+
+def test_source_name_with_dots_round_trips_through_its_file(tmp_path):
+    name = "Generic.Collectors.SQLECmd/Windows Update Store.db"
+    path = save_mapping(str(tmp_path), name, {"X": {"target": "x", "type": "keyword"}})
+    assert path.name == "Generic.Collectors.SQLECmd@Windows Update Store.db.yaml"
+    assert mapping_names(str(tmp_path)) == [name]
+    assert name in load_mappings(str(tmp_path))
 
 
 def test_artifacts_of_mapping_names_drops_sources_and_duplicates():

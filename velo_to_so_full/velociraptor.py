@@ -61,7 +61,8 @@ def _first(row: dict, *keys: str):
 
 # Server log lines worth showing; the rest is routine ("Starting query execution", stats).
 # hunt() reports a refused launch as "hunt: PermissionDenied: ..." with no "error" in it.
-SERVER_PROBLEM_WORDS = ("error", "denied", "permission")
+# A launch whose artifact needs one that isn't on the server says "Unknown artifact reference".
+SERVER_PROBLEM_WORDS = ("error", "denied", "permission", "unknown")
 
 
 def iter_rows(responses, on_batch=None):
@@ -226,8 +227,10 @@ def launch_hunt(config: dict, spec: HuntSpec, run_vql_fn=run_vql) -> str:
         hunt_id = hunt if isinstance(hunt, str) and HUNT_ID_RE.match(hunt) else None
     if not hunt_id:
         raise RuntimeError("the server did not create the hunt (no hunt id returned); its reason, if any, "
-                           "is in the 'velociraptor:' log lines above (PermissionDenied [START_HUNT]: the API "
-                           f"user needs a role that may start hunts, e.g. investigator). Result: {rows!r}")
+                           "is in the 'velociraptor:' log lines above. [START_HUNT]: the API user needs a role "
+                           "that may start hunts, e.g. investigator; another permission (FILESYSTEM_READ, "
+                           "EXECVE): an artifact needs it; Unknown artifact reference: an artifact calls one "
+                           f"that isn't on the server. Result: {rows!r}")
     return hunt_id
 
 

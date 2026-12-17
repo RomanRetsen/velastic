@@ -67,6 +67,17 @@ def test_main_launch_does_not_need_elasticsearch(tmp_path, monkeypatch, capsys):
     assert out == "H.NEW\n" and "launched hunt H.NEW" in err
 
 
+def test_main_launch_warns_about_sensitive_data_on_stderr_only(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})
+    monkeypatch.setattr(velastic_cli, "launch_hunt", lambda cfg, spec: "H.NEW")
+
+    velastic_cli.main(["--launch", "--launch-artifacts", "Linux.Ssh.PrivateKeys"] + files(tmp_path))
+
+    out, err = capsys.readouterr()
+    assert out == "H.NEW\n"
+    assert "LOG: launched H.NEW, which holds sensitive data: Linux.Ssh.PrivateKeys" in err
+
+
 def test_main_hunt_exports_and_records(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})

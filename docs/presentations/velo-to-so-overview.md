@@ -134,7 +134,7 @@ fields:
   Pid:         {target: process.pid,          type: long}
   Ppid:        {target: process.parent.pid,   type: long}
   Name:        {target: process.name,         type: keyword}
-  CommandLine: {target: process.command_line, type: text}
+  CommandLine: {target: process.command_line, type: keyword}
   Exe:         {target: process.executable,   type: keyword}
 ```
 
@@ -243,7 +243,7 @@ VELO_ES_PASSWORD='<password>' python3 velastic_gui.py --es-url https://so-manage
 - **Never freezes**: every Velociraptor and Elasticsearch job runs on one background `QThread` worker, one at a time, talking to the window only through Qt signals. Short dialog lookups (hunt list, artifact list, sample rows) run on Qt's thread pool.
 - **Launch hunt…**: tick mapped artifacts (or show all server artifacts), set targeting and expiry; the dialog shows the exact VQL and variables before it runs.
 - **Mappings…**: pick an artifact, fetch sample rows from a finished hunt, tick the fields to keep, set the ECS target and type, preview the YAML, save. If a field's type changes, it offers a data stream rollover so the new type applies.
-- The status bar shows a green/red light for each connection (a quick ping of both servers at startup, every minute and after a settings change; hover for details), the current job and the countdown.
+- The status bar shows a green/red light for each connection (a quick ping of both servers at startup, every 30 seconds and after a settings change; hover for details), the current job and the countdown.
 
 ---
 

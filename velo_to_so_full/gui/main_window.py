@@ -31,7 +31,7 @@ from velastic_log import log
 WINDOW_FRACTION = 0.75
 SIDE_FRACTION = 0.22
 CLOSE_TIMEOUT_MS = 15_000
-HEALTH_INTERVAL_MS = 60_000  # how often the status-bar dots ping both servers
+HEALTH_INTERVAL_MS = 30_000  # how often the status-bar dots ping both servers
 
 
 def initial_geometry(available: QRect, fraction: float = WINDOW_FRACTION) -> QRect:
@@ -148,7 +148,7 @@ class MainWindow(QMainWindow):
         self.hunts.reset_requested.connect(lambda hunt_id: self.worker.reset_failure(hunt_id))
         self.hunts.show_in_log.connect(self.log_view.set_filter)
 
-        # Status dots: a quick, read-only ping of both servers now and every minute,
+        # Status dots: a quick, read-only ping of both servers now and every 30 seconds,
         # on the thread pool so it never waits behind (or holds up) an export.
         self._health_running = set()
         self._health_failure = {}  # side -> last failure logged, so a failing check is logged once
@@ -414,7 +414,7 @@ class MainWindow(QMainWindow):
                          and self._es_login_rejected(password))
 
     def _log_health_change(self, side: str, ok: bool, detail: str) -> None:
-        """Log a background check only when its outcome changes, not every minute,
+        """Log a background check only when its outcome changes, not on every check,
         so a wrong password or a server going down shows up in the log."""
         name = "Velociraptor" if side == "velo" else "Elasticsearch"
         previous = self._health_failure.get(side)

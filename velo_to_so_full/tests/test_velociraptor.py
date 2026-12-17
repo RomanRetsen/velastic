@@ -62,10 +62,12 @@ def test_iter_rows_reports_server_errors_only(capsys):
     responses = [
         FakeResponse(log="hunt_results: ERROR: no such artifact"),
         FakeResponse(log="hunt: PermissionDenied: Permission denied: [START_HUNT]"),
+        FakeResponse(log="hunt: Unknown artifact reference Windows.Memory.Mem2Disk"),
         FakeResponse(log="Query Stats: 1 rows"),
     ]
     assert list(iter_rows(responses)) == []
     err = capsys.readouterr().err
+    assert "LOG: velociraptor: hunt: Unknown artifact reference Windows.Memory.Mem2Disk" in err
     assert "LOG: velociraptor: hunt_results: ERROR: no such artifact" in err
     assert "LOG: velociraptor: hunt: PermissionDenied: Permission denied: [START_HUNT]" in err
     assert "Query Stats" not in err

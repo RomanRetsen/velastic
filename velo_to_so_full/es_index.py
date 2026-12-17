@@ -87,7 +87,7 @@ def make_es_client(url: str, user: str, password: str, verify_certs: bool = True
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         warnings.filterwarnings("ignore", message=".*verify_certs=False is insecure")
         shown = _without_userinfo(url)
-        if shown not in _insecure_warned:  # once: the GUI's status check makes a client every minute
+        if shown not in _insecure_warned:  # once: the GUI's status check makes a client every 30 seconds
             _insecure_warned.add(shown)
             log.warning(f"TLS certificate verification is off for {shown}")
     # A timed-out or dropped bulk request is retried by the client itself,

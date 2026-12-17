@@ -15,6 +15,7 @@ from exporter import ExportSettings, export_and_record, poll_once, reload_mappin
 from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings
 from state import load_state
+from sensitive import sensitive_launch, warn_sensitive
 from velastic_log import log, setup_console_logging
 from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, launch_hunt, load_api_config,
                           parse_hunt_parameters, split_csv, validate_hunt_id)
@@ -80,6 +81,7 @@ def run(args, values: dict, spec: HuntSpec) -> None:
         hunt_id = launch_hunt(velo_config, spec)
         # The bare ID alone on stdout, so `$(velastic_cli.py --launch ...)` captures it.
         print(f"launched hunt {hunt_id} ({spec.description})", file=sys.stderr)
+        warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched")
         print(hunt_id, flush=True)
         return
     try:
