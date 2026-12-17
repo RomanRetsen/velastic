@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 import datetime
 
+import pytest
+
 from normalize import normalize_row_full
 
 PSLIST_MAPPING = {
     "Pid": {"target": "process.pid", "type": "long"},
     "Name": {"target": "process.name", "type": "keyword"},
-    "CommandLine": {"target": "process.command_line", "type": "text"},
+    "CommandLine": {"target": "process.command_line", "type": "keyword"},
     "Ppid": {"target": "process.parent.pid", "type": "long"},
 }
 
@@ -83,3 +85,31 @@ def test_normalize_turns_a_numeric_mapped_timestamp_into_iso():
     doc = normalize_row_full({"Created": 1700000000}, "Windows.Forensics.Prefetch", mapping, "H.1")
 
     assert doc["@timestamp"] == "2023-11-14T22:13:20Z"
+
+
+@pytest.mark.parametrize("value", [None, "", "  ", "not a date", "1700000000", [1], {"a": 1}, 10 ** 20,
+                                   "0001-01-01T00:00:00Z", "1970-01-01T00:00:00Z", 0, True])
+def test_normalize_keeps_the_base_timestamp_when_the_event_time_is_unusable(value):
+    # A data stream rejects a document with a missing or unparsable @timestamp.
+    mapping = {"Created": {"target": "@timestamp", "type": "date"}}
+    ts = 1700000000
+
+    doc = normalize_row_full({"Created": value, "Timestamp": ts}, "A.B", mapping, "H.1")
+
+    assert doc["@timestamp"] == "2023-11-14T22:13:20Z"
+    assert "ingested" not in doc["event"]
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("2026-12-15 10:30:00", "2026-12-15T10:30:00Z"),
+    ("2026-12-15T10:30:00.123456Z", "2026-12-15T10:30:00.123456Z"),
+    ("2026-12-15T12:30:00+02:00", "2026-12-15T10:30:00Z"),
+    ("2026-12-15", "2026-12-15T00:00:00Z"),
+])
+def test_normalize_writes_the_event_time_as_strict_iso_utc(value, expected):
+    mapping = {"Created": {"target": "@timestamp", "type": "date"}}
+
+    doc = normalize_row_full({"Created": value}, "A.B", mapping, "H.1")
+
+    assert doc["@timestamp"] == expected
+    assert doc["event"]["ingested"].endswith("Z")

@@ -51,14 +51,44 @@ def _base_doc(row: dict, artifact: str, hunt_id: str) -> dict:
     return doc
 
 
+# Velociraptor writes an unset time as Go's zero time (0001-01-01T00:00:00Z) or
+# as epoch 0; such a value is no event time.
+_FIRST_EVENT_TIME = datetime.datetime(1970, 1, 2)
+
+
+def _event_time(value):
+    """The mapped event time as an ISO 8601 UTC string @timestamp accepts, or
+    None when it can't be read or is unset. @timestamp has no epoch_second
+    format (see mappings.TIMESTAMP_PROPERTY), so a number of seconds is
+    converted here, and a date string is rewritten strictly ("2026-12-15
+    10:30:00" isn't accepted)."""
+    try:
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            parsed = datetime.datetime(1970, 1, 1) + datetime.timedelta(seconds=value)
+        elif isinstance(value, str) and value.strip():
+            parsed = datetime.datetime.fromisoformat(value.strip())
+            if parsed.tzinfo is not None:
+                parsed = parsed.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+        else:
+            return None
+    except (ValueError, OverflowError, OSError):
+        return None
+    if parsed < _FIRST_EVENT_TIME:
+        return None
+    return parsed.isoformat() + "Z"
+
+
 def normalize_row_full(row: dict, artifact: str, mapping: dict, hunt_id: str) -> dict:
     doc = _base_doc(row, artifact, hunt_id)
+    base_timestamp = doc["@timestamp"]
     if TIMESTAMP in apply_mapping(row, mapping, doc):
-        # The event's own time replaced @timestamp; keep when it was exported.
-        doc["event"]["ingested"] = _utc_now()
-        # @timestamp has no epoch_second format (see mappings.TIMESTAMP_PROPERTY),
-        # so Elasticsearch would read a number as milliseconds.
-        value = doc["@timestamp"]
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            doc["@timestamp"] = _iso_from_epoch(value)
+        event_time = _event_time(doc["@timestamp"])
+        if event_time is None:
+            # A data stream rejects a document whose @timestamp is missing or
+            # unparsable: keep the base timestamp instead.
+            doc["@timestamp"] = base_timestamp
+        else:
+            # The event's own time replaced @timestamp; keep when it was exported.
+            doc["@timestamp"] = event_time
+            doc["event"]["ingested"] = _utc_now()
     return doc

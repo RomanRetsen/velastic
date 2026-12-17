@@ -41,6 +41,10 @@ CI runs the same tests on every push (GitHub Actions and Azure Pipelines).
    and "Hunts" in each rule's README.
 5. Changing a field's `type` in an existing mapping: the data stream needs a
    `POST <data-stream>/_rollover` before the new type applies.
+6. **Secrets or personal data** (passwords, keys, cookies, payment or
+   message contents): add the mapping name and what it holds to `SENSITIVE`
+   in `velo_to_so_full/sensitive.py`, so launching or exporting it logs a
+   warning (✔ `test_every_sensitive_name_is_a_mapping` checks the names).
 
 ## Adding a detection rule
 

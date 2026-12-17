@@ -771,3 +771,23 @@ def test_poll_once_exports_a_hunt_whose_artifact_is_mapped_by_source(monkeypatch
     export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "state.json"), SOURCE_MAPPINGS)
 
     assert exported == ["H.SRC"]
+
+
+def test_export_hunt_warns_about_sensitive_data(monkeypatch, fake_export_deps, capsys):
+    monkeypatch.setattr(export_module, "SENSITIVE", {"A2": "passwords"})
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    err = capsys.readouterr().err
+    assert "H.111" in err and "A2" in err and "passwords" in err and "sensitive" in err
+    assert "A1 (" not in err
+
+
+def test_export_hunt_does_not_warn_without_sensitive_data(monkeypatch, fake_export_deps, capsys):
+    monkeypatch.setattr(export_module, "SENSITIVE", {"Other": "passwords"})
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert "sensitive" not in capsys.readouterr().err

@@ -11,6 +11,7 @@ from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 from es_index import CHECK_TIMEOUT, LoginRejected, _without_userinfo, es_info, index_name_for_artifact, make_es_client, rollover
 from exporter import ExportCancelled, check_cancel, ExportObserver, ExportSettings, export_and_record, poll_once, reload_mappings
 from mappings import load_mappings
+from sensitive import sensitive_launch, warn_sensitive
 from state import load_state, reset_failure, save_state
 from velastic_log import log
 from velociraptor import launch_hunt, load_api_config, ping
@@ -259,6 +260,7 @@ class Worker(QObject):
     def _do_launch(self, cancel, spec):
         hunt_id = launch_hunt(self.backend.velo_config(), spec)
         log.info(f"launched hunt {hunt_id} ({spec.description})")
+        warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched")
         self.connection_status.emit("velo", True, "connected")
         self.launched.emit(hunt_id)
 
