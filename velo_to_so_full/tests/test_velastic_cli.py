@@ -163,3 +163,20 @@ def test_the_cli_saves_its_log_and_detaches_on_exit(tmp_path):
     assert (tmp_path / "logs" / "velastic.log").exists()  # created when file logging is set up
     assert (tmp_path / "logs" / "hunts").is_dir()
     assert not any(isinstance(h, logging.handlers.RotatingFileHandler) for h in log.handlers)
+
+
+def test_a_failed_hunt_export_is_saved_in_the_hunt_log(tmp_path, monkeypatch, capsys):
+    def failing(*args, **kwargs):
+        raise SystemExit("failed to prepare index template/mapping for A.B: boom")  # doesn't name the hunt
+
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})
+    monkeypatch.setattr(velastic_cli, "make_es_client", lambda *a, **k: "es")
+    monkeypatch.setattr(velastic_cli, "es_info", lambda *a, **k: "ok")
+    monkeypatch.setattr(velastic_cli, "export_and_record", failing)
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--hunt", "H.ABC", "--es-url", "https://x:9200", "--es-user", "u",
+                           "--es-password", "p"] + files(tmp_path))
+    assert info.value.code == 1
+    assert "LOG: failed to prepare index template/mapping for A.B: boom" in capsys.readouterr().err
+    for name in ("hunts/H.ABC.log", "velastic.log"):
+        assert "failed to prepare index template/mapping for A.B: boom" in (tmp_path / "logs" / name).read_text()
