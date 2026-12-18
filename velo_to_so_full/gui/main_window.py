@@ -26,7 +26,7 @@ from gui.tasks import run_in_background
 from gui.watch import IDLE, STOPPING, WAITING, WatchController, format_countdown
 from gui.worker import Backend, Worker
 from mappings import artifacts_of, mapping_names
-from velastic_log import log
+from velastic_log import log, setup_file_logging
 
 WINDOW_FRACTION = 0.75
 SIDE_FRACTION = 0.22
@@ -333,11 +333,14 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
         if not accepted:
             return
+        log_dir_changed = values.get("log_dir") != self.values.get("log_dir")
         changed = [LABELS[name].lower() for name in LABELS if values.get(name) != self.values.get(name)]
         self.values = values
         # Every change takes effect now; nothing waits for a restart. The worker
         # runs jobs one at a time, so a running job finishes with the old values.
         self.worker.update_settings(self.values)
+        if log_dir_changed:
+            setup_file_logging(self.values["log_dir"])
         if changed:
             note = f"; {self._current_job} keeps the previous values until it ends" if self._busy else ""
             log.info(f"settings applied now ({', '.join(changed)}){note}")

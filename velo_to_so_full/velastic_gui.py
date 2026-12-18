@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 
 import config
 from instance_lock import InstanceLocked, acquire
-from velastic_log import log, setup_console_logging
+from velastic_log import log, remove_file_logging, setup_console_logging, setup_file_logging
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,6 +51,7 @@ def main(argv=None) -> int:
         except config.SettingsError as exc:
             values = config.merge_settings(args, {})
             settings_error = str(exc)
+        setup_file_logging(values["log_dir"])
         from gui.main_window import MainWindow  # after QApplication exists
         window = MainWindow(values, args.settings_file)
         window.show()
@@ -60,6 +61,7 @@ def main(argv=None) -> int:
         stuck = window.worker_stuck
     finally:
         sys.excepthook = old_hook
+        remove_file_logging()
         lock.release()
     if stuck:
         # A worker thread still blocked in a network call would crash or hang
