@@ -155,3 +155,12 @@ def test_console_skips_records_marked_console_false(tmp_path, capsys):
     out, err = capsys.readouterr()
     assert out == "" and err == ""
     assert "H.QUIET saved only" in read(tmp_path / "hunts" / "H.QUIET.log")
+
+
+def test_a_failed_switch_keeps_saving_to_the_old_dir(tmp_path):
+    blocker = tmp_path / "file"
+    blocker.write_text("")
+    assert setup_file_logging(str(tmp_path / "a"))
+    assert setup_file_logging(str(blocker)) is False
+    log.info("H.KEEP still saved")
+    assert "H.KEEP still saved" in read(tmp_path / "a" / "hunts" / "H.KEEP.log")
