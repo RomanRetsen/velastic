@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Side panel: hunts already processed (from state.json), newest first;
 optionally also the hunts the last poll found waiting (not finished yet, or
-no mapping for their artifacts)."""
+no mapping for their artifacts). Double-click opens a hunt's saved log."""
 import datetime
 
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -12,6 +12,8 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QLabel, 
 
 from gui.style import COLORS, bold, dot_icon, muted
 from state import ProcessedHunt, load_state, processed_hunts
+
+DESCRIPTION_ROLE = Qt.ItemDataRole.UserRole + 1
 
 
 def format_when(iso: str) -> str:
@@ -45,6 +47,7 @@ class HuntsPanel(QWidget):
     reexport_requested = pyqtSignal(str)
     reset_requested = pyqtSignal(str)
     show_in_log = pyqtSignal(str)
+    show_hunt_log = pyqtSignal(str, str)  # hunt ID, description
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -74,7 +77,7 @@ class HuntsPanel(QWidget):
         self.list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.list.customContextMenuRequested.connect(self._menu)
-        self.list.itemDoubleClicked.connect(lambda item: self.show_in_log.emit(self._hunt_of(item)[0]))
+        self.list.itemDoubleClicked.connect(self._ask_hunt_log)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -112,6 +115,7 @@ class HuntsPanel(QWidget):
                 continue
             item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])), item_text(hunt))
             item.setData(Qt.ItemDataRole.UserRole, (hunt.hunt_id, hunt.status))
+            item.setData(DESCRIPTION_ROLE, hunt.description)
             if hunt.reason:
                 item.setToolTip(hunt.reason)
             self.list.addItem(item)
@@ -124,6 +128,9 @@ class HuntsPanel(QWidget):
     def _hunt_of(item) -> tuple:
         return item.data(Qt.ItemDataRole.UserRole)
 
+    def _ask_hunt_log(self, item) -> None:
+        self.show_hunt_log.emit(self._hunt_of(item)[0], item.data(DESCRIPTION_ROLE) or "")
+
     def _menu(self, pos) -> None:
         item = self.list.itemAt(pos)
         if item is None:
@@ -131,6 +138,7 @@ class HuntsPanel(QWidget):
         hunt_id, status = self._hunt_of(item)
         menu = QMenu(self)
         copy_action = menu.addAction("Copy hunt ID")
+        hunt_log_action = menu.addAction("Show hunt log…")
         log_action = menu.addAction("Show in log")
         menu.addSeparator()
         export_action = menu.addAction("Export again")
@@ -140,6 +148,8 @@ class HuntsPanel(QWidget):
         chosen = menu.exec(self.list.viewport().mapToGlobal(pos))
         if chosen is copy_action:
             QGuiApplication.clipboard().setText(hunt_id)
+        elif chosen is hunt_log_action:
+            self._ask_hunt_log(item)
         elif chosen is log_action:
             self.show_in_log.emit(hunt_id)
         elif chosen is export_action:
