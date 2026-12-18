@@ -136,12 +136,12 @@ class HuntFileHandler(logging.Handler):
 def setup_file_logging(log_dir: str) -> bool:
     """Save the log under log_dir. Calling it again with the same directory
     is harmless; another directory replaces the handlers. If the directory
-    can't be used, log one warning and go on without saving (False)."""
+    can't be used, log one warning and go on (False), still saving to the
+    previous directory if there was one."""
     global _file_dir
     log_dir = os.path.abspath(log_dir)
     if _file_handlers and _file_dir == log_dir:
         return True
-    remove_file_logging()
     try:
         os.makedirs(os.path.join(log_dir, HUNTS_SUBDIR), exist_ok=True)
         general = logging.handlers.RotatingFileHandler(
@@ -152,6 +152,7 @@ def setup_file_logging(log_dir: str) -> bool:
         return False
     general.setFormatter(_file_formatter())
     general.addFilter(_not_progress)
+    remove_file_logging()
     _file_handlers.extend([general, HuntFileHandler(log_dir)])
     for handler in _file_handlers:
         log.addHandler(handler)
