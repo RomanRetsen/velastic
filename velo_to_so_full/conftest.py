@@ -15,5 +15,7 @@ import pytest
 # add their own handler to it must remove it again (try/finally).
 @pytest.fixture(autouse=True)
 def console_logging():
-    from velastic_log import setup_console_logging
+    from velastic_log import remove_file_logging, setup_console_logging
     setup_console_logging()
+    yield
+    remove_file_logging()
