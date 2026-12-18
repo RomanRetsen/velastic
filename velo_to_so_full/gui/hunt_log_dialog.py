@@ -9,8 +9,8 @@ import re
 
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QTextCursor
-from PyQt6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
-                             QVBoxLayout)
+from PyQt6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit,
+                             QPushButton, QVBoxLayout)
 
 from gui.log_view import char_format, line_kind
 from gui.style import mono_font, muted
@@ -114,4 +114,7 @@ class HuntLogDialog(QDialog):
         path, _ = QFileDialog.getSaveFileName(self, "Save hunt log", os.path.basename(self.path),
                                               "Log files (*.log *.txt);;All files (*)")
         if path:
-            self.save_to(path)
+            try:
+                self.save_to(path)
+            except OSError as exc:
+                QMessageBox.warning(self, "Hunt log not saved", str(exc))
