@@ -28,9 +28,12 @@ log.setLevel(logging.INFO)
 
 class ConsoleHandler(logging.Handler):
     """Writes to whatever sys.stdout/sys.stderr are when a record is emitted,
-    so redirections (and pytest's capsys) see the output."""
+    so redirections (and pytest's capsys) see the output. A record logged with
+    extra={"console": False} is only saved to the files."""
 
     def emit(self, record: logging.LogRecord) -> None:
+        if getattr(record, "console", True) is False:
+            return
         try:
             if record.levelno >= logging.WARNING:
                 stream, text = sys.stderr, f"LOG: {record.getMessage()}"
