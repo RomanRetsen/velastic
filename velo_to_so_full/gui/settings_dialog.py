@@ -16,8 +16,8 @@ LABELS = {
     "config": "API client config", "es_url": "URL", "es_user": "User", "es_password": "Password",
     "es_verify_certs": "Verify TLS certificate", "es_timeout": "Request timeout",
     "poll_interval": "Poll interval", "hunt_prefix": "Hunt prefix", "max_attempts": "Max verification attempts",
-    "state_file": "State file", "mappings_dir": "Mappings directory", "log_dir": "Log directory", "chunk_size": "Bulk chunk size",
-    "velo_timeout": "Velociraptor query timeout",
+    "state_file": "State file", "mappings_dir": "Mappings directory", "log_dir": "Log directory",
+    "chunk_size": "Bulk chunk size", "velo_timeout": "Velociraptor query timeout",
 }
 PATH_KINDS = {"config": "open", "state_file": "save", "mappings_dir": "dir", "log_dir": "dir"}
 SPINS = {  # name: (minimum, maximum, suffix)
