@@ -70,3 +70,16 @@ def test_unreadable_log_shows_the_error(qtbot, tmp_path):
     dialog = make(qtbot, tmp_path)
     assert dialog.plain_text().startswith("Cannot read")
     assert not dialog.save_button.isEnabled()
+
+
+def test_a_save_that_fails_tells_the_user(qtbot, tmp_path, monkeypatch):
+    from PyQt6.QtWidgets import QFileDialog, QMessageBox
+    (tmp_path / "hunts").mkdir()
+    (tmp_path / "hunts" / "H.A.log").write_text(LINES[0] + "\n", encoding="utf-8")
+    dialog = make(qtbot, tmp_path)
+    shown = []
+    monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                        staticmethod(lambda *a, **k: (str(tmp_path / "no_such_dir" / "out.log"), "")))
+    monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a: shown.append(a[1:])))
+    dialog.save_button.click()
+    assert len(shown) == 1 and shown[0][0] == "Hunt log not saved" and "no_such_dir" in shown[0][1]
