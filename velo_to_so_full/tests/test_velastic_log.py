@@ -1,6 +1,11 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
-from velastic_log import ConsoleHandler, log, progress_log, setup_console_logging
+import logging
+import logging.handlers
+
+from velastic_log import (ConsoleHandler, HuntFileHandler, LOG_BACKUPS, MAX_LOG_BYTES, hunt_context,
+                          hunt_log_path, log, progress_log, remove_file_logging, setup_console_logging,
+                          setup_file_logging)
 
 
 def test_info_goes_to_stdout_unprefixed(capsys):
@@ -42,14 +47,6 @@ def test_exception_tracebacks_are_printed(capsys):
         log.exception("failed")
     err = capsys.readouterr().err
     assert err.startswith("LOG: failed\n") and "ValueError: boom" in err
-
-
-import logging.handlers
-
-import pytest
-
-from velastic_log import (HuntFileHandler, LOG_BACKUPS, MAX_LOG_BYTES, hunt_context, hunt_log_path,
-                          remove_file_logging, setup_file_logging)
 
 
 def read(path):

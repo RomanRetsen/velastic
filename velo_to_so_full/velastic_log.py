@@ -4,9 +4,9 @@
 logger; per-batch/per-chunk progress goes to its child "velastic.progress"
 (the GUI drops those and shows a progress bar instead). The console handler
 prints exactly what export.py always printed: INFO lines to stdout as-is,
-warnings and errors to stderr prefixed with "LOG: ". setup_file_logging() also saves the log: every line to
-<log_dir>/velastic.log (rotated) and each hunt's lines to
-<log_dir>/hunts/<hunt ID>.log."""
+warnings and errors to stderr prefixed with "LOG: ". setup_file_logging()
+also saves the log: every line to <log_dir>/velastic.log (rotated) and each
+hunt's lines to <log_dir>/hunts/<hunt ID>.log."""
 import contextlib
 import contextvars
 import logging
