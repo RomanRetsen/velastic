@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPro
 import config
 from es_index import LOGIN_REJECTED
 from gui.export_dialog import ExportDialog
+from gui.hunt_log_dialog import HuntLogDialog
 from gui.hunts_panel import HuntsPanel
 from gui.launch_dialog import LaunchDialog
 from gui.log_view import LogView, QtLogHandler
@@ -147,6 +148,8 @@ class MainWindow(QMainWindow):
         # worker (a QObject in another thread) in that thread instead of this one.
         self.hunts.reset_requested.connect(lambda hunt_id: self.worker.reset_failure(hunt_id))
         self.hunts.show_in_log.connect(self.log_view.set_filter)
+        self._hunt_logs = {}  # hunt ID -> its open HuntLogDialog
+        self.hunts.show_hunt_log.connect(self._show_hunt_log)
 
         # Status dots: a quick, read-only ping of both servers now and every 30 seconds,
         # on the thread pool so it never waits behind (or holds up) an export.
@@ -354,6 +357,19 @@ class MainWindow(QMainWindow):
                 log.info(f"settings saved to {self.settings_path} (the password is not saved)")
             except OSError as exc:
                 QMessageBox.warning(self, "Settings not saved", str(exc))
+
+    def _show_hunt_log(self, hunt_id: str, description: str) -> None:
+        dialog = self._hunt_logs.get(hunt_id)
+        if dialog is None:
+            dialog = HuntLogDialog(hunt_id, description, self.values["log_dir"], self)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.destroyed.connect(lambda _obj=None, h=hunt_id: self._hunt_logs.pop(h, None))
+            self._hunt_logs[hunt_id] = dialog
+        else:
+            dialog.refresh()
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
 
     def _reexport(self, hunt_id: str) -> None:
         answer = QMessageBox.question(self, "Export again", f"Export {hunt_id} again now?\n\nRows already in "

@@ -344,3 +344,13 @@ def test_changing_the_log_dir_moves_the_saved_log(window, tmp_path, monkeypatch)
     assert calls == [str(tmp_path / "newlogs")]
     window._open_settings()  # same directory again: nothing to do
     assert calls == [str(tmp_path / "newlogs")]
+
+
+def test_hunt_log_window_opens_once_per_hunt(window, tmp_path):
+    window.values["log_dir"] = str(tmp_path / "logs")
+    window.hunts.show_hunt_log.emit("H.ABC", "export_x")
+    first = window._hunt_logs["H.ABC"]
+    assert first.isVisible() and first.windowTitle() == "Log of H.ABC — export_x"
+    window.hunts.show_hunt_log.emit("H.ABC", "export_x")
+    assert window._hunt_logs["H.ABC"] is first
+    first.close()

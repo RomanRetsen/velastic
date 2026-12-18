@@ -62,3 +62,12 @@ def test_unknown_status_does_not_raise(qtbot):
     panel = make(qtbot)
     panel.set_processed([ProcessedHunt("H.X", "mystery", "export_x", "")])
     assert panel.hunt_ids() == ["H.X"]
+
+
+def test_double_click_asks_for_the_hunt_log(qtbot):
+    panel = make(qtbot)
+    panel.set_processed(HUNTS)
+    asked = []
+    panel.show_hunt_log.connect(lambda hunt_id, description: asked.append((hunt_id, description)))
+    panel.list.itemDoubleClicked.emit(panel.list.item(1))
+    assert asked == [("H.OLD", "export_b")]
