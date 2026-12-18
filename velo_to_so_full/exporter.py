@@ -33,7 +33,7 @@ from es_index import (
     DEFAULT_CHUNK_SIZE,
 )
 from state import load_state, save_state, is_exported, is_failed, mark_exported, record_failure
-from velastic_log import log, progress_log
+from velastic_log import hunt_context, log, progress_log
 
 DEFAULT_HUNT_PREFIX = "export_"
 DEFAULT_MAX_ATTEMPTS = 3
@@ -188,7 +188,15 @@ def export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict,
                 settings: ExportSettings = DEFAULT_SETTINGS, observer: ExportObserver = NULL_OBSERVER,
                 cancel=None) -> dict:
     """Export one finished hunt; return its status row from Velociraptor.
-    Raises ExportCancelled if `cancel` (a threading.Event) gets set."""
+    Raises ExportCancelled if `cancel` (a threading.Event) gets set. Every
+    line logged meanwhile goes to the hunt's saved log."""
+    with hunt_context(hunt_id):
+        return _export_hunt(velo_config, es, hunt_id, mappings, settings, observer, cancel)
+
+
+def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: ExportSettings,
+                 observer: ExportObserver, cancel) -> dict:
+    """export_hunt() without the hunt context."""
     status = get_hunt_status(velo_config, hunt_id)
     if status is None:
         raise SystemExit(f"hunt not found: {hunt_id}")
@@ -274,42 +282,43 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
             continue
         if not matches_hunt_prefix(status, hunt_prefix):
             continue
-        description = get_hunt_description(status)
-        if not is_hunt_finished(status):
-            observer.hunt_pending(hunt_id, description, "not finished")
-            waiting += 1
-            continue
-        if not mapped_artifacts(status, mappings):
-            # Not recorded in state, so it is picked up once a mapping is added.
-            observer.hunt_pending(hunt_id, description, "no mapping")
-            waiting += 1
-            if hunt_id not in reported_unmapped:
-                log.warning(f"ignoring {hunt_id}: no mapping file for its artifacts "
-                            f"({', '.join(get_hunt_artifacts(status)) or 'none'})")
-                reported_unmapped.add(hunt_id)
-            continue
-        try:
-            export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
-        except ExportCancelled:
-            raise
-        except ExportVerificationError as exc:
-            failed += 1
-            state = record_failure(state, hunt_id, str(exc), max_attempts, description)
+        with hunt_context(hunt_id):
+            description = get_hunt_description(status)
+            if not is_hunt_finished(status):
+                observer.hunt_pending(hunt_id, description, "not finished")
+                waiting += 1
+                continue
+            if not mapped_artifacts(status, mappings):
+                # Not recorded in state, so it is picked up once a mapping is added.
+                observer.hunt_pending(hunt_id, description, "no mapping")
+                waiting += 1
+                if hunt_id not in reported_unmapped:
+                    log.warning(f"ignoring {hunt_id}: no mapping file for its artifacts "
+                                f"({', '.join(get_hunt_artifacts(status)) or 'none'})")
+                    reported_unmapped.add(hunt_id)
+                continue
+            try:
+                export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
+            except ExportCancelled:
+                raise
+            except ExportVerificationError as exc:
+                failed += 1
+                state = record_failure(state, hunt_id, str(exc), max_attempts, description)
+                save_state(state_path, state)
+                final = is_failed(state, hunt_id)
+                outcome = "giving up" if final else "will retry next poll"
+                log.error(f"{exc} (attempt {state['failed_hunts'][hunt_id]['attempts']}/{max_attempts}, {outcome})")
+                observer.hunt_failed(hunt_id, description, str(exc), final)
+                continue
+            except (Exception, SystemExit) as exc:
+                failed += 1
+                log.error(f"failed to export {hunt_id}, will retry next poll: {exc}")
+                observer.hunt_failed(hunt_id, description, str(exc), False)
+                continue
+            exported += 1
+            state = mark_exported(state, hunt_id, description)
             save_state(state_path, state)
-            final = is_failed(state, hunt_id)
-            outcome = "giving up" if final else "will retry next poll"
-            log.error(f"{exc} (attempt {state['failed_hunts'][hunt_id]['attempts']}/{max_attempts}, {outcome})")
-            observer.hunt_failed(hunt_id, description, str(exc), final)
-            continue
-        except (Exception, SystemExit) as exc:
-            failed += 1
-            log.error(f"failed to export {hunt_id}, will retry next poll: {exc}")
-            observer.hunt_failed(hunt_id, description, str(exc), False)
-            continue
-        exported += 1
-        state = mark_exported(state, hunt_id, description)
-        save_state(state_path, state)
-        observer.hunt_exported(hunt_id, description)
+            observer.hunt_exported(hunt_id, description)
     log.info(f"poll: {len(hunts)} hunts on the server, {exported} exported, {failed} failed, {waiting} waiting")
     return state
 
