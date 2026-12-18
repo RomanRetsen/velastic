@@ -185,3 +185,16 @@ def test_poll_fails_fast_when_elasticsearch_rejects_the_login(qtbot, worker, mon
     assert finished.args == ["poll", "Poll", False]
     assert "Poll failed: cannot connect to Elasticsearch at https://x:9200: 401" in capsys.readouterr().err
     assert statuses == [("velo", True), ("es", False)]
+
+
+def test_rollover_puts_the_saved_mapping_s_template_first(qtbot, worker, monkeypatch, capsys):
+    # The template is otherwise only updated at the next export, so a rollover
+    # right after a type change would create the new backing index with the old type.
+    calls = []
+    monkeypatch.setattr(worker_module, "ensure_index_template",
+                        lambda es, artifact, mapping: calls.append(("template", artifact, mapping)))
+    monkeypatch.setattr(worker_module, "rollover",
+                        lambda es, artifact: calls.append(("rollover", artifact)) or ".ds-new")
+    worker.rollover("A1")
+    qtbot.waitUntil(lambda: len(calls) == 2, timeout=3000)
+    assert calls == [("template", "A1", {}), ("rollover", "A1")]
