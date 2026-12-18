@@ -821,3 +821,21 @@ def test_poll_once_lines_go_to_the_hunt_log(tmp_path, monkeypatch):
     text = (tmp_path / "logs" / "hunts" / "H.CTXB.log").read_text()
     assert "index template rejected" in text and "failed to export H.CTXB" in text
     assert "hunts on the server" not in text  # the poll summary is not about this hunt
+
+
+def test_poll_once_logs_a_stopped_export_in_the_hunt_log(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        export_module, "get_all_hunts",
+        lambda config: [{"HuntId": "H.STOP", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["A1"]}])
+
+    def cancelled(*args, **kwargs):
+        raise export_module.ExportCancelled()
+
+    monkeypatch.setattr(export_module, "export_hunt", cancelled)
+    velastic_log.setup_file_logging(str(tmp_path / "logs"))
+    try:
+        with pytest.raises(export_module.ExportCancelled):
+            export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "state.json"), MAPPINGS)
+    finally:
+        velastic_log.remove_file_logging()
+    assert "export of H.STOP stopped" in (tmp_path / "logs" / "hunts" / "H.STOP.log").read_text()

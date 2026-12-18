@@ -300,6 +300,7 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
             try:
                 export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
             except ExportCancelled:
+                log.warning(f"export of {hunt_id} stopped")
                 raise
             except ExportVerificationError as exc:
                 failed += 1
