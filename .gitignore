@@ -16,6 +16,9 @@ velastic.yaml
 velastic.lock
 */velastic.lock
 
+# VElastic saved logs (velastic.log, hunts/<hunt ID>.log)
+velo_to_so_full/logs/
+
 # Test cache
 .pytest_cache/
 

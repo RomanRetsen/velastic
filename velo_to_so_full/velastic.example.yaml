@@ -25,5 +25,6 @@ es_user: <elasticsearch-user>
 
 # Paths and performance
 # mappings_dir: mappings
+# log_dir: logs                # velastic.log and hunts/<hunt ID>.log
 # chunk_size: 500              # rows per bulk request
 # velo_timeout: 21600          # seconds a result query may run
