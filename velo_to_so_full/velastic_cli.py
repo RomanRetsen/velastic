@@ -6,6 +6,7 @@ Elasticsearch, one by ID (--hunt) or continuously (--watch), or launch a new
 hunt (--launch). Options can also come from velastic.yaml (shared with
 velastic_gui.py); only one VElastic process may run at a time."""
 import argparse
+import contextlib
 import sys
 import time
 
@@ -16,7 +17,7 @@ from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings
 from state import load_state
 from sensitive import sensitive_launch, warn_sensitive
-from velastic_log import log, remove_file_logging, setup_console_logging, setup_file_logging
+from velastic_log import hunt_context, log, remove_file_logging, setup_console_logging, setup_file_logging
 from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, launch_hunt, load_api_config,
                           parse_hunt_parameters, split_csv, validate_hunt_id)
 
@@ -141,17 +142,24 @@ def main(argv=None) -> None:
     except InstanceLocked as exc:
         print(exc, file=sys.stderr)
         sys.exit(2)
-    try:
-        setup_file_logging(values["log_dir"])  # after the lock: only one process writes the files
-        run(args, values, spec)
-    except KeyboardInterrupt:
-        sys.exit(130)
-    except Exception as exc:  # server down, bad config...: one line, not a traceback
-        log.error(f"{type(exc).__name__}: {exc}")
-        sys.exit(1)
-    finally:
-        remove_file_logging()
-        lock.release()
+    # In --hunt mode every line, even one that doesn't name the hunt, belongs to its saved log.
+    with hunt_context(args.hunt) if args.hunt else contextlib.nullcontext():
+        try:
+            setup_file_logging(values["log_dir"])  # after the lock: only one process writes the files
+            run(args, values, spec)
+        except KeyboardInterrupt:
+            sys.exit(130)
+        except SystemExit as exc:
+            if not isinstance(exc.code, str):
+                raise  # argparse and exits with a number pass through unchanged
+            log.error(exc.code)  # an export failure: save it before the handlers go, then exit 1
+            sys.exit(1)
+        except Exception as exc:  # server down, bad config...: one line, not a traceback
+            log.error(f"{type(exc).__name__}: {exc}")
+            sys.exit(1)
+        finally:
+            remove_file_logging()
+            lock.release()
 
 
 if __name__ == "__main__":
