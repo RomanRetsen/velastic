@@ -53,17 +53,16 @@ class HuntLogDialog(QDialog):
         self.refresh_button = QPushButton("Refresh")
         self.refresh_button.clicked.connect(self.refresh)
         folder_button = QPushButton("Open folder")
-        folder_button.clicked.connect(
-            lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(self.path))))
-        save_button = QPushButton("Save…")
-        save_button.clicked.connect(self._save_dialog)
+        folder_button.clicked.connect(self._open_folder)
+        self.save_button = QPushButton("Save…")
+        self.save_button.clicked.connect(self._save_dialog)
         close_button = QPushButton("Close")
         close_button.clicked.connect(self.close)
 
         buttons = QHBoxLayout()
         buttons.addWidget(self.refresh_button)
         buttons.addWidget(folder_button)
-        buttons.addWidget(save_button)
+        buttons.addWidget(self.save_button)
         buttons.addStretch(1)
         buttons.addWidget(close_button)
         layout = QVBoxLayout(self)
@@ -78,10 +77,13 @@ class HuntLogDialog(QDialog):
                 lines = f.read().splitlines()
         except FileNotFoundError:
             self.view.setPlainText(EMPTY_TEXT)
+            self.save_button.setEnabled(False)
             return
         except OSError as exc:
             self.view.setPlainText(f"Cannot read {self.path}: {exc}")
+            self.save_button.setEnabled(False)
             return
+        self.save_button.setEnabled(True)
         self.view.setUpdatesEnabled(False)
         self.view.clear()
         cursor = QTextCursor(self.view.document())
@@ -94,6 +96,12 @@ class HuntLogDialog(QDialog):
         self.view.setUpdatesEnabled(True)
         bar = self.view.verticalScrollBar()
         bar.setValue(bar.maximum())
+
+    def _open_folder(self) -> None:
+        folder = os.path.dirname(self.path)
+        if not os.path.isdir(folder):
+            folder = os.path.dirname(folder)  # hunts/ doesn't exist yet: the log_dir
+        QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
 
     def plain_text(self) -> str:
         return self.view.toPlainText()
