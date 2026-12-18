@@ -16,7 +16,7 @@ from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings
 from state import load_state
 from sensitive import sensitive_launch, warn_sensitive
-from velastic_log import log, setup_console_logging
+from velastic_log import log, remove_file_logging, setup_console_logging, setup_file_logging
 from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, launch_hunt, load_api_config,
                           parse_hunt_parameters, split_csv, validate_hunt_id)
 
@@ -142,6 +142,7 @@ def main(argv=None) -> None:
         print(exc, file=sys.stderr)
         sys.exit(2)
     try:
+        setup_file_logging(values["log_dir"])  # after the lock: only one process writes the files
         run(args, values, spec)
     except KeyboardInterrupt:
         sys.exit(130)
@@ -149,6 +150,7 @@ def main(argv=None) -> None:
         log.error(f"{type(exc).__name__}: {exc}")
         sys.exit(1)
     finally:
+        remove_file_logging()
         lock.release()
 
 

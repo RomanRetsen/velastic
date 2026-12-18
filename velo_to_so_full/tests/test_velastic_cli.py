@@ -12,7 +12,8 @@ def parse(argv):
 
 
 def files(tmp_path):
-    return ["--settings-file", str(tmp_path / "none.yaml"), "--lock-file", str(tmp_path / "velastic.lock")]
+    return ["--settings-file", str(tmp_path / "none.yaml"), "--lock-file", str(tmp_path / "velastic.lock"),
+            "--log-dir", str(tmp_path / "logs")]
 
 
 def test_hunt_spec_from_args():
@@ -151,3 +152,14 @@ def test_watch_survives_a_failed_poll(monkeypatch, tmp_path, capsys):
         velastic_cli.watch({}, "es", values, {}, None)
     assert len(polls) == 2
     assert "poll failed, will retry next poll: ConnectionError: server unreachable" in capsys.readouterr().err
+
+
+def test_the_cli_saves_its_log_and_detaches_on_exit(tmp_path):
+    import logging.handlers
+    from velastic_log import log
+    with pytest.raises(SystemExit):  # the API config doesn't exist (load_api_config raises SystemExit)
+        velastic_cli.main(["--hunt", "H.ABC", "--es-url", "https://x:9200", "--es-user", "u",
+                           "--es-password", "p", "--config", str(tmp_path / "missing.yaml")] + files(tmp_path))
+    assert (tmp_path / "logs" / "velastic.log").exists()  # created when file logging is set up
+    assert (tmp_path / "logs" / "hunts").is_dir()
+    assert not any(isinstance(h, logging.handlers.RotatingFileHandler) for h in log.handlers)

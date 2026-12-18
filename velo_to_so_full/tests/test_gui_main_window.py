@@ -322,3 +322,25 @@ def test_settings_changed_during_a_job_say_the_job_keeps_the_old_ones(window, mo
         assert "Export H.1 keeps the previous values until it ends" in window.log_view.plain_text()
     finally:
         window._job_finished("export", "Export H.1", True)  # or closing asks "Stop it and quit?"
+
+
+def test_changing_the_log_dir_moves_the_saved_log(window, tmp_path, monkeypatch):
+    from gui import main_window as mw
+    calls = []
+    monkeypatch.setattr(mw, "setup_file_logging", calls.append)
+
+    class FakeSettings:
+        def __init__(self, values, *_args):
+            self._values = {**values, "log_dir": str(tmp_path / "newlogs")}
+            self.persist = False
+        def exec(self):
+            return True
+        def values(self):
+            return self._values
+        def deleteLater(self):
+            pass
+    monkeypatch.setattr(mw, "SettingsDialog", FakeSettings)
+    window._open_settings()
+    assert calls == [str(tmp_path / "newlogs")]
+    window._open_settings()  # same directory again: nothing to do
+    assert calls == [str(tmp_path / "newlogs")]
