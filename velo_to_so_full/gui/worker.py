@@ -8,7 +8,8 @@ import threading
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
-from es_index import CHECK_TIMEOUT, LoginRejected, _without_userinfo, es_info, index_name_for_artifact, make_es_client, rollover
+from es_index import (CHECK_TIMEOUT, LoginRejected, _without_userinfo, ensure_index_template, es_info,
+                      index_name_for_artifact, make_es_client, rollover)
 from exporter import ExportCancelled, check_cancel, ExportObserver, ExportSettings, export_and_record, poll_once, reload_mappings
 from mappings import load_mappings
 from sensitive import sensitive_launch, warn_sensitive
@@ -265,6 +266,11 @@ class Worker(QObject):
         self.launched.emit(hunt_id)
 
     def _do_rollover(self, cancel, artifact):
+        # The template is otherwise updated only at the next export: without
+        # this, the new backing index would still get the old field types.
+        mapping = self.backend.mappings().get(artifact)
+        if mapping is not None:
+            ensure_index_template(self.backend.es(), artifact, mapping)
         new_index = rollover(self.backend.es(), artifact)
         log.info(f"rolled over {index_name_for_artifact(artifact)}; new backing index {new_index}")
 
