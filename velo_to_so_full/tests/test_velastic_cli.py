@@ -180,3 +180,12 @@ def test_a_failed_hunt_export_is_saved_in_the_hunt_log(tmp_path, monkeypatch, ca
     assert "LOG: failed to prepare index template/mapping for A.B: boom" in capsys.readouterr().err
     for name in ("hunts/H.ABC.log", "velastic.log"):
         assert "failed to prepare index template/mapping for A.B: boom" in (tmp_path / "logs" / name).read_text()
+
+
+def test_the_launch_line_is_saved_in_the_hunt_log(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})
+    monkeypatch.setattr(velastic_cli, "launch_hunt", lambda cfg, spec: "H.NEW")
+    velastic_cli.main(["--launch", "--launch-artifacts", "A.B"] + files(tmp_path))
+    out, err = capsys.readouterr()
+    assert out == "H.NEW\n" and err == "launched hunt H.NEW (export_cli_hunt)\n"  # printed once
+    assert "launched hunt H.NEW (export_cli_hunt)" in (tmp_path / "logs" / "hunts" / "H.NEW.log").read_text()

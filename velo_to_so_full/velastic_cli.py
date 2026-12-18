@@ -81,7 +81,9 @@ def run(args, values: dict, spec: HuntSpec) -> None:
     if spec is not None:
         hunt_id = launch_hunt(velo_config, spec)
         # The bare ID alone on stdout, so `$(velastic_cli.py --launch ...)` captures it.
-        print(f"launched hunt {hunt_id} ({spec.description})", file=sys.stderr)
+        launched = f"launched hunt {hunt_id} ({spec.description})"
+        print(launched, file=sys.stderr)
+        log.info(launched, extra={"console": False})  # already printed: this copy is for the saved log
         warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched")
         print(hunt_id, flush=True)
         return

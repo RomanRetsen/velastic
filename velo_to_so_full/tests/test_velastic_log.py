@@ -146,3 +146,12 @@ def test_remove_file_logging_detaches_everything(tmp_path):
 
 def test_hunt_log_path():
     assert hunt_log_path("/x/logs", "H.ABC") == "/x/logs/hunts/H.ABC.log"
+
+
+def test_console_skips_records_marked_console_false(tmp_path, capsys):
+    setup_console_logging()
+    setup_file_logging(str(tmp_path))
+    log.info("H.QUIET saved only", extra={"console": False})
+    out, err = capsys.readouterr()
+    assert out == "" and err == ""
+    assert "H.QUIET saved only" in read(tmp_path / "hunts" / "H.QUIET.log")
