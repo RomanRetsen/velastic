@@ -131,8 +131,9 @@ Elasticsearch.
 
 The window opens centred at 3/4 of the screen. The log takes most of it; the
 processed hunts are on the left, newest first. Right-click a hunt to copy its
-ID, show it in the log, export it again, or retry it at the next poll. "Show
-waiting hunts" lists hunts that aren't finished yet or have no mapping.
+ID, show it in the log, show its saved log, export it again, or retry it at
+the next poll. Double-clicking a hunt opens its saved log. "Show waiting
+hunts" lists hunts that aren't finished yet or have no mapping.
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Mappings... / Settings... (Ctrl+,). The
@@ -161,6 +162,26 @@ it on a workstation, open the SSH tunnel to the Velociraptor API first
 
 A `--config` file that isn't an API client config (for example
 `client.config.yaml`) is rejected with a clear message.
+
+## Saved logs
+
+The CLI and the GUI save their log under `--log-dir` (default `logs/` next
+to the scripts; `log_dir` in `velastic.yaml`, or Settings):
+
+- `velastic.log` gets every line, from every run; it rotates at 5 MB and
+  keeps 5 files.
+- `hunts/<hunt ID>.log` gets every line about that hunt, from every run:
+  lines logged while it was exported (even ones that don't name it, such as
+  an Elasticsearch error mid-export) and lines that name its ID (launch,
+  waiting, retries). These files are never rotated or deleted; delete one to
+  forget that hunt's history.
+
+Per-batch progress lines are not saved. If the log directory can't be used,
+one warning is logged and the tool keeps running without saving. In the GUI,
+double-click a hunt in Processed hunts (or right-click > Show hunt log...) to
+see its saved log in its own window, also after a restart; it has Refresh,
+Open folder and Save... buttons. Show in log still filters the live Activity
+log.
 
 ## Import verification
 
@@ -201,6 +222,7 @@ returned every row.
 | `--es-password` | `$VELO_ES_PASSWORD` | Elasticsearch password |
 | `--es-verify-certs` / `--es-no-verify-certs` | verify on | TLS cert verification for the ES connection |
 | `--state-file` | `state.json` next to the scripts | Where `--watch` mode tracks already-exported hunt IDs |
+| `--log-dir` | `logs/` next to the scripts | Where the log is saved: `velastic.log` (rotated, 5 × 5 MB) and `hunts/<hunt ID>.log` |
 | `--chunk-size` | `500` | Rows per Elasticsearch bulk request |
 | `--es-timeout` | `120` | Seconds to wait for one Elasticsearch request before the client retries it |
 | `--velo-timeout` | `21600` (6 h) | Seconds one Velociraptor result query may stay open (it streams while indexing) |
