@@ -46,3 +46,27 @@ def test_save_writes_the_shown_text(qtbot, tmp_path):
     out = tmp_path / "copy.log"
     dialog.save_to(str(out))
     assert out.read_text(encoding="utf-8") == LINES[0] + "\n"
+
+
+def test_record_re_matches_what_the_real_formatter_writes():
+    import logging
+    from velastic_log import _file_formatter
+    formatter = _file_formatter()
+    records = [(logging.WARNING, "careful"), (logging.INFO, "exported 3 new rows"), (logging.ERROR, "boom")]
+    lines = [formatter.format(logging.makeLogRecord({"levelno": lvl, "levelname": logging.getLevelName(lvl),
+                                                     "msg": msg})) for lvl, msg in records]
+    assert [kind for _line, kind in file_line_kinds(lines)] == ["warning", "success", "error"]
+
+
+def test_save_disabled_without_a_log_and_enabled_with_one(qtbot, tmp_path):
+    assert not make(qtbot, tmp_path).save_button.isEnabled()
+    (tmp_path / "hunts").mkdir()
+    (tmp_path / "hunts" / "H.A.log").write_text(LINES[0] + "\n", encoding="utf-8")
+    assert make(qtbot, tmp_path).save_button.isEnabled()
+
+
+def test_unreadable_log_shows_the_error(qtbot, tmp_path):
+    (tmp_path / "hunts" / "H.A.log").mkdir(parents=True)
+    dialog = make(qtbot, tmp_path)
+    assert dialog.plain_text().startswith("Cannot read")
+    assert not dialog.save_button.isEnabled()
