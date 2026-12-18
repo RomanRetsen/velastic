@@ -5,6 +5,7 @@ import threading
 import pytest
 
 import exporter as export_module
+import velastic_log
 from es_index import BulkResult
 
 MAPPINGS = {
@@ -791,3 +792,32 @@ def test_export_hunt_does_not_warn_without_sensitive_data(monkeypatch, fake_expo
     export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
 
     assert "sensitive" not in capsys.readouterr().err
+
+
+def test_export_hunt_lines_go_to_the_hunt_log(tmp_path, monkeypatch):
+    def status(_config, _hunt_id):
+        velastic_log.log.warning("server slow")  # doesn't name the hunt
+        return None
+    monkeypatch.setattr(export_module, "get_hunt_status", status)
+    velastic_log.setup_file_logging(str(tmp_path))
+    with pytest.raises(SystemExit):
+        export_module.export_hunt({}, None, "H.CTXA", {})
+    assert "server slow" in (tmp_path / "hunts" / "H.CTXA.log").read_text()
+
+
+def test_poll_once_lines_go_to_the_hunt_log(tmp_path, monkeypatch):
+    def failing_export(*_args, **_kwargs):
+        velastic_log.log.warning("index template rejected")  # doesn't name the hunt
+        raise RuntimeError("boom")
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda _config: [{}])
+    monkeypatch.setattr(export_module, "get_hunt_id", lambda _status: "H.CTXB")
+    monkeypatch.setattr(export_module, "matches_hunt_prefix", lambda _status, _prefix: True)
+    monkeypatch.setattr(export_module, "get_hunt_description", lambda _status: "export_x")
+    monkeypatch.setattr(export_module, "is_hunt_finished", lambda _status: True)
+    monkeypatch.setattr(export_module, "mapped_artifacts", lambda _status, _mappings: ["A.B"])
+    monkeypatch.setattr(export_module, "export_hunt", failing_export)
+    velastic_log.setup_file_logging(str(tmp_path / "logs"))
+    export_module.poll_once({}, None, {"exported_hunts": []}, str(tmp_path / "state.json"), {})
+    text = (tmp_path / "logs" / "hunts" / "H.CTXB.log").read_text()
+    assert "index template rejected" in text and "failed to export H.CTXB" in text
+    assert "hunts on the server" not in text  # the poll summary is not about this hunt
