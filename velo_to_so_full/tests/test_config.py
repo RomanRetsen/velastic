@@ -131,3 +131,12 @@ def test_unreadable_settings_file_is_a_settings_error(tmp_path):
 def test_validate_rejects_bad_timeouts(timeout):
     errors = config.validate({**config.defaults(), "es_url": "u", "es_timeout": timeout})
     assert any("es_timeout" in e for e in errors)
+
+
+def test_log_dir_defaults_next_to_the_tool_and_resolves_against_the_file(tmp_path):
+    assert config.defaults()["log_dir"] == os.path.join(config.TOOL_DIR, "logs")
+    path = tmp_path / "v.yaml"
+    path.write_text("log_dir: mylogs\n")
+    assert config.load_settings_file(str(path))["log_dir"] == str(tmp_path.resolve() / "mylogs")
+    args = argparse.Namespace(settings_file=str(path), log_dir="/flag/logs")
+    assert config.load_settings(args)["log_dir"] == "/flag/logs"

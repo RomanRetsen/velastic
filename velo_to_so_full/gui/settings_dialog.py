@@ -16,17 +16,17 @@ LABELS = {
     "config": "API client config", "es_url": "URL", "es_user": "User", "es_password": "Password",
     "es_verify_certs": "Verify TLS certificate", "es_timeout": "Request timeout",
     "poll_interval": "Poll interval", "hunt_prefix": "Hunt prefix", "max_attempts": "Max verification attempts",
-    "state_file": "State file", "mappings_dir": "Mappings directory", "chunk_size": "Bulk chunk size",
+    "state_file": "State file", "mappings_dir": "Mappings directory", "log_dir": "Log directory", "chunk_size": "Bulk chunk size",
     "velo_timeout": "Velociraptor query timeout",
 }
-PATH_KINDS = {"config": "open", "state_file": "save", "mappings_dir": "dir"}
+PATH_KINDS = {"config": "open", "state_file": "save", "mappings_dir": "dir", "log_dir": "dir"}
 SPINS = {  # name: (minimum, maximum, suffix)
     "poll_interval": (10, 7 * 86400, " s"),
     "max_attempts": (1, 100, ""),
     "chunk_size": (1, 100_000, " rows"),
     "velo_timeout": (1, 7 * 86400, " s"),
 }
-REQUIRED_PATHS = ("config", "state_file", "mappings_dir")
+REQUIRED_PATHS = ("config", "state_file", "mappings_dir", "log_dir")
 OPTIONAL_TEXT = {"es_url", "es_user", "es_password"}  # empty means "not set"
 
 
