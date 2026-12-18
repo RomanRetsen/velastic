@@ -45,6 +45,11 @@ _PLAIN = _char_format()
 _FORMATS = {kind: _char_format(kind) for kind in ("error", "warning", "success")}
 
 
+def char_format(kind: str) -> QTextCharFormat:
+    """The text format the log uses for a line of this kind."""
+    return _FORMATS.get(kind, _PLAIN)
+
+
 class LogBridge(QObject):
     record = pyqtSignal(float, int, str)  # created, levelno, message
 
