@@ -11,3 +11,8 @@ fields:
   Laddr:        {target: exchange_linux_network_netstat_watcher.remote_connections_snapshot.laddr, type: object}
   Raddr:        {target: exchange_linux_network_netstat_watcher.remote_connections_snapshot.raddr, type: object}
   ProcInfo:     {target: exchange_linux_network_netstat_watcher.remote_connections_snapshot.proc_info, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Laddr.IP:    {target: exchange_linux_network_netstat_watcher.remote_connections_snapshot.laddr_ip, type: ip}
+  Laddr.Port:  {target: exchange_linux_network_netstat_watcher.remote_connections_snapshot.laddr_port, type: long}
+  Raddr.IP:    {target: exchange_linux_network_netstat_watcher.remote_connections_snapshot.raddr_ip, type: ip}
+  Raddr.Port:  {target: exchange_linux_network_netstat_watcher.remote_connections_snapshot.raddr_port, type: long}

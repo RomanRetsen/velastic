@@ -10,3 +10,9 @@ fields:
   ProcessInfo: {target: linux_network_netstat.process_info, type: object}
   LocalAddr:   {target: linux_network_netstat.local_addr, type: object}
   RemoteAddr:  {target: linux_network_netstat.remote_addr, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  ProcessInfo.Pid:  {target: [process.pid, linux_network_netstat.process_info_pid], type: long}
+  LocalAddr.IP:     {target: linux_network_netstat.local_addr_ip, type: ip}
+  LocalAddr.Port:   {target: linux_network_netstat.local_addr_port, type: long}
+  RemoteAddr.IP:    {target: linux_network_netstat.remote_addr_ip, type: ip}
+  RemoteAddr.Port:  {target: linux_network_netstat.remote_addr_port, type: long}

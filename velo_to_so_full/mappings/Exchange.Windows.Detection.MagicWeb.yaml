@@ -10,3 +10,8 @@ fields:
   PublicKeyToken: {target: exchange_windows_detection_magic_web.public_key_token, type: keyword, lowercase: false}
   Data:           {target: exchange_windows_detection_magic_web.data, type: text, lowercase: false}
   Upload:         {target: exchange_windows_detection_magic_web.upload, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Timestamps.Mtime:  {target: [file.mtime, exchange_windows_detection_magic_web.timestamps_mtime], type: date}
+  Timestamps.Atime:  {target: [file.accessed, exchange_windows_detection_magic_web.timestamps_atime], type: date}
+  Timestamps.Ctime:  {target: [file.ctime, exchange_windows_detection_magic_web.timestamps_ctime], type: date}
+  Timestamps.Btime:  {target: [file.created, exchange_windows_detection_magic_web.timestamps_btime], type: date}

@@ -19,3 +19,5 @@ fields:
   SHA1:    {target: [file.hash.sha1, exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.sha1], type: keyword, lowercase: false}
   CetInfo: {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.cet_info, type: object}
   PEInfo:  {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.pe_info, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  PEInfo.FileHeader.TimeDateStamp:  {target: exchange_windows_detection_lotus_blossom_chrysalis.suspicious_files.pe_info_compile_time, type: date}

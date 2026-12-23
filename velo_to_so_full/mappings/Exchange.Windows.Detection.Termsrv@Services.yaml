@@ -25,3 +25,5 @@ fields:
   HashServiceDll.MD5:    {target: [dll.hash.md5, exchange_windows_detection_termsrv.services.hash_service_dll_md5], type: keyword, lowercase: false}
   HashServiceDll.SHA1:   {target: [dll.hash.sha1, exchange_windows_detection_termsrv.services.hash_service_dll_sha1], type: keyword, lowercase: false}
   HashServiceDll.SHA256: {target: [dll.hash.sha256, exchange_windows_detection_termsrv.services.hash_service_dll_sha256], type: keyword, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  PEInfo.FileHeader.TimeDateStamp:  {target: exchange_windows_detection_termsrv.services.pe_info_compile_time, type: date}

@@ -6,3 +6,5 @@ artifact: Windows.Sys.Interfaces
 fields:
   Name:    {target: windows_sys_interfaces.name, type: keyword, lowercase: false}
   Details: {target: windows_sys_interfaces.details, type: object}
+  # Details is all keyword (type object); its IPv4 address is also indexed as an ip here.
+  Details.IP: {target: host.ip, type: ip}

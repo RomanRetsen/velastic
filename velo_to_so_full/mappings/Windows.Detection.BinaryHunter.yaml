@@ -11,3 +11,10 @@ fields:
   Hash.MD5:     {target: [file.hash.md5, windows_detection_binary_hunter.hash_md5], type: keyword, lowercase: false}
   Hash.SHA1:    {target: [file.hash.sha1, windows_detection_binary_hunter.hash_sha1], type: keyword, lowercase: false}
   Hash.SHA256:  {target: [file.hash.sha256, windows_detection_binary_hunter.hash_sha256], type: keyword, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  File.Size:                    {target: [file.size, windows_detection_binary_hunter.file_size], type: long}
+  PE.FileHeader.TimeDateStamp:  {target: windows_detection_binary_hunter.pe_compile_time, type: date}
+  File.Timestamps.Mtime:        {target: [file.mtime, windows_detection_binary_hunter.file_timestamps_mtime], type: date}
+  File.Timestamps.Atime:        {target: [file.accessed, windows_detection_binary_hunter.file_timestamps_atime], type: date}
+  File.Timestamps.Ctime:        {target: [file.ctime, windows_detection_binary_hunter.file_timestamps_ctime], type: date}
+  File.Timestamps.Btime:        {target: [file.created, windows_detection_binary_hunter.file_timestamps_btime], type: date}

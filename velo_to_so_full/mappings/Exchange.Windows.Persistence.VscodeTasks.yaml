@@ -9,3 +9,12 @@ fields:
   FileName:   {target: exchange_windows_persistence_vscode_tasks.file_name, type: keyword, lowercase: false}
   Parsed:     {target: exchange_windows_persistence_vscode_tasks.parsed, type: object}
   Timestamps: {target: exchange_windows_persistence_vscode_tasks.timestamps, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Timestamps.Created0x10:           {target: exchange_windows_persistence_vscode_tasks.timestamps_created0x10, type: date}
+  Timestamps.Created0x30:           {target: exchange_windows_persistence_vscode_tasks.timestamps_created0x30, type: date}
+  Timestamps.LastModified0x10:      {target: exchange_windows_persistence_vscode_tasks.timestamps_last_modified0x10, type: date}
+  Timestamps.LastModified0x30:      {target: exchange_windows_persistence_vscode_tasks.timestamps_last_modified0x30, type: date}
+  Timestamps.LastRecordChange0x10:  {target: exchange_windows_persistence_vscode_tasks.timestamps_last_record_change0x10, type: date}
+  Timestamps.LastRecordChange0x30:  {target: exchange_windows_persistence_vscode_tasks.timestamps_last_record_change0x30, type: date}
+  Timestamps.LastAccess0x10:        {target: exchange_windows_persistence_vscode_tasks.timestamps_last_access0x10, type: date}
+  Timestamps.LastAccess0x30:        {target: exchange_windows_persistence_vscode_tasks.timestamps_last_access0x30, type: date}

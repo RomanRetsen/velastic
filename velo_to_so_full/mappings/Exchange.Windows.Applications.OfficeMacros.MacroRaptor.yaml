@@ -16,3 +16,8 @@ fields:
   Hash.MD5:       {target: [file.hash.md5, exchange_windows_applications_office_macros_macro_raptor.hash_md5], type: keyword, lowercase: false}
   Hash.SHA1:      {target: [file.hash.sha1, exchange_windows_applications_office_macros_macro_raptor.hash_sha1], type: keyword, lowercase: false}
   Hash.SHA256:    {target: [file.hash.sha256, exchange_windows_applications_office_macros_macro_raptor.hash_sha256], type: keyword, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Timestamps.Mtime:  {target: [file.mtime, exchange_windows_applications_office_macros_macro_raptor.timestamps_mtime], type: date}
+  Timestamps.Atime:  {target: [file.accessed, exchange_windows_applications_office_macros_macro_raptor.timestamps_atime], type: date}
+  Timestamps.Ctime:  {target: [file.ctime, exchange_windows_applications_office_macros_macro_raptor.timestamps_ctime], type: date}
+  Timestamps.Btime:  {target: [file.created, exchange_windows_applications_office_macros_macro_raptor.timestamps_btime], type: date}

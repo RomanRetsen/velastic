@@ -21,3 +21,19 @@ fields:
   dns:         {target: elastic_event_logs_sysmon.dns, type: object}
   file:        {target: elastic_event_logs_sysmon.file, type: object}
   registry:    {target: elastic_event_logs_sysmon.registry, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  source.ip:                    {target: source.ip, type: ip}
+  source.port:                  {target: source.port, type: long}
+  destination.ip:               {target: destination.ip, type: ip}
+  destination.port:             {target: destination.port, type: long}
+  process.pid:                  {target: process.pid, type: long}
+  process.parent.pid:           {target: process.parent.pid, type: long}
+  process.name:                 {target: process.name, type: keyword, lowercase: false}
+  process.executable:           {target: process.executable, type: keyword, lowercase: false}
+  process.command_line:         {target: process.command_line, type: keyword, lowercase: false}
+  process.parent.executable:    {target: process.parent.executable, type: keyword, lowercase: false}
+  process.parent.command_line:  {target: process.parent.command_line, type: keyword, lowercase: false}
+  file.path:                    {target: file.path, type: keyword, lowercase: false}
+  registry.path:                {target: registry.path, type: keyword, lowercase: false}
+  dns.question.name:            {target: dns.question.name, type: keyword, lowercase: false}
+  event.created:                {target: event.created, type: date}

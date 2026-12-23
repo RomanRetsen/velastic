@@ -13,3 +13,10 @@ fields:
   Hash.MD5:     {target: [file.hash.md5, exchange_windows_binary_exports.hash_md5], type: keyword, lowercase: false}
   Hash.SHA1:    {target: [file.hash.sha1, exchange_windows_binary_exports.hash_sha1], type: keyword, lowercase: false}
   Hash.SHA256:  {target: [file.hash.sha256, exchange_windows_binary_exports.hash_sha256], type: keyword, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  FileDetails.Size:                     {target: [file.size, exchange_windows_binary_exports.file_details_size], type: long}
+  SI.Mtime:                             {target: [file.mtime, exchange_windows_binary_exports.si_mtime], type: date}
+  SI.Atime:                             {target: [file.accessed, exchange_windows_binary_exports.si_atime], type: date}
+  SI.Ctime:                             {target: [file.ctime, exchange_windows_binary_exports.si_ctime], type: date}
+  SI.Btime:                             {target: [file.created, exchange_windows_binary_exports.si_btime], type: date}
+  BinaryInfo.FileHeader.TimeDateStamp:  {target: exchange_windows_binary_exports.binary_info_compile_time, type: date}

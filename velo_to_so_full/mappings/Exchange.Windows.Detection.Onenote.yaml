@@ -15,3 +15,8 @@ fields:
   EmbeddedPreview: {target: exchange_windows_detection_onenote.embedded_preview, type: text, lowercase: false}
   EmbeddedUpload:  {target: exchange_windows_detection_onenote.embedded_upload, type: object}
   OneFileUpload:   {target: exchange_windows_detection_onenote.one_file_upload, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Timestamps.Mtime:  {target: [file.mtime, exchange_windows_detection_onenote.timestamps_mtime], type: date}
+  Timestamps.Btime:  {target: [file.created, exchange_windows_detection_onenote.timestamps_btime], type: date}
+  Timestamps.Ctime:  {target: [file.ctime, exchange_windows_detection_onenote.timestamps_ctime], type: date}
+  Timestamps.Atime:  {target: [file.accessed, exchange_windows_detection_onenote.timestamps_atime], type: date}

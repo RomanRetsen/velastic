@@ -66,7 +66,11 @@ def _event_time(value):
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             parsed = datetime.datetime(1970, 1, 1) + datetime.timedelta(seconds=value)
         elif isinstance(value, str) and value.strip():
-            parsed = datetime.datetime.fromisoformat(value.strip())
+            text = value.strip()
+            if text[-1] in "Zz":
+                # fromisoformat() only accepts a "Z" suffix from Python 3.11.
+                text = text[:-1] + "+00:00"
+            parsed = datetime.datetime.fromisoformat(text)
             if parsed.tzinfo is not None:
                 parsed = parsed.astimezone(datetime.timezone.utc).replace(tzinfo=None)
         else:

@@ -15,3 +15,6 @@ fields:
   Mtime:        {target: [file.mtime, windows_sys_users.mtime], type: date}
   HomedirMtime: {target: windows_sys_users.homedir_mtime, type: date}
   Data:         {target: windows_sys_users.data, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Data.ProfileLoadTime:    {target: windows_sys_users.data_profile_load_time, type: date}
+  Data.ProfileUnloadTime:  {target: windows_sys_users.data_profile_unload_time, type: date}

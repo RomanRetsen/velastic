@@ -7,3 +7,8 @@ fields:
   OSPath:         {target: [file.path, exchange_windows_triage_screen_connect.user_xml.os_path], type: keyword, lowercase: false}
   FileTimestamps: {target: exchange_windows_triage_screen_connect.user_xml.file_timestamps, type: object}
   UserXml:        {target: exchange_windows_triage_screen_connect.user_xml.user_xml, type: keyword, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  FileTimestamps.Mtime:  {target: [file.mtime, exchange_windows_triage_screen_connect.user_xml.file_timestamps_mtime], type: date}
+  FileTimestamps.Atime:  {target: [file.accessed, exchange_windows_triage_screen_connect.user_xml.file_timestamps_atime], type: date}
+  FileTimestamps.Ctime:  {target: [file.ctime, exchange_windows_triage_screen_connect.user_xml.file_timestamps_ctime], type: date}
+  FileTimestamps.Btime:  {target: [file.created, exchange_windows_triage_screen_connect.user_xml.file_timestamps_btime], type: date}

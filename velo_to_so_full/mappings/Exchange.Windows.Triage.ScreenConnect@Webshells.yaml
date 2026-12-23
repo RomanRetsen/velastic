@@ -7,3 +7,8 @@ fields:
   OSPath:     {target: [file.path, exchange_windows_triage_screen_connect.webshells.os_path], type: keyword, lowercase: false}
   Timestamps: {target: exchange_windows_triage_screen_connect.webshells.timestamps, type: object}
   Contents:   {target: exchange_windows_triage_screen_connect.webshells.contents, type: text, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Timestamps.Mtime:  {target: [file.mtime, exchange_windows_triage_screen_connect.webshells.timestamps_mtime], type: date}
+  Timestamps.Atime:  {target: [file.accessed, exchange_windows_triage_screen_connect.webshells.timestamps_atime], type: date}
+  Timestamps.Ctime:  {target: [file.ctime, exchange_windows_triage_screen_connect.webshells.timestamps_ctime], type: date}
+  Timestamps.Btime:  {target: [file.created, exchange_windows_triage_screen_connect.webshells.timestamps_btime], type: date}

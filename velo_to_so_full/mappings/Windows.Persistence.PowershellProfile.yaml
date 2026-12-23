@@ -12,3 +12,8 @@ fields:
   Hash.MD5:    {target: [file.hash.md5, windows_persistence_powershell_profile.hash_md5], type: keyword, lowercase: false}
   Hash.SHA1:   {target: [file.hash.sha1, windows_persistence_powershell_profile.hash_sha1], type: keyword, lowercase: false}
   Hash.SHA256: {target: [file.hash.sha256, windows_persistence_powershell_profile.hash_sha256], type: keyword, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Timestamps.Mtime:  {target: [file.mtime, windows_persistence_powershell_profile.timestamps_mtime], type: date}
+  Timestamps.Atime:  {target: [file.accessed, windows_persistence_powershell_profile.timestamps_atime], type: date}
+  Timestamps.Ctime:  {target: [file.ctime, windows_persistence_powershell_profile.timestamps_ctime], type: date}
+  Timestamps.Btime:  {target: [file.created, windows_persistence_powershell_profile.timestamps_btime], type: date}

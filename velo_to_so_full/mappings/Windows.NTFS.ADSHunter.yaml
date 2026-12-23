@@ -14,3 +14,8 @@ fields:
   HostTimestampsSI: {target: windows_ntfs_ads_hunter.host_timestamps_si, type: object}
   AdsContent:       {target: windows_ntfs_ads_hunter.ads_content, type: text, lowercase: false}
   Upload:           {target: windows_ntfs_ads_hunter.upload, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  HostTimestampsSI.Mtime:  {target: [file.mtime, windows_ntfs_ads_hunter.host_timestamps_si_mtime], type: date}
+  HostTimestampsSI.Atime:  {target: [file.accessed, windows_ntfs_ads_hunter.host_timestamps_si_atime], type: date}
+  HostTimestampsSI.Ctime:  {target: [file.ctime, windows_ntfs_ads_hunter.host_timestamps_si_ctime], type: date}
+  HostTimestampsSI.Btime:  {target: [file.created, windows_ntfs_ads_hunter.host_timestamps_si_btime], type: date}

@@ -9,3 +9,5 @@ artifact: "Generic.Client.Info/WindowsInfo"
 fields:
   "Computer Info": {target: generic_client_info.windows_info.computer_info, type: object}
   "Network Info":  {target: generic_client_info.windows_info.network_info, type: keyword, lowercase: false}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  "Computer Info.TotalPhysicalMemory":  {target: generic_client_info.windows_info.computer_info_total_physical_memory, type: long}

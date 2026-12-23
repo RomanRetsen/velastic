@@ -13,3 +13,6 @@ fields:
   HomedirMtime: {target: exchange_windows_vhdx_sys_users.homedir_mtime, type: date}
   Description:  {target: exchange_windows_vhdx_sys_users.description, type: text, lowercase: false}
   Data:         {target: exchange_windows_vhdx_sys_users.data, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  Data.ProfileLoadTime:    {target: exchange_windows_vhdx_sys_users.data_profile_load_time, type: date}
+  Data.ProfileUnloadTime:  {target: exchange_windows_vhdx_sys_users.data_profile_unload_time, type: date}
