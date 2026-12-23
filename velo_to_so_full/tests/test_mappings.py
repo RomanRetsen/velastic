@@ -7,6 +7,7 @@ import pytest
 from mappings import (
     MappingError,
     load_mappings,
+    missing_fields,
     apply_mapping,
     template_properties,
 )
@@ -137,6 +138,15 @@ def test_apply_mapping_skips_fields_missing_from_row():
     apply_mapping({"Pid": 10}, mapping, doc)
 
     assert doc == {"process": {"pid": 10}}
+
+
+def test_missing_fields_lists_sources_whose_column_is_in_no_row():
+    mapping = {name: {"target": f"t.{i}", "type": "keyword"}
+               for i, name in enumerate(["Pid", "Null", "Second", "Gone", "Data.Rare", "Old.Key", "a.b"])}
+    rows = [{"Pid": 1, "Null": None, "Data": {"Other": 1}, "a.b": 1, "Extra": 1}, {"Pid": 2, "Second": 2}]
+
+    # Null counts as present, and so does a nested key whose column exists.
+    assert missing_fields(mapping, rows) == ["Gone", "Old.Key"]
 
 
 def test_template_properties_nests_targets_and_includes_base_fields():
@@ -526,3 +536,30 @@ def test_artifacts_of_mapping_names_drops_sources_and_duplicates():
     from mappings import artifacts_of
 
     assert artifacts_of(["W.SRUM/Network Usage", "A.B", "W.SRUM/Execution Stats"]) == ["A.B", "W.SRUM"]
+
+
+def test_numbers_too_large_for_a_long_are_left_out():
+    mapping = {"n": {"target": "n", "type": "long"}}
+
+    def indexed(value):
+        doc = {}
+        apply_mapping({"n": value}, mapping, doc)
+        return doc.get("n")
+
+    assert indexed(14627691589708103744) is None  # from a corrupt USN record
+    assert indexed("14627691589708103744") is None
+    assert indexed(float("inf")) is None
+    assert indexed([1, 2**63]) == [1]
+    for value in (2**63 - 1, -2**63, 0, "12", 1.5, True):
+        assert indexed(value) == value
+
+
+def test_optional_is_loaded_and_kept_when_saving(tmp_path):
+    fields = {"A": {"target": "t.a", "type": "object", "optional": True}, "B": {"target": "t.b", "type": "long"}}
+    save_mapping(str(tmp_path), "Some.Artifact", fields)
+    assert load_mappings(str(tmp_path))["Some.Artifact"] == fields
+
+
+def test_optional_must_be_a_boolean():
+    with pytest.raises(MappingError, match="'optional' must be true or false"):
+        validate_fields("Some.Artifact", {"A": {"target": "t.a", "type": "long", "optional": "maybe"}})

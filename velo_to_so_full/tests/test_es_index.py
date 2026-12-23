@@ -403,3 +403,12 @@ def test_bulk_result_merge_adds_counts_and_caps_samples():
             result.add_failure({"create": {"status": 400, "i": i}})
     a.merge(b)
     assert (a.success, a.conflicts, a.failed, len(a.samples)) == (11, 2, 8, 5)
+
+
+def test_bulk_result_counts_rows_with_invalid_data():
+    a, b = BulkResult(), BulkResult()
+    a.add_failure({"create": {"status": 400}})
+    b.add_failure({"create": {"status": 503}})
+    b.add_failure({"create": {"status": 409}})
+    a.merge(b)
+    assert (a.failed, a.invalid, a.conflicts) == (2, 1, 1)

@@ -26,6 +26,8 @@ CI runs the same tests on every push (GitHub Actions and Azure Pipelines).
    - For use in EQL sequences, send the event's own time to `"@timestamp"`,
      and set `lowercase: true` on fields used as join keys (see the
      [rule conventions](detection-rules/README.md#conventions-for-every-rule)).
+   - Set `optional: true` on a field the results may normally not have, so the
+     field check doesn't warn about it.
    - ✔ The file loads and validates (`test_shipped_mappings_dir_is_valid`).
 2. ✔ **README.md**: add the artifact to **Supported artifacts** (for a
    multi-source artifact, the source name too).

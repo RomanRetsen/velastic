@@ -19,9 +19,10 @@ from velociraptor import (
     get_hunt_results,
     get_all_hunts,
     hunt_row_counts,
+    sample_rows,
     DEFAULT_QUERY_TIMEOUT,
 )
-from mappings import MappingError, load_mappings
+from mappings import MappingError, load_mappings, missing_fields
 from sensitive import SENSITIVE, sensitive_mappings, warn_sensitive
 from normalize import normalize_row_full
 from es_index import (
@@ -34,11 +35,13 @@ from es_index import (
     DEFAULT_ES_WORKERS,
 )
 from state import load_state, save_state, is_exported, is_failed, mark_exported, record_failure
-from velastic_log import hunt_context, log, progress_log
+from velastic_log import FIELD_MISMATCH, hunt_context, log, progress_log
 
 DEFAULT_HUNT_PREFIX = "export_"
 DEFAULT_MAX_ATTEMPTS = 3
 DEFAULT_POLL_INTERVAL = 600
+FIELD_CHECK_ROWS = 20  # rows read per artifact to compare with its mapping
+FIELD_ADVICE = "re-check the mapping: the artifact's field names (naming convention) may have changed"
 DEFAULT_MAPPINGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mappings")
 
 
@@ -53,7 +56,13 @@ DEFAULT_SETTINGS = ExportSettings()
 
 
 class ExportVerificationError(SystemExit):
-    """Elasticsearch was reachable but doesn't hold everything we exported."""
+    """Elasticsearch was reachable but doesn't hold everything we exported, or
+    the results don't match the mapping (see check_fields()). `permanent`: a
+    retry would fail the same way, as only invalid rows were refused."""
+
+    def __init__(self, message: str, permanent: bool = False):
+        super().__init__(message)
+        self.permanent = permanent
 
 
 class ExportCancelled(Exception):
@@ -157,6 +166,36 @@ def mapped_artifacts(status: dict, mappings: dict) -> list:
     return [name for artifact in get_hunt_artifacts(status) for name in mapped_names(artifact, mappings)]
 
 
+def check_fields(velo_config: dict, hunt_id: str, artifacts: list, mappings: dict, cancel=None) -> str:
+    """Compare each mapping with a few result rows before anything is indexed.
+    Some fields missing is only a warning, as artifacts differ between
+    versions; none present raises, as nothing useful would be indexed.
+    Columns the mapping doesn't list are fine, and a missing `optional` field
+    is never reported. Returns what is missing, ""
+    if nothing is."""
+    mismatched, incomplete = [], []
+    for artifact in artifacts:
+        check_cancel(cancel)
+        try:
+            rows = sample_rows(velo_config, hunt_id, artifact, limit=FIELD_CHECK_ROWS)
+        except Exception as exc:
+            log.warning(f"could not check the fields of {hunt_id}/{artifact} ({exc}); exporting anyway")
+            continue
+        absent = missing_fields(mappings[artifact], rows) if rows else []
+        missing = [source for source in absent if not mappings[artifact][source].get("optional")]
+        if missing and len(absent) == len(mappings[artifact]):
+            mismatched.append(f"{artifact} has none of its mapped fields (missing: {', '.join(missing)})")
+        elif missing:
+            incomplete.append(f"{artifact} is missing {', '.join(missing)}")
+            log.warning(f"{FIELD_MISMATCH}: {hunt_id}/{artifact}: {len(missing)} of {len(mappings[artifact])} mapped "
+                        f"fields are not in the first {len(rows)} result rows (missing: {', '.join(missing)}); "
+                        f"exporting the others. Please {FIELD_ADVICE}")
+    if mismatched:
+        raise ExportVerificationError(f"field mismatch for {hunt_id}: {'; '.join(mismatched)}. "
+                                      f"Please {FIELD_ADVICE}")
+    return "; ".join(incomplete)
+
+
 def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, result) -> str:
     """Return why the import is incomplete, or None if it is verified.
     `rows` is how many rows were sent, `expected` how many distinct _ids they
@@ -189,7 +228,8 @@ def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, r
 def export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict,
                 settings: ExportSettings = DEFAULT_SETTINGS, observer: ExportObserver = NULL_OBSERVER,
                 cancel=None) -> dict:
-    """Export one finished hunt; return its status row from Velociraptor.
+    """Export one finished hunt; return its status row from Velociraptor plus
+    "field_warning": the mapped fields its results didn't have ("" if none).
     Raises ExportCancelled if `cancel` (a threading.Event) gets set. Every
     line logged meanwhile goes to the hunt's saved log."""
     with hunt_context(hunt_id):
@@ -214,6 +254,7 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
             log.warning(f"skipping {hunt_id}/{artifact}: no mapping for {artifact}")
     warn_sensitive(hunt_id, sensitive_mappings(to_export, SENSITIVE), "exporting")
     observer.hunt_started(hunt_id, to_export)
+    field_warning = check_fields(velo_config, hunt_id, to_export, mappings, cancel)
     try:
         totals = hunt_row_counts(velo_config, hunt_id)  # only for progress: an export never fails on it
     except Exception as exc:
@@ -221,6 +262,7 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         totals = {}
 
     problems = []
+    permanent = True
     for artifact in to_export:
         check_cancel(cancel)
         mapping = mappings[artifact]
@@ -261,10 +303,11 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
             raise SystemExit(f"could not verify {hunt_id}/{artifact}: {exc}") from exc
         if problem:
             problems.append(f"{artifact}: {problem}")
+            permanent = permanent and 0 < result.failed == result.invalid
 
     if problems:
-        raise ExportVerificationError(f"verification failed for {hunt_id}: {'; '.join(problems)}")
-    return status
+        raise ExportVerificationError(f"verification failed for {hunt_id}: {'; '.join(problems)}", permanent)
+    return {**status, "field_warning": field_warning}
 
 
 def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dict,
@@ -300,16 +343,18 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
                     reported_unmapped.add(hunt_id)
                 continue
             try:
-                export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
+                result = export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer,
+                                     cancel=cancel)
             except ExportCancelled:
                 log.warning(f"export of {hunt_id} stopped")
                 raise
             except ExportVerificationError as exc:
                 failed += 1
-                state = record_failure(state, hunt_id, str(exc), max_attempts, description)
+                state = record_failure(state, hunt_id, str(exc), 1 if exc.permanent else max_attempts, description)
                 save_state(state_path, state)
                 final = is_failed(state, hunt_id)
-                outcome = "giving up" if final else "will retry next poll"
+                outcome = ("not retrying, the same rows would be rejected again" if exc.permanent
+                           else "giving up" if final else "will retry next poll")
                 log.error(f"{exc} (attempt {state['failed_hunts'][hunt_id]['attempts']}/{max_attempts}, {outcome})")
                 observer.hunt_failed(hunt_id, description, str(exc), final)
                 continue
@@ -319,7 +364,7 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
                 observer.hunt_failed(hunt_id, description, str(exc), False)
                 continue
             exported += 1
-            state = mark_exported(state, hunt_id, description)
+            state = mark_exported(state, hunt_id, description, (result or {}).get("field_warning", ""))
             save_state(state_path, state)
             observer.hunt_exported(hunt_id, description)
     log.info(f"poll: {len(hunts)} hunts on the server, {exported} exported, {failed} failed, {waiting} waiting")
@@ -335,7 +380,8 @@ def export_and_record(velo_config: dict, es, state_path: str, hunt_id: str, mapp
     which is safe because only one thread (and one process) writes it."""
     status = export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
     description = get_hunt_description(status)
-    save_state(state_path, mark_exported(load_state(state_path), hunt_id, description))
+    save_state(state_path, mark_exported(load_state(state_path), hunt_id, description,
+                                         status.get("field_warning", "")))
     observer.hunt_exported(hunt_id, description)
 
 

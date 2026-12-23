@@ -23,6 +23,7 @@ def attach(view):
 def test_line_kind():
     assert line_kind(logging.ERROR, "x") == "error"
     assert line_kind(logging.WARNING, "x") == "warning"
+    assert line_kind(logging.WARNING, "FIELD MISMATCH: H.1/A1: ...") == "error"
     assert line_kind(logging.INFO, "exported 3 new rows") == "success"
     assert line_kind(logging.INFO, "verified 3 documents") == "success"
     assert line_kind(logging.INFO, "poll: 2 hunts") == "info"

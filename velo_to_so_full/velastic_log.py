@@ -21,6 +21,11 @@ PROGRESS_LOGGER_NAME = "velastic.progress"
 log = logging.getLogger(LOGGER_NAME)
 progress_log = logging.getLogger(PROGRESS_LOGGER_NAME)
 _TRACEBACKS = logging.Formatter()
+# A warning starting with this is shown in red, like an error: the hunt was
+# exported, but its mapping didn't fully match. Recognised by its text because
+# the GUI also colours saved logs, where only the text is left.
+FIELD_MISMATCH = "FIELD MISMATCH"
+_RED, _RESET = "\033[31m", "\033[0m"
 # Set here, not in setup_console_logging(): any handler (the GUI's included)
 # must see INFO records even if the console handler is never attached.
 log.setLevel(logging.INFO)
@@ -37,6 +42,8 @@ class ConsoleHandler(logging.Handler):
         try:
             if record.levelno >= logging.WARNING:
                 stream, text = sys.stderr, f"LOG: {record.getMessage()}"
+                if record.getMessage().startswith(FIELD_MISMATCH) and stream.isatty():
+                    text = f"{_RED}{text}{_RESET}"
             else:
                 stream, text = sys.stdout, record.getMessage()
             if record.exc_info:

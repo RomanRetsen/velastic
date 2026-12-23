@@ -133,7 +133,9 @@ The window opens centred at 3/4 of the screen. The log takes most of it; the
 processed hunts are on the left, newest first. Right-click a hunt to copy its
 ID, show it in the log, show its saved log, export it again, or retry it at
 the next poll. Double-clicking a hunt opens its saved log. "Show waiting
-hunts" lists hunts that aren't finished yet or have no mapping.
+hunts" lists hunts that aren't finished yet or have no mapping. The legend under
+the list explains the dots: green exported, purple exported with mapped fields
+missing (see Field check), gold retrying, red failed, grey waiting.
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Mappings... / Settings... (Ctrl+,). The
@@ -183,6 +185,28 @@ see its saved log in its own window, also after a restart; it has Refresh,
 Open folder and Save... buttons. Show in log still filters the live Activity
 log.
 
+## Field check
+
+Before indexing anything, the tool reads up to 20 result rows of each artifact
+and compares their columns with the mapping:
+
+- **Some mapped fields are missing:** a `FIELD MISMATCH` warning, in red,
+  lists them, and the rest is exported. The GUI gives the hunt a purple dot;
+  hover over it to see the missing fields.
+- **None of an artifact's mapped fields is present:** the hunt isn't exported,
+  and a `field mismatch` error lists them. `--hunt` exits non-zero; in
+  `--watch` it counts as a failed attempt (see `--max-attempts` below).
+
+A field marked `optional: true` is never reported as missing. A null value counts
+as present. For a dotted field such as `EventData.User`
+only the column (`EventData`) has to exist. Columns the mapping doesn't list
+are ignored, and an artifact without results isn't checked.
+
+If a field was renamed in the artifact, correct its name in the mapping. That
+applies to new exports: exporting the same hunt again doesn't add the field to
+documents already in Elasticsearch, which count as already present. Delete the
+hunt's documents (by `velociraptor.hunt_id`) first, then export it again.
+
 ## Import verification
 
 After indexing each artifact, the tool checks that the import succeeded:
@@ -203,6 +227,12 @@ after `--max-attempts` failures it records the hunt as `failed` under
 fixing the cause, stop `--watch`, delete that entry and restart. Connection errors
 don't count as attempts and are retried indefinitely.
 
+If the only problem is rows whose data Elasticsearch refuses (status 400), the
+hunt is recorded as `failed` right away: the same rows would be refused again.
+All other rows are already indexed. A retry always reads the whole hunt again,
+because Velociraptor can't be asked for single rows, but rows already in
+Elasticsearch aren't written twice.
+
 The check doesn't compare field values, and can't tell whether Velociraptor
 returned every row.
 
@@ -215,7 +245,7 @@ returned every row.
 | `--watch` | off | Poll continuously for newly-finished hunts |
 | `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
 | `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
-| `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed verifications |
+| `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed verifications or field mismatches |
 | `--mappings-dir` | `mappings/` next to the scripts | Per-artifact mapping files, `<Artifact.Name>.yaml` |
 | `--es-url` | — (required) | Elasticsearch endpoint |
 | `--es-user` | `$VELO_ES_USER` | Elasticsearch username |
@@ -307,12 +337,16 @@ fields:
   (see `mappings/Windows.Forensics.Prefetch.yaml`). Only new exports are
   affected; no rollover is needed. In the GUI's mapping editor it's the
   Lowercase column.
+- **`optional: true`** (optional, any type) marks a field that results may
+  normally not have, so the field check doesn't report it as missing (see
+  `UserData` in `mappings/Windows.EventLogs.Evtx.yaml`). It doesn't change
+  what is exported. In the GUI's mapping editor it's the Optional column.
 - **Unlisted fields** are not indexed. If a listed field is missing from a
   row, or null, it's left out of that document.
 - **Values the type can't hold** never get a row rejected: a dictionary (or a
   list of them) in a `keyword` or `text` field is indexed as its JSON text; an
   empty string or a dictionary in a `long`, `double`, `date`, `ip` or
-  `boolean` field is left out. A `keyword` value longer than 8,191 characters
+  `boolean` field is left out, and so is a number too large for a `long`. A `keyword` value longer than 8,191 characters
   is kept in the document but isn't searchable.
 
 **Sensitive data.** Some mappings export secrets or personal data: saved

@@ -13,14 +13,14 @@ from PyQt6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineE
                              QPushButton, QVBoxLayout, QWidget)
 
 from gui.style import COLORS, bold, mono_font
-from velastic_log import PROGRESS_LOGGER_NAME
+from velastic_log import FIELD_MISMATCH, PROGRESS_LOGGER_NAME
 
 MAX_LINES = 50_000
 SUCCESS_PREFIXES = ("exported ", "verified ", "launched hunt ", "saved mapping ")
 
 
 def line_kind(levelno: int, message: str) -> str:
-    if levelno >= logging.ERROR:
+    if levelno >= logging.ERROR or message.startswith(FIELD_MISMATCH):
         return "error"
     if levelno >= logging.WARNING:
         return "warning"

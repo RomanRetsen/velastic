@@ -198,6 +198,7 @@ class BulkResult:
     success: int = 0
     conflicts: int = 0
     failed: int = 0
+    invalid: int = 0  # those of `failed` whose data was refused (status 400): sending them again can't help
     samples: list = field(default_factory=list)
 
     def add_failure(self, item) -> None:
@@ -208,6 +209,8 @@ class BulkResult:
             self.conflicts += 1
             return
         self.failed += 1
+        if info.get("status") == 400:
+            self.invalid += 1
         if len(self.samples) < ERROR_SAMPLES:
             self.samples.append(item)
 
@@ -215,6 +218,7 @@ class BulkResult:
         self.success += other.success
         self.conflicts += other.conflicts
         self.failed += other.failed
+        self.invalid += other.invalid
         self.samples = (self.samples + other.samples)[:ERROR_SAMPLES]
 
 

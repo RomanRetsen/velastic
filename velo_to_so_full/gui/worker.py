@@ -111,9 +111,11 @@ class _SignalObserver(ExportObserver):
     def hunt_exported(self, hunt_id, description):
         self.exported_any = True
         self.worker.hunt_exported.emit(hunt_id, description)
+        self.worker.state_changed.emit()  # saved already: show it now, not when the poll ends
 
     def hunt_failed(self, hunt_id, description, reason, final):
         self.worker.hunt_failed.emit(hunt_id, description, reason, final)
+        self.worker.state_changed.emit()  # saved already: show it now, not when the poll ends
 
     def hunt_pending(self, hunt_id, description, reason):
         self.pending.append((hunt_id, description, reason))

@@ -1,5 +1,6 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
+import sys
 import logging
 import logging.handlers
 
@@ -164,3 +165,13 @@ def test_a_failed_switch_keeps_saving_to_the_old_dir(tmp_path):
     assert setup_file_logging(str(blocker)) is False
     log.info("H.KEEP still saved")
     assert "H.KEEP still saved" in read(tmp_path / "a" / "hunts" / "H.KEEP.log")
+
+
+def test_a_field_mismatch_is_red_on_a_terminal_only(capsys, monkeypatch):
+    setup_console_logging()
+    log.warning("FIELD MISMATCH: x")
+    assert capsys.readouterr().err == "LOG: FIELD MISMATCH: x\n"
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+    log.warning("FIELD MISMATCH: x")
+    log.warning("other")
+    assert capsys.readouterr().err == "\033[31mLOG: FIELD MISMATCH: x\033[0m\nLOG: other\n"

@@ -1,8 +1,10 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QLabel
 
-from gui.hunts_panel import HuntsPanel, item_text
+from gui.hunts_panel import LEGEND, HuntsPanel, item_text
+from gui.style import COLORS
 from state import ProcessedHunt, mark_exported, save_state
 
 HUNTS = [
@@ -71,3 +73,19 @@ def test_double_click_asks_for_the_hunt_log(qtbot):
     panel.show_hunt_log.connect(lambda hunt_id, description: asked.append((hunt_id, description)))
     panel.list.itemDoubleClicked.emit(panel.list.item(1))
     assert asked == [("H.OLD", "export_b")]
+
+
+def test_legend_covers_every_status_with_its_own_colour(qtbot):
+    panel = make(qtbot)
+    statuses = [status for status, _, _ in LEGEND]
+    assert set(statuses) == {"exported", "mismatch", "retrying", "failed", "pending"}
+    assert len({COLORS[status] for status in statuses}) == len(statuses)
+    shown = [label.text() for label in panel.legend.findChildren(QLabel) if label.text()]
+    assert shown == [text for _, text, _ in LEGEND]
+
+
+def test_a_mismatch_hunt_says_so_and_lists_the_fields_on_hover(qtbot):
+    panel = make(qtbot)
+    panel.set_processed([ProcessedHunt("H.1", "mismatch", "export_x", "", 0, "A1 is missing x")])
+    assert panel.list.item(0).text() == "H.1\nexport_x · exported, fields missing"
+    assert panel.list.item(0).toolTip() == "A1 is missing x"

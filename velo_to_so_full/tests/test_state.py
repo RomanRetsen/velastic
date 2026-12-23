@@ -81,3 +81,10 @@ def test_processed_hunts_newest_first_and_untimed_last():
 
 def test_processed_hunts_of_empty_state():
     assert processed_hunts({"exported_hunts": []}) == []
+
+
+def test_a_hunt_exported_with_missing_fields_is_a_mismatch_until_a_clean_export():
+    state = mark_exported({"exported_hunts": []}, "H.1", "export_x", "A1 is missing x")
+    hunt = processed_hunts(state)[0]
+    assert (hunt.status, hunt.reason) == ("mismatch", "A1 is missing x")
+    assert processed_hunts(mark_exported(state, "H.1", "export_x"))[0].status == "exported"

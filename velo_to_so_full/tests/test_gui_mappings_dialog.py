@@ -5,7 +5,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMessageBox
 
 import gui.mappings_dialog as dialog_module
-from gui.mappings_dialog import COL_LOWER, COL_TARGET, COL_TYPE, COL_USE, MappingsDialog
+from gui.mappings_dialog import COL_LOWER, COL_OPTIONAL, COL_TARGET, COL_TYPE, COL_USE, MappingsDialog
 from mappings import load_mappings
 
 
@@ -64,7 +64,7 @@ def test_opens_the_first_mapping(qtbot, mappings_dir):
 def test_sample_rows_add_unticked_fields(qtbot, mappings_dir):
     dlg = make(qtbot, mappings_dir, rows=[{"Pid": 4, "Name": "svchost.exe", "Ppid": 1}])
     fetch(qtbot, dlg, 3)
-    assert dlg.row_values(0) == (True, "Pid", "process.pid", "long", False, "4")
+    assert dlg.row_values(0) == (True, "Pid", "process.pid", "long", False, False, "4")
     assert dlg.row_values(1)[:4] == (False, "Name", "name", "keyword")
 
 
@@ -199,6 +199,17 @@ def test_lowercase_column_round_trips(qtbot, mappings_dir):
     dlg.save_button.click()
     mapping = load_mappings(str(mappings_dir))["Windows.System.Pslist"]
     assert mapping["Name"]["lowercase"] and mapping["Exe"]["lowercase"]
+
+
+def test_optional_column_round_trips(qtbot, mappings_dir):
+    (mappings_dir / "Windows.System.Pslist.yaml").write_text(
+        "artifact: Windows.System.Pslist\nfields:\n  Name: {target: process.name, type: keyword, optional: true}\n")
+    dlg = make(qtbot, mappings_dir)
+    assert dlg.row_values(0)[COL_OPTIONAL] is True
+    dlg.add_field_row("Exe", "process.executable", "keyword")
+    dlg.save_button.click()
+    mapping = load_mappings(str(mappings_dir))["Windows.System.Pslist"]
+    assert mapping["Name"]["optional"] and "optional" not in mapping["Exe"]
 
 
 def test_lowercase_on_a_non_string_type_is_an_error(qtbot, mappings_dir):

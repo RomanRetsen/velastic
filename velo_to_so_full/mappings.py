@@ -9,7 +9,9 @@ A source may be a dotted path into a nested value (System.Provider.Name), a
 `target` may be a list (one value written to several fields), and the type
 `object` copies a whole dictionary, indexing each of its subfields as keyword.
 `lowercase: true` (keyword and text fields only) lowercases the value, or each
-string of a list, before it is indexed."""
+string of a list, before it is indexed. `optional: true` marks a field that
+results normally may not have, so the field check before an export
+(exporter.check_fields()) doesn't report it as missing."""
 import ipaddress
 import itertools
 import json
@@ -148,7 +150,7 @@ def _validate(path: Path, data) -> tuple:
         where = f"{path.name}: field {source!r}"
         if not isinstance(spec, dict):
             raise MappingError(f"{where}: expected {{target: ..., type: ...}}")
-        extra = set(spec) - {"target", "type", "lowercase"}
+        extra = set(spec) - {"target", "type", "lowercase", "optional"}
         if extra:
             raise MappingError(f"{where}: unexpected keys {sorted(extra)}")
         target = spec.get("target")
@@ -163,6 +165,9 @@ def _validate(path: Path, data) -> tuple:
             raise MappingError(f"{where}: 'lowercase' must be true or false")
         if lowercase and field_type not in LOWERCASE_TYPES:
             raise MappingError(f"{where}: only {' and '.join(LOWERCASE_TYPES)} fields can be lowercased")
+        optional = spec.get("optional", False)
+        if not isinstance(optional, bool):
+            raise MappingError(f"{where}: 'optional' must be true or false")
         if TIMESTAMP in targets and field_type != "date":
             raise MappingError(f"{where}: only a date field can be written to {TIMESTAMP}")
         for t in targets:
@@ -174,6 +179,8 @@ def _validate(path: Path, data) -> tuple:
         mapping[str(source)] = {"target": target, "type": field_type}
         if lowercase:
             mapping[str(source)]["lowercase"] = True
+        if optional:
+            mapping[str(source)]["optional"] = True
 
     try:
         template_properties(mapping)
@@ -185,7 +192,7 @@ def _validate(path: Path, data) -> tuple:
 
 def load_mappings(mappings_dir: str) -> dict:
     """Return {artifact_name: {source_field: {"target": ..., "type": ...}}}
-    (plus "lowercase": True on fields that set it)."""
+    (plus "lowercase": True and "optional": True on fields that set them)."""
     directory = Path(mappings_dir)
     if not directory.is_dir():
         raise MappingError(f"mappings directory not found: {mappings_dir}")
@@ -229,6 +236,14 @@ def _lookup(row: dict, source: str):
     return value
 
 
+def missing_fields(mapping: dict, rows: list) -> list:
+    """The mapping's sources that no row has. A null counts as present. For a
+    dotted source only its column (the first part) has to exist, because the
+    keys inside a dictionary vary from row to row (e.g. Evtx's EventData)."""
+    columns = {column for row in rows for column in row}
+    return [source for source in mapping if source not in columns and source.split(".")[0] not in columns]
+
+
 def _lowercased(value):
     if isinstance(value, str):
         return value.lower()
@@ -242,6 +257,18 @@ def _is_nested(value) -> bool:
     if isinstance(value, dict):
         return True
     return isinstance(value, list) and any(isinstance(v, (dict, list)) for v in value)
+
+
+def _fits_long(value) -> bool:
+    """False for a number (or number in a string) outside a signed 64-bit
+    integer, as a corrupt record can hold (seen in a USN journal). Other
+    values are left for Elasticsearch to judge."""
+    try:
+        return -2**63 <= int(value) < 2**63
+    except OverflowError:  # infinity
+        return False
+    except (TypeError, ValueError):
+        return True
 
 
 def _indexable(value, field_type: str):
@@ -259,6 +286,11 @@ def _indexable(value, field_type: str):
     # long, double, date, ip, boolean: "" or a dictionary can't be parsed.
     if value == "" or _is_nested(value):
         return _MISSING
+    if field_type == "long":
+        if isinstance(value, list):
+            return [v for v in value if _fits_long(v)]
+        if not _fits_long(value):
+            return _MISSING
     return value
 
 
@@ -313,6 +345,7 @@ DEFAULT_HEADER = (
     "# Each entry: <Velociraptor field>: {{target: <dotted ECS field>, type: <ES type>}}\n"
     "# Valid types: " + ", ".join(VALID_TYPES) + "\n"
     "# Add `lowercase: true` to a keyword or text field to index its value in lower case.\n"
+    "# Add `optional: true` to a field the results may not have, so it isn't reported as missing.\n"
 )
 
 _PLAIN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-]*$")
@@ -376,7 +409,8 @@ def mapping_to_yaml(artifact: str, fields: dict, header: str = None) -> str:
         lowercase = ""
         if spec["type"] in LOWERCASE_TYPES:
             lowercase = f", lowercase: {'true' if spec.get('lowercase') else 'false'}"
-        lines.append(f"  {keys[source]:<{width}} {{target: {target_text}, type: {spec['type']}{lowercase}}}")
+        optional = ", optional: true" if spec.get("optional") else ""
+        lines.append(f"  {keys[source]:<{width}} {{target: {target_text}, type: {spec['type']}{lowercase}{optional}}}")
     return header + "\n".join(lines) + "\n"
 
 

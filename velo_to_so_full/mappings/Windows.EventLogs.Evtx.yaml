@@ -11,6 +11,8 @@
 # - EventData/UserData differ per event ID, so each is copied whole (type
 #   object): every subfield is indexed as keyword under winlog.event_data.* /
 #   winlog.user_data.*, e.g. winlog.event_data.TargetUserName.
+# - UserData is optional: few events have it, and Velociraptor leaves the column
+#   out of the others, which isn't a mapping mistake.
 # - @timestamp is the event's TimeCreated; the export time is in event.ingested.
 # - Keywords is keyword: its values (e.g. 0x8020000000000000) don't fit in a long.
 # - Velociraptor gives LogonId-style values in decimal (999); Winlogbeat writes
@@ -36,4 +38,4 @@ fields:
   System.Opcode:                 {target: winlog.opcode,                         type: keyword, lowercase: false}
   System.Keywords:               {target: winlog.keywords,                       type: keyword, lowercase: false}
   EventData:                     {target: winlog.event_data,                     type: object}
-  UserData:                      {target: winlog.user_data,                      type: object}
+  UserData:                      {target: winlog.user_data,                      type: object, optional: true}

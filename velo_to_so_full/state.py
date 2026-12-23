@@ -40,12 +40,16 @@ def _now() -> str:
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
 
-def mark_exported(state: dict, hunt_id: str, description: str = "") -> dict:
+def mark_exported(state: dict, hunt_id: str, description: str = "", field_warning: str = "") -> dict:
+    """`field_warning` says which mapped fields the results didn't have, if any."""
     hunts = set(state.get("exported_hunts", []))
     hunts.add(hunt_id)
     state["exported_hunts"] = sorted(hunts)
     # Kept beside the plain list so older state files and readers still work.
-    state.setdefault("exported_meta", {})[hunt_id] = {"exported_at": _now(), "description": description}
+    meta = {"exported_at": _now(), "description": description}
+    if field_warning:
+        meta["field_warning"] = field_warning
+    state.setdefault("exported_meta", {})[hunt_id] = meta
     state.get("failed_hunts", {}).pop(hunt_id, None)
     return state
 
@@ -79,7 +83,8 @@ def reset_failure(state: dict, hunt_id: str) -> dict:
 @dataclass(frozen=True)
 class ProcessedHunt:
     hunt_id: str
-    status: str            # "exported" | "retrying" | "failed" (the GUI adds "pending")
+    status: str            # "exported" | "mismatch" (exported, mapped fields missing)
+                           # | "retrying" | "failed" (the GUI adds "pending")
     description: str = ""
     when: str = ""         # ISO time of the export or last attempt; "" if unknown
     attempts: int = 0
@@ -91,8 +96,9 @@ def processed_hunts(state: dict) -> list:
     before times were recorded come last, by hunt ID, newest-looking first."""
     meta = state.get("exported_meta", {})
     hunts = [
-        ProcessedHunt(hunt_id, "exported", meta.get(hunt_id, {}).get("description", ""),
-                      meta.get(hunt_id, {}).get("exported_at", ""))
+        ProcessedHunt(hunt_id, "mismatch" if meta.get(hunt_id, {}).get("field_warning") else "exported",
+                      meta.get(hunt_id, {}).get("description", ""), meta.get(hunt_id, {}).get("exported_at", ""),
+                      reason=meta.get(hunt_id, {}).get("field_warning", ""))
         for hunt_id in state.get("exported_hunts", [])
     ]
     for hunt_id, entry in state.get("failed_hunts", {}).items():

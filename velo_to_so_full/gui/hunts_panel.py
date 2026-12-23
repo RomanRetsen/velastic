@@ -7,13 +7,23 @@ import datetime
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QGuiApplication
-from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                              QListWidgetItem, QMenu, QVBoxLayout, QWidget)
 
-from gui.style import COLORS, bold, dot_icon, muted
+from gui.style import COLORS, bold, dot_icon, dot_pixmap, muted
 from state import ProcessedHunt, load_state, processed_hunts
 
 DESCRIPTION_ROLE = Qt.ItemDataRole.UserRole + 1
+
+# (status, label, tooltip) for every colour the list uses.
+LEGEND = (
+    ("exported", "Exported", "Exported and verified"),
+    ("mismatch", "Fields missing", "Exported, but some mapped fields are not in the results: "
+                                   "re-check the mapping, field names may have changed"),
+    ("retrying", "Retrying", "Verification or field check failed; tried again at the next poll"),
+    ("failed", "Failed", "Not retried any more: too many attempts, or Elasticsearch refused some rows"),
+    ("pending", "Waiting", "Not finished yet, or no mapping (shown with \"Show waiting hunts\")"),
+)
 
 
 def format_when(iso: str) -> str:
@@ -31,10 +41,12 @@ def format_when(iso: str) -> str:
 def _status_detail(hunt: ProcessedHunt) -> str:
     if hunt.status == "exported":
         return "exported"
+    if hunt.status == "mismatch":
+        return "exported, fields missing"
     if hunt.status == "retrying":
         return f"retrying after {hunt.attempts} failed verification{'s' if hunt.attempts != 1 else ''}"
     if hunt.status == "failed":
-        return f"failed after {hunt.attempts} attempts"
+        return f"failed after {hunt.attempts} attempt{'s' if hunt.attempts != 1 else ''}"
     return f"waiting: {hunt.reason}"
 
 
@@ -79,12 +91,27 @@ class HuntsPanel(QWidget):
         self.list.customContextMenuRequested.connect(self._menu)
         self.list.itemDoubleClicked.connect(self._ask_hunt_log)
 
+        self.legend = QWidget()
+        grid = QGridLayout(self.legend)
+        grid.setContentsMargins(0, 2, 0, 2)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(2)
+        for i, (status, text, tip) in enumerate(LEGEND):
+            dot, label = QLabel(), muted(QLabel(text))
+            dot.setPixmap(dot_pixmap(COLORS[status], 10))
+            for widget, column in ((dot, i % 2 * 2), (label, i % 2 * 2 + 1)):
+                widget.setToolTip(tip)
+                grid.addWidget(widget, i // 2, column)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(header)
         layout.addWidget(self.filter_edit)
         layout.addWidget(self.show_pending)
         layout.addWidget(self.list, 1)
+        layout.addWidget(self.legend)
 
     def load_state_file(self, path: str) -> None:
         self.set_processed(processed_hunts(load_state(path)))

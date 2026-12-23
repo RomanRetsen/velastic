@@ -19,7 +19,7 @@ from mappings import (MAPPING_NAME_RE, VALID_TYPES, MappingError, delete_mapping
                       save_mapping, suggest_type, targets_of, type_changes, validate_fields)
 from velastic_log import log
 
-COL_USE, COL_SOURCE, COL_TARGET, COL_TYPE, COL_LOWER, COL_SAMPLE = range(6)
+COL_USE, COL_SOURCE, COL_TARGET, COL_TYPE, COL_LOWER, COL_OPTIONAL, COL_SAMPLE = range(7)
 SAMPLE_CHARS = 80
 _NO_SAMPLE = object()
 COMMENTS_WARNING = "Comments inside the fields list are not kept when saving."
@@ -98,15 +98,16 @@ class MappingsDialog(QDialog):
         sample_row.addWidget(self.fetch_button)
         self.sample_status = muted(QLabel("Loading finished hunts…"))
 
-        self.table = QTableWidget(0, 6)
+        self.table = QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(["Use", "Source field", "Target field", "Type", "Lowercase",
-                                              "Sample value"])
+                                              "Optional", "Sample value"])
         header = self.table.horizontalHeader()
         for column, mode in ((COL_USE, QHeaderView.ResizeMode.ResizeToContents),
                              (COL_SOURCE, QHeaderView.ResizeMode.ResizeToContents),
                              (COL_TARGET, QHeaderView.ResizeMode.Stretch),
                              (COL_TYPE, QHeaderView.ResizeMode.ResizeToContents),
                              (COL_LOWER, QHeaderView.ResizeMode.ResizeToContents),
+                             (COL_OPTIONAL, QHeaderView.ResizeMode.ResizeToContents),
                              (COL_SAMPLE, QHeaderView.ResizeMode.Stretch)):
             header.setSectionResizeMode(column, mode)
         self.table.verticalHeader().setVisible(False)
@@ -119,7 +120,7 @@ class MappingsDialog(QDialog):
         remove_button.clicked.connect(self._remove_selected)
         hint = muted(QLabel("Tick the fields to index. Several targets: separate with commas. "
                             "Type object copies a whole dictionary. Lowercase (keyword and text only) "
-                            "indexes the value in lower case."))
+                            "indexes the value in lower case. Optional: don't warn when the results lack this field."))
         hint.setWordWrap(True)
         table_buttons = QHBoxLayout()
         table_buttons.addWidget(add_button)
@@ -184,9 +185,10 @@ class MappingsDialog(QDialog):
             self._say("New mapping: fetch sample rows or add fields, then Save.", None)
         return True
 
-    def add_field_row(self, source: str, target: str, field_type: str, lowercase: bool = False) -> None:
+    def add_field_row(self, source: str, target: str, field_type: str, lowercase: bool = False,
+                      optional: bool = False) -> None:
         self.table.blockSignals(True)
-        self._insert_row(source, target, field_type, _NO_SAMPLE, True, lowercase)
+        self._insert_row(source, target, field_type, _NO_SAMPLE, True, lowercase, optional)
         self.table.blockSignals(False)
         self._changed()
 
@@ -196,6 +198,7 @@ class MappingsDialog(QDialog):
                 self.table.item(row, COL_TARGET).text(),
                 self.table.cellWidget(row, COL_TYPE).currentText(),
                 self.table.item(row, COL_LOWER).checkState() == Qt.CheckState.Checked,
+                self.table.item(row, COL_OPTIONAL).checkState() == Qt.CheckState.Checked,
                 self.table.item(row, COL_SAMPLE).text())
 
     # ---- loading ------------------------------------------------------------
@@ -250,7 +253,7 @@ class MappingsDialog(QDialog):
                 self._inner_comments.add(name)
             for source, spec in mapping.items():
                 self._insert_row(source, target_text(spec["target"]), spec["type"], _NO_SAMPLE, True,
-                                 spec.get("lowercase", False))
+                                 spec.get("lowercase", False), spec.get("optional", False))
             self._saved[name] = mapping
         elif name:
             self._saved[name] = {}
@@ -271,7 +274,8 @@ class MappingsDialog(QDialog):
         item.setCheckState(Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked)
         return item
 
-    def _insert_row(self, source, target, field_type, sample, use: bool, lowercase: bool = False) -> None:
+    def _insert_row(self, source, target, field_type, sample, use: bool, lowercase: bool = False,
+                    optional: bool = False) -> None:
         row = self.table.rowCount()
         self.table.insertRow(row)
         self.table.setItem(row, COL_USE, self._check_item(use))
@@ -283,6 +287,7 @@ class MappingsDialog(QDialog):
         type_combo.currentTextChanged.connect(self._changed)
         self.table.setCellWidget(row, COL_TYPE, type_combo)
         self.table.setItem(row, COL_LOWER, self._check_item(lowercase))
+        self.table.setItem(row, COL_OPTIONAL, self._check_item(optional))
         sample_item = QTableWidgetItem(sample_text(sample))
         sample_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
         if sample is not _NO_SAMPLE:
@@ -370,6 +375,8 @@ class MappingsDialog(QDialog):
                               "type": self.table.cellWidget(row, COL_TYPE).currentText()}
             if self.table.item(row, COL_LOWER).checkState() == Qt.CheckState.Checked:
                 fields[source]["lowercase"] = True
+            if self.table.item(row, COL_OPTIONAL).checkState() == Qt.CheckState.Checked:
+                fields[source]["optional"] = True
         return fields, errors
 
     def _changed(self, *args) -> None:

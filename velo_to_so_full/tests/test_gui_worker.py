@@ -50,6 +50,25 @@ def test_poll_reports_pending_hunts_and_finishes(qtbot, worker, monkeypatch):
     assert finished.args == ["poll", "Poll", True]
 
 
+def test_each_processed_hunt_updates_the_panel_before_the_poll_ends(qtbot, worker, monkeypatch):
+    go_on = threading.Event()
+
+    def fake_poll(*args, observer, cancel):
+        observer.hunt_exported("H.1", "export_x")
+        assert go_on.wait(5)
+        observer.hunt_failed("H.2", "export_y", "bad", False)
+
+    monkeypatch.setattr(worker_module, "poll_once", fake_poll)
+    changes = []
+    worker.state_changed.connect(lambda: changes.append(1))
+    worker.poll()
+    try:
+        qtbot.waitUntil(lambda: len(changes) == 1, timeout=3000)  # the poll is still running
+    finally:
+        go_on.set()
+    qtbot.waitUntil(lambda: len(changes) == 3, timeout=3000)  # H.2, then the end of the poll
+
+
 def test_stop_cancels_the_running_job_and_drops_queued_ones(qtbot, worker, monkeypatch):
     started = threading.Event()
     calls = []

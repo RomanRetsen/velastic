@@ -41,6 +41,8 @@ def fake_export_deps(monkeypatch):
     monkeypatch.setattr(export_module, "stream_index", fake_stream_index)
     monkeypatch.setattr(export_module, "ensure_hunt_id_field", lambda es, artifact: None)
     monkeypatch.setattr(export_module, "hunt_row_counts", lambda config, hunt_id: {})
+    monkeypatch.setattr(export_module, "sample_rows",
+                        lambda config, hunt_id, artifact, limit: [{"x": artifact}])
     calls["count"] = 1
     monkeypatch.setattr(export_module, "count_hunt_docs",
                         lambda es, hunt_id, artifact: calls["count"])
@@ -71,6 +73,55 @@ def test_export_hunt_skips_unmapped_artifacts(monkeypatch, fake_export_deps, cap
 
     assert [c[1] for c in fake_export_deps["bulk"]] == ["A1"]
     assert "no mapping for Unmapped.Thing" in capsys.readouterr().err
+
+
+def _set_samples(monkeypatch, samples):
+    monkeypatch.setattr(export_module, "sample_rows",
+                        lambda config, hunt_id, artifact, limit: samples[artifact])
+
+
+def test_export_hunt_stops_before_indexing_when_no_mapped_field_is_in_the_results(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    _set_samples(monkeypatch, {"A1": [{"x": 1}], "A2": [{"renamed": 1}]})
+
+    # An ExportVerificationError, so that watch mode gives up after --max-attempts.
+    with pytest.raises(export_module.ExportVerificationError, match=r"field mismatch for H\.111: A2 .*missing: x"):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert fake_export_deps["bulk"] == fake_export_deps["templates"] == []
+
+
+def test_export_hunt_warns_and_exports_when_some_mapped_fields_are_missing(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    mappings = {"A1": {**MAPPINGS["A1"], "gone": {"target": "a1.gone", "type": "keyword"}}}
+    _set_samples(monkeypatch, {"A1": [{"x": None, "extra": 1}]})
+
+    result = export_module.export_hunt({}, "fake-es", "H.111", mappings)
+
+    assert result["field_warning"] == "A1 is missing gone"
+    assert len(fake_export_deps["bulk"]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("LOG: FIELD MISMATCH: H.111/A1") and "naming convention" in err
+    assert "missing: gone" in err and "extra" not in err
+
+
+def test_export_hunt_skips_the_field_check_without_sample_rows(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    _set_samples(monkeypatch, {"A1": []})
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert len(fake_export_deps["bulk"]) == 1
+    assert "missing" not in capsys.readouterr().err
+
+
+def test_export_hunt_goes_on_when_sample_rows_cannot_be_read(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    _set_samples(monkeypatch, {})  # KeyError
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    assert len(fake_export_deps["bulk"]) == 1
+    assert "could not check the fields of H.111/A1" in capsys.readouterr().err
 
 
 def test_export_hunt_raises_when_no_artifact_is_mapped(monkeypatch, fake_export_deps):
@@ -840,3 +891,48 @@ def test_poll_once_logs_a_stopped_export_in_the_hunt_log(monkeypatch, tmp_path):
     finally:
         velastic_log.remove_file_logging()
     assert "export of H.STOP stopped" in (tmp_path / "logs" / "hunts" / "H.STOP.log").read_text()
+
+
+def test_missing_fields_are_recorded_in_the_state(monkeypatch, tmp_path):
+    hunt = {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["A1"]}
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [hunt])
+    monkeypatch.setattr(export_module, "export_hunt", lambda *a, **k: {**hunt, "field_warning": "A1 is missing x"})
+    watch, single = str(tmp_path / "watch.json"), str(tmp_path / "single.json")
+
+    export_module.poll_once({}, "fake-es", {"exported_hunts": []}, watch, MAPPINGS)
+    export_module.export_and_record({}, "fake-es", single, "H.1", MAPPINGS)
+
+    for path in (watch, single):
+        assert export_module.load_state(path)["exported_meta"]["H.1"]["field_warning"] == "A1 is missing x"
+
+
+@pytest.mark.parametrize("statuses, expected", [((400, 400), "failed"), ((400, 503), "retrying")])
+def test_only_invalid_rows_stop_the_retries_at_once(monkeypatch, fake_export_deps, tmp_path, statuses, expected):
+    hunt = {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["A1"]}
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [hunt])
+    monkeypatch.setattr(export_module, "get_hunt_status", lambda config, hunt_id: hunt)
+
+    def rejecting(es, actions, chunk_size, on_chunk=None, workers=1):
+        list(actions)
+        result = BulkResult()
+        for status in statuses:
+            result.add_failure({"create": {"status": status, "error": {"type": "e"}}})
+        return result
+
+    monkeypatch.setattr(export_module, "stream_index", rejecting)
+    state = export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "s.json"), MAPPINGS,
+                                    max_attempts=3)
+    assert state["failed_hunts"]["H.1"]["status"] == expected
+
+
+def test_missing_optional_fields_are_not_reported(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    mappings = {"A1": {**MAPPINGS["A1"], "rare": {"target": "a1.rare", "type": "object", "optional": True}}}
+
+    assert export_module.export_hunt({}, "fake-es", "H.111", mappings)["field_warning"] == ""
+    assert "FIELD MISMATCH" not in capsys.readouterr().err
+
+    # No mapped field at all is still a mismatch, naming only the required one.
+    _set_samples(monkeypatch, {"A1": [{"renamed": 1}]})
+    with pytest.raises(export_module.ExportVerificationError, match=r"\(missing: x\)"):
+        export_module.export_hunt({}, "fake-es", "H.111", mappings)
