@@ -7,6 +7,8 @@ import hashlib
 import json
 import re
 import warnings
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from itertools import islice
 
@@ -32,7 +34,10 @@ LOGIN_REJECTED = "login rejected"
 class LoginRejected(Exception):
     """Elasticsearch answered 401: wrong user or password. Its text starts with
     LOGIN_REJECTED, so callers that only get the message can tell."""
-DEFAULT_CHUNK_SIZE = 500
+DEFAULT_CHUNK_SIZE = 2000
+# Bulk requests in flight at once. Measured 2026-12-22 with 30k real USN rows:
+# 2 is much faster than 1, and 4 no faster than 2.
+DEFAULT_ES_WORKERS = 2
 # Rows rejected with 429 (Elasticsearch overloaded) are re-sent with backoff
 # 2, 4, 8, ... capped at 60 s: up to ~4 minutes per chunk before giving up.
 BULK_429_RETRIES = 8
@@ -206,34 +211,59 @@ class BulkResult:
         if len(self.samples) < ERROR_SAMPLES:
             self.samples.append(item)
 
+    def merge(self, other: "BulkResult") -> None:
+        self.success += other.success
+        self.conflicts += other.conflicts
+        self.failed += other.failed
+        self.samples = (self.samples + other.samples)[:ERROR_SAMPLES]
+
+
+def _index_chunk(es, chunk: list, chunk_size: int, bulk_fn) -> BulkResult:
+    """Send one chunk; a chunk over BULK_MAX_CHUNK_BYTES is split into smaller
+    requests. 429 rejections are retried with backoff (only the rejected rows
+    are re-sent); transport errors that outlast the client's own retries raise."""
+    result = BulkResult()
+    for ok, item in bulk_fn(
+        es, chunk,
+        chunk_size=chunk_size,
+        max_chunk_bytes=BULK_MAX_CHUNK_BYTES,
+        raise_on_error=False,
+        max_retries=BULK_429_RETRIES,
+        initial_backoff=BULK_INITIAL_BACKOFF,
+        max_backoff=BULK_MAX_BACKOFF,
+    ):
+        if ok:
+            result.success += 1
+        else:
+            result.add_failure(item)
+    return result
+
 
 def stream_index(es, actions, chunk_size: int = DEFAULT_CHUNK_SIZE, bulk_fn=streaming_bulk,
-                 on_chunk=None) -> BulkResult:
-    """Send actions in chunks of chunk_size as they are produced. Memory stays
-    O(chunk). After each chunk, on_chunk(rows, new, present, failed) is called.
-    429 rejections are retried with backoff (only the rejected rows are
-    re-sent); transport errors that outlast the client's own retries raise."""
+                 on_chunk=None, workers: int = DEFAULT_ES_WORKERS) -> BulkResult:
+    """Send actions in chunks of chunk_size as they are produced, up to
+    `workers` chunks at a time. Memory stays O(chunk_size * workers). Only the
+    sending runs in threads: `actions` is read, and on_chunk(rows, new,
+    present, failed) called after each chunk, in order, on the caller's thread.
+    If anything raises, chunks already being sent finish first."""
     result = BulkResult()
     actions = iter(actions)
-    while chunk := list(islice(actions, chunk_size)):
-        before = (result.success, result.conflicts, result.failed)
-        # A chunk over BULK_MAX_CHUNK_BYTES is split into smaller requests.
-        for ok, item in bulk_fn(
-            es, chunk,
-            chunk_size=chunk_size,
-            max_chunk_bytes=BULK_MAX_CHUNK_BYTES,
-            raise_on_error=False,
-            max_retries=BULK_429_RETRIES,
-            initial_backoff=BULK_INITIAL_BACKOFF,
-            max_backoff=BULK_MAX_BACKOFF,
-        ):
-            if ok:
-                result.success += 1
-            else:
-                result.add_failure(item)
+    in_flight = deque()  # (rows, future), oldest first
+
+    def finish_oldest() -> None:
+        rows, future = in_flight.popleft()
+        chunk_result = future.result()
+        result.merge(chunk_result)
         if on_chunk:
-            on_chunk(len(chunk), result.success - before[0], result.conflicts - before[1],
-                     result.failed - before[2])
+            on_chunk(rows, chunk_result.success, chunk_result.conflicts, chunk_result.failed)
+
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="bulk") as pool:
+        while chunk := list(islice(actions, chunk_size)):
+            if len(in_flight) >= workers:
+                finish_oldest()
+            in_flight.append((len(chunk), pool.submit(_index_chunk, es, chunk, chunk_size, bulk_fn)))
+        while in_flight:
+            finish_oldest()
     return result
 
 

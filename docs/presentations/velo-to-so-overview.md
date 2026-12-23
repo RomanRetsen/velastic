@@ -49,7 +49,7 @@ In this codebase, `api_pb2.py` / `api_pb2_grpc.py` are the *generated* protobuf/
 - The official Elasticsearch client library, used only in `velo_to_so_full/es_index.py`.
 - Pieces used here:
   - `Elasticsearch(url, basic_auth=..., verify_certs=..., request_timeout=..., retry_on_timeout=True, max_retries=5)`: the client. It retries a timed-out or dropped request by itself.
-  - `elasticsearch.helpers.streaming_bulk(es, actions, chunk_size=500, max_chunk_bytes=10 MB, ...)`: takes a lazy stream of actions and sends them as `_bulk` requests, one chunk at a time, yielding one result per row. It also retries rows rejected with 429 (overloaded), with backoff.
+  - `elasticsearch.helpers.streaming_bulk(es, actions, chunk_size=2000, max_chunk_bytes=10 MB, ...)`: takes a lazy stream of actions and sends them as `_bulk` requests, one chunk at a time, yielding one result per row. It also retries rows rejected with 429 (overloaded), with backoff.
   - `indices.put_index_template()`, `indices.refresh()`, `count()`: create the per-artifact template and verify each import.
 - Each "action" is a dict: `{"_op_type": "create", "_index": ..., "_id": ..., "_source": ...}`. That's the data stream name, a deterministic document ID and the mapped ECS document.
 
@@ -170,9 +170,9 @@ fields:
 ## 10. Streaming: 1M+ Rows in Flat Memory
 
 - One VQL query per artifact, read as a stream: a 1M-row artifact arrives as about 1,000 gRPC messages.
-- Each row is turned into a bulk action as it arrives (`ActionStream`) and sent in `_bulk` requests of 500 rows or 10 MB, whichever comes first: at least 2,000 requests for 1M rows (`--chunk-size` changes the 500).
+- Each row is turned into a bulk action as it arrives (`ActionStream`) and sent in `_bulk` requests of 2,000 rows or 10 MB, whichever comes first, two requests at a time: at least 500 requests for 1M rows (`--chunk-size` and `--es-workers` change these).
 - **Pull, not push**: the code reads the next row only when `streaming_bulk` needs it. While a bulk request is in flight, gRPC keeps receiving in the background, but only up to its flow-control window, so fetching mostly overlaps indexing and memory stays bounded. A slow Elasticsearch slows the export down instead of filling memory.
-- **Elasticsearch sets the pace**: measured on the single-node SO cluster with 100k real Pslist rows, fetching alone ran at about 6,600 rows/s and indexing alone at about 3,800 rows/s, and the whole export took about as long as indexing alone. A separate reader thread ("prefetch") was tried and was only about 13% faster, within run-to-run noise, so it was dropped to keep the code simple. Tune the Elasticsearch side first (for example `--chunk-size`).
+- **Elasticsearch sets the pace**: measured on the single-node SO cluster with 100k real Pslist rows, fetching alone ran at about 6,600 rows/s and indexing alone at about 3,800 rows/s, and the whole export took about as long as indexing alone. A separate reader thread ("prefetch") was tried and was only about 13% faster, within run-to-run noise, so it was dropped to keep the code simple. That was with 500-row chunks sent one at a time. On a local test Elasticsearch, 2,000-row chunks sent two at a time index about 1.6 times as fast; `tools/bench_es.py` measures it on your own server. An export can't go faster than Velociraptor delivers rows.
 - **Progress**: the CLI prints one stdout line per batch fetched from Velociraptor and per chunk indexed (with new / already present / failed counts and rows/s), then a final `exported …` and `verified …` line per artifact. The GUI shows the same counts in a progress bar.
 - **Stop**: the GUI's Stop button sets a `threading.Event` that the export checks per row and per bulk chunk (`ExportCancelled`); the gRPC stream is closed cleanly. A stopped hunt isn't recorded, so the next export fills in what's missing.
 - Only about one gRPC batch plus one bulk chunk are in memory at a time. The one thing that grows with the hunt is the set of unique-row hashes kept for verification. Test bench peak for 1M rows: about 134 MB, versus about 4 GB when the whole hunt was loaded first.

@@ -33,7 +33,7 @@ def fake_export_deps(monkeypatch):
         lambda es, artifact, mapping: calls["templates"].append(artifact),
     )
 
-    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None, workers=1):
         docs = [action["_source"] for action in actions]
         calls["bulk"].append((actions.hunt_id, actions.artifact, docs))
         return BulkResult(success=len(docs))
@@ -113,7 +113,7 @@ def test_export_hunt_raises_systemexit_when_template_cannot_be_created(monkeypat
 def test_export_hunt_raises_systemexit_when_indexing_fails(monkeypatch, fake_export_deps):
     _set_hunt_artifacts(monkeypatch, ["A1"])
 
-    def fails_midway(es, actions, chunk_size, on_chunk=None):
+    def fails_midway(es, actions, chunk_size, on_chunk=None, workers=1):
         next(iter(actions))
         raise ConnectionError("es unreachable")
 
@@ -129,16 +129,17 @@ def test_export_hunt_passes_settings_to_fetch_and_index(monkeypatch, fake_export
     monkeypatch.setattr(export_module, "get_hunt_results",
                         lambda config, hunt_id, artifact, timeout, on_batch=None: seen.update(timeout=timeout) or iter([]))
 
-    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None, workers=1):
         seen["chunk_size"] = chunk_size
+        seen["workers"] = workers
         list(actions)
         return BulkResult()
     monkeypatch.setattr(export_module, "stream_index", fake_stream_index)
 
-    settings = export_module.ExportSettings(chunk_size=42, velo_timeout=99)
+    settings = export_module.ExportSettings(chunk_size=42, velo_timeout=99, es_workers=3)
     export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS, settings)
 
-    assert seen == {"timeout": 99, "chunk_size": 42}
+    assert seen == {"timeout": 99, "chunk_size": 42, "workers": 3}
 
 
 def _record_exports(monkeypatch):
@@ -282,7 +283,7 @@ def test_export_hunt_does_not_log_already_present_docs_as_errors(monkeypatch, fa
     real = {"create": {"_id": "b", "status": 400,
                        "error": {"type": "document_parsing_exception"}}}
     monkeypatch.setattr(export_module, "stream_index",
-                        lambda es, actions, chunk_size, on_chunk=None: _consume(actions, _result(3, [conflict, real])))
+                        lambda es, actions, chunk_size, on_chunk=None, workers=1: _consume(actions, _result(3, [conflict, real])))
 
     with pytest.raises(export_module.ExportVerificationError, match="1 rows rejected"):
         export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
@@ -310,7 +311,7 @@ def _consume(actions, result):
 
 def _set_rows(monkeypatch, rows, bulk_result):
     monkeypatch.setattr(export_module, "get_hunt_results", lambda *a, **k: iter(rows))
-    monkeypatch.setattr(export_module, "stream_index", lambda es, actions, chunk_size, on_chunk=None: _consume(actions, bulk_result))
+    monkeypatch.setattr(export_module, "stream_index", lambda es, actions, chunk_size, on_chunk=None, workers=1: _consume(actions, bulk_result))
 
 
 def test_export_hunt_fails_when_documents_are_missing(monkeypatch, fake_export_deps):
@@ -461,8 +462,8 @@ def test_export_hunt_memory_stays_bounded_for_large_hunts(monkeypatch, fake_expo
         yield from ((True, {}) for _ in chunk)
 
     monkeypatch.setattr(export_module, "stream_index",
-                        lambda es, actions, chunk_size, on_chunk=None: es_index.stream_index(
-                            es, actions, chunk_size, bulk_fn=chunked_bulk, on_chunk=on_chunk))
+                        lambda es, actions, chunk_size, on_chunk=None, workers=1: es_index.stream_index(
+                            es, actions, chunk_size, bulk_fn=chunked_bulk, on_chunk=on_chunk, workers=workers))
     fake_export_deps["count"] = rows
 
     tracemalloc.start()
@@ -483,7 +484,7 @@ def test_export_hunt_prints_each_fetched_batch_and_indexed_chunk(monkeypatch, fa
             on_batch(len(batch))
             yield from batch
 
-    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None, workers=1):
         list(actions)
         on_chunk(2, 2, 0, 0)
         on_chunk(1, 0, 1, 0)
@@ -538,7 +539,7 @@ def test_export_hunt_reports_start_and_progress_to_observer(monkeypatch, fake_ex
         on_batch(1)
         yield {"x": 1}
 
-    def fake_stream_index(es, actions, chunk_size, on_chunk=None):
+    def fake_stream_index(es, actions, chunk_size, on_chunk=None, workers=1):
         list(actions)
         on_chunk(1, 1, 0, 0)
         return BulkResult(success=1)
@@ -673,7 +674,7 @@ def test_export_hunt_stops_after_a_chunk_when_cancelled(monkeypatch, fake_export
 
     monkeypatch.setattr(export_module, "get_hunt_results", rows)
 
-    def stream(es, actions, chunk_size, on_chunk=None):
+    def stream(es, actions, chunk_size, on_chunk=None, workers=1):
         next(iter(actions))  # one chunk sent, the stream still has rows
         cancel.set()
         on_chunk(1, 1, 0, 0)

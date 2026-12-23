@@ -60,6 +60,15 @@ class MappingError(Exception):
     pass
 
 
+# libyaml's loader when PyYAML has it: the ~1,000 mapping files are re-read
+# before every poll, in 0.1 s instead of 1.1 s.
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _load_yaml(text: str):
+    return yaml.load(text, Loader=_YAML_LOADER)
+
+
 def targets_of(spec: dict) -> list:
     target = spec["target"]
     return target if isinstance(target, list) else [target]
@@ -186,7 +195,7 @@ def load_mappings(mappings_dir: str) -> dict:
         if path.suffix not in (".yaml", ".yml"):
             continue
         try:
-            data = yaml.safe_load(path.read_text())
+            data = _load_yaml(path.read_text())
         except yaml.YAMLError as exc:
             raise MappingError(f"{path.name}: invalid YAML: {exc}") from exc
         artifact, mapping = _validate(path, data)
@@ -334,7 +343,7 @@ def read_mapping(mappings_dir: str, artifact: str) -> dict:
     """One artifact's mapping, validated exactly as load_mappings does."""
     path = mapping_path(mappings_dir, artifact)
     try:
-        data = yaml.safe_load(path.read_text())
+        data = _load_yaml(path.read_text())
     except yaml.YAMLError as exc:
         raise MappingError(f"{path.name}: invalid YAML: {exc}") from exc
     return _validate(path, data)[1]
@@ -398,7 +407,7 @@ def save_mapping(mappings_dir: str, artifact: str, fields: dict, header: str = N
     mapping = validate_fields(artifact, fields)
     text = mapping_to_yaml(artifact, fields, header)
     try:
-        loaded = yaml.safe_load(text)
+        loaded = _load_yaml(text)
         faithful = (loaded["artifact"] == artifact and validate_fields(artifact, loaded["fields"]) == mapping)
     except (yaml.YAMLError, TypeError, KeyError, MappingError):
         faithful = False

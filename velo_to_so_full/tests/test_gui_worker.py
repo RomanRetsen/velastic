@@ -14,7 +14,7 @@ from velociraptor import HuntSpec
 VALUES = {
     "config": "x.yaml", "es_url": "https://x:9200", "es_user": "u", "es_password": "p",
     "es_verify_certs": True, "es_timeout": 1.0, "hunt_prefix": "export_", "max_attempts": 3,
-    "chunk_size": 10, "velo_timeout": 10, "mappings_dir": "unused", "poll_interval": 600,
+    "chunk_size": 10, "es_workers": 1, "velo_timeout": 10, "mappings_dir": "unused", "poll_interval": 600,
 }
 
 

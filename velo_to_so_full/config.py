@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from es_index import DEFAULT_CHUNK_SIZE, DEFAULT_REQUEST_TIMEOUT
+from es_index import DEFAULT_CHUNK_SIZE, DEFAULT_ES_WORKERS, DEFAULT_REQUEST_TIMEOUT
 from exporter import DEFAULT_HUNT_PREFIX, DEFAULT_MAPPINGS_DIR, DEFAULT_MAX_ATTEMPTS, DEFAULT_POLL_INTERVAL
 from velociraptor import DEFAULT_QUERY_TIMEOUT
 
@@ -81,6 +81,7 @@ OPTIONS = (
     Option("log_dir", str, os.path.join(TOOL_DIR, "logs"),
            "Directory for the saved log: velastic.log, and hunts/<hunt ID>.log for each hunt", "Paths"),
     Option("chunk_size", int, DEFAULT_CHUNK_SIZE, "Rows per Elasticsearch bulk request", "Performance"),
+    Option("es_workers", int, DEFAULT_ES_WORKERS, "Elasticsearch bulk requests sent at the same time", "Performance"),
     Option("velo_timeout", int, DEFAULT_QUERY_TIMEOUT,
            "Seconds a single Velociraptor result query may run, including the time spent "
            "indexing what it streams", "Performance"),
@@ -205,7 +206,7 @@ def validate(values: dict, need_es: bool = True) -> list:
     errors = []
     if need_es and not values.get("es_url"):
         errors.append("Elasticsearch URL is required (--es-url, or es_url in the settings file)")
-    for name in ("poll_interval", "max_attempts", "chunk_size", "velo_timeout"):
+    for name in ("poll_interval", "max_attempts", "chunk_size", "es_workers", "velo_timeout"):
         value = values.get(name)
         if not isinstance(value, int) or isinstance(value, bool) or value < 1:
             errors.append(f"{name} must be at least 1")
