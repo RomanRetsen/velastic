@@ -1,5 +1,8 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
+import threading
+import time
+
 import pytest
 
 from es_index import (
@@ -332,3 +335,71 @@ def test_artifact_names_without_source_keep_their_stream_name():
 
     assert normalized_artifact_name("Exchange.Windows.NTFS.Timestomp") == "exchange_windows_ntfs_timestomp"
     assert normalized_artifact_name("Windows.System.Pslist") == "windows_system_pslist"
+
+
+def test_stream_index_sends_chunks_in_parallel_and_reports_them_in_order():
+    both_sending = threading.Barrier(2, timeout=5)  # breaks unless two chunks are in flight at once
+    caller = threading.get_ident()
+    chunks, callback_threads = [], set()
+
+    def fake_streaming_bulk(es, actions, **kwargs):
+        both_sending.wait()
+        if actions[0] == 0:
+            time.sleep(0.05)  # the first chunk finishes last
+        for _ in actions:
+            yield True, {"create": {"status": 201}}
+
+    def on_chunk(rows, *counts):
+        callback_threads.add(threading.get_ident())
+        chunks.append(rows)
+
+    result = stream_index("es", iter(range(5)), chunk_size=3, bulk_fn=fake_streaming_bulk,
+                          on_chunk=on_chunk, workers=2)
+
+    assert result.success == 5
+    assert chunks == [3, 2]
+    assert callback_threads == {caller}
+
+
+def test_stream_index_never_reads_far_ahead_of_elasticsearch():
+    read, sent = [0], [0]
+    ahead = []
+
+    def actions():
+        for i in range(100):
+            read[0] += 1
+            ahead.append(read[0] - sent[0])
+            yield i
+
+    def fake_streaming_bulk(es, chunk, **kwargs):
+        for _ in chunk:
+            yield True, {"create": {"status": 201}}
+
+    def on_chunk(rows, *counts):
+        sent[0] += rows
+
+    stream_index("es", actions(), chunk_size=5, bulk_fn=fake_streaming_bulk, on_chunk=on_chunk, workers=2)
+
+    assert max(ahead) <= 5 * 3  # two chunks in flight plus the one being built
+
+
+def test_stream_index_raises_a_worker_error_and_stops_reading():
+    read = []
+
+    def failing_bulk(es, chunk, **kwargs):
+        raise ConnectionError("down")
+        yield
+
+    with pytest.raises(ConnectionError, match="down"):
+        stream_index("es", (read.append(i) or i for i in range(1000)), chunk_size=5,
+                     bulk_fn=failing_bulk, workers=2)
+    assert len(read) <= 15
+
+
+def test_bulk_result_merge_adds_counts_and_caps_samples():
+    a, b = BulkResult(success=1, conflicts=2), BulkResult(success=10)
+    for result in (a, b):
+        for i in range(4):
+            result.add_failure({"create": {"status": 400, "i": i}})
+    a.merge(b)
+    assert (a.success, a.conflicts, a.failed, len(a.samples)) == (11, 2, 8, 5)

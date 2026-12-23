@@ -223,14 +223,15 @@ returned every row.
 | `--es-verify-certs` / `--es-no-verify-certs` | verify on | TLS cert verification for the ES connection |
 | `--state-file` | `state.json` next to the scripts | Where `--watch` mode tracks already-exported hunt IDs |
 | `--log-dir` | `logs/` next to the scripts | Where the log is saved: `velastic.log` (rotated, 5 × 5 MB) and `hunts/<hunt ID>.log` |
-| `--chunk-size` | `500` | Rows per Elasticsearch bulk request |
+| `--chunk-size` | `2000` | Rows per Elasticsearch bulk request |
+| `--es-workers` | `2` | Bulk requests sent to Elasticsearch at the same time (`1` = one after another) |
 | `--es-timeout` | `120` | Seconds to wait for one Elasticsearch request before the client retries it |
 | `--velo-timeout` | `21600` (6 h) | Seconds one Velociraptor result query may stay open (it streams while indexing) |
 
 ## Large hunts (1M+ rows)
 
 Results are streamed: rows are read from Velociraptor, normalized and sent to
-Elasticsearch in chunks of `--chunk-size` as they arrive, so memory stays
+Elasticsearch in chunks of `--chunk-size`, `--es-workers` at a time, as they arrive, so memory stays
 around 100–200 MB regardless of hunt size (measured with 1M synthetic Pslist rows: ~135 MB
 peak). Progress goes to stdout: one line per batch fetched from Velociraptor
 (up to 1,000 rows) and one per chunk indexed (`--chunk-size` rows, with new /
@@ -246,9 +247,18 @@ Slowdowns are absorbed rather than fatal:
   `--watch` retries it on the next poll, from the start (already-indexed rows
   are skipped/overwritten thanks to the deterministic `_id`).
 
-If Security Onion's Elasticsearch is struggling, lower `--chunk-size` (e.g.
-`200`) and raise `--es-timeout`. If one artifact of a hunt takes longer than
+If Security Onion's Elasticsearch is struggling, set `--es-workers 1`, lower
+`--chunk-size` (e.g. `200`) and raise `--es-timeout`. If one artifact of a hunt takes longer than
 `--velo-timeout` to export, raise it.
+
+To find the fastest settings for your server, run `tools/bench_es.py` from the
+repo root. It indexes real rows of one hunt into temporary `velastic-bench-*`
+indices (deleted after each run) with several `--chunk-size` / `--es-workers`
+values:
+
+```bash
+python3 tools/bench_es.py --hunt H.C1234567 --artifact Windows.System.Pslist
+```
 
 ## Where results land
 

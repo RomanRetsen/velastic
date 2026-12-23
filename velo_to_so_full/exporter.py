@@ -31,6 +31,7 @@ from es_index import (
     ensure_hunt_id_field,
     ensure_index_template,
     DEFAULT_CHUNK_SIZE,
+    DEFAULT_ES_WORKERS,
 )
 from state import load_state, save_state, is_exported, is_failed, mark_exported, record_failure
 from velastic_log import hunt_context, log, progress_log
@@ -45,6 +46,7 @@ DEFAULT_MAPPINGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 class ExportSettings:
     chunk_size: int = DEFAULT_CHUNK_SIZE
     velo_timeout: int = DEFAULT_QUERY_TIMEOUT
+    es_workers: int = DEFAULT_ES_WORKERS
 
 
 DEFAULT_SETTINGS = ExportSettings()
@@ -238,7 +240,7 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         )
         try:
             result = stream_index(es, stream, chunk_size=settings.chunk_size,
-                                  on_chunk=progress.chunk_indexed)
+                                  on_chunk=progress.chunk_indexed, workers=settings.es_workers)
         except ExportCancelled:
             raise
         except Exception as exc:

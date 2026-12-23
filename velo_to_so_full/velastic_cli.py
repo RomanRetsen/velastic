@@ -102,7 +102,8 @@ def run(args, values: dict, spec: HuntSpec) -> None:
     except Exception as exc:
         raise ConnectionError(f"cannot connect to Elasticsearch at {_without_userinfo(values['es_url'])}: "
                               f"{exc}") from exc
-    settings = ExportSettings(chunk_size=values["chunk_size"], velo_timeout=values["velo_timeout"])
+    settings = ExportSettings(chunk_size=values["chunk_size"], velo_timeout=values["velo_timeout"],
+                              es_workers=values["es_workers"])
     if args.hunt:
         export_and_record(velo_config, es, values["state_file"], args.hunt, mappings, settings)
     else:

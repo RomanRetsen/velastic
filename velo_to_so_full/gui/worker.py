@@ -92,7 +92,8 @@ class Backend:
         return self._mappings
 
     def export_settings(self) -> ExportSettings:
-        return ExportSettings(chunk_size=self.values["chunk_size"], velo_timeout=self.values["velo_timeout"])
+        return ExportSettings(chunk_size=self.values["chunk_size"], velo_timeout=self.values["velo_timeout"],
+                              es_workers=self.values["es_workers"])
 
 
 class _SignalObserver(ExportObserver):

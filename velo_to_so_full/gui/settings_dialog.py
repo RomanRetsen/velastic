@@ -17,13 +17,14 @@ LABELS = {
     "es_verify_certs": "Verify TLS certificate", "es_timeout": "Request timeout",
     "poll_interval": "Poll interval", "hunt_prefix": "Hunt prefix", "max_attempts": "Max verification attempts",
     "state_file": "State file", "mappings_dir": "Mappings directory", "log_dir": "Log directory",
-    "chunk_size": "Bulk chunk size", "velo_timeout": "Velociraptor query timeout",
+    "chunk_size": "Bulk chunk size", "es_workers": "Parallel bulk requests", "velo_timeout": "Velociraptor query timeout",
 }
 PATH_KINDS = {"config": "open", "state_file": "save", "mappings_dir": "dir", "log_dir": "dir"}
 SPINS = {  # name: (minimum, maximum, suffix)
     "poll_interval": (10, 7 * 86400, " s"),
     "max_attempts": (1, 100, ""),
     "chunk_size": (1, 100_000, " rows"),
+    "es_workers": (1, 16, ""),
     "velo_timeout": (1, 7 * 86400, " s"),
 }
 REQUIRED_PATHS = ("config", "state_file", "mappings_dir", "log_dir")
