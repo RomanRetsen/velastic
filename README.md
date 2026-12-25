@@ -61,11 +61,14 @@ right, and the progress of the current export at the bottom.
 - **Part 1, slides:** [VElastic_part1.pptx](docs/presentations/VElastic_part1.pptx)
   covers what VElastic does, how it works, and what mappings and detection
   rules add.
-- **Part 2, video:** [guide_part2.mp4](docs/presentations/guide_part2.mp4)
-  (66 min, 211 MB) is a hands-on demo: the CLI, launching and exporting hunts,
-  and detection rules in Kibana.
+- **Part 2, video (66 min):** a hands-on demo: the CLI, launching and exporting
+  hunts, and detection rules in Kibana.
+  [Watch it on YouTube](https://youtu.be/JWca7gGBavY) or download the original,
+  [guide_part2.mp4](docs/presentations/guide_part2.mp4) (211 MB).
 
-The video is stored with [Git LFS](https://git-lfs.com/). Without `git-lfs`
+[![Watch the VElastic video guide on YouTube](https://img.youtube.com/vi/JWca7gGBavY/maxresdefault.jpg)](https://youtu.be/JWca7gGBavY)
+
+The MP4 is stored with [Git LFS](https://git-lfs.com/). Without `git-lfs`
 installed, a clone gets a small pointer file in its place. To clone without
 downloading the video, set `GIT_LFS_SKIP_SMUDGE=1`.
 
