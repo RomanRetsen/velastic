@@ -27,7 +27,7 @@ anything that matches `logs-*` sees them.
 | [`tools/query_velo.py`](tools/query_velo.py) | Small CLI to run any VQL query over the gRPC API and print the rows as JSON lines (also used to launch hunts). |
 | [`detection-rules/`](detection-rules/) | Elastic detection rules (EQL, KQL, ES\|QL) over the exported data, one folder per rule: `confirmed/` (run in Kibana, with the Kibana export) and `proposed/` (not yet tested). |
 | [`custom-velo-hunts/`](custom-velo-hunts/) | Custom Velociraptor artifacts the rules need (e.g. IIS logs). |
-| [`docs/`](docs/) | Architecture diagrams and presentations. |
+| [`docs/`](docs/) | Architecture diagrams, the presentation and the video guide. |
 
 ## Features
 
@@ -55,6 +55,19 @@ The GUI in watch mode: processed hunts on the left, the activity log on the
 right, and the progress of the current export at the bottom.
 
 ![VElastic GUI](docs/velastic-gui.png)
+
+## Presentation and video guide
+
+- **Part 1, slides:** [VElastic_part1.pptx](docs/presentations/VElastic_part1.pptx)
+  covers what VElastic does, how it works, and what mappings and detection
+  rules add.
+- **Part 2, video:** [guide_part2.mp4](docs/presentations/guide_part2.mp4)
+  (66 min, 211 MB) is a hands-on demo: the CLI, launching and exporting hunts,
+  and detection rules in Kibana.
+
+The video is stored with [Git LFS](https://git-lfs.com/). Without `git-lfs`
+installed, a clone gets a small pointer file in its place. To clone without
+downloading the video, set `GIT_LFS_SKIP_SMUDGE=1`.
 
 ## Requirements
 
