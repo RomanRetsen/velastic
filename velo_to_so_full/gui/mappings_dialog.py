@@ -11,10 +11,11 @@ import json
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QCompleter, QDialog, QDialogButtonBox, QHBoxLayout,
-                             QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
+                             QHeaderView, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
                              QStyledItemDelegate, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
 from ecs_hints import DEFAULT_HINTS_PATH, load_hints_or_none, suggest
+from gui.search import PickDialog, SearchCombo
 from gui.style import COLORS, colored, mono_font, muted
 from gui.tasks import run_in_background
 from mappings import (MAPPING_NAME_RE, VALID_TYPES, MappingError, delete_mapping, existing_header,
@@ -76,13 +77,14 @@ class MappingsDialog(QDialog):
         self._sample_hunt = hunt_id   # fetched once the hunts are listed
         self._hunts = None            # [(hunt_id, description, artifacts)] once loaded
         self._server_artifacts = []
+        self._descriptions = {}       # artifact -> description, once read from the server
         self._saved = {}              # artifact -> mapping as on disk
         self._current = None
         self._dirty = False
         self._invalid = set()         # artifacts whose file could not be parsed when loaded
         self._inner_comments = set()  # artifacts whose file has comments that saving would drop
 
-        self.artifact_combo = QComboBox()
+        self.artifact_combo = SearchCombo("Mapping for artifact", self._description)
         self.artifact_combo.setMinimumContentsLength(32)
         self.artifact_combo.currentTextChanged.connect(self._switch)
         new_button = QPushButton("New…")
@@ -95,7 +97,7 @@ class MappingsDialog(QDialog):
         top.addWidget(new_button)
         top.addWidget(self.delete_button)
 
-        self.hunt_combo = QComboBox()
+        self.hunt_combo = SearchCombo("Sample from hunt")
         self.hunt_combo.setMinimumContentsLength(32)
         self.fetch_button = QPushButton("Fetch sample rows")
         self.fetch_button.setEnabled(False)
@@ -174,6 +176,8 @@ class MappingsDialog(QDialog):
         run_in_background(lookups.finished_hunts, on_done=self._hunts_loaded,
                           on_error=lambda message: self.sample_status.setText(f"Could not list hunts: {message}"))
         run_in_background(lookups.mappable_names, on_done=self._artifacts_loaded, on_error=lambda _message: None)
+        run_in_background(lambda: self.lookups.descriptions(), on_done=self._descriptions_loaded,
+                          on_error=lambda _message: None)
 
     # ---- public helpers (also used by tests) ------------------------------
 
@@ -337,6 +341,12 @@ class MappingsDialog(QDialog):
 
     def _artifacts_loaded(self, names) -> None:
         self._server_artifacts = names
+
+    def _descriptions_loaded(self, descriptions: dict) -> None:
+        self._descriptions = descriptions
+
+    def _description(self, name: str) -> str:
+        return self._descriptions.get(name.split("/", 1)[0], "")
 
     def _fill_hunts(self) -> None:
         self.hunt_combo.clear()
@@ -531,10 +541,13 @@ class MappingsDialog(QDialog):
     def _new_dialog(self) -> None:
         existing = set(mapping_names(self.mappings_dir))
         choices = [name for name in self._server_artifacts if name not in existing]
-        name, ok = QInputDialog.getItem(self, "New mapping", "Artifact (or Artifact/Source) to map (pick or type a name):",
-                                        choices, 0, True)
-        if ok and name.strip():
-            self.start_new_mapping(name.strip())
+        dialog = PickDialog("New mapping: pick an artifact (or Artifact/Source), or type its name",
+                            [(name, self._description(name)) for name in choices], self,
+                            accept_typed=lambda text: MAPPING_NAME_RE.fullmatch(text) is not None)
+        name = dialog.picked() if dialog.exec() else None
+        dialog.deleteLater()
+        if name:
+            self.start_new_mapping(name)
 
     def _delete(self) -> None:
         name = self._current

@@ -281,6 +281,12 @@ def list_artifacts(config: dict, run_vql_fn=run_vql) -> list:
     return sorted(row["name"] for row in rows if row.get("name"))
 
 
+def artifact_descriptions(config: dict, run_vql_fn=run_vql) -> dict:
+    """{client artifact: description}, for searching."""
+    rows = run_vql_fn(config, "SELECT name, description FROM artifact_definitions() WHERE type = 'client'")
+    return {row["name"]: row.get("description") or "" for row in rows if row.get("name")}
+
+
 def list_mappable_names(config: dict, run_vql_fn=run_vql) -> list:
     """What a mapping can be written for: each client artifact, or for an
     artifact with named sources each Artifact/Source, the name its results

@@ -219,6 +219,16 @@ from a finished hunt. Saving drops comments inside the `fields:` list (the
 leading comment block is kept). Changing a field's type offers to roll the
 data stream over. Settings... changes every option, with connection tests.
 
+### Keyword search
+
+Wherever you pick an artifact or a hunt there is a search box: Launch hunt...,
+the schedule editor, Export hunt..., and in Mappings... the drop-down lists and
+New.... As in Velociraptor, every word must match, in any order: `windows pslist`
+finds artifacts with both words in their name or description. Descriptions come
+from the server; without it, only names are searched. Hunts are found by ID,
+description or artifact (in Mappings..., ID or description). Ticked artifacts
+stay visible whatever you search for.
+
 ### Missing mappings
 
 When a poll, Export hunt... or Export again meets a finished hunt with results

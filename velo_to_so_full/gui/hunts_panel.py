@@ -10,6 +10,7 @@ from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                              QListWidgetItem, QMenu, QPushButton, QVBoxLayout, QWidget)
 
+from gui.search import matches
 from gui.style import COLORS, bold, dot_icon, dot_pixmap, muted
 from schedule import SCHEDULED_PART
 from state import ProcessedHunt, load_state, processed_hunts
@@ -159,13 +160,13 @@ class HuntsPanel(QWidget):
         processed_ids = {h.hunt_id for h in self._processed}
         pending = ([h for h in self._pending if h.hunt_id not in processed_ids]
                    if self.show_pending.isChecked() else [])
-        needle = self.filter_edit.text().strip().lower()
+        needle = self.filter_edit.text()
         current = self.list.currentItem()
         selected = self._hunt_of(current)[0] if current is not None else None
         scroll = self.list.verticalScrollBar().value()
         self.list.clear()
         for hunt in pending + self._processed:
-            if needle and needle not in f"{hunt.hunt_id} {hunt.description}".lower():
+            if not matches(needle, f"{hunt.hunt_id} {hunt.description}"):
                 continue
             item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])), item_text(hunt, self._is_scheduled(hunt)))
             item.setData(Qt.ItemDataRole.UserRole, (hunt.hunt_id, hunt.status))

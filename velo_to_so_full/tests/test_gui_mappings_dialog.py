@@ -257,10 +257,14 @@ def test_new_mapping_offers_artifact_sources(qtbot, mappings_dir, monkeypatch):
     qtbot.waitUntil(lambda: bool(dlg._server_artifacts), timeout=3000)
     offered = []
 
-    def get_item(parent, title, label, items, *args):
-        offered.extend(items)
-        return "", False
-    monkeypatch.setattr(dialog_module.QInputDialog, "getItem", staticmethod(get_item))
+    class Dialog(dialog_module.PickDialog):
+        def __init__(self, title, items, *args, **kwargs):
+            super().__init__(title, items, *args, **kwargs)
+            offered.extend(name for name, _description in items)
+
+        def exec(self):
+            return False
+    monkeypatch.setattr(dialog_module, "PickDialog", Dialog)
 
     dlg._new_dialog()
 

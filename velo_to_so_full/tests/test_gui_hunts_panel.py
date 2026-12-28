@@ -114,3 +114,14 @@ def test_scheduled_hunts_are_marked(qtbot):
                          ProcessedHunt("H.2", "exported", "export_ps", "", 0, "")])
     assert panel.list.item(0).text().startswith("H.1  ⏱\n")
     assert panel.list.item(1).text().startswith("H.2\n")
+
+
+def test_filter_words_match_in_any_order(qtbot):
+    from gui.hunts_panel import HuntsPanel
+    from state import ProcessedHunt
+    panel = HuntsPanel()
+    qtbot.addWidget(panel)
+    panel.set_processed([ProcessedHunt("H.1", "exported", "export_scheduled_evtx", "", 0, ""),
+                         ProcessedHunt("H.2", "exported", "export_evtx", "", 0, "")])
+    panel.filter_edit.setText("evtx scheduled")
+    assert panel.hunt_ids() == ["H.1"]

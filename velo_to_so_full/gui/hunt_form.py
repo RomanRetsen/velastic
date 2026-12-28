@@ -6,6 +6,7 @@ from PyQt6.QtCore import QObject, Qt, pyqtSignal
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                              QListWidgetItem, QSpinBox, QVBoxLayout, QWidget)
 
+from gui.search import SEARCH_ROLE, SearchBox, filter_list
 from gui.style import muted
 from gui.tasks import run_in_background
 from velociraptor import split_csv
@@ -22,7 +23,10 @@ class HuntForm(QObject):
         self.lookups = lookups
         self.mapped = sorted(mapped_artifacts)
         self._lookup_id = 0
+        self._descriptions = {}  # artifact -> description, once read from the server
 
+        self.search = SearchBox("Search artifacts by keywords, e.g. windows pslist")
+        self.search.textChanged.connect(self._filter)
         self.artifacts = QListWidget()
         for name in self.mapped:
             self._add_artifact(name, mapped=True)
@@ -32,6 +36,7 @@ class HuntForm(QObject):
         self.artifact_box = QWidget()
         artifact_layout = QVBoxLayout(self.artifact_box)
         artifact_layout.setContentsMargins(0, 0, 0, 0)
+        artifact_layout.addWidget(self.search)
         artifact_layout.addWidget(self.artifacts, 1)
         status_row = QHBoxLayout()
         status_row.addWidget(self.show_all)
@@ -63,6 +68,8 @@ class HuntForm(QObject):
                        self.os_combo.currentIndexChanged, self.expires_value.valueChanged,
                        self.expires_unit.currentIndexChanged, self.artifacts.itemChanged):
             signal.connect(lambda *_args: self.changed.emit())
+        # Without the server the search still works, by name only.
+        run_in_background(lambda: self.lookups.descriptions(), on_done=self._describe, on_error=lambda _message: None)
 
     def add_target_rows(self, form: QFormLayout) -> None:
         form.addRow("Target OS", self.os_combo)
@@ -113,6 +120,22 @@ class HuntForm(QObject):
 
     # ---- artifact list --------------------------------------------------------
 
+    def _describe(self, descriptions: dict) -> None:
+        self._descriptions = descriptions
+        self.artifacts.blockSignals(True)
+        for i in range(self.artifacts.count()):
+            self._set_description(self.artifacts.item(i))
+        self.artifacts.blockSignals(False)
+        self._filter()
+
+    def _set_description(self, item) -> None:
+        text = self._descriptions.get(item.data(Qt.ItemDataRole.UserRole), "")
+        item.setData(SEARCH_ROLE, text)
+        item.setToolTip(text)
+
+    def _filter(self, *_args) -> None:
+        filter_list(self.artifacts, self.search.text())
+
     def _names(self) -> set:
         return {self.artifacts.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.artifacts.count())}
 
@@ -122,6 +145,7 @@ class HuntForm(QObject):
         item.setData(Qt.ItemDataRole.UserRole + 1, mapped)
         item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
         item.setCheckState(Qt.CheckState.Unchecked)
+        self._set_description(item)
         if not mapped:
             item.setForeground(self.artifacts.palette().placeholderText())
         self.artifacts.addItem(item)
@@ -154,5 +178,6 @@ class HuntForm(QObject):
             if name not in listed:
                 self._add_artifact(name, mapped=False)
         self.artifacts.blockSignals(False)
+        self._filter()
         unmapped = self.artifacts.count() - len(self.mapped)
         self.artifact_status.setText(f"{len(self.mapped)} with a mapping, {unmapped} without")

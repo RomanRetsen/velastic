@@ -454,3 +454,9 @@ def test_artifact_parameters():
 
     assert artifact_parameters({}, ["A.B", "C.D"], run) == {"A.B": [("StartDate", "", "From here")], "C.D": []}
     assert calls == [{"ArtifactNames": '["A.B", "C.D"]'}]
+
+
+def test_artifact_descriptions():
+    from velociraptor import artifact_descriptions
+    rows = [{"name": "A", "description": "Lists\nthings"}, {"name": "B", "description": None}]
+    assert artifact_descriptions({}, lambda config, vql: rows) == {"A": "Lists\nthings", "B": ""}

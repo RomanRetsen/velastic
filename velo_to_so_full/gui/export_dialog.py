@@ -6,6 +6,7 @@ from PyQt6.QtCore import QRegularExpression, Qt
 from PyQt6.QtGui import QRegularExpressionValidator
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout
 
+from gui.search import SearchBox, filter_list
 from gui.style import colored, muted
 from gui.tasks import run_in_background
 
@@ -22,6 +23,8 @@ class ExportDialog(QDialog):
         self.id_edit = QLineEdit()
         self.id_edit.setPlaceholderText("H.XXXXXXXX")
         self.id_edit.setValidator(QRegularExpressionValidator(QRegularExpression(r"H\.[A-Za-z0-9]+")))
+        self.search = SearchBox("Search by hunt ID, description or artifact")
+        self.search.textChanged.connect(lambda text: filter_list(self.list, text))
         self.list = QListWidget()
         self.list.itemSelectionChanged.connect(self._picked)
         self.list.itemDoubleClicked.connect(lambda _item: self.ok_button.isEnabled() and self.accept())
@@ -38,6 +41,7 @@ class ExportDialog(QDialog):
         layout.addWidget(QLabel("Hunt ID"))
         layout.addWidget(self.id_edit)
         layout.addWidget(QLabel("…or pick a finished hunt"))
+        layout.addWidget(self.search)
         layout.addWidget(self.list, 1)
         layout.addWidget(self.status)
         layout.addWidget(buttons)
@@ -55,6 +59,7 @@ class ExportDialog(QDialog):
             item = QListWidgetItem(f"{hunt_id}   {description}\n{', '.join(artifacts)}")
             item.setData(Qt.ItemDataRole.UserRole, hunt_id)
             self.list.addItem(item)
+        filter_list(self.list, self.search.text())
         self.status.setText(f"{len(hunts)} finished hunt{'' if len(hunts) == 1 else 's'}")
 
     def _picked(self) -> None:

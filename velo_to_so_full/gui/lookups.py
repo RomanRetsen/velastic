@@ -35,6 +35,9 @@ class VeloLookups:
     def artifacts(self) -> list:
         return velo.list_artifacts(self._config())
 
+    def descriptions(self) -> dict:
+        return velo.artifact_descriptions(self._config())
+
     def mappable_names(self) -> list:
         """Artifacts, and Artifact/Source for each named source, for new mappings."""
         return velo.list_mappable_names(self._config())
