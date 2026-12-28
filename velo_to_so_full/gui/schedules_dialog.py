@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QForm
                              QTableWidgetItem, QVBoxLayout)
 
 from gui.hunt_form import HuntForm
+from gui.parameters_guide import EXAMPLE, guide_button
 from gui.style import colored, mono_font, muted
 from gui.tasks import run_in_background
 from schedule import (ScheduleError, check_entries, expiry_warning, format_expires, load_schedule_state, next_run,
@@ -22,8 +23,6 @@ from velociraptor import describe_hunt_query
 HINTS = [("0 * * * *", "every hour"), ("0 2 * * *", "daily at 02:00"),
          ("0 6,18 * * *", "twice a day, at 06:00 and 18:00"), ("0 2 * * 1-5", "weekdays at 02:00"),
          ("0 3 * * 0", "Sundays at 03:00")]
-PARAMETERS_EXAMPLE = ('[{"artifact": "Windows.EventLogs.Evtx",\n  "parameters": {"env": [\n'
-                      '    {"key": "StartDate", "value": "{now-12h}"},\n    {"key": "EndDate", "value": "{now}"}]}}]')
 
 
 def parameters_from_json(text: str) -> tuple:
@@ -76,7 +75,7 @@ class ScheduleDialog(QDialog):
         self.hunt_form = HuntForm(mapped_artifacts, lookups, self)
         self.parameters = QPlainTextEdit()
         self.parameters.setFont(mono_font())
-        self.parameters.setPlaceholderText(PARAMETERS_EXAMPLE)
+        self.parameters.setPlaceholderText("Example (not used until you type or paste):\n" + EXAMPLE)
         self.show_parameters = QPushButton("Show parameters")
         self.show_parameters.setToolTip("List the selected artifacts' parameters and defaults")
         self.show_parameters.clicked.connect(self._load_parameters)
@@ -96,7 +95,11 @@ class ScheduleDialog(QDialog):
         right.addWidget(self.parameters, 3)
         right.addWidget(muted(QLabel("{now} is the scheduled time in UTC; {now-12h} is 12 hours earlier "
                                      "(m, h, d, w).")))
-        right.addWidget(self.show_parameters)
+        self.guide_button = guide_button(self)
+        parameter_buttons = QHBoxLayout()
+        parameter_buttons.addWidget(self.show_parameters, 1)
+        parameter_buttons.addWidget(self.guide_button, 1)
+        right.addLayout(parameter_buttons)
         right.addWidget(self.available, 2)
         columns = QHBoxLayout()
         columns.addLayout(form, 1)
@@ -255,6 +258,8 @@ class SchedulesDialog(QDialog):
         row = QHBoxLayout()
         for button in (self.add_button, self.edit_button, self.delete_button):
             row.addWidget(button)
+        self.guide_button = guide_button(self)
+        row.addWidget(self.guide_button)
         row.addStretch(1)
         row.addWidget(close_button)
 

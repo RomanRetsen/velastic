@@ -207,6 +207,8 @@ def parse_schedule(entry) -> Schedule:
     if unknown:
         raise ValueError(f"unknown key {', '.join(unknown)}")
     name, cron, enabled = entry.get("name"), entry.get("cron"), entry.get("enabled", True)
+    if name in (None, ""):
+        raise ValueError("give the schedule a name, e.g. evtx_logons")
     if not isinstance(name, str) or not NAME_RE.fullmatch(name):
         raise ValueError("name must consist of letters, digits, '_', '.' and '-'")
     if not isinstance(cron, str):

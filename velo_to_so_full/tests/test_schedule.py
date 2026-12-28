@@ -112,6 +112,7 @@ def test_schedule_becomes_a_hunt_spec(berlin):
 @pytest.mark.parametrize("changes, message", [
     ({"crom": "x"}, "unknown key crom"),
     ({"name": "a b"}, "name must"),
+    ({"name": ""}, "give the schedule a name"),
     ({"cron": 5}, "cron must"),
     ({"enabled": "yes"}, "enabled"),
     ({"artifacts": []}, "at least one artifact"),

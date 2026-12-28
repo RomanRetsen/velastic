@@ -131,3 +131,18 @@ def test_a_json_mistake_names_its_line():
     text = '[{"artifact": "A",\n "parameters": {"env": [\n {"key": "X" "value": "1"}]}}]'
     with pytest.raises(ValueError, match="parameters: line 3: "):
         parameters_from_json(text)
+
+
+def test_parameter_guide_opens_beside_the_dialog_with_a_valid_example(qtbot, tmp_path):
+    from PyQt6.QtGui import QGuiApplication
+    for dlg in (edit(qtbot, ENTRY), listing(qtbot, tmp_path / "schedules.yaml")):
+        dlg.guide_button.click()
+        guide = dlg.guide
+        assert guide.isVisible() and not guide.isModal()
+        assert "{now-12h}" in guide.text.toPlainText() and "Review" in guide.text.toPlainText()
+        guide.copy_button.click()
+        copied, _whole = parameters_from_json(QGuiApplication.clipboard().text())
+        parse_schedule({**ENTRY, "parameters": copied})
+        dlg.guide_button.click()
+        assert dlg.guide is guide  # one window, however often it is asked for
+        guide.close()

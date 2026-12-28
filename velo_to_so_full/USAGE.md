@@ -181,7 +181,8 @@ Then check it; this needs no server and exits with 1 if something is invalid:
 
 In the GUI's schedule editor, parameters are Velociraptor's `specs` JSON. You can
 paste a whole request from Velociraptor's hunt wizard, but only its `specs` are
-used. **Show parameters** lists what the selected artifacts accept. Saving in the
+used. **Show parameters** lists what the selected artifacts accept, and
+**Parameter guide...** explains the format with an example. Saving in the
 GUI rewrites `schedules.yaml`, so comments you added are lost.
 
 `--watch --no-schedule` exports without launching anything. As with `--launch`,
