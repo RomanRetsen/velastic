@@ -178,6 +178,8 @@ Then check it; this needs no server and exits with 1 if something is invalid:
   its previous version stays in use, until VElastic is closed. The error is
   logged at once and then every hour, and the GUI shows it in red in the status
   bar.
+- **Status bar:** while watch mode is on, the GUI shows how many schedules are
+  active and which hunt is next: green if the file is fine, red if it has errors.
 
 In the GUI's schedule editor, parameters are Velociraptor's `specs` JSON. You can
 paste a whole request from Velociraptor's hunt wizard, but only its `specs` are

@@ -466,16 +466,28 @@ class MainWindow(QMainWindow):
         self._update_schedule_labels()
 
     def _update_schedule_labels(self) -> None:
-        book, upcoming = self.schedules.scheduler.book, self.schedules.scheduler.upcoming()
+        scheduler = self.schedules.scheduler
+        book, upcoming = scheduler.book, scheduler.upcoming()
         self.schedule_problem.setText(book.problem)
         self.schedule_problem.setToolTip(book.details)
         self.schedule_problem.setVisible(bool(book.problem))
-        if upcoming:
+        text = f"Schedules: {scheduler.active}"
+        if upcoming and self.schedules.running:
             name, when = upcoming
             day = "" if when.date() == datetime.date.today() else f"{when:%b %d} "
-            self.schedule_label.setText(f"Next hunt: {name} {day}{when:%H:%M}" if self.schedules.running
-                                        else "Scheduler off")
-        self.schedule_label.setVisible(upcoming is not None)
+            text += f" active, next: {name} {day}{when:%H:%M}"
+        elif upcoming:
+            text += ", off until Start watch"
+        if book.problem:
+            text += " (file has errors)"
+            colored(self.schedule_label, "error")
+        elif self.schedules.running:
+            colored(self.schedule_label, "ok")
+        else:
+            muted(self.schedule_label)
+        self.schedule_label.setText(text)
+        self.schedule_label.setToolTip(book.details)
+        self.schedule_label.setVisible(bool(book.schedules or book.problem))
 
     def _open_schedules(self) -> None:
         mapped = artifacts_of(mapping_names(self.values["mappings_dir"]))

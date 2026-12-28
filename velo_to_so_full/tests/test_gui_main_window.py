@@ -403,15 +403,34 @@ def test_undo_skip_exports_the_hunt_again(window, monkeypatch):
     assert calls == [("undo", "H.1"), ("export", "H.1")]
 
 
+def label_colour(label):
+    from PyQt6.QtGui import QPalette
+    return label.palette().color(QPalette.ColorRole.WindowText).name()
+
+
 def test_schedules_run_only_while_watching(window, monkeypatch, tmp_path):
-    (tmp_path / "schedules.yaml").write_text("schedules:\n- {name: ps, cron: '0 2 * * *', artifacts: [A]}\n")
+    from gui.style import COLORS
+    path = tmp_path / "schedules.yaml"
+    good = ("schedules:\n- {name: ps, cron: '0 2 * * *', artifacts: [A]}\n"
+            "- {name: b, cron: '0 3 * * *', artifacts: [A]}\n- {name: c, cron: '0 1 * * *', artifacts: [A], enabled: false}\n")
+    path.write_text(good)
     window._reload_schedules()
-    assert window.schedule_label.text() == "Scheduler off" and not window.schedules.running
+    label = window.schedule_label
+    assert label.text() == "Schedules: 2, off until Start watch" and not window.schedules.running
+    assert label_colour(label) not in (COLORS["ok"], COLORS["error"])
     monkeypatch.setattr(window.worker, "poll", lambda: None)
     window.start_action.trigger()
-    assert window.schedules.running and window.schedule_label.text().startswith("Next hunt: ps ")
+    assert window.schedules.running and label.text().startswith("Schedules: 2 active, next: ")
+    assert label_colour(label) == COLORS["ok"]
+    path.write_text(good + "- {name: typo, cron: 5}\n")
+    window._reload_schedules()
+    assert label.text().startswith("Schedules: 2 active, next: ") and label.text().endswith(" (file has errors)")
+    assert label_colour(label) == COLORS["error"] and "typo: cron" in label.toolTip()
+    path.write_text(good)
+    window._reload_schedules()
+    assert label_colour(label) == COLORS["ok"]
     window.stop_action.trigger()
-    assert not window.schedules.running and window.schedule_label.text() == "Scheduler off"
+    assert not window.schedules.running and label.text() == "Schedules: 2, off until Start watch"
 
 
 def test_a_broken_schedules_file_shows_in_red_until_fixed(window, tmp_path):
@@ -421,6 +440,7 @@ def test_a_broken_schedules_file_shows_in_red_until_fixed(window, tmp_path):
     assert not window.schedule_problem.isHidden()
     assert "schedules.yaml is broken" in window.schedule_problem.text()
     assert "invalid YAML" in window.schedule_problem.toolTip()
+    assert window.schedule_label.text() == "Schedules: 0 (file has errors)" and not window.schedule_label.isHidden()
     path.unlink()
     window._reload_schedules()
     assert window.schedule_problem.isHidden() and window.schedule_label.isHidden()

@@ -404,6 +404,11 @@ class Scheduler:
             runs.append((schedule, when))
         return runs
 
+    @property
+    def active(self) -> int:
+        """How many enabled schedules are in use."""
+        return len(self._next)
+
     def upcoming(self):
         """(name, time) of the next launch, or None."""
         return min(((name, when) for name, (_cron, when) in self._next.items()),
