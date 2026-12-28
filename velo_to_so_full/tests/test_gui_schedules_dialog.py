@@ -119,3 +119,15 @@ def test_a_file_that_is_not_yaml_is_never_overwritten(qtbot, tmp_path):
     dlg = listing(qtbot, path)
     assert not dlg.add_button.isEnabled() and "invalid YAML" in dlg.error.text()
     assert path.read_text() == "schedules: ["
+
+
+def test_a_tab_inside_a_value_is_accepted(qtbot):
+    dlg = edit(qtbot, ENTRY)
+    dlg.parameters.setPlainText(json.dumps(SPECS).replace("{now-12h}", "{now\t}"))
+    assert dlg.save_button.isEnabled()
+
+
+def test_a_json_mistake_names_its_line():
+    text = '[{"artifact": "A",\n "parameters": {"env": [\n {"key": "X" "value": "1"}]}}]'
+    with pytest.raises(ValueError, match="parameters: line 3: "):
+        parameters_from_json(text)

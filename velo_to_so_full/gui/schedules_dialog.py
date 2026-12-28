@@ -32,13 +32,16 @@ def parameters_from_json(text: str) -> tuple:
     if not text.strip():
         return {}, False
     try:
-        data = json.loads(text)
+        data = json.loads(text, strict=False)  # strict would reject a tab inside a value
         whole = isinstance(data, dict)
         if whole:
             data = data.get("start_request", data)["specs"]
         return {spec["artifact"]: {item["key"]: item.get("value", "") for item in spec["parameters"].get("env") or []}
                 for spec in data}, whole
-    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"mistake in the parameters: line {exc.lineno}: {exc.msg}. Check the quotes, commas and "
+                         "brackets there and on the line above") from None
+    except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"the parameters are not Velociraptor's specs JSON: {type(exc).__name__}: {exc}") from None
 
 

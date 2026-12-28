@@ -67,10 +67,12 @@ def test_placeholders_are_utc_and_leave_other_braces_alone(berlin):
     assert resolve("{now}", at) == "2026-12-28T17:00:00Z"
     assert resolve("{now-12h}", at) == "2026-12-28T05:00:00Z"
     assert resolve("{now+1w}", at) == "2027-01-04T17:00:00Z"
+    assert resolve("{now\t }", at) == resolve("{now}", at)
+    assert resolve("{now - 12 h}", at) == resolve("{now-12h}", at)
     assert resolve(r"^\d{4}$", at) == r"^\d{4}$"
 
 
-@pytest.mark.parametrize("text", ["{now-12x}", "{now-h}", "{now -1h}", "{now-1h"])
+@pytest.mark.parametrize("text", ["{now-12x}", "{now-h}", "{now 1h}", "{now-1h"])
 def test_bad_placeholder_is_rejected(text):
     with pytest.raises(ValueError, match="placeholder"):
         resolve(text, D(2026, 1, 1))
