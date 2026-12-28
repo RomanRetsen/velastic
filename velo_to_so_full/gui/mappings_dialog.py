@@ -2,17 +2,20 @@
 # SPDX-License-Identifier: Apache-2.0
 """Mappings dialog: view, add, edit and delete per-artifact mapping files.
 Fields can be picked from sample rows of a finished hunt: every field of the
-sample (nested ones as dotted paths) is listed unticked, with a suggested
-target and type; tick the ones to index. Saving validates exactly as the
+sample (nested ones as dotted paths) is listed, with the ECS target and type
+ecs_hints.yaml suggests. A field it doesn't know gets a blank, highlighted
+target. Tick the ones to index; in a new mapping the suggested ones are. Saving validates exactly as the
 exporter does when it loads the files."""
 import json
 
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QCompleter, QDialog, QDialogButtonBox, QHBoxLayout,
                              QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
                              QStyledItemDelegate, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
-from gui.style import colored, mono_font, muted
+from ecs_hints import DEFAULT_HINTS_PATH, load_hints_or_none, suggest
+from gui.style import COLORS, colored, mono_font, muted
 from gui.tasks import run_in_background
 from mappings import (MAPPING_NAME_RE, VALID_TYPES, MappingError, delete_mapping, existing_header,
                       has_inner_comments, mapping_names, mapping_path, mapping_to_yaml, read_mapping, sample_fields,
@@ -60,12 +63,17 @@ class _TargetDelegate(QStyledItemDelegate):
 class MappingsDialog(QDialog):
     rollover_requested = pyqtSignal(str)
 
-    def __init__(self, mappings_dir: str, lookups, parent=None):
+    def __init__(self, mappings_dir: str, lookups, parent=None, artifact: str = None, hunt_id: str = None,
+                 hints_path: str = DEFAULT_HINTS_PATH):
+        """`artifact` and `hunt_id`: open on the mapping of that artifact, with
+        sample rows of that hunt."""
         super().__init__(parent)
         self.setWindowTitle("Mappings")
         self.setMinimumSize(900, 600)
         self.mappings_dir = mappings_dir
         self.lookups = lookups
+        self._hints = load_hints_or_none(hints_path)
+        self._sample_hunt = hunt_id   # fetched once the hunts are listed
         self._hunts = None            # [(hunt_id, description, artifacts)] once loaded
         self._server_artifacts = []
         self._saved = {}              # artifact -> mapping as on disk
@@ -118,7 +126,7 @@ class MappingsDialog(QDialog):
         add_button.clicked.connect(lambda: self.add_field_row("", "", "keyword"))
         remove_button = QPushButton("Remove selected")
         remove_button.clicked.connect(self._remove_selected)
-        hint = muted(QLabel("Tick the fields to index. Several targets: separate with commas. "
+        hint = muted(QLabel("Tick the fields to index. A highlighted target has no ECS suggestion: enter one. Several targets: separate with commas. "
                             "Type object copies a whole dictionary. Lowercase (keyword and text only) "
                             "indexes the value in lower case. Optional: don't warn when the results lack this field."))
         hint.setWordWrap(True)
@@ -161,6 +169,8 @@ class MappingsDialog(QDialog):
         layout.addWidget(buttons)
 
         self._reload_artifacts()
+        if artifact:
+            self.start_new_mapping(artifact)
         run_in_background(lookups.finished_hunts, on_done=self._hunts_loaded,
                           on_error=lambda message: self.sample_status.setText(f"Could not list hunts: {message}"))
         run_in_background(lookups.mappable_names, on_done=self._artifacts_loaded, on_error=lambda _message: None)
@@ -281,6 +291,7 @@ class MappingsDialog(QDialog):
         self.table.setItem(row, COL_USE, self._check_item(use))
         self.table.setItem(row, COL_SOURCE, QTableWidgetItem(source))
         self.table.setItem(row, COL_TARGET, QTableWidgetItem(target))
+        self._mark_target(row)
         type_combo = QComboBox()
         type_combo.addItems(VALID_TYPES)
         type_combo.setCurrentText(field_type)
@@ -294,6 +305,18 @@ class MappingsDialog(QDialog):
             sample_item.setToolTip(json.dumps(sample, default=str, indent=2)[:2000])
         self.table.setItem(row, COL_SAMPLE, sample_item)
 
+    def _mark_target(self, row: int) -> None:
+        """Highlight a blank target; call with the table's signals blocked."""
+        item = self.table.item(row, COL_TARGET)
+        if item.text().strip():
+            item.setBackground(QBrush())
+            item.setToolTip("")
+        else:
+            amber = QColor(COLORS["warning"])
+            amber.setAlpha(90)
+            item.setBackground(amber)
+            item.setToolTip("No ECS suggestion: enter a target")
+
     def _remove_selected(self) -> None:
         rows = sorted({index.row() for index in self.table.selectedIndexes()}, reverse=True)
         for row in rows:
@@ -306,6 +329,11 @@ class MappingsDialog(QDialog):
     def _hunts_loaded(self, hunts) -> None:
         self._hunts = hunts
         self._fill_hunts()
+        index = self.hunt_combo.findData(self._sample_hunt) if self._sample_hunt else -1
+        self._sample_hunt = None
+        if index >= 0:
+            self.hunt_combo.setCurrentIndex(index)
+            self._fetch()
 
     def _artifacts_loaded(self, names) -> None:
         self._server_artifacts = names
@@ -344,17 +372,23 @@ class MappingsDialog(QDialog):
             self.sample_status.setText(f"That hunt has no rows for {artifact}.")
             return
         rows_by_source = {self.table.item(r, COL_SOURCE).text(): r for r in range(self.table.rowCount())}
-        added = 0
+        added = suggested = 0
+        new_mapping = not self._saved.get(artifact)
         self.table.blockSignals(True)
         for path, value in sample_fields(rows).items():
             row = rows_by_source.get(path)
             if row is not None:
                 self.table.item(row, COL_SAMPLE).setText(sample_text(value))
                 continue
-            self._insert_row(path, path.lower(), suggest_type(value), value, False)
+            target, field_type = suggest(self._hints, artifact, path, value) or ("", suggest_type(value))
+            tick = bool(target) and new_mapping and not self._target_taken(target)
+            self._insert_row(path, target, field_type, value, tick)
             added += 1
+            suggested += bool(target)
+            self._dirty = self._dirty or tick
         self.table.blockSignals(False)
-        self.sample_status.setText(f"{len(rows)} sample rows: {added} more fields listed, unticked.")
+        self.sample_status.setText(f"{len(rows)} sample rows: {added} more fields listed, {suggested} with an ECS "
+                                   f"suggestion{' (ticked)' if new_mapping and suggested else ''}.")
         self._refresh()
 
     # ---- editing, validation, saving --------------------------------------
@@ -371,6 +405,9 @@ class MappingsDialog(QDialog):
             if source in fields:
                 errors.append(f"{source} is listed twice.")
                 continue
+            if not self.table.item(row, COL_TARGET).text().strip():
+                errors.append(f"{source}: enter a target field, or untick it.")
+                continue
             fields[source] = {"target": parse_target(self.table.item(row, COL_TARGET).text()),
                               "type": self.table.cellWidget(row, COL_TYPE).currentText()}
             if self.table.item(row, COL_LOWER).checkState() == Qt.CheckState.Checked:
@@ -383,6 +420,10 @@ class MappingsDialog(QDialog):
         self._dirty = True
         unticked = []
         item = args[0] if args and isinstance(args[0], QTableWidgetItem) else None
+        if item is not None and item.column() == COL_TARGET:
+            self.table.blockSignals(True)
+            self._mark_target(item.row())
+            self.table.blockSignals(False)
         if item is not None and item.column() == COL_USE and item.checkState() == Qt.CheckState.Checked:
             unticked = self._untick_overlapping(item.row())
         self._refresh()
@@ -395,6 +436,13 @@ class MappingsDialog(QDialog):
     def _row_targets(self, row: int) -> list:
         target = parse_target(self.table.item(row, COL_TARGET).text())
         return target if isinstance(target, list) else [target]
+
+    def _target_taken(self, target: str) -> bool:
+        """True if a ticked row writes to the target, inside it or around it."""
+        return any(t == target or t.startswith(target + ".") or target.startswith(t + ".")
+                   for row in range(self.table.rowCount())
+                   if self.table.item(row, COL_USE).checkState() == Qt.CheckState.Checked
+                   for t in self._row_targets(row) if t)
 
     def _untick_overlapping(self, row: int) -> list:
         """Untick the other ticked rows whose target lies inside this row's

@@ -80,15 +80,39 @@ def reset_failure(state: dict, hunt_id: str) -> dict:
     return state
 
 
+def skip_mapping(state: dict, hunt_id: str, names, complete: bool, description: str = "") -> dict:
+    """Remember that the user doesn't want these results (mapping names) of a
+    hunt. `complete`: nothing else in the hunt is left to export."""
+    entry = state.setdefault("skipped_mappings", {}).setdefault(hunt_id, {"names": []})
+    entry["names"] = sorted(set(entry["names"]) | set(names))
+    entry.update(complete=complete, description=description, skipped_at=_now())
+    return state
+
+
+def undo_skip(state: dict, hunt_id: str) -> dict:
+    state.get("skipped_mappings", {}).pop(hunt_id, None)
+    return state
+
+
+def skipped_names(state: dict, hunt_id: str) -> set:
+    return set(state.get("skipped_mappings", {}).get(hunt_id, {}).get("names", []))
+
+
+def is_skipped(state: dict, hunt_id: str) -> bool:
+    """True if the user skipped everything in the hunt."""
+    return bool(state.get("skipped_mappings", {}).get(hunt_id, {}).get("complete"))
+
+
 @dataclass(frozen=True)
 class ProcessedHunt:
     hunt_id: str
     status: str            # "exported" | "mismatch" (exported, mapped fields missing)
-                           # | "retrying" | "failed" (the GUI adds "pending")
+                           # | "retrying" | "failed" | "skipped" (the GUI adds "pending")
     description: str = ""
     when: str = ""         # ISO time of the export or last attempt; "" if unknown
     attempts: int = 0
     reason: str = ""
+    skipped: int = 0       # results the user skipped instead of mapping them
 
 
 def processed_hunts(state: dict) -> list:
@@ -98,13 +122,20 @@ def processed_hunts(state: dict) -> list:
     hunts = [
         ProcessedHunt(hunt_id, "mismatch" if meta.get(hunt_id, {}).get("field_warning") else "exported",
                       meta.get(hunt_id, {}).get("description", ""), meta.get(hunt_id, {}).get("exported_at", ""),
-                      reason=meta.get(hunt_id, {}).get("field_warning", ""))
+                      reason=meta.get(hunt_id, {}).get("field_warning", ""),
+                      skipped=len(skipped_names(state, hunt_id)))
         for hunt_id in state.get("exported_hunts", [])
     ]
     for hunt_id, entry in state.get("failed_hunts", {}).items():
         hunts.append(ProcessedHunt(hunt_id, entry.get("status", "retrying"), entry.get("description", ""),
                                    entry.get("last_attempt", ""), entry.get("attempts", 0),
                                    entry.get("reason", "")))
+    known = {h.hunt_id for h in hunts}
+    for hunt_id, entry in state.get("skipped_mappings", {}).items():
+        if entry.get("complete") and hunt_id not in known:
+            names = entry.get("names", [])
+            hunts.append(ProcessedHunt(hunt_id, "skipped", entry.get("description", ""), entry.get("skipped_at", ""),
+                                       reason=f"skipped, no mapping: {', '.join(names)}", skipped=len(names)))
     timed = sorted((h for h in hunts if h.when), key=lambda h: h.when, reverse=True)
     untimed = sorted((h for h in hunts if not h.when), key=lambda h: h.hunt_id, reverse=True)
     return timed + untimed

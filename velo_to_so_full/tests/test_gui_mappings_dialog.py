@@ -41,8 +41,18 @@ def mappings_dir(tmp_path):
     return tmp_path
 
 
-def make(qtbot, mappings_dir, rows=None):
-    dlg = MappingsDialog(str(mappings_dir), FakeLookups(rows))
+HINTS = """hints:
+  - {field: Ppid, target: process.parent.pid, type: long}
+  - {field: ParentPid, target: process.parent.pid, type: long}
+  - {field: Hostname, target: host.hostname, type: keyword}
+"""
+
+
+def make(qtbot, mappings_dir, rows=None, **kwargs):
+    hints = mappings_dir / "hints"
+    hints.mkdir(exist_ok=True)
+    (hints / "ecs_hints.yaml").write_text(HINTS)
+    dlg = MappingsDialog(str(mappings_dir), FakeLookups(rows), hints_path=str(hints / "ecs_hints.yaml"), **kwargs)
     qtbot.addWidget(dlg)
     return dlg
 
@@ -65,7 +75,8 @@ def test_sample_rows_add_unticked_fields(qtbot, mappings_dir):
     dlg = make(qtbot, mappings_dir, rows=[{"Pid": 4, "Name": "svchost.exe", "Ppid": 1}])
     fetch(qtbot, dlg, 3)
     assert dlg.row_values(0) == (True, "Pid", "process.pid", "long", False, False, "4")
-    assert dlg.row_values(1)[:4] == (False, "Name", "name", "keyword")
+    assert dlg.row_values(1)[:4] == (False, "Name", "", "keyword")  # no suggestion
+    assert dlg.row_values(2)[:4] == (False, "Ppid", "process.parent.pid", "long")
 
 
 def test_ticking_a_field_and_saving_writes_the_file(qtbot, mappings_dir):
@@ -84,6 +95,9 @@ def test_ticking_a_field_unticks_the_ones_it_overlaps(qtbot, mappings_dir):
     fetch(qtbot, dlg, 4)
     row = {dlg.table.item(r, 1).text(): r for r in range(dlg.table.rowCount())}
     assert set(row) == {"Pid", "Times", "Times.Created", "Times.Size"}
+
+    for source, target in (("Times", "x.times"), ("Times.Created", "x.times.created"), ("Times.Size", "x.times.size")):
+        dlg.table.item(row[source], COL_TARGET).setText(target)
 
     def tick(source):
         dlg.table.item(row[source], COL_USE).setCheckState(Qt.CheckState.Checked)
@@ -231,6 +245,7 @@ def test_a_source_mapping_samples_hunts_of_its_artifact_and_saves_to_its_own_fil
     fetch(qtbot, dlg, 1)
     assert dlg.lookups.sampled == [("H.SRM", SRUM_NET)]
 
+    dlg.table.item(0, COL_TARGET).setText("srum.bytes_sent")
     dlg.table.item(0, COL_USE).setCheckState(Qt.CheckState.Checked)
     dlg.save_button.click()
     assert (mappings_dir / "Windows.Forensics.SRUM@Network Usage.yaml").exists()
@@ -250,3 +265,23 @@ def test_new_mapping_offers_artifact_sources(qtbot, mappings_dir, monkeypatch):
     dlg._new_dialog()
 
     assert offered == ["Generic.Client.Info", SRUM_NET]  # Pslist already has a mapping
+
+
+def _amber(dlg, row):
+    return dlg.table.item(row, COL_TARGET).background().style() != Qt.BrushStyle.NoBrush
+
+
+def test_a_new_mapping_ticks_suggestions_and_highlights_the_unknown(qtbot, mappings_dir):
+    rows = [{"Mystery": 1, "Ppid": 4, "ParentPid": 4}]
+    dlg = make(qtbot, mappings_dir, rows=rows, artifact=SRUM_NET, hunt_id="H.SRM")  # fetches by itself
+    qtbot.waitUntil(lambda: dlg.table.rowCount() == 3, timeout=3000)
+    assert dlg.lookups.sampled == [("H.SRM", SRUM_NET)]
+    assert dlg.row_values(0)[:3] == (False, "Mystery", "") and _amber(dlg, 0)
+    assert dlg.row_values(1)[:3] == (True, "Ppid", "process.parent.pid") and not _amber(dlg, 1)
+    assert dlg.row_values(2)[:3] == (False, "ParentPid", "process.parent.pid")  # the target is taken
+    assert dlg.save_button.isEnabled()
+
+    dlg.table.item(0, COL_USE).setCheckState(Qt.CheckState.Checked)
+    assert not dlg.save_button.isEnabled() and "Mystery: enter a target" in dlg.message.text()
+    dlg.table.item(0, COL_TARGET).setText("srum.mystery")
+    assert dlg.save_button.isEnabled() and not _amber(dlg, 0)

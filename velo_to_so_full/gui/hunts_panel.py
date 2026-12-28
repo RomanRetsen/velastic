@@ -8,12 +8,13 @@ import datetime
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-                             QListWidgetItem, QMenu, QVBoxLayout, QWidget)
+                             QListWidgetItem, QMenu, QPushButton, QVBoxLayout, QWidget)
 
 from gui.style import COLORS, bold, dot_icon, dot_pixmap, muted
 from state import ProcessedHunt, load_state, processed_hunts
 
 DESCRIPTION_ROLE = Qt.ItemDataRole.UserRole + 1
+SKIPPED_ROLE = Qt.ItemDataRole.UserRole + 2  # how many of its results the user skipped
 
 # (status, label, tooltip) for every colour the list uses.
 LEGEND = (
@@ -22,6 +23,7 @@ LEGEND = (
                                    "re-check the mapping, field names may have changed"),
     ("retrying", "Retrying", "Verification or field check failed; tried again at the next poll"),
     ("failed", "Failed", "Not retried any more: too many attempts, or Elasticsearch refused some rows"),
+    ("skipped", "Skipped", "You chose not to export its results, which have no mapping (right-click: Undo skip)"),
     ("pending", "Waiting", "Not finished yet, or no mapping (shown with \"Show waiting hunts\")"),
 )
 
@@ -39,10 +41,13 @@ def format_when(iso: str) -> str:
 
 
 def _status_detail(hunt: ProcessedHunt) -> str:
+    skips = f", {hunt.skipped} skipped" if hunt.skipped else ""
     if hunt.status == "exported":
-        return "exported"
+        return "exported" + skips
     if hunt.status == "mismatch":
-        return "exported, fields missing"
+        return "exported, fields missing" + skips
+    if hunt.status == "skipped":
+        return "skipped"
     if hunt.status == "retrying":
         return f"retrying after {hunt.attempts} failed verification{'s' if hunt.attempts != 1 else ''}"
     if hunt.status == "failed":
@@ -58,6 +63,8 @@ def item_text(hunt: ProcessedHunt) -> str:
 class HuntsPanel(QWidget):
     reexport_requested = pyqtSignal(str)
     reset_requested = pyqtSignal(str)
+    undo_skip_requested = pyqtSignal(str)
+    show_missing = pyqtSignal()  # reopen the missing-mappings dialog
     show_in_log = pyqtSignal(str)
     show_hunt_log = pyqtSignal(str, str)  # hunt ID, description
 
@@ -82,6 +89,11 @@ class HuntsPanel(QWidget):
         self.show_pending.setToolTip("Also list prefixed hunts the last poll found not finished yet, "
                                      "or without a mapping for their artifacts")
         self.show_pending.toggled.connect(self._rebuild)
+
+        self.missing_button = QPushButton()
+        self.missing_button.setToolTip("Finished hunts that wait until you map or skip some of their results")
+        self.missing_button.clicked.connect(lambda: self.show_missing.emit())
+        self.missing_button.hide()
 
         self.list = QListWidget()
         self.list.setAlternatingRowColors(True)
@@ -110,11 +122,16 @@ class HuntsPanel(QWidget):
         layout.addLayout(header)
         layout.addWidget(self.filter_edit)
         layout.addWidget(self.show_pending)
+        layout.addWidget(self.missing_button)
         layout.addWidget(self.list, 1)
         layout.addWidget(self.legend)
 
     def load_state_file(self, path: str) -> None:
         self.set_processed(processed_hunts(load_state(path)))
+
+    def set_missing_count(self, count: int) -> None:
+        self.missing_button.setText(f"Missing mappings ({count})…")
+        self.missing_button.setVisible(count > 0)
 
     def set_processed(self, hunts) -> None:
         self._processed = list(hunts)
@@ -143,6 +160,7 @@ class HuntsPanel(QWidget):
             item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])), item_text(hunt))
             item.setData(Qt.ItemDataRole.UserRole, (hunt.hunt_id, hunt.status))
             item.setData(DESCRIPTION_ROLE, hunt.description)
+            item.setData(SKIPPED_ROLE, hunt.skipped)
             if hunt.reason:
                 item.setToolTip(hunt.reason)
             self.list.addItem(item)
@@ -169,9 +187,11 @@ class HuntsPanel(QWidget):
         log_action = menu.addAction("Show in log")
         menu.addSeparator()
         export_action = menu.addAction("Export again")
-        export_action.setEnabled(status != "pending")
+        export_action.setEnabled(status not in ("pending", "skipped"))
         reset_action = menu.addAction("Retry at next poll")
         reset_action.setEnabled(status in ("failed", "retrying"))
+        undo_action = menu.addAction("Undo skip")
+        undo_action.setEnabled(bool(item.data(SKIPPED_ROLE)))
         chosen = menu.exec(self.list.viewport().mapToGlobal(pos))
         if chosen is copy_action:
             QGuiApplication.clipboard().setText(hunt_id)
@@ -183,3 +203,5 @@ class HuntsPanel(QWidget):
             self.reexport_requested.emit(hunt_id)
         elif chosen is reset_action:
             self.reset_requested.emit(hunt_id)
+        elif chosen is undo_action:
+            self.undo_skip_requested.emit(hunt_id)

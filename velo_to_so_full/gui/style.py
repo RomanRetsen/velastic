@@ -9,6 +9,7 @@ COLORS = {
     "ok": "#3fa96b", "exported": "#3fa96b", "success": "#3fa96b",
     "warning": "#d4a017", "retrying": "#d4a017",
     "mismatch": "#9b6dd6",
+    "skipped": "#4a90d9",
     "error": "#e05252", "failed": "#e05252",
     "unknown": "#8a8f98", "pending": "#8a8f98",
 }

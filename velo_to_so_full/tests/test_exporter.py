@@ -866,7 +866,7 @@ def test_poll_once_lines_go_to_the_hunt_log(tmp_path, monkeypatch):
     monkeypatch.setattr(export_module, "matches_hunt_prefix", lambda _status, _prefix: True)
     monkeypatch.setattr(export_module, "get_hunt_description", lambda _status: "export_x")
     monkeypatch.setattr(export_module, "is_hunt_finished", lambda _status: True)
-    monkeypatch.setattr(export_module, "mapped_artifacts", lambda _status, _mappings: ["A.B"])
+    monkeypatch.setattr(export_module, "mapped_artifacts", lambda _status, _mappings, _skipped: ["A.B"])
     monkeypatch.setattr(export_module, "export_hunt", failing_export)
     velastic_log.setup_file_logging(str(tmp_path / "logs"))
     export_module.poll_once({}, None, {"exported_hunts": []}, str(tmp_path / "state.json"), {})
@@ -936,3 +936,105 @@ def test_missing_optional_fields_are_not_reported(monkeypatch, fake_export_deps,
     _set_samples(monkeypatch, {"A1": [{"renamed": 1}]})
     with pytest.raises(export_module.ExportVerificationError, match=r"\(missing: x\)"):
         export_module.export_hunt({}, "fake-es", "H.111", mappings)
+
+
+# --- hunts with results that have no mapping ---------------------------------
+
+def _status(*artifacts):
+    return {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": list(artifacts)}
+
+
+@pytest.mark.parametrize("artifacts, mapped, skipped, stats, expected", [
+    (["A1", "New"], ["A1"], set(), ({"A1": 5, "New": 7}, set()), {"New": 7}),
+    (["New"], [], {"New"}, ({"New": 7}, set()), {}),
+    (["New"], [], set(), ({"New": 0}, set()), {}),           # no rows: nothing to lose
+    (["New"], [], set(), ({}, set()), {}),
+    (["New"], [], set(), ({}, {"New"}), {"New": None}),      # rows, but how many is unknown
+    (["New", "A1"], ["A1"], set(), None, {"New": None}),     # the statistics can't be read
+    (["M"], ["M/one"], set(), ({"M": 9, "M/one": 4, "M/two": 5}, set()), {"M/two": 5}),
+    (["M"], ["M/one"], set(), None, {}),
+    (["M"], [], {"M"}, ({"M": 5, "M/two": 5}, set()), {}),   # the whole artifact was skipped
+])
+def test_undecided_names(artifacts, mapped, skipped, stats, expected):
+    mappings = {name: {} for name in mapped}
+    assert export_module.undecided_names(_status(*artifacts), mappings, skipped, stats) == expected
+
+
+class _Recorder(export_module.ExportObserver):
+    def __init__(self):
+        self.needed, self.pending = [], []
+
+    def mapping_needed(self, missing):
+        self.needed.append(missing)
+
+    def hunt_pending(self, hunt_id, description, reason):
+        self.pending.append((hunt_id, reason))
+
+
+def _poll(monkeypatch, tmp_path, status, state=None, **kwargs):
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [status])
+    observer = _Recorder()
+    state = export_module.poll_once({}, "fake-es", state or {"exported_hunts": []}, str(tmp_path / "state.json"),
+                                    MAPPINGS, observer=observer, **kwargs)
+    return state, observer
+
+
+def test_a_partly_mapped_hunt_is_held_when_the_caller_asks(monkeypatch, tmp_path):
+    exported = _record_exports(monkeypatch)
+    state, observer = _poll(monkeypatch, tmp_path, _status("A1", "New"),
+                            ask_unmapped=lambda hunt_id: ({"A1": 1, "New": 2}, set()))
+    assert exported == [] and state == {"exported_hunts": []}
+    assert observer.needed == [export_module.MissingMappings("H.1", "export_x", {"New": 2}, True)]
+    assert observer.pending == [("H.1", "mapping needed")]
+
+
+def test_a_partly_mapped_hunt_is_exported_when_nobody_asks(monkeypatch, tmp_path):
+    exported = _record_exports(monkeypatch)
+    _state, observer = _poll(monkeypatch, tmp_path, _status("A1", "New"))
+    assert exported == ["H.1"] and observer.needed == []
+
+
+def test_a_hunt_is_exported_once_the_rest_is_skipped(monkeypatch, tmp_path):
+    from state import skip_mapping
+    exported = _record_exports(monkeypatch)
+    state = skip_mapping({"exported_hunts": []}, "H.1", ["New"], False)
+    _poll(monkeypatch, tmp_path, _status("A1", "New"), state, ask_unmapped=lambda hunt_id: ({"New": 2}, set()))
+    assert exported == ["H.1"]
+
+
+@pytest.mark.parametrize("ask", [None, lambda hunt_id: ({"A1": 2}, set())])
+def test_a_fully_skipped_hunt_is_passed_over_even_once_mapped(monkeypatch, tmp_path, capsys, ask):
+    from state import skip_mapping
+    exported = _record_exports(monkeypatch)
+    state = skip_mapping({"exported_hunts": []}, "H.1", ["A1"], True)
+    _state, observer = _poll(monkeypatch, tmp_path, _status("A1"), state, ask_unmapped=ask)
+    assert exported == [] and observer.needed == [] and observer.pending == []
+    assert "no mapping" not in capsys.readouterr().err
+
+
+def test_export_hunt_leaves_skipped_names_out(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    export_module.export_hunt({}, "fake-es", "H.1", MAPPINGS, skipped={"A2"})
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A1"]
+    assert "skipping H.1/A2: skipped by the user" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="Undo skip"):
+        export_module.export_hunt({}, "fake-es", "H.1", MAPPINGS, skipped={"A1", "A2"})
+
+
+def test_export_and_record_asks_instead_of_exporting(monkeypatch, fake_export_deps, tmp_path):
+    from state import load_state
+    _set_hunt_artifacts(monkeypatch, ["A1", "New"])
+    path, observer = str(tmp_path / "state.json"), _Recorder()
+    export_module.export_and_record({}, "fake-es", path, "H.1", MAPPINGS, observer=observer,
+                                    ask_unmapped=lambda hunt_id: ({"New": 2}, set()))
+    assert observer.needed[0].rows == {"New": 2} and fake_export_deps["bulk"] == []
+    assert load_state(path) == {"exported_hunts": []}
+
+
+def test_export_and_record_only_new_ignores_an_exported_hunt(monkeypatch, tmp_path):
+    from state import mark_exported, save_state
+    path = str(tmp_path / "state.json")
+    save_state(path, mark_exported({"exported_hunts": []}, "H.1"))
+    exported = _record_exports(monkeypatch)
+    export_module.export_and_record({}, "fake-es", path, "H.1", MAPPINGS, only_new=True)
+    assert exported == []

@@ -1,5 +1,7 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
+from types import SimpleNamespace
+
 import pytest
 from PyQt6.QtCore import QRect
 from PyQt6.QtWidgets import QMessageBox
@@ -354,3 +356,47 @@ def test_hunt_log_window_opens_once_per_hunt(window, tmp_path):
     window.hunts.show_hunt_log.emit("H.ABC", "export_x")
     assert window._hunt_logs["H.ABC"] is first
     first.close()
+
+
+def test_a_missing_mapping_opens_the_dialog_and_a_saved_one_exports_the_hunt(window, monkeypatch, tmp_path):
+    from exporter import MissingMappings
+    from gui import main_window as mw
+    exports, opened = [], []
+    monkeypatch.setattr(window.worker, "export_hunt", lambda *args: exports.append(args))
+
+    class Editor:
+        def __init__(self, mappings_dir, lookups, parent, artifact, hunt_id):
+            opened.append((artifact, hunt_id))
+            self.rollover_requested = SimpleNamespace(connect=lambda slot: None)
+
+        def exec(self):
+            (tmp_path / "New.Artifact.yaml").write_text("saved")
+
+        def deleteLater(self):
+            pass
+
+    monkeypatch.setattr(mw, "MappingsDialog", Editor)
+    window._mapping_needed(MissingMappings("H.1", "export_x", {"New.Artifact": 3}, False))
+    assert window.missing.isVisible() and "(1)" in window.hunts.missing_button.text()
+    window.missing.create_requested.emit("New.Artifact", "H.1")
+    assert opened == [("New.Artifact", "H.1")] and exports == [("H.1", True)]
+    assert not window.missing.isVisible()
+
+
+def test_the_dialog_does_not_pop_up_again_for_the_same_hunt(window):
+    from exporter import MissingMappings
+    missing = MissingMappings("H.1", "export_x", {"New": 3}, False)
+    window._mapping_needed(missing)
+    window.missing.close()
+    window._mapping_needed(missing)
+    assert not window.missing.isVisible()
+    window.hunts.show_missing.emit()
+    assert window.missing.isVisible()
+
+
+def test_undo_skip_exports_the_hunt_again(window, monkeypatch):
+    calls = []
+    monkeypatch.setattr(window.worker, "undo_skip", lambda hunt_id: calls.append(("undo", hunt_id)))
+    monkeypatch.setattr(window.worker, "export_hunt", lambda hunt_id: calls.append(("export", hunt_id)))
+    window.hunts.undo_skip_requested.emit("H.1")
+    assert calls == [("undo", "H.1"), ("export", "H.1")]

@@ -45,7 +45,8 @@ anything that matches `logs-*` sees them.
 - **Verified:** every export is checked by counting the documents in
   Elasticsearch; failures are retried and recorded in `state.json`.
 - **GUI:** settings (applied at once), hunt launch, export with progress/ETA,
-  watch mode, mapping editor, server health indicators, and CPU/memory gauges.
+  watch mode, mapping editor with ECS suggestions, a prompt for results that
+  have no mapping yet, server health indicators, and CPU/memory gauges.
 - **Single instance:** a lock file keeps two VElastic processes (CLI or GUI)
   from exporting at the same time.
 

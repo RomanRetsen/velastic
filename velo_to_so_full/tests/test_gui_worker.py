@@ -38,7 +38,7 @@ def worker(qtbot, monkeypatch, tmp_path):
 
 def test_poll_reports_pending_hunts_and_finishes(qtbot, worker, monkeypatch):
     def fake_poll(velo_config, es, state, state_path, mappings, prefix, reported, max_attempts, settings,
-                  observer, cancel):
+                  observer, cancel, ask_unmapped):
         observer.hunt_pending("H.RUN", "export_run", "not finished")
         return state
 
@@ -53,7 +53,7 @@ def test_poll_reports_pending_hunts_and_finishes(qtbot, worker, monkeypatch):
 def test_each_processed_hunt_updates_the_panel_before_the_poll_ends(qtbot, worker, monkeypatch):
     go_on = threading.Event()
 
-    def fake_poll(*args, observer, cancel):
+    def fake_poll(*args, observer, cancel, **_kwargs):
         observer.hunt_exported("H.1", "export_x")
         assert go_on.wait(5)
         observer.hunt_failed("H.2", "export_y", "bad", False)
@@ -73,7 +73,7 @@ def test_stop_cancels_the_running_job_and_drops_queued_ones(qtbot, worker, monke
     started = threading.Event()
     calls = []
 
-    def slow_poll(*args, observer, cancel):
+    def slow_poll(*args, observer, cancel, **_kwargs):
         calls.append(1)
         started.set()
         while not cancel.wait(0.01):
@@ -123,7 +123,7 @@ def test_launch_emits_the_new_hunt_id(qtbot, worker, monkeypatch):
 def test_settings_survive_a_stop(qtbot, worker, monkeypatch):
     started = threading.Event()
 
-    def slow_poll(*args, observer, cancel):
+    def slow_poll(*args, observer, cancel, **_kwargs):
         started.set()
         while not cancel.wait(0.01):
             pass
@@ -138,7 +138,7 @@ def test_settings_survive_a_stop(qtbot, worker, monkeypatch):
 
 
 def test_failed_poll_keeps_the_last_pending_list(qtbot, worker, monkeypatch):
-    def broken(*args, observer, cancel):
+    def broken(*args, observer, cancel, **_kwargs):
         observer.hunt_pending("H.PART", "export_part", "not finished")
         raise RuntimeError("down")
 
@@ -217,3 +217,44 @@ def test_rollover_puts_the_saved_mapping_s_template_first(qtbot, worker, monkeyp
     worker.rollover("A1")
     qtbot.waitUntil(lambda: len(calls) == 2, timeout=3000)
     assert calls == [("template", "A1", {}), ("rollover", "A1")]
+
+
+def test_skip_and_undo_are_saved_and_survive_a_stop(qtbot, worker):
+    from state import is_skipped, skipped_names
+    path = worker.backend.state_path
+    worker.skip_mapping("H.1", "export_x", ["New"], True)
+    worker.cancel()
+    qtbot.waitUntil(lambda: is_skipped(load_state(path), "H.1"), timeout=3000)
+    worker.undo_skip("H.1")
+    qtbot.waitUntil(lambda: not skipped_names(load_state(path), "H.1"), timeout=3000)
+
+
+def test_poll_asks_about_unmapped_results(qtbot, worker, monkeypatch):
+    import exporter
+    reads = []
+    status = {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["A1", "New"]}
+    monkeypatch.setattr(exporter, "get_all_hunts", lambda config: [status])
+    monkeypatch.setattr(worker_module, "hunt_row_stats",
+                        lambda config, hunt_id: reads.append(hunt_id) or ({"A1": 1, "New": 2}, set()))
+    for _poll in range(2):
+        with qtbot.waitSignal(worker.mapping_needed, timeout=3000) as needed, \
+                qtbot.waitSignal(worker.job_finished, timeout=3000):
+            worker.poll()
+        assert needed.args[0].rows == {"New": 2} and needed.args[0].exportable
+    assert reads == ["H.1"]  # counted once per session
+
+
+def test_row_stats_failure_is_not_remembered(monkeypatch, capsys):
+    answers = [RuntimeError("down"), ({}, set())]
+
+    def stats(config, hunt_id):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    backend = Backend(VALUES)
+    monkeypatch.setattr(backend, "velo_config", lambda: {})
+    monkeypatch.setattr(worker_module, "hunt_row_stats", stats)
+    assert backend.row_stats("H.1") is None
+    assert backend.row_stats("H.1") == ({}, set())

@@ -69,7 +69,8 @@ A prefixed hunt is also ignored when **none** of its artifacts has a mapping
 file. It's logged once and *not* recorded in the state file, so it gets exported
 on a later poll once you add the mapping. Mapping files are re-read before
 every poll, so you don't need to restart `--watch`. If a hunt has some mapped and
-some unmapped artifacts, only the mapped ones are exported. The same artifact
+some unmapped artifacts, only the mapped ones are exported (the GUI asks first, see
+[Missing mappings](#missing-mappings)). The same artifact
 rules apply to `--hunt <ID>`, which exits with an error if nothing is mapped. The state
 file persists across restarts — stopping and re-running `--watch` will not
 re-export hunts already recorded there. `state.json` is gitignored; back it up
@@ -135,10 +136,11 @@ ID, show it in the log, show its saved log, export it again, or retry it at
 the next poll. Double-clicking a hunt opens its saved log. "Show waiting
 hunts" lists hunts that aren't finished yet or have no mapping. The legend under
 the list explains the dots: green exported, purple exported with mapped fields
-missing (see Field check), gold retrying, red failed, grey waiting.
+missing (see Field check), gold retrying, red failed, blue skipped (see
+[Missing mappings](#missing-mappings)), grey waiting.
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
-Export hunt... / Launch hunt... / Mappings... / Settings... (Ctrl+,). The
+Export hunt... / Launch hunt... / Mappings... / ECS hints... / Settings... (Ctrl+,). The
 countdown to the next poll is at the right of the toolbar and in the status
 bar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
@@ -152,6 +154,51 @@ Mappings... edits the mapping files and can list the fields of sample rows
 from a finished hunt. Saving drops comments inside the `fields:` list (the
 leading comment block is kept). Changing a field's type offers to roll the
 data stream over. Settings... changes every option, with connection tests.
+
+### Missing mappings
+
+When a poll, Export hunt... or Export again meets a finished hunt with results
+that no mapping covers, the GUI holds the hunt back and lists those results in
+the Missing mappings window. Polls and other exports go on behind it. For each
+result:
+
+- **Create mapping...** opens the mapping editor with sample rows of that hunt.
+- **Skip** leaves the result out of that hunt's export, even if you add a
+  mapping later. The next hunt with the same artifact asks again.
+
+Once everything in a hunt is decided it is exported, unless all of it was
+skipped. Closing the window decides nothing; the Missing mappings button above
+the hunts list reopens it. Skips are saved in `state.json`; right-click a hunt
+and choose **Undo skip** to export it again and be asked again. Results without
+rows are never asked about, and sources of a multi-source artifact are listed
+one by one.
+
+The CLI never asks: it exports what is mapped and logs the rest. It respects
+skips made in the GUI.
+
+### ECS hints
+
+The mapping editor suggests ECS targets from `ecs_hints.yaml`. In a new mapping
+the suggested fields are already ticked. A field it doesn't know has a blank,
+highlighted target: enter one before ticking it. Check the suggestions: the
+file knows field names, not what your artifact means by them.
+
+ECS hints... edits the file, as a table or as raw YAML:
+
+```yaml
+hints:
+  - {field: OSPath, target: file.path, type: keyword}
+  - {field: Name, artifact: "*Pslist*", target: process.name, type: keyword}
+```
+
+- `field`: case, spaces, `_` and `-` don't matter. A dotted name must match as
+  a whole (`Hash.MD5`, not just `MD5`).
+- `artifact` (optional): a wildcard on the mapping name. An entry that has one
+  beats an entry without.
+- A hint isn't used when the sample value doesn't fit its `type`.
+
+Edits in the table drop comments inside the list (it asks first); raw text is
+saved as typed. The exporter doesn't read this file.
 
 If the password isn't given by `--es-password` or `VELO_ES_PASSWORD`, the
 GUI asks for it the first time it needs Elasticsearch, and keeps it in

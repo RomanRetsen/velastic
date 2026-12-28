@@ -235,10 +235,16 @@ def launch_hunt(config: dict, spec: HuntSpec, run_vql_fn=run_vql) -> str:
 
 
 def hunt_row_counts(config: dict, hunt_id: str, run_vql_fn=run_vql) -> dict:
-    """{artifact: rows its clients returned}, from each flow's query statistics,
+    """{artifact: rows its clients returned}: the counts of hunt_row_stats()."""
+    return hunt_row_stats(config, hunt_id, run_vql_fn)[0]
+
+
+def hunt_row_stats(config: dict, hunt_id: str, run_vql_fn=run_vql) -> tuple:
+    """({artifact: rows its clients returned}, {artifacts with rows but no
+    count of their own}), from each flow's query statistics,
     so the total is known before the export without reading any result. An
     artifact sharing a statistic with another (counts that can't be split) is
-    left out; a multi-source artifact's "Artifact/Source" names count as it,
+    in the second set only; a multi-source artifact's "Artifact/Source" names count as it,
     and each also on its own."""
     validate_hunt_id(hunt_id)
     rows = run_vql_fn(config, "SELECT Flow.query_stats AS Stats FROM hunt_flows(hunt_id=HuntId)",
@@ -259,7 +265,7 @@ def hunt_row_counts(config: dict, hunt_id: str, run_vql_fn=run_vql) -> dict:
             add({name.split("/", 1)[0] for name in names}, result_rows)
             # Each source is exported on its own (mapping Artifact/Source).
             add({name for name in names if "/" in name}, result_rows)
-    return {name: n for name, n in counts.items() if name not in ambiguous}
+    return {name: n for name, n in counts.items() if name not in ambiguous}, ambiguous
 
 
 def sample_rows(config: dict, hunt_id: str, artifact: str, limit: int = 5, run_vql_fn=run_vql) -> list:

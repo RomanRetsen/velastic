@@ -431,3 +431,13 @@ def test_list_mappable_names_lists_each_named_source_as_artifact_slash_source():
     assert list_mappable_names({}, run_vql_fn=fake) == [
         "A.NoSources", "W.SRUM/Network Usage", "W.SRUM/Upload", "Z.Single"]
     assert "sources.name" in seen["vql"] and "type = 'client'" in seen["vql"]
+
+
+def test_hunt_row_stats_name_the_counts_that_cannot_be_split():
+    from velociraptor import hunt_row_stats
+
+    def fake(config, vql, env=None):
+        return [{"Stats": [{"names_with_response": ["A.One"], "result_rows": 0},
+                           {"names_with_response": ["C.X", "D.Y"], "result_rows": 3}]}]
+
+    assert hunt_row_stats({}, "H.ABC", run_vql_fn=fake) == ({"A.One": 0}, {"C.X", "D.Y"})

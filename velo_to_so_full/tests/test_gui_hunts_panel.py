@@ -78,7 +78,7 @@ def test_double_click_asks_for_the_hunt_log(qtbot):
 def test_legend_covers_every_status_with_its_own_colour(qtbot):
     panel = make(qtbot)
     statuses = [status for status, _, _ in LEGEND]
-    assert set(statuses) == {"exported", "mismatch", "retrying", "failed", "pending"}
+    assert set(statuses) == {"exported", "mismatch", "retrying", "failed", "skipped", "pending"}
     assert len({COLORS[status] for status in statuses}) == len(statuses)
     shown = [label.text() for label in panel.legend.findChildren(QLabel) if label.text()]
     assert shown == [text for _, text, _ in LEGEND]
@@ -89,3 +89,16 @@ def test_a_mismatch_hunt_says_so_and_lists_the_fields_on_hover(qtbot):
     panel.set_processed([ProcessedHunt("H.1", "mismatch", "export_x", "", 0, "A1 is missing x")])
     assert panel.list.item(0).text() == "H.1\nexport_x · exported, fields missing"
     assert panel.list.item(0).toolTip() == "A1 is missing x"
+
+
+def test_skipped_hunts_and_the_reopen_button(qtbot):
+    assert item_text(ProcessedHunt("H.1", "skipped", "export_x", skipped=2)) == "H.1\nexport_x · skipped"
+    assert item_text(ProcessedHunt("H.1", "exported", "export_x", skipped=2)) == "H.1\nexport_x · exported, 2 skipped"
+    panel = make(qtbot)
+    assert panel.missing_button.isHidden()
+    panel.set_missing_count(2)
+    assert not panel.missing_button.isHidden() and "(2)" in panel.missing_button.text()
+    with qtbot.waitSignal(panel.show_missing, timeout=1000):
+        panel.missing_button.click()
+    panel.set_missing_count(0)
+    assert panel.missing_button.isHidden()

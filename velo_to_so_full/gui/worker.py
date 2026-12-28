@@ -13,9 +13,9 @@ from es_index import (CHECK_TIMEOUT, LoginRejected, _without_userinfo, ensure_in
 from exporter import ExportCancelled, check_cancel, ExportObserver, ExportSettings, export_and_record, poll_once, reload_mappings
 from mappings import load_mappings
 from sensitive import sensitive_launch, warn_sensitive
-from state import load_state, reset_failure, save_state
+from state import load_state, reset_failure, save_state, skip_mapping, undo_skip
 from velastic_log import log
-from velociraptor import launch_hunt, load_api_config, ping
+from velociraptor import hunt_row_stats, launch_hunt, load_api_config, ping
 
 # Jobs dropped when Stop is pressed; settings and state edits always run.
 CANCELLABLE = {"poll", "export", "launch", "rollover"}
@@ -38,12 +38,25 @@ class Backend:
     def __init__(self, values: dict):
         self.values = dict(values)
         self._velo = self._es = self._mappings = None
+        self._row_stats = {}
         self.reported_unmapped = set()
 
     def update(self, values: dict) -> None:
         self.values = dict(values)
         self._velo = self._es = self._mappings = None
+        self._row_stats = {}
         self.reported_unmapped = set()
+
+    def row_stats(self, hunt_id: str):
+        """hunt_row_stats() of a finished hunt, read once per session (a hunt
+        waiting for a mapping is looked at on every poll); None if it can't be."""
+        if hunt_id not in self._row_stats:
+            try:
+                self._row_stats[hunt_id] = hunt_row_stats(self.velo_config(), hunt_id)
+            except Exception as exc:
+                log.warning(f"could not count the rows of {hunt_id} ({exc})")
+                return None
+        return self._row_stats[hunt_id]
 
     @property
     def state_path(self) -> str:
@@ -120,6 +133,9 @@ class _SignalObserver(ExportObserver):
     def hunt_pending(self, hunt_id, description, reason):
         self.pending.append((hunt_id, description, reason))
 
+    def mapping_needed(self, missing):
+        self.worker.mapping_needed.emit(missing)
+
 
 class Worker(QObject):
     job_started = pyqtSignal(str, str)           # kind, label
@@ -131,6 +147,7 @@ class Worker(QObject):
     hunt_exported = pyqtSignal(str, str)         # hunt_id, description
     hunt_failed = pyqtSignal(str, str, str, bool)  # hunt_id, description, reason, final
     pending_hunts = pyqtSignal(list)             # [(hunt_id, description, reason)] from the last poll
+    mapping_needed = pyqtSignal(object)          # exporter.MissingMappings: the hunt waits for a decision
     state_changed = pyqtSignal()                 # state.json was (possibly) rewritten
     connection_status = pyqtSignal(str, bool, str)  # "velo" | "es", ok, detail
     launched = pyqtSignal(str)                   # new hunt id
@@ -150,8 +167,9 @@ class Worker(QObject):
     def poll(self):
         self._enqueue("poll", "Poll", self._do_poll)
 
-    def export_hunt(self, hunt_id: str):
-        self._enqueue("export", f"Export {hunt_id}", self._do_export, hunt_id)
+    def export_hunt(self, hunt_id: str, only_new: bool = False):
+        """`only_new`: do nothing if a poll has exported the hunt by then."""
+        self._enqueue("export", f"Export {hunt_id}", self._do_export, hunt_id, only_new)
 
     def launch(self, spec):
         self._enqueue("launch", f"Launch {spec.description}", self._do_launch, spec)
@@ -162,6 +180,12 @@ class Worker(QObject):
 
     def reset_failure(self, hunt_id: str):
         self._enqueue("state", f"Reset {hunt_id}", self._do_reset_failure, hunt_id)
+
+    def skip_mapping(self, hunt_id: str, description: str, names: list, complete: bool):
+        self._enqueue("state", f"Skip {hunt_id}", self._do_skip_mapping, hunt_id, description, names, complete)
+
+    def undo_skip(self, hunt_id: str):
+        self._enqueue("state", f"Undo skip {hunt_id}", self._do_undo_skip, hunt_id)
 
     def update_settings(self, values: dict):
         self._enqueue("settings", "Apply settings", self._do_update_settings, dict(values))
@@ -240,7 +264,7 @@ class Worker(QObject):
         try:
             poll_once(b.velo_config(), b.es(), load_state(b.state_path), b.state_path, b.mappings(),
                       b.values["hunt_prefix"], b.reported_unmapped, b.values["max_attempts"],
-                      b.export_settings(), observer=observer, cancel=cancel)
+                      b.export_settings(), observer=observer, cancel=cancel, ask_unmapped=b.row_stats)
         finally:
             self.state_changed.emit()
         # Only a complete poll replaces the list: a failed one keeps the last good list.
@@ -249,13 +273,14 @@ class Worker(QObject):
         if observer.exported_any:
             self.connection_status.emit("es", True, "connected")
 
-    def _do_export(self, cancel, hunt_id):
+    def _do_export(self, cancel, hunt_id, only_new):
         b = self.backend
         self._check_servers(cancel)
         observer = _SignalObserver(self)
         try:
             export_and_record(b.velo_config(), b.es(), b.state_path, hunt_id, b.mappings(),
-                              b.export_settings(), observer=observer, cancel=cancel)
+                              b.export_settings(), observer=observer, cancel=cancel,
+                              ask_unmapped=b.row_stats, only_new=only_new)
         finally:
             self.state_changed.emit()
         self.connection_status.emit("velo", True, "connected")
@@ -281,6 +306,18 @@ class Worker(QObject):
         path = self.backend.state_path
         save_state(path, reset_failure(load_state(path), hunt_id))
         log.info(f"{hunt_id}: failure reset; it will be tried again at the next poll")
+        self.state_changed.emit()
+
+    def _do_skip_mapping(self, cancel, hunt_id, description, names, complete):
+        path = self.backend.state_path
+        save_state(path, skip_mapping(load_state(path), hunt_id, names, complete, description))
+        log.info(f"{hunt_id}: {', '.join(names)} skipped, not exported (Undo skip in the hunts list reverses it)")
+        self.state_changed.emit()
+
+    def _do_undo_skip(self, cancel, hunt_id):
+        path = self.backend.state_path
+        save_state(path, undo_skip(load_state(path), hunt_id))
+        log.info(f"{hunt_id}: skip undone")
         self.state_changed.emit()
 
     def _do_update_settings(self, cancel, values):

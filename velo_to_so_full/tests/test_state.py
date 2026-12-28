@@ -88,3 +88,34 @@ def test_a_hunt_exported_with_missing_fields_is_a_mismatch_until_a_clean_export(
     hunt = processed_hunts(state)[0]
     assert (hunt.status, hunt.reason) == ("mismatch", "A1 is missing x")
     assert processed_hunts(mark_exported(state, "H.1", "export_x"))[0].status == "exported"
+
+
+from state import is_skipped, skip_mapping, skipped_names, undo_skip
+
+
+def test_skips_add_up_and_can_be_undone():
+    state = skip_mapping({"exported_hunts": []}, "H.1", ["A"], False, "export_x")
+    assert skipped_names(state, "H.1") == {"A"} and not is_skipped(state, "H.1")
+    state = skip_mapping(state, "H.1", ["B"], True, "export_x")
+    assert skipped_names(state, "H.1") == {"A", "B"} and is_skipped(state, "H.1")
+    assert skipped_names(state, "H.2") == set()
+    state = undo_skip(state, "H.1")
+    assert skipped_names(state, "H.1") == set() and not is_skipped(state, "H.1")
+
+
+def test_state_files_without_skips_still_work():
+    assert skipped_names({"exported_hunts": []}, "H.1") == set()
+    assert undo_skip({"exported_hunts": []}, "H.1") == {"exported_hunts": []}
+
+
+def test_processed_hunts_list_fully_skipped_hunts():
+    state = skip_mapping({"exported_hunts": []}, "H.1", ["A", "B"], True, "export_x")
+    state = skip_mapping(state, "H.PART", ["A"], False)  # still waiting for another decision
+    hunts = processed_hunts(state)
+    assert [(h.hunt_id, h.status, h.description, h.skipped) for h in hunts] == [("H.1", "skipped", "export_x", 2)]
+    assert "A, B" in hunts[0].reason
+
+
+def test_an_exported_hunt_keeps_its_status_and_counts_its_skips():
+    state = mark_exported(skip_mapping({"exported_hunts": []}, "H.1", ["A"], False), "H.1")
+    assert [(h.status, h.skipped) for h in processed_hunts(state)] == [("exported", 1)]

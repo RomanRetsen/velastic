@@ -29,6 +29,9 @@ CI runs the same tests on every push (GitHub Actions and Azure Pipelines).
    - Set `optional: true` on a field the results may normally not have, so the
      field check doesn't warn about it.
    - ✔ The file loads and validates (`test_shipped_mappings_dir_is_valid`).
+   - If the artifact has a field name that always means the same ECS field,
+     add it to `velo_to_so_full/ecs_hints.yaml` (or the GUI's ECS hints...), so
+     the editor suggests it next time. ✔ The file is valid.
 2. ✔ **README.md**: add the artifact to **Supported artifacts** (for a
    multi-source artifact, the source name too).
 3. **A custom artifact** (name starts with `Custom.`), also:

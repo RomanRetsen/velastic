@@ -7,11 +7,13 @@ CPU and memory gauges for the machine and for VElastic. Every
 Velociraptor/Elasticsearch job runs on the worker thread."""
 from PyQt6.QtCore import QRect, QSize, Qt, QThread, QTimer
 from PyQt6.QtGui import QAction, QCursor, QGuiApplication, QKeySequence
-from PyQt6.QtWidgets import (QHBoxLayout, QLabel, QMainWindow, QMessageBox, QProgressBar, QSizePolicy, QSplitter,
-                             QStyle, QToolBar, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QProgressBar, QSizePolicy,
+                             QSplitter, QStyle, QToolBar, QVBoxLayout, QWidget)
 
 import config
+from ecs_hints import DEFAULT_HINTS_PATH
 from es_index import LOGIN_REJECTED
+from gui.ecs_hints_dialog import EcsHintsDialog
 from gui.export_dialog import ExportDialog
 from gui.hunt_log_dialog import HuntLogDialog
 from gui.hunts_panel import HuntsPanel
@@ -19,6 +21,7 @@ from gui.launch_dialog import LaunchDialog
 from gui.log_view import LogView, QtLogHandler
 from gui.lookups import VeloLookups, es_check, velo_check
 from gui.mappings_dialog import MappingsDialog
+from gui.missing_mappings_dialog import MissingMappingsDialog
 from gui.password_dialog import PasswordDialog
 from gui.resources import ResourceGauges
 from gui.settings_dialog import LABELS, SettingsDialog
@@ -147,6 +150,15 @@ class MainWindow(QMainWindow):
         # A lambda, not the worker's bound method: Qt would run a method of the
         # worker (a QObject in another thread) in that thread instead of this one.
         self.hunts.reset_requested.connect(lambda hunt_id: self.worker.reset_failure(hunt_id))
+        self.hunts.undo_skip_requested.connect(self._undo_skip)
+        self.missing = MissingMappingsDialog(self)
+        self.worker.mapping_needed.connect(self._mapping_needed)
+        self.worker.hunt_exported.connect(lambda hunt_id, _description: self.missing.remove_hunt(hunt_id))
+        self.missing.create_requested.connect(lambda name, hunt_id: self._open_mappings(name, hunt_id))
+        self.missing.skip_requested.connect(lambda *args: self.worker.skip_mapping(*args))
+        self.missing.resolved.connect(self._export_resolved)
+        self.missing.count_changed.connect(self.hunts.set_missing_count)
+        self.hunts.show_missing.connect(self._show_missing)
         self.hunts.show_in_log.connect(self.log_view.set_filter)
         self._hunt_logs = {}  # hunt ID -> its open HuntLogDialog
         self.hunts.show_hunt_log.connect(self._show_hunt_log)
@@ -194,8 +206,10 @@ class MainWindow(QMainWindow):
                                     "Export one finished hunt by ID")
         self.launch_action = action("SP_MediaSeekForward", "Launch hunt…", self._open_launch,
                                     "Start a new hunt that watch mode will export")
-        self.mappings_action = action("SP_FileDialogDetailedView", "Mappings…", self._open_mappings,
+        self.mappings_action = action("SP_FileDialogDetailedView", "Mappings…", lambda: self._open_mappings(),
                                       "View, add and edit artifact mappings")
+        self.hints_action = action("SP_FileDialogContentsView", "ECS hints…", self._open_hints,
+                                   "View and edit which ECS field is suggested for a Velociraptor field")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,
                                       "Connections, watch and performance options", "Ctrl+,")
         for act in (self.start_action, self.stop_action, self.poll_action):
@@ -205,6 +219,7 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self.launch_action)
         toolbar.addSeparator()
         toolbar.addAction(self.mappings_action)
+        toolbar.addAction(self.hints_action)
         toolbar.addAction(self.settings_action)
 
         spacer = QWidget()
@@ -319,11 +334,49 @@ class MainWindow(QMainWindow):
         if spec is not None:
             self.worker.launch(spec)
 
-    def _open_mappings(self) -> None:
-        dialog = MappingsDialog(self.values["mappings_dir"], self._lookups(), self)
+    def _open_mappings(self, artifact: str = None, hunt_id: str = None) -> None:
+        dialog = MappingsDialog(self.values["mappings_dir"], self._lookups(), self, artifact=artifact, hunt_id=hunt_id)
         dialog.rollover_requested.connect(self._rollover)
         dialog.exec()
         dialog.deleteLater()
+        self.missing.recheck(mapping_names(self.values["mappings_dir"]))
+
+    def _open_hints(self) -> None:
+        dialog = EcsHintsDialog(DEFAULT_HINTS_PATH, self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    # ---- hunts with results that have no mapping ---------------------------
+
+    def _mapping_needed(self, missing) -> None:
+        new = self.missing.add(missing)
+        # The job that found this may have started before a mapping was saved.
+        self.missing.recheck(mapping_names(self.values["mappings_dir"]))
+        if new and self.missing.count():
+            self._show_missing_when_free()
+
+    def _show_missing_when_free(self) -> None:
+        if self._closing or not self.missing.count():
+            return
+        if QApplication.activeModalWidget() is not None:  # it would open blocked, behind that dialog
+            QTimer.singleShot(1000, self._show_missing_when_free)
+            return
+        self._show_missing()
+
+    def _show_missing(self) -> None:
+        self.missing.show()
+        self.missing.raise_()
+        self.missing.activateWindow()
+
+    def _export_resolved(self, hunt_id: str, only_new: bool) -> None:
+        if self._ready_for_es():
+            self.worker.export_hunt(hunt_id, only_new)
+
+    def _undo_skip(self, hunt_id: str) -> None:
+        self.missing.forget(hunt_id)
+        self.worker.undo_skip(hunt_id)
+        if self._ready_for_es():
+            self.worker.export_hunt(hunt_id)  # asks again about what has no mapping
 
     def _rollover(self, artifact: str) -> None:
         if self._ready_for_es():
@@ -336,6 +389,8 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
         if not accepted:
             return
+        if any(values.get(k) != self.values.get(k) for k in ("config", "state_file")):
+            self.missing.clear()  # another server's hunts, or another record of what was skipped
         log_dir_changed = values.get("log_dir") != self.values.get("log_dir")
         changed = [LABELS[name].lower() for name in LABELS if values.get(name) != self.values.get(name)]
         self.values = values
@@ -498,7 +553,8 @@ class MainWindow(QMainWindow):
         self.start_action.setEnabled(state == IDLE and not self._closing and not polling)
         self.stop_action.setEnabled(state != IDLE or self._busy)
         self.poll_action.setEnabled(state in (IDLE, WAITING) and not self._closing and not polling)
-        for act in (self.export_action, self.launch_action, self.mappings_action, self.settings_action):
+        for act in (self.export_action, self.launch_action, self.mappings_action, self.hints_action,
+                    self.settings_action):
             act.setEnabled(not self._closing)
 
     def _update_prefix_label(self) -> None:

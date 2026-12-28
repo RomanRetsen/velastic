@@ -1,0 +1,172 @@
+# What VElastic knows about ECS (Elastic Common Schema): which field a
+# Velociraptor field usually belongs in. The GUI's mapping editor uses it to
+# suggest targets; the exporter doesn't read it. Edit it here or in the GUI
+# (ECS hints...).
+#
+#   field:    Velociraptor field name; case, spaces, "_" and "-" don't matter.
+#             A dotted name must match as a whole.
+#   artifact: optional wildcard on the mapping name. An entry that has one
+#             beats an entry without.
+#   target:   ECS (or winlog.*) field.   type: Elasticsearch type.
+#
+# Leave ambiguous names (Name, Path, Time, State) out unless `artifact` makes
+# them clear: no suggestion is better than a wrong one.
+hints:
+  - {field: OSPath, target: file.path, type: keyword}
+  - {field: FullPath, target: file.path, type: keyword}
+  - {field: FilePath, target: file.path, type: keyword}
+  - {field: File.Path, target: file.path, type: keyword}
+  - {field: FileName, target: file.name, type: keyword}
+  - {field: PrefetchFileName, target: file.name, type: keyword}
+  - {field: Size, target: file.size, type: long}
+  - {field: FileSize, target: file.size, type: long}
+  - {field: File.Size, target: file.size, type: long}
+  - {field: FileAttributes, target: file.attributes, type: keyword}
+  - {field: Mtime, target: file.mtime, type: date}
+  - {field: Atime, target: file.accessed, type: date}
+  - {field: Ctime, target: file.ctime, type: date}
+  - {field: Btime, target: file.created, type: date}
+  - {field: Timestamps.Mtime, target: file.mtime, type: date}
+  - {field: Timestamps.Atime, target: file.accessed, type: date}
+  - {field: Timestamps.Ctime, target: file.ctime, type: date}
+  - {field: Timestamps.Btime, target: file.created, type: date}
+  - {field: File.Timestamps.Mtime, target: file.mtime, type: date}
+  - {field: File.Timestamps.Atime, target: file.accessed, type: date}
+  - {field: File.Timestamps.Ctime, target: file.ctime, type: date}
+  - {field: File.Timestamps.Btime, target: file.created, type: date}
+  - {field: FileTimestamps.Mtime, target: file.mtime, type: date}
+  - {field: FileTimestamps.Atime, target: file.accessed, type: date}
+  - {field: FileTimestamps.Ctime, target: file.ctime, type: date}
+  - {field: FileTimestamps.Btime, target: file.created, type: date}
+  - {field: SI.Mtime, target: file.mtime, type: date}
+  - {field: SI.Atime, target: file.accessed, type: date}
+  - {field: SI.Ctime, target: file.ctime, type: date}
+  - {field: SI.Btime, target: file.created, type: date}
+  - {field: ModificationTime, target: file.mtime, type: date}
+  - {field: Hash.MD5, target: file.hash.md5, type: keyword}
+  - {field: Hashes.MD5, target: file.hash.md5, type: keyword}
+  - {field: FileHash.MD5, target: file.hash.md5, type: keyword}
+  - {field: DocumentHash.MD5, target: file.hash.md5, type: keyword}
+  - {field: MD5, target: file.hash.md5, type: keyword}
+  - {field: Hash.MD5, artifact: "*Pslist*", target: process.hash.md5, type: keyword}
+  - {field: ExeHash.MD5, target: process.hash.md5, type: keyword}
+  - {field: HashServiceExe.MD5, target: process.hash.md5, type: keyword}
+  - {field: HashServiceDll.MD5, target: dll.hash.md5, type: keyword}
+  - {field: Hash.SHA1, target: file.hash.sha1, type: keyword}
+  - {field: Hashes.SHA1, target: file.hash.sha1, type: keyword}
+  - {field: FileHash.SHA1, target: file.hash.sha1, type: keyword}
+  - {field: DocumentHash.SHA1, target: file.hash.sha1, type: keyword}
+  - {field: SHA1, target: file.hash.sha1, type: keyword}
+  - {field: Hash.SHA1, artifact: "*Pslist*", target: process.hash.sha1, type: keyword}
+  - {field: ExeHash.SHA1, target: process.hash.sha1, type: keyword}
+  - {field: HashServiceExe.SHA1, target: process.hash.sha1, type: keyword}
+  - {field: HashServiceDll.SHA1, target: dll.hash.sha1, type: keyword}
+  - {field: Hash.SHA256, target: file.hash.sha256, type: keyword}
+  - {field: Hashes.SHA256, target: file.hash.sha256, type: keyword}
+  - {field: FileHash.SHA256, target: file.hash.sha256, type: keyword}
+  - {field: DocumentHash.SHA256, target: file.hash.sha256, type: keyword}
+  - {field: SHA256, target: file.hash.sha256, type: keyword}
+  - {field: Hash.SHA256, artifact: "*Pslist*", target: process.hash.sha256, type: keyword}
+  - {field: ExeHash.SHA256, target: process.hash.sha256, type: keyword}
+  - {field: HashServiceExe.SHA256, target: process.hash.sha256, type: keyword}
+  - {field: HashServiceDll.SHA256, target: dll.hash.sha256, type: keyword}
+  - {field: Name, artifact: "*NTFS*", target: file.name, type: keyword}
+  - {field: Name, artifact: "*FileFinder*", target: file.name, type: keyword}
+  - {field: Name, artifact: "*Glob*", target: file.name, type: keyword}
+  - {field: Pid, target: process.pid, type: long}
+  - {field: ProcessId, target: process.pid, type: long}
+  - {field: Process.Pid, target: process.pid, type: long}
+  - {field: ProcessInfo.Pid, target: process.pid, type: long}
+  - {field: Ppid, target: process.parent.pid, type: long}
+  - {field: ParentPid, target: process.parent.pid, type: long}
+  - {field: ParentProcessId, target: process.parent.pid, type: long}
+  - {field: Process.Parent.Pid, target: process.parent.pid, type: long}
+  - {field: ProcessName, target: process.name, type: keyword}
+  - {field: Process.Name, target: process.name, type: keyword}
+  - {field: ParentName, target: process.parent.name, type: keyword}
+  - {field: ParentProcessName, target: process.parent.name, type: keyword}
+  - {field: CommandLine, target: process.command_line, type: keyword}
+  - {field: Process.CommandLine, target: process.command_line, type: keyword}
+  - {field: ParentCommandLine, target: process.parent.command_line, type: keyword}
+  - {field: Process.Parent.CommandLine, target: process.parent.command_line, type: keyword}
+  - {field: Exe, target: process.executable, type: keyword}
+  - {field: ExePath, target: process.executable, type: keyword}
+  - {field: ProcessPath, target: process.executable, type: keyword}
+  - {field: AbsoluteExePath, target: process.executable, type: keyword}
+  - {field: Process.Executable, target: process.executable, type: keyword}
+  - {field: Process.Parent.Executable, target: process.parent.executable, type: keyword}
+  - {field: Name, artifact: "*Pslist*", target: process.name, type: keyword}
+  - {field: Name, artifact: "*Process*", target: process.name, type: keyword}
+  - {field: CreateTime, artifact: "*Pslist*", target: process.start, type: date}
+  - {field: CreatedTime, artifact: "*Pslist*", target: process.start, type: date}
+  - {field: User, target: user.name, type: keyword}
+  - {field: Username, target: user.name, type: keyword}
+  - {field: UserAccount, target: user.name, type: keyword}
+  - {field: Owner, target: user.name, type: keyword}
+  - {field: Uid, target: user.id, type: keyword}
+  - {field: UserSID, target: user.id, type: keyword}
+  - {field: OwnerSid, target: user.id, type: keyword}
+  - {field: UserId, target: user.id, type: keyword}
+  - {field: SID, target: user.id, type: keyword}
+  - {field: Laddr.IP, target: source.ip, type: ip}
+  - {field: SourceIP, target: source.ip, type: ip}
+  - {field: SrcIP, target: source.ip, type: ip}
+  - {field: Source.IP, target: source.ip, type: ip}
+  - {field: ClientIP, target: source.ip, type: ip}
+  - {field: Laddr.Port, target: source.port, type: long}
+  - {field: SourcePort, target: source.port, type: long}
+  - {field: SrcPort, target: source.port, type: long}
+  - {field: Source.Port, target: source.port, type: long}
+  - {field: Raddr.IP, target: destination.ip, type: ip}
+  - {field: DestinationIP, target: destination.ip, type: ip}
+  - {field: DestIP, target: destination.ip, type: ip}
+  - {field: DstIP, target: destination.ip, type: ip}
+  - {field: Destination.IP, target: destination.ip, type: ip}
+  - {field: RemoteAddress, target: destination.ip, type: ip}
+  - {field: Raddr.Port, target: destination.port, type: long}
+  - {field: DestinationPort, target: destination.port, type: long}
+  - {field: DestPort, target: destination.port, type: long}
+  - {field: DstPort, target: destination.port, type: long}
+  - {field: Destination.Port, target: destination.port, type: long}
+  - {field: RemotePort, target: destination.port, type: long}
+  - {field: ServerIP, target: server.ip, type: ip}
+  - {field: Url, target: url.full, type: keyword}
+  - {field: VisitedUrl, target: url.full, type: keyword}
+  - {field: QueryName, target: dns.question.name, type: keyword}
+  - {field: Dns.Question.Name, target: dns.question.name, type: keyword}
+  - {field: ServiceName, target: service.name, type: keyword}
+  - {field: ServiceType, target: service.type, type: keyword}
+  - {field: ServiceDll, target: dll.path, type: keyword}
+  - {field: Name, artifact: "*Services*", target: service.name, type: keyword}
+  - {field: State, artifact: "*Services*", target: service.state, type: keyword}
+  - {field: PathName, artifact: "*Services*", target: process.command_line, type: keyword}
+  - {field: KeyPath, target: registry.path, type: keyword}
+  - {field: RegKey, target: registry.path, type: keyword}
+  - {field: Registry.Path, target: registry.path, type: keyword}
+  - {field: EventTime, target: "@timestamp", type: date}
+  - {field: TimeCreated, target: "@timestamp", type: date}
+  - {field: Timestamp, artifact: "*EventLogs*", target: "@timestamp", type: date}
+  - {field: Message, target: message, type: text}
+  - {field: EventID, target: event.code, type: keyword}
+  - {field: System.EventID.Value, target: event.code, type: keyword}
+  - {field: System.TimeCreated.SystemTime, target: "@timestamp", type: date}
+  - {field: System.Provider.Name, target: winlog.provider_name, type: keyword}
+  - {field: System.Provider.Guid, target: winlog.provider_guid, type: keyword}
+  - {field: Channel, target: winlog.channel, type: keyword}
+  - {field: System.Channel, target: winlog.channel, type: keyword}
+  - {field: System.Computer, target: winlog.computer_name, type: keyword}
+  - {field: EventRecordID, target: winlog.record_id, type: keyword}
+  - {field: System.EventRecordID, target: winlog.record_id, type: keyword}
+  - {field: System.Level, target: winlog.level, type: keyword}
+  - {field: System.Keywords, target: winlog.keywords, type: keyword}
+  - {field: System.Task, target: winlog.task, type: keyword}
+  - {field: System.Opcode, target: winlog.opcode, type: keyword}
+  - {field: System.Version, target: winlog.version, type: long}
+  - {field: System.Execution.ProcessID, target: winlog.process.pid, type: long}
+  - {field: System.Execution.ThreadID, target: winlog.process.thread.id, type: long}
+  - {field: System.Correlation.ActivityID, target: winlog.activity_id, type: keyword}
+  - {field: System.Security.UserID, target: winlog.user.identifier, type: keyword}
+  - {field: EventData, target: winlog.event_data, type: object}
+  - {field: UserData, target: winlog.user_data, type: object}
+  - {field: Rule, target: rule.name, type: keyword}
+  - {field: RuleName, target: rule.name, type: keyword}

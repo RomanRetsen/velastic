@@ -34,7 +34,8 @@ from es_index import (
     DEFAULT_CHUNK_SIZE,
     DEFAULT_ES_WORKERS,
 )
-from state import load_state, save_state, is_exported, is_failed, mark_exported, record_failure
+from state import (load_state, save_state, is_exported, is_failed, is_skipped, mark_exported, record_failure,
+                   skipped_names)
 from velastic_log import FIELD_MISMATCH, hunt_context, log, progress_log
 
 DEFAULT_HUNT_PREFIX = "export_"
@@ -89,6 +90,16 @@ def _cancellable(rows, cancel):
             close()
 
 
+@dataclass(frozen=True)
+class MissingMappings:
+    """A finished hunt held back until each of `rows` is mapped or skipped."""
+    hunt_id: str
+    description: str
+    rows: dict         # {mapping name: rows it has, or None if unknown}
+    exportable: bool   # True if the hunt also has mapped results
+    exported: bool = False  # exported before; the user asked for it again
+
+
 class ExportObserver:
     """Structured events for a front-end; every method here does nothing. The
     GUI subclasses it to drive its hunts list and progress bar. Methods are
@@ -110,6 +121,10 @@ class ExportObserver:
         pass
 
     def hunt_pending(self, hunt_id: str, description: str, reason: str) -> None:
+        pass
+
+    def mapping_needed(self, missing: MissingMappings) -> None:
+        """Only reported to callers that pass `ask_unmapped`."""
         pass
 
 
@@ -162,8 +177,50 @@ def mapped_names(artifact: str, mappings: dict) -> list:
     return own + sorted(name for name in mappings if name.startswith(artifact + "/"))
 
 
-def mapped_artifacts(status: dict, mappings: dict) -> list:
-    return [name for artifact in get_hunt_artifacts(status) for name in mapped_names(artifact, mappings)]
+def _is_skipped_name(name: str, skipped) -> bool:
+    return name in skipped or name.split("/", 1)[0] in skipped
+
+
+def mapped_artifacts(status: dict, mappings: dict, skipped=()) -> list:
+    """The mappings a hunt's results are exported with, without the names the user skipped."""
+    return [name for artifact in get_hunt_artifacts(status) for name in mapped_names(artifact, mappings)
+            if not _is_skipped_name(name, skipped)]
+
+
+def undecided_names(status: dict, mappings: dict, skipped, stats) -> dict:
+    """{name: rows} of the hunt's results that have rows but no mapping, and
+    that the user hasn't skipped; rows is None if there is no count. Sources
+    of a multi-source artifact are named one by one. `stats` is what
+    velociraptor.hunt_row_stats() returned, or None if it couldn't be read:
+    then every artifact without any mapping counts."""
+    undecided = {}
+    for artifact in get_hunt_artifacts(status):
+        if stats is None:
+            if not mapped_names(artifact, mappings) and not _is_skipped_name(artifact, skipped):
+                undecided[artifact] = None
+            continue
+        counts, unsplit = stats
+        sources = sorted(name for name in {*counts, *unsplit} if name.startswith(artifact + "/"))
+        for name in sources or [artifact]:
+            if name in mappings or _is_skipped_name(name, skipped):
+                continue
+            if name in unsplit:
+                undecided[name] = None
+            elif counts.get(name):
+                undecided[name] = counts[name]
+    return undecided
+
+
+def _hold_for_mappings(status: dict, hunt_id: str, mappings: dict, skipped, ask_unmapped, observer,
+                       exported: bool = False) -> dict:
+    """With `ask_unmapped`, report the hunt's undecided results; return them."""
+    if ask_unmapped is None:
+        return {}
+    undecided = undecided_names(status, mappings, skipped, ask_unmapped(hunt_id))
+    if undecided:
+        observer.mapping_needed(MissingMappings(hunt_id, get_hunt_description(status), undecided,
+                                                bool(mapped_artifacts(status, mappings, skipped)), exported))
+    return undecided
 
 
 def check_fields(velo_config: dict, hunt_id: str, artifacts: list, mappings: dict, cancel=None) -> str:
@@ -227,17 +284,18 @@ def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, r
 
 def export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict,
                 settings: ExportSettings = DEFAULT_SETTINGS, observer: ExportObserver = NULL_OBSERVER,
-                cancel=None) -> dict:
+                cancel=None, skipped=()) -> dict:
     """Export one finished hunt; return its status row from Velociraptor plus
     "field_warning": the mapped fields its results didn't have ("" if none).
+    Mapping names in `skipped` are left out.
     Raises ExportCancelled if `cancel` (a threading.Event) gets set. Every
     line logged meanwhile goes to the hunt's saved log."""
     with hunt_context(hunt_id):
-        return _export_hunt(velo_config, es, hunt_id, mappings, settings, observer, cancel)
+        return _export_hunt(velo_config, es, hunt_id, mappings, settings, observer, cancel, skipped)
 
 
 def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: ExportSettings,
-                 observer: ExportObserver, cancel) -> dict:
+                 observer: ExportObserver, cancel, skipped) -> dict:
     """export_hunt() without the hunt context."""
     status = get_hunt_status(velo_config, hunt_id)
     if status is None:
@@ -246,11 +304,16 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         raise SystemExit(f"hunt not finished: {hunt_id}")
 
     artifacts = get_hunt_artifacts(status)
-    to_export = mapped_artifacts(status, mappings)
+    to_export = mapped_artifacts(status, mappings, skipped)
+    if not to_export and skipped:
+        raise SystemExit(f"nothing to export from {hunt_id}: its other results were skipped "
+                         "(GUI: right-click the hunt, Undo skip)")
     if not to_export:
         raise SystemExit(f"no mapping file for any artifact of {hunt_id}: {', '.join(artifacts) or '(none)'}")
+    for name in sorted(skipped):
+        log.info(f"skipping {hunt_id}/{name}: skipped by the user")
     for artifact in artifacts:
-        if not mapped_names(artifact, mappings):
+        if not mapped_names(artifact, mappings) and not _is_skipped_name(artifact, skipped):
             log.warning(f"skipping {hunt_id}/{artifact}: no mapping for {artifact}")
     warn_sensitive(hunt_id, sensitive_mappings(to_export, SENSITIVE), "exporting")
     observer.hunt_started(hunt_id, to_export)
@@ -313,9 +376,12 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
 def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dict,
               hunt_prefix: str = DEFAULT_HUNT_PREFIX, reported_unmapped: set = None,
               max_attempts: int = DEFAULT_MAX_ATTEMPTS, settings: ExportSettings = DEFAULT_SETTINGS,
-              observer: ExportObserver = NULL_OBSERVER, cancel=None) -> dict:
+              observer: ExportObserver = NULL_OBSERVER, cancel=None, ask_unmapped=None) -> dict:
     """Export every finished, prefixed, mapped hunt not yet in `state`.
-    One hunt's failure never stops the others; ExportCancelled does."""
+    One hunt's failure never stops the others; ExportCancelled does.
+    `ask_unmapped` (hunt ID -> hunt_row_stats() or None) holds back a hunt
+    with unmapped results and reports it to observer.mapping_needed();
+    without it, only the mapped results are exported."""
     if reported_unmapped is None:
         reported_unmapped = set()
     hunts = get_all_hunts(velo_config)
@@ -323,7 +389,7 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
     for status in hunts:
         check_cancel(cancel)
         hunt_id = get_hunt_id(status)
-        if not hunt_id or is_exported(state, hunt_id) or is_failed(state, hunt_id):
+        if not hunt_id or is_exported(state, hunt_id) or is_failed(state, hunt_id) or is_skipped(state, hunt_id):
             continue
         if not matches_hunt_prefix(status, hunt_prefix):
             continue
@@ -333,7 +399,17 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
                 observer.hunt_pending(hunt_id, description, "not finished")
                 waiting += 1
                 continue
-            if not mapped_artifacts(status, mappings):
+            skipped = skipped_names(state, hunt_id)
+            undecided = _hold_for_mappings(status, hunt_id, mappings, skipped, ask_unmapped, observer)
+            if undecided:
+                observer.hunt_pending(hunt_id, description, "mapping needed")
+                waiting += 1
+                if hunt_id not in reported_unmapped:
+                    log.warning(f"{hunt_id} waits for a decision: no mapping for {', '.join(undecided)} "
+                                "(create one, or skip it)")
+                    reported_unmapped.add(hunt_id)
+                continue
+            if not mapped_artifacts(status, mappings, skipped):
                 # Not recorded in state, so it is picked up once a mapping is added.
                 observer.hunt_pending(hunt_id, description, "no mapping")
                 waiting += 1
@@ -344,7 +420,7 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
                 continue
             try:
                 result = export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer,
-                                     cancel=cancel)
+                                     cancel=cancel, skipped=skipped)
             except ExportCancelled:
                 log.warning(f"export of {hunt_id} stopped")
                 raise
@@ -373,12 +449,28 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
 
 def export_and_record(velo_config: dict, es, state_path: str, hunt_id: str, mappings: dict,
                       settings: ExportSettings = DEFAULT_SETTINGS, observer: ExportObserver = NULL_OBSERVER,
-                      cancel=None) -> None:
+                      cancel=None, ask_unmapped=None, only_new: bool = False) -> None:
     """Export one hunt by ID, whatever its description (like --hunt), and
     record it in the state file so watch mode won't export it again. A
     failed export is not recorded. The state file is read and rewritten here,
-    which is safe because only one thread (and one process) writes it."""
-    status = export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel)
+    which is safe because only one thread (and one process) writes it.
+    `ask_unmapped`: as in poll_once(). `only_new`: do nothing if the hunt has
+    been exported meanwhile."""
+    state = load_state(state_path)
+    if only_new and is_exported(state, hunt_id):
+        return
+    skipped = skipped_names(state, hunt_id)
+    if ask_unmapped is not None:
+        status = get_hunt_status(velo_config, hunt_id)
+        if status is not None and is_hunt_finished(status):  # otherwise export_hunt() says what is wrong
+            undecided = _hold_for_mappings(status, hunt_id, mappings, skipped, ask_unmapped, observer,
+                                           is_exported(state, hunt_id))
+            if undecided:
+                log.warning(f"{hunt_id} not exported yet: no mapping for {', '.join(undecided)} "
+                            "(create one, or skip it)")
+                return
+    status = export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer, cancel=cancel,
+                         skipped=skipped)
     description = get_hunt_description(status)
     save_state(state_path, mark_exported(load_state(state_path), hunt_id, description,
                                          status.get("field_warning", "")))

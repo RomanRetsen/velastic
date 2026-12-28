@@ -128,7 +128,7 @@ def template_dynamic_templates(mapping: dict) -> list:
     ]
 
 
-def _is_dotted_name(name) -> bool:
+def is_dotted_name(name) -> bool:
     return isinstance(name, str) and bool(name) and "" not in name.split(".")
 
 
@@ -155,7 +155,7 @@ def _validate(path: Path, data) -> tuple:
             raise MappingError(f"{where}: unexpected keys {sorted(extra)}")
         target = spec.get("target")
         targets = target if isinstance(target, list) else [target]
-        if not targets or not all(_is_dotted_name(t) for t in targets):
+        if not targets or not all(is_dotted_name(t) for t in targets):
             raise MappingError(f"{where}: 'target' must be a dotted field name or a list of them")
         field_type = spec.get("type")
         if field_type not in VALID_TYPES:
@@ -174,7 +174,7 @@ def _validate(path: Path, data) -> tuple:
             if t in seen_targets:
                 raise MappingError(f"{where}: target '{t}' used by more than one field")
             seen_targets.add(t)
-        if not _is_dotted_name(source):
+        if not is_dotted_name(source):
             raise MappingError(f"{where}: field must be a name or a dotted path")
         mapping[str(source)] = {"target": target, "type": field_type}
         if lowercase:
@@ -351,7 +351,7 @@ DEFAULT_HEADER = (
 _PLAIN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-]*$")
 # Plain words YAML would read as booleans or null.
 _YAML_SPECIAL = {"true", "false", "yes", "no", "on", "off", "null", "y", "n"}
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}")
 SAMPLE_DEPTH = 4
 
 
@@ -387,7 +387,7 @@ def validate_fields(artifact: str, fields: dict) -> dict:
     return _validate(Path(f"{mapping_file_stem(artifact)}.yaml"), {"artifact": artifact, "fields": fields})[1]
 
 
-def _yaml_scalar(text: str) -> str:
+def yaml_scalar(text: str) -> str:
     if _PLAIN_RE.match(text) and text.lower() not in _YAML_SPECIAL:
         return text
     return json.dumps(text, ensure_ascii=False)  # a JSON string is a valid double-quoted YAML scalar
@@ -397,15 +397,15 @@ def mapping_to_yaml(artifact: str, fields: dict, header: str = None) -> str:
     """The mapping file text, one flow-style line per field like the shipped files."""
     if header is None:
         header = DEFAULT_HEADER.format(artifact=artifact)
-    keys = {source: _yaml_scalar(source) + ":" for source in fields}
+    keys = {source: yaml_scalar(source) + ":" for source in fields}
     width = max(map(len, keys.values()), default=0)
-    lines = [f"artifact: {_yaml_scalar(artifact)}", "fields:"]
+    lines = [f"artifact: {yaml_scalar(artifact)}", "fields:"]
     for source, spec in fields.items():
         target = spec["target"]
         if isinstance(target, list):
-            target_text = "[" + ", ".join(_yaml_scalar(t) for t in target) + "]"
+            target_text = "[" + ", ".join(yaml_scalar(t) for t in target) + "]"
         else:
-            target_text = _yaml_scalar(target)
+            target_text = yaml_scalar(target)
         lowercase = ""
         if spec["type"] in LOWERCASE_TYPES:
             lowercase = f", lowercase: {'true' if spec.get('lowercase') else 'false'}"
@@ -414,24 +414,48 @@ def mapping_to_yaml(artifact: str, fields: dict, header: str = None) -> str:
     return header + "\n".join(lines) + "\n"
 
 
+def leading_comments(text: str) -> str:
+    """The comment lines at the top of a file's text, or None."""
+    header = list(itertools.takewhile(lambda line: line.startswith("#"), text.splitlines()))
+    return "\n".join(header) + "\n" if header else None
+
+
+def inner_comments(text: str) -> bool:
+    """True if a comment line follows the leading comment block."""
+    rest = itertools.dropwhile(lambda line: line.startswith("#"), text.splitlines())
+    return any(line.strip().startswith("#") for line in rest)
+
+
 def existing_header(path) -> str:
     """The comment lines at the top of a mapping file, or None."""
     try:
-        lines = Path(path).read_text().splitlines()
+        return leading_comments(Path(path).read_text())
     except OSError:
         return None
-    header = list(itertools.takewhile(lambda line: line.startswith("#"), lines))
-    return "\n".join(header) + "\n" if header else None
 
 
 def has_inner_comments(path) -> bool:
     """True if a comment line follows the leading comment block; saving drops those."""
     try:
-        lines = Path(path).read_text().splitlines()
+        return inner_comments(Path(path).read_text())
     except OSError:
         return False
-    rest = itertools.dropwhile(lambda line: line.startswith("#"), lines)
-    return any(line.strip().startswith("#") for line in rest)
+
+
+def atomic_write(path: Path, text: str) -> None:
+    """Replace the file in one step, so a reader never sees half of it."""
+    # Keep the file's permissions (mkstemp makes it 0600): the exporter may run as another user.
+    mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
+    fd, tmp_path = tempfile.mkstemp(dir=str(path.parent), prefix=path.name, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.chmod(tmp_path, mode)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
 
 
 def save_mapping(mappings_dir: str, artifact: str, fields: dict, header: str = None) -> Path:
@@ -447,18 +471,7 @@ def save_mapping(mappings_dir: str, artifact: str, fields: dict, header: str = N
         faithful = False
     if not faithful:
         raise MappingError(f"{path.name}: could not write the mapping faithfully (check the header and names)")
-    # Keep the file's permissions (mkstemp makes it 0600): the exporter may run as another user.
-    mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
-    fd, tmp_path = tempfile.mkstemp(dir=str(path.parent), prefix=path.name, suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-        os.chmod(tmp_path, mode)
-        os.replace(tmp_path, path)
-    except BaseException:
-        if os.path.exists(tmp_path):
-            os.unlink(tmp_path)
-        raise
+    atomic_write(path, text)
     return path
 
 
@@ -514,7 +527,7 @@ def suggest_type(value) -> str:
             return "ip"
         except ValueError:
             pass
-        if _DATE_RE.match(value):
+        if DATE_RE.match(value):
             return "date"
         if len(value) > 32 and " " in value:
             return "text"
