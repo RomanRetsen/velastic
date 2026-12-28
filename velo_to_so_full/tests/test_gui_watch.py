@@ -142,3 +142,55 @@ def test_interval_has_a_floor(qtbot):
     c.start()
     c.poll_finished()
     assert c.remaining == 10
+
+
+class FakeScheduler:
+    def __init__(self):
+        self.runs, self.calls = [], []
+        self.book = type("Book", (), {"remind": lambda _self: self.calls.append("remind")})()
+
+    def start(self):
+        self.calls.append("start")
+
+    def due(self):
+        runs, self.runs = self.runs, []
+        return runs
+
+
+def test_scheduled_runs_wait_for_the_server_check(qtbot, capsys):
+    import datetime
+    from types import SimpleNamespace
+    from gui.watch import ScheduleController
+    scheduler, launched = FakeScheduler(), []
+    run = (SimpleNamespace(name="ps"), datetime.datetime(2026, 12, 28, 18, 0))
+    c = ScheduleController(scheduler, lambda *args: launched.append(args))
+    c.arm()  # a check that belongs to no watch
+    scheduler.runs = [run]
+    c._tick()
+    assert launched == [] and scheduler.calls == []  # off until Start watch
+    c.start()
+    c._tick()
+    assert launched == [] and "18:00 run is skipped" in capsys.readouterr().err
+    c.arm()
+    scheduler.runs = [run]
+    c._tick()
+    assert launched == [run]
+    c.stop()
+    scheduler.runs = [run]
+    c._tick()
+    assert launched == [run]
+
+
+def test_due_runs_wait_while_a_job_is_running(qtbot):
+    from gui.watch import ScheduleController
+    scheduler, launched, busy = FakeScheduler(), [], [True]
+    c = ScheduleController(scheduler, lambda *args: launched.append(args), lambda: busy[0])
+    c.start()
+    c.arm()
+    scheduler.runs = [("ps", "18:00")]
+    c._tick()
+    assert launched == [] and scheduler.runs  # still the scheduler's, which merges overdue runs into one
+    busy[0] = False
+    c._tick()
+    assert launched == [("ps", "18:00")]
+    c.stop()

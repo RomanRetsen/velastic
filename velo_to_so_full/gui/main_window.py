@@ -5,6 +5,8 @@ sit in a narrow side panel (newest first), the toolbar starts every mode by
 button only, and the countdown to the next sync is always visible, next to
 CPU and memory gauges for the machine and for VElastic. Every
 Velociraptor/Elasticsearch job runs on the worker thread."""
+import datetime
+
 from PyQt6.QtCore import QRect, QSize, Qt, QThread, QTimer
 from PyQt6.QtGui import QAction, QCursor, QGuiApplication, QKeySequence
 from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QProgressBar, QSizePolicy,
@@ -24,12 +26,14 @@ from gui.mappings_dialog import MappingsDialog
 from gui.missing_mappings_dialog import MissingMappingsDialog
 from gui.password_dialog import PasswordDialog
 from gui.resources import ResourceGauges
+from gui.schedules_dialog import SchedulesDialog
 from gui.settings_dialog import LABELS, SettingsDialog
-from gui.style import COLORS, dot_pixmap, muted
+from gui.style import COLORS, colored, dot_pixmap, muted
 from gui.tasks import run_in_background
-from gui.watch import IDLE, STOPPING, WAITING, WatchController, format_countdown
+from gui.watch import IDLE, STOPPING, WAITING, ScheduleController, WatchController, format_countdown
 from gui.worker import Backend, Worker
 from mappings import artifacts_of, mapping_names
+from schedule import ScheduleBook, Scheduler, state_path
 from velastic_log import log, setup_file_logging
 
 WINDOW_FRACTION = 0.75
@@ -145,6 +149,10 @@ class MainWindow(QMainWindow):
 
         self.watch = WatchController(self._request_poll, self.values["poll_interval"], self)
         self.watch.changed.connect(self._watch_changed)
+        self.schedules = ScheduleController(Scheduler(ScheduleBook(self.values["schedules_file"])),
+                                            self._launch_scheduled, lambda: self._busy, self)
+        self.schedules.changed.connect(self._update_schedule_labels)
+        self.worker.servers_ok.connect(self.schedules.arm)
 
         self.hunts.reexport_requested.connect(self._reexport)
         # A lambda, not the worker's bound method: Qt would run a method of the
@@ -170,11 +178,13 @@ class MainWindow(QMainWindow):
         self.health_timer = QTimer(self)
         self.health_timer.setInterval(HEALTH_INTERVAL_MS)
         self.health_timer.timeout.connect(self._check_health)
+        self.health_timer.timeout.connect(self._reload_schedules)  # so a broken file shows soon
         self.health_timer.start()
         self._check_health()
 
         self._place_on_screen()
         self.hunts.load_state_file(self.values["state_file"])
+        self._reload_schedules()
         self._update_actions()
         log.info("VElastic ready. Nothing runs until you press Start watch, Poll now, "
                  "Export hunt or Launch hunt.")
@@ -206,6 +216,8 @@ class MainWindow(QMainWindow):
                                     "Export one finished hunt by ID")
         self.launch_action = action("SP_MediaSeekForward", "Launch hunt…", self._open_launch,
                                     "Start a new hunt that watch mode will export")
+        self.schedules_action = action("SP_MediaSkipForward", "Schedules…", self._open_schedules,
+                                       "Hunts that watch mode launches periodically")
         self.mappings_action = action("SP_FileDialogDetailedView", "Mappings…", lambda: self._open_mappings(),
                                       "View, add and edit artifact mappings")
         self.hints_action = action("SP_FileDialogContentsView", "ECS hints…", self._open_hints,
@@ -217,6 +229,7 @@ class MainWindow(QMainWindow):
         toolbar.addSeparator()
         toolbar.addAction(self.export_action)
         toolbar.addAction(self.launch_action)
+        toolbar.addAction(self.schedules_action)
         toolbar.addSeparator()
         toolbar.addAction(self.mappings_action)
         toolbar.addAction(self.hints_action)
@@ -244,12 +257,18 @@ class MainWindow(QMainWindow):
         self.es_dot = StatusDot("Elasticsearch")
         self.mode_label = QLabel("Idle")
         self.prefix_label = muted(QLabel())
+        self.schedule_problem = colored(QLabel(), "error")
+        self.schedule_label = QLabel()
+        self.schedule_problem.hide()
+        self.schedule_label.hide()
         self.status_countdown = QLabel(format_countdown(IDLE, 0))
         bar = self.statusBar()
         bar.addWidget(self.velo_dot)
         bar.addWidget(self.es_dot)
+        bar.addWidget(self.schedule_problem)
         bar.addPermanentWidget(self.mode_label)
         bar.addPermanentWidget(self.status_countdown)
+        bar.addPermanentWidget(self.schedule_label)
         bar.addPermanentWidget(self.prefix_label)
         self._update_prefix_label()
 
@@ -292,6 +311,7 @@ class MainWindow(QMainWindow):
             return
         log.info(f"watch started: every {self.values['poll_interval']} s after each poll, hunts whose "
                  f"description starts with {self.values['hunt_prefix']!r}")
+        self.schedules.start()
         self.watch.start()
 
     def _request_poll(self) -> None:
@@ -313,6 +333,7 @@ class MainWindow(QMainWindow):
         if self.watch.state != IDLE:
             log.info("watch stopped")
         self.watch.stop()
+        self.schedules.stop()
         self.worker.cancel()
         self._update_actions()
 
@@ -397,6 +418,9 @@ class MainWindow(QMainWindow):
         # Every change takes effect now; nothing waits for a restart. The worker
         # runs jobs one at a time, so a running job finishes with the old values.
         self.worker.update_settings(self.values)
+        if self.values["schedules_file"] != self.schedules.scheduler.book.path:
+            self.schedules.scheduler.book = ScheduleBook(self.values["schedules_file"])
+            self._reload_schedules()
         if log_dir_changed:
             setup_file_logging(self.values["log_dir"])
         if changed:
@@ -432,6 +456,34 @@ class MainWindow(QMainWindow):
         if answer == QMessageBox.StandardButton.Yes and self._ready_for_es():
             self.worker.export_hunt(hunt_id)
 
+    # ---- scheduled hunts -----------------------------------------------------
+
+    def _launch_scheduled(self, schedule, scheduled) -> None:
+        self.worker.run_schedule(schedule, scheduled, state_path(self.values["schedules_file"]))
+
+    def _reload_schedules(self) -> None:
+        self.schedules.scheduler.reload()
+        self._update_schedule_labels()
+
+    def _update_schedule_labels(self) -> None:
+        book, upcoming = self.schedules.scheduler.book, self.schedules.scheduler.upcoming()
+        self.schedule_problem.setText(book.problem)
+        self.schedule_problem.setToolTip(book.details)
+        self.schedule_problem.setVisible(bool(book.problem))
+        if upcoming:
+            name, when = upcoming
+            day = "" if when.date() == datetime.date.today() else f"{when:%b %d} "
+            self.schedule_label.setText(f"Next hunt: {name} {day}{when:%H:%M}" if self.schedules.running
+                                        else "Scheduler off")
+        self.schedule_label.setVisible(upcoming is not None)
+
+    def _open_schedules(self) -> None:
+        mapped = artifacts_of(mapping_names(self.values["mappings_dir"]))
+        dialog = SchedulesDialog(self.values["schedules_file"], mapped, self.values["hunt_prefix"], self._lookups(), self)
+        dialog.saved.connect(self._reload_schedules)
+        dialog.exec()
+        dialog.deleteLater()
+
     # ---- worker and watch signals ------------------------------------------
 
     def _job_started(self, kind: str, label: str) -> None:
@@ -445,6 +497,7 @@ class MainWindow(QMainWindow):
         self._current_job = ""
         self.progress_row.hide()
         if kind == "poll":
+            self._reload_schedules()
             self._polls_outstanding = max(0, self._polls_outstanding - 1)
             if not self._polls_outstanding:
                 self.watch.poll_finished()
@@ -507,6 +560,7 @@ class MainWindow(QMainWindow):
         self.values["es_password"] = None
         if self.watch.state != IDLE:
             self.watch.stop()
+            self.schedules.stop()
         log.warning(f"Elasticsearch rejected the login for {self.values.get('es_user')!r}; watch stopped. "
                     "Press Start watch or Poll now to enter the user and password again.")
         self._update_mode()
@@ -553,12 +607,13 @@ class MainWindow(QMainWindow):
         self.start_action.setEnabled(state == IDLE and not self._closing and not polling)
         self.stop_action.setEnabled(state != IDLE or self._busy)
         self.poll_action.setEnabled(state in (IDLE, WAITING) and not self._closing and not polling)
-        for act in (self.export_action, self.launch_action, self.mappings_action, self.hints_action,
-                    self.settings_action):
+        for act in (self.export_action, self.launch_action, self.schedules_action, self.mappings_action,
+                    self.hints_action, self.settings_action):
             act.setEnabled(not self._closing)
 
     def _update_prefix_label(self) -> None:
         self.prefix_label.setText(f"Prefix {self.values['hunt_prefix']!r} · every {self.values['poll_interval']} s")
+        self.hunts.set_hunt_prefix(self.values["hunt_prefix"])
 
     # ---- closing ------------------------------------------------------------
 
@@ -580,6 +635,7 @@ class MainWindow(QMainWindow):
                     return
                 self._closing = True
                 self.watch.stop()
+                self.schedules.stop()
                 self.worker.cancel()
                 self._update_mode()
                 self._update_actions()
@@ -587,6 +643,7 @@ class MainWindow(QMainWindow):
             event.ignore()  # closes for real once the cancelled job reports back
             return
         self.watch.stop()
+        self.schedules.stop()
         self.health_timer.stop()
         log.removeHandler(self._log_handler)
         self.worker.cancel()

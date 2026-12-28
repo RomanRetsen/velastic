@@ -258,3 +258,31 @@ def test_row_stats_failure_is_not_remembered(monkeypatch, capsys):
     monkeypatch.setattr(worker_module, "hunt_row_stats", stats)
     assert backend.row_stats("H.1") is None
     assert backend.row_stats("H.1") == ({}, set())
+
+
+def test_scheduled_launch_runs_on_the_worker(qtbot, worker, monkeypatch):
+    calls = []
+    monkeypatch.setattr(worker_module, "run_schedule", lambda *args: calls.append(args) or "H.9")
+    schedule = type("S", (), {"name": "ps"})()
+    with qtbot.waitSignal(worker.launched, timeout=3000) as launched:
+        worker.run_schedule(schedule, "when", "/x/schedule_state.json")
+    assert launched.args == ["H.9"]
+    assert calls == [({"fake": True}, schedule, "when", "export_", "/x/schedule_state.json")]
+
+
+def test_poll_reports_that_both_servers_passed(qtbot, worker, monkeypatch):
+    monkeypatch.setattr(worker_module, "poll_once", lambda *a, **k: None)
+    with qtbot.waitSignal(worker.servers_ok, timeout=3000):
+        worker.poll()
+
+
+def test_poll_with_a_server_down_does_not_report_ok(qtbot, worker, monkeypatch):
+    def down():
+        raise worker_module.ServerUnreachable("down")
+
+    monkeypatch.setattr(worker.backend, "check_es", down)
+    passed = []
+    worker.servers_ok.connect(lambda: passed.append(1))
+    with qtbot.waitSignal(worker.job_finished, timeout=3000):
+        worker.poll()
+    assert passed == []

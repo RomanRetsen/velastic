@@ -101,10 +101,15 @@ class HuntForm(QObject):
             item = self.artifacts.item(i)
             if item.data(Qt.ItemDataRole.UserRole) in artifacts:
                 item.setCheckState(Qt.CheckState.Checked)
-                self.artifacts.scrollToItem(item)
         self.os_combo.setCurrentIndex(next((i for i, (_l, v) in enumerate(OS_CHOICES) if v == os_name), 0))
         self.include_labels.setText(", ".join(include_labels))
         self.exclude_labels.setText(", ".join(exclude_labels))
+
+    def scroll_to_checked(self) -> None:
+        for i in range(self.artifacts.count()):
+            if self.artifacts.item(i).checkState() == Qt.CheckState.Checked:
+                self.artifacts.scrollToItem(self.artifacts.item(i), QListWidget.ScrollHint.PositionAtTop)
+                return
 
     # ---- artifact list --------------------------------------------------------
 

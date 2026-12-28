@@ -21,7 +21,8 @@ def window(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr("gui.main_window.run_in_background",
                         lambda fn, *args, on_done, on_error: checks.append((fn, args, on_done, on_error)))
     values = {**config.defaults(), "es_url": "https://x:9200", "es_user": "u", "es_password": "p",
-              "state_file": str(tmp_path / "state.json"), "mappings_dir": str(tmp_path)}
+              "state_file": str(tmp_path / "state.json"), "mappings_dir": str(tmp_path),
+              "schedules_file": str(tmp_path / "schedules.yaml")}
     w = MainWindow(values, str(tmp_path / "velastic.yaml"))
     qtbot.addWidget(w)
     w.health_checks = checks
@@ -400,3 +401,26 @@ def test_undo_skip_exports_the_hunt_again(window, monkeypatch):
     monkeypatch.setattr(window.worker, "export_hunt", lambda hunt_id: calls.append(("export", hunt_id)))
     window.hunts.undo_skip_requested.emit("H.1")
     assert calls == [("undo", "H.1"), ("export", "H.1")]
+
+
+def test_schedules_run_only_while_watching(window, monkeypatch, tmp_path):
+    (tmp_path / "schedules.yaml").write_text("schedules:\n- {name: ps, cron: '0 2 * * *', artifacts: [A]}\n")
+    window._reload_schedules()
+    assert window.schedule_label.text() == "Scheduler off" and not window.schedules.running
+    monkeypatch.setattr(window.worker, "poll", lambda: None)
+    window.start_action.trigger()
+    assert window.schedules.running and window.schedule_label.text().startswith("Next hunt: ps ")
+    window.stop_action.trigger()
+    assert not window.schedules.running and window.schedule_label.text() == "Scheduler off"
+
+
+def test_a_broken_schedules_file_shows_in_red_until_fixed(window, tmp_path):
+    path = tmp_path / "schedules.yaml"
+    path.write_text("schedules: [")
+    window._reload_schedules()
+    assert not window.schedule_problem.isHidden()
+    assert "schedules.yaml is broken" in window.schedule_problem.text()
+    assert "invalid YAML" in window.schedule_problem.toolTip()
+    path.unlink()
+    window._reload_schedules()
+    assert window.schedule_problem.isHidden() and window.schedule_label.isHidden()

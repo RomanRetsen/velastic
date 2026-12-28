@@ -12,13 +12,14 @@ from es_index import (CHECK_TIMEOUT, LoginRejected, _without_userinfo, ensure_in
                       index_name_for_artifact, make_es_client, rollover)
 from exporter import ExportCancelled, check_cancel, ExportObserver, ExportSettings, export_and_record, poll_once, reload_mappings
 from mappings import load_mappings
+from schedule import run_schedule
 from sensitive import sensitive_launch, warn_sensitive
 from state import load_state, reset_failure, save_state, skip_mapping, undo_skip
 from velastic_log import log
 from velociraptor import hunt_row_stats, launch_hunt, load_api_config, ping
 
 # Jobs dropped when Stop is pressed; settings and state edits always run.
-CANCELLABLE = {"poll", "export", "launch", "rollover"}
+CANCELLABLE = {"poll", "export", "launch", "schedule", "rollover"}
 
 
 class ServerUnreachable(ConnectionError):
@@ -150,6 +151,7 @@ class Worker(QObject):
     mapping_needed = pyqtSignal(object)          # exporter.MissingMappings: the hunt waits for a decision
     state_changed = pyqtSignal()                 # state.json was (possibly) rewritten
     connection_status = pyqtSignal(str, bool, str)  # "velo" | "es", ok, detail
+    servers_ok = pyqtSignal()                   # both servers passed the check before a job
     launched = pyqtSignal(str)                   # new hunt id
     es_login_rejected = pyqtSignal(object)       # the password Elasticsearch rejected (None if unset)
     _submit = pyqtSignal(object)
@@ -174,6 +176,10 @@ class Worker(QObject):
     def launch(self, spec):
         self._enqueue("launch", f"Launch {spec.description}", self._do_launch, spec)
 
+
+    def run_schedule(self, schedule, scheduled, state_file: str):
+        self._enqueue("schedule", f"Launch schedule {schedule.name}", self._do_run_schedule, schedule, scheduled,
+                      state_file)
 
     def rollover(self, artifact: str):
         self._enqueue("rollover", f"Roll over {artifact}", self._do_rollover, artifact)
@@ -256,6 +262,7 @@ class Worker(QObject):
                     self.es_login_rejected.emit(exc.password)
                 raise
             check_cancel(cancel)
+        self.servers_ok.emit()
 
     def _do_poll(self, cancel):
         b = self.backend
@@ -292,6 +299,12 @@ class Worker(QObject):
         warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched")
         self.connection_status.emit("velo", True, "connected")
         self.launched.emit(hunt_id)
+
+    def _do_run_schedule(self, cancel, schedule, scheduled, state_file):
+        hunt_id = run_schedule(self.backend.velo_config(), schedule, scheduled, self.backend.values["hunt_prefix"],
+                               state_file)
+        if hunt_id:
+            self.launched.emit(hunt_id)
 
     def _do_rollover(self, cancel, artifact):
         # The template is otherwise updated only at the next export: without

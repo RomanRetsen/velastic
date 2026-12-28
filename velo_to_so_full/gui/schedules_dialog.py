@@ -6,7 +6,7 @@ are until they are edited or deleted."""
 import datetime
 import json
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QHBoxLayout,
                              QHeaderView, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QTableWidget,
                              QTableWidgetItem, QVBoxLayout)
@@ -43,16 +43,20 @@ def parameters_from_json(text: str) -> tuple:
 
 
 def parameters_to_json(parameters: dict) -> str:
-    specs = [{"artifact": artifact, "parameters": {"env": [{"key": str(k), "value": v} for k, v in params.items()]}}
-             for artifact, params in parameters.items()]
-    return json.dumps(specs, indent=2, default=str) if specs else ""
+    """The same specs, one parameter per line."""
+    specs = []
+    for artifact, params in parameters.items():
+        env = ",\n".join("    " + json.dumps({"key": str(k), "value": v}, default=str, ensure_ascii=False)
+                         for k, v in params.items())
+        specs.append(f'{{"artifact": {json.dumps(artifact)},\n  "parameters": {{"env": [\n{env}]}}}}')
+    return f"[{', '.join(specs)}]" if specs else ""
 
 
 class ScheduleDialog(QDialog):
     def __init__(self, entry, taken_names, mapped_artifacts, hunt_prefix: str, lookups, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Edit schedule" if entry else "Add schedule")
-        self.setMinimumSize(760, 820)
+        self.setMinimumSize(1080, 760)
         self.taken = set(taken_names)
         self.hunt_prefix = hunt_prefix
         self.lookups = lookups
@@ -65,11 +69,11 @@ class ScheduleDialog(QDialog):
         self.cron = QLineEdit(str(entry.get("cron") or "0 2 * * *"))
         self.cron.setFont(mono_font())
         self.next_runs = muted(QLabel())
+        self.next_runs.setWordWrap(True)
         self.hunt_form = HuntForm(mapped_artifacts, lookups, self)
         self.parameters = QPlainTextEdit()
         self.parameters.setFont(mono_font())
         self.parameters.setPlaceholderText(PARAMETERS_EXAMPLE)
-        self.parameters.setMinimumHeight(self.parameters.fontMetrics().lineSpacing() * 6)
         self.show_parameters = QPushButton("Show parameters")
         self.show_parameters.setToolTip("List the selected artifacts' parameters and defaults")
         self.show_parameters.clicked.connect(self._load_parameters)
@@ -83,11 +87,17 @@ class ScheduleDialog(QDialog):
         form.addRow("Times (cron)", self.cron)
         form.addRow("", self.next_runs)
         form.addRow("Artifacts", self.hunt_form.artifact_box)
-        form.addRow("Parameters", self.parameters)
-        form.addRow("", muted(QLabel('{now} is the scheduled time in UTC; {now-12h} is 12 hours earlier (m, h, d, w).')))
-        form.addRow("", self.show_parameters)
-        form.addRow("", self.available)
         self.hunt_form.add_target_rows(form)
+        right = QVBoxLayout()
+        right.addWidget(QLabel("Parameters (Velociraptor's specs JSON; a whole pasted request works too)"))
+        right.addWidget(self.parameters, 3)
+        right.addWidget(muted(QLabel("{now} is the scheduled time in UTC; {now-12h} is 12 hours earlier "
+                                     "(m, h, d, w).")))
+        right.addWidget(self.show_parameters)
+        right.addWidget(self.available, 2)
+        columns = QHBoxLayout()
+        columns.addLayout(form, 1)
+        columns.addLayout(right, 1)
 
         self.warning = colored(QLabel(), "warning")
         self.warning.setWordWrap(True)
@@ -112,7 +122,7 @@ class ScheduleDialog(QDialog):
         hints.setColumnStretch(1, 1)
 
         layout = QVBoxLayout(self)
-        layout.addLayout(form, 3)
+        layout.addLayout(columns, 3)
         layout.addWidget(self.warning)
         layout.addWidget(QLabel("VQL of the next run"))
         layout.addWidget(self.preview, 1)
@@ -124,6 +134,10 @@ class ScheduleDialog(QDialog):
                        self.hunt_form.changed):
             signal.connect(self._refresh)
         self._refresh()
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        QTimer.singleShot(0, self.hunt_form.scroll_to_checked)  # once the list has its size
 
     def _fill(self, entry: dict) -> None:
         """As much of the entry as can be shown, so an invalid one can be repaired."""

@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLay
                              QListWidgetItem, QMenu, QPushButton, QVBoxLayout, QWidget)
 
 from gui.style import COLORS, bold, dot_icon, dot_pixmap, muted
+from schedule import SCHEDULED_PART
 from state import ProcessedHunt, load_state, processed_hunts
 
 DESCRIPTION_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -55,9 +56,9 @@ def _status_detail(hunt: ProcessedHunt) -> str:
     return f"waiting: {hunt.reason}"
 
 
-def item_text(hunt: ProcessedHunt) -> str:
+def item_text(hunt: ProcessedHunt, scheduled: bool = False) -> str:
     details = [part for part in (hunt.description, _status_detail(hunt), format_when(hunt.when)) if part]
-    return f"{hunt.hunt_id}\n{' · '.join(details)}"
+    return f"{hunt.hunt_id}{'  ⏱' if scheduled else ''}\n{' · '.join(details)}"
 
 
 class HuntsPanel(QWidget):
@@ -72,6 +73,7 @@ class HuntsPanel(QWidget):
         super().__init__(parent)
         self._processed = []
         self._pending = []
+        self._scheduled_prefix = None
 
         title = bold(QLabel("Processed hunts"))
         self.count_label = muted(QLabel("0"))
@@ -142,6 +144,14 @@ class HuntsPanel(QWidget):
                          for hunt_id, description, reason in pending]
         self._rebuild()
 
+    def set_hunt_prefix(self, prefix: str) -> None:
+        """Hunts whose description continues with "scheduled_" get a ⏱."""
+        self._scheduled_prefix = prefix + SCHEDULED_PART
+        self._rebuild()
+
+    def _is_scheduled(self, hunt: ProcessedHunt) -> bool:
+        return self._scheduled_prefix is not None and hunt.description.startswith(self._scheduled_prefix)
+
     def hunt_ids(self) -> list:
         return [self._hunt_of(self.list.item(i))[0] for i in range(self.list.count())]
 
@@ -157,7 +167,7 @@ class HuntsPanel(QWidget):
         for hunt in pending + self._processed:
             if needle and needle not in f"{hunt.hunt_id} {hunt.description}".lower():
                 continue
-            item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])), item_text(hunt))
+            item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])), item_text(hunt, self._is_scheduled(hunt)))
             item.setData(Qt.ItemDataRole.UserRole, (hunt.hunt_id, hunt.status))
             item.setData(DESCRIPTION_ROLE, hunt.description)
             item.setData(SKIPPED_ROLE, hunt.skipped)

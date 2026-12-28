@@ -3,11 +3,14 @@
 """Watch mode's schedule, on the UI thread: ask for a poll; once that poll
 has finished, count down `interval` seconds and ask again. The interval is
 counted from the end of the previous poll, as in the CLI's --watch. The
-worker does the polling; this only decides when."""
+worker does the polling; this only decides when. ScheduleController does the
+same for the hunts in schedules.yaml."""
 import math
 import time
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
+
+from velastic_log import log
 
 IDLE, POLLING, WAITING, STOPPING = "idle", "polling", "waiting", "stopping"
 MIN_INTERVAL = 10  # seconds; never hammer the server
@@ -103,3 +106,50 @@ class WatchController(QObject):
 
     def _emit(self) -> None:
         self.changed.emit(self.state, self.remaining)
+
+
+class ScheduleController(QObject):
+    """Asks for scheduled launches while watch mode is on, once a check of
+    both servers has passed: a hunt that can't be exported isn't launched."""
+    changed = pyqtSignal()
+
+    def __init__(self, scheduler, request_launch, busy=lambda: False, parent=None):
+        super().__init__(parent)
+        self.scheduler = scheduler
+        self._request_launch = request_launch  # (schedule, scheduled time)
+        self._busy = busy
+        self.running = False
+        self._armed = False
+        self._timer = QTimer(self)
+        self._timer.setInterval(1000)
+        self._timer.timeout.connect(self._tick)
+
+    def start(self) -> None:
+        self.running, self._armed = True, False
+        self.scheduler.start()
+        self._timer.start()
+        self.changed.emit()
+
+    def arm(self) -> None:
+        self._armed = self.running
+
+    def stop(self) -> None:
+        self.running = self._armed = False
+        self._timer.stop()
+        self.changed.emit()
+
+    def _tick(self) -> None:
+        if not self.running:
+            return
+        self.scheduler.book.remind()
+        if self._busy():  # ask when the job is done: runs overdue by then count as one
+            return
+        runs = self.scheduler.due()
+        for schedule, scheduled in runs:
+            if self._armed:
+                self._request_launch(schedule, scheduled)
+            else:
+                log.warning(f"schedule {schedule.name}: the {scheduled:%H:%M} run is skipped, the servers have "
+                            "not passed a check since watch mode was started")
+        if runs:
+            self.changed.emit()
