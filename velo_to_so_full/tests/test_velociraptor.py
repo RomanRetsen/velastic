@@ -441,3 +441,16 @@ def test_hunt_row_stats_name_the_counts_that_cannot_be_split():
                            {"names_with_response": ["C.X", "D.Y"], "result_rows": 3}]}]
 
     assert hunt_row_stats({}, "H.ABC", run_vql_fn=fake) == ({"A.One": 0}, {"C.X", "D.Y"})
+
+
+def test_artifact_parameters():
+    from velociraptor import artifact_parameters
+    calls = []
+
+    def run(config, vql, env=None):
+        calls.append(env)
+        return [{"name": "A.B", "parameters": [{"name": "StartDate", "default": "", "description": "From\nhere"}]},
+                {"name": "C.D", "parameters": None}]
+
+    assert artifact_parameters({}, ["A.B", "C.D"], run) == {"A.B": [("StartDate", "", "From here")], "C.D": []}
+    assert calls == [{"ArtifactNames": '["A.B", "C.D"]'}]

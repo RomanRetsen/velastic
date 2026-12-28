@@ -300,6 +300,15 @@ def list_mappable_names(config: dict, run_vql_fn=run_vql) -> list:
     return sorted(names)
 
 
+def artifact_parameters(config: dict, names: list, run_vql_fn=run_vql) -> dict:
+    """{artifact: [(parameter, default, description)]} for the named artifacts."""
+    rows = run_vql_fn(config, "SELECT name, parameters FROM "
+                              "artifact_definitions(names=parse_json_array(data=ArtifactNames))",
+                      env={"ArtifactNames": json.dumps(list(names))})
+    return {row["name"]: [(p["name"], str(p.get("default") or ""), " ".join((p.get("description") or "").split()))
+                          for p in row.get("parameters") or []] for row in rows}
+
+
 def ping(config: dict, run_vql_fn=run_vql, timeout: int = SHORT_QUERY_TIMEOUT) -> None:
     """Raise if the API can't be reached or doesn't accept our certificate."""
     try:
