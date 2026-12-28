@@ -1,0 +1,66 @@
+# Example of schedules.yaml: hunts VElastic launches periodically while watch
+# mode is on (CLI --watch, or Start watch in the GUI). Copy it to
+# schedules.yaml (gitignored) next to this file and keep what you need, or use
+# the GUI's Schedules dialog. Check it with: velastic_cli.py --list-schedules
+#
+# cron: minute hour day-of-month month day-of-week (0 or 7 = Sunday), in this
+#   machine's local time. *, lists (6,18), ranges (1-5) and steps (*/15) work.
+# expires: 30m, 12h, 1d (default 1h). Velociraptor keeps a hunt running until
+#   it expires, and only then is it exported. Keep it shorter than the time
+#   between runs: a run is skipped while the previous hunt is still running.
+# parameters: per artifact. {now} is the scheduled time in UTC; {now-12h} is
+#   12 hours earlier (m, h, d, w).
+#   PLACEHOLDERS AND DATES NEED QUOTES: "{now-12h}", "2026-12-29T00:00:00Z".
+# Also possible: os (windows, linux, darwin), include_labels, exclude_labels.
+
+schedules:
+  # Every hour
+  - name: pslist_hourly
+    enabled: false
+    cron: "0 * * * *"
+    artifacts: [Windows.System.Pslist]
+    os: windows
+    expires: 30m
+
+  # Every day at 02:00, except on clients labelled "lab"
+  - name: prefetch_daily
+    enabled: false
+    cron: "0 2 * * *"
+    artifacts: [Windows.Forensics.Prefetch]
+    exclude_labels: [lab]
+    expires: 12h
+
+  # Twice a day, at 06:00 and 18:00: logons of the last 12 hours. Setting both
+  # dates makes the windows follow each other without overlap.
+  - name: evtx_logons
+    enabled: false
+    cron: "0 6,18 * * *"
+    artifacts: [Windows.EventLogs.Evtx]
+    parameters:
+      Windows.EventLogs.Evtx:
+        StartDate: "{now-12h}"
+        EndDate: "{now}"
+        IDRegex: "^(4624|4625)$"
+    os: windows
+    expires: 6h
+
+  # Monday to Friday at 02:00
+  - name: linux_pslist_weekdays
+    enabled: false
+    cron: "0 2 * * 1-5"
+    artifacts: [Linux.Sys.Pslist]
+    os: linux
+    expires: 4h
+
+  # Sundays at 03:00: a week of system events
+  - name: evtx_system_weekly
+    enabled: false
+    cron: "0 3 * * 0"
+    artifacts: [Windows.EventLogs.Evtx]
+    parameters:
+      Windows.EventLogs.Evtx:
+        StartDate: "{now-1w}"
+        EndDate: "{now}"
+        ChannelRegex: "^System$"
+    os: windows
+    expires: 1d

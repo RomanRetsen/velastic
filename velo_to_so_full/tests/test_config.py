@@ -140,3 +140,9 @@ def test_log_dir_defaults_next_to_the_tool_and_resolves_against_the_file(tmp_pat
     assert config.load_settings_file(str(path))["log_dir"] == str(tmp_path.resolve() / "mylogs")
     args = argparse.Namespace(settings_file=str(path), log_dir="/flag/logs")
     assert config.load_settings(args)["log_dir"] == "/flag/logs"
+
+
+def test_schedules_file_is_relative_to_the_settings_file(tmp_path):
+    path = tmp_path / "velastic.yaml"
+    path.write_text("schedules_file: my.yaml\n")
+    assert config.load_settings_file(str(path)) == {"schedules_file": str(tmp_path / "my.yaml")}

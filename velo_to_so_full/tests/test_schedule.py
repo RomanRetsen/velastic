@@ -249,3 +249,11 @@ def test_list_schedules(tmp_path):
     write(path, entry(), entry(name="b", cron="bad"))
     text, ok = sch.list_schedules(str(path), D(2026, 12, 28, 10, 0))
     assert not ok and "b: INVALID: cron" in text
+
+
+def test_the_example_file_is_valid():
+    from pathlib import Path
+    path = Path(__file__).parent.parent / "schedules.example.yaml"
+    checked = sch.check_entries(sch.read_entries(str(path)))
+    assert [error for _label, _schedule, error in checked] == [""] * 5
+    assert all(sch.expiry_warning(schedule) == "" for _label, schedule, _error in checked)
