@@ -71,12 +71,13 @@ class StatusDot(QWidget):
         layout.setContentsMargins(4, 0, 8, 0)
         layout.setSpacing(4)
         layout.addWidget(self.icon)
-        layout.addWidget(QLabel(name))
+        self.label = QLabel(name)
+        layout.addWidget(self.label)
         self.set_status(None, "not checked yet")
 
     def set_status(self, ok, detail: str) -> None:
-        kind = {None: "unknown", True: "ok", False: "error"}[ok]
-        self.icon.setPixmap(dot_pixmap(COLORS[kind], 10))
+        self.kind = {None: "unknown", True: "ok", False: "error"}[ok]
+        self.icon.setPixmap(dot_pixmap(COLORS[self.kind], 10))
         self.setToolTip(f"{self.name}: {detail}")
 
 
@@ -258,15 +259,15 @@ class MainWindow(QMainWindow):
         self.mode_label = QLabel("Idle")
         self.prefix_label = muted(QLabel())
         self.schedule_problem = colored(QLabel(), "error")
-        self.schedule_label = QLabel()
+        self.schedule_dot = StatusDot("Schedules")
         self.schedule_problem.hide()
-        self.schedule_label.hide()
+        self.schedule_dot.hide()
         bar = self.statusBar()
         bar.addWidget(self.velo_dot)
         bar.addWidget(self.es_dot)
+        bar.addWidget(self.schedule_dot)
         bar.addWidget(self.schedule_problem)
         bar.addPermanentWidget(self.mode_label)
-        bar.addPermanentWidget(self.schedule_label)
         bar.addPermanentWidget(self.prefix_label)
         self._update_prefix_label()
 
@@ -476,16 +477,10 @@ class MainWindow(QMainWindow):
             text += f" active, next: {name} {day}{when:%H:%M}"
         elif upcoming:
             text += ", off until Start watch"
-        if book.problem:
-            text += " (file has errors)"
-            colored(self.schedule_label, "error")
-        elif self.schedules.running:
-            colored(self.schedule_label, "ok")
-        else:
-            muted(self.schedule_label)
-        self.schedule_label.setText(text)
-        self.schedule_label.setToolTip(book.details)
-        self.schedule_label.setVisible(bool(book.schedules or book.problem))
+        ok = False if book.problem else True if self.schedules.running else None
+        self.schedule_dot.label.setText(text)
+        self.schedule_dot.set_status(ok, book.details or "no errors in the file")
+        self.schedule_dot.setVisible(bool(book.schedules or book.problem))
 
     def _open_schedules(self) -> None:
         mapped = artifacts_of(mapping_names(self.values["mappings_dir"]))
@@ -602,7 +597,7 @@ class MainWindow(QMainWindow):
         elif self._current_job:
             text = f"{self._current_job}…"
         elif self.watch.state == WAITING:
-            text = "Watching"
+            text = ""  # the countdown in the toolbar already says it
         elif self.watch.state == STOPPING:
             text = "Stopping…"
         else:
