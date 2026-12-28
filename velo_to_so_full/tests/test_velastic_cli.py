@@ -13,7 +13,7 @@ def parse(argv):
 
 def files(tmp_path):
     return ["--settings-file", str(tmp_path / "none.yaml"), "--lock-file", str(tmp_path / "velastic.lock"),
-            "--log-dir", str(tmp_path / "logs")]
+            "--log-dir", str(tmp_path / "logs"), "--schedules-file", str(tmp_path / "schedules.yaml")]
 
 
 def test_hunt_spec_from_args():
@@ -189,3 +189,64 @@ def test_the_launch_line_is_saved_in_the_hunt_log(tmp_path, monkeypatch, capsys)
     out, err = capsys.readouterr()
     assert out == "H.NEW\n" and err == "launched hunt H.NEW (export_cli_hunt)\n"  # printed once
     assert "launched hunt H.NEW (export_cli_hunt)" in (tmp_path / "logs" / "hunts" / "H.NEW.log").read_text()
+
+
+HOURLY = ("schedules:\n- {name: ps, cron: '0 * * * *', artifacts: [A.B]}\n")
+
+
+def test_watch_launches_between_polls_without_moving_the_next_poll(tmp_path, monkeypatch):
+    import datetime
+    from types import SimpleNamespace
+    from schedule import ScheduleBook, Scheduler
+    (tmp_path / "schedules.yaml").write_text(HOURLY)
+    start, elapsed, events = datetime.datetime(2026, 12, 28, 10, 55), [0.0], []
+
+    def poll(*args):
+        events.append(("poll", elapsed[0]))
+        if len(events) == 3:
+            raise KeyboardInterrupt
+
+    def sleep(seconds):
+        assert seconds > 0
+        elapsed[0] += seconds
+
+    monkeypatch.setattr(velastic_cli, "poll_once", poll)
+    monkeypatch.setattr(velastic_cli, "time", SimpleNamespace(monotonic=lambda: elapsed[0], sleep=sleep))
+    monkeypatch.setattr(velastic_cli, "run_schedule", lambda cfg, schedule, scheduled, prefix, state:
+                        events.append((schedule.name, elapsed[0])))
+    scheduler = Scheduler(ScheduleBook(str(tmp_path / "schedules.yaml")),
+                          lambda: start + datetime.timedelta(seconds=elapsed[0]))
+    values = {"state_file": str(tmp_path / "state.json"), "hunt_prefix": "export_", "max_attempts": 3,
+              "poll_interval": 600, "mappings_dir": str(tmp_path)}
+    with pytest.raises(KeyboardInterrupt):
+        velastic_cli.watch({}, "es", values, {}, None, scheduler)
+    assert events == [("poll", 0.0), ("ps", 300.0), ("poll", 600.0)]
+
+
+def test_a_failed_scheduled_launch_is_logged(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    monkeypatch.setattr(velastic_cli, "run_schedule", lambda *a: (_ for _ in ()).throw(RuntimeError("refused")))
+    scheduler = SimpleNamespace(due=lambda: [(SimpleNamespace(name="ps"), None)],
+                                book=SimpleNamespace(path=str(tmp_path / "s.yaml"), remind=lambda: None))
+    velastic_cli.launch_due({}, {"hunt_prefix": "export_"}, scheduler)
+    assert "schedule ps: launch failed: RuntimeError: refused" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("text, code", [(HOURLY, 0), (HOURLY + "- {name: b}\n", 1), ("schedules: [", 1)])
+def test_list_schedules_needs_no_server_or_lock(tmp_path, capsys, text, code):
+    (tmp_path / "schedules.yaml").write_text(text)
+    held = acquire(str(tmp_path / "velastic.lock"), "gui")
+    try:
+        with pytest.raises(SystemExit) as info:
+            velastic_cli.main(["--list-schedules"] + files(tmp_path))
+    finally:
+        held.release()
+    assert info.value.code == code
+    out = capsys.readouterr().out
+    assert "INVALID" in out if "name: b" in text else "ps: enabled" in out if code == 0 else "invalid YAML" in out
+
+
+def test_no_schedule_needs_watch(tmp_path, capsys):
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--hunt", "H.ABC", "--no-schedule"] + files(tmp_path))
+    assert info.value.code == 2 and "--no-schedule" in capsys.readouterr().err

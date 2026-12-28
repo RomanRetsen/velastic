@@ -7,6 +7,7 @@ hunt (--launch). Options can also come from velastic.yaml (shared with
 velastic_gui.py); only one VElastic process may run at a time."""
 import argparse
 import contextlib
+import datetime
 import sys
 import time
 
@@ -15,11 +16,14 @@ from es_index import CHECK_TIMEOUT, _without_userinfo, es_info, make_es_client
 from exporter import ExportSettings, export_and_record, poll_once, reload_mappings
 from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings
+from schedule import ScheduleBook, Scheduler, list_schedules, run_schedule, state_path
 from state import load_state
 from sensitive import sensitive_launch, warn_sensitive
 from velastic_log import hunt_context, log, remove_file_logging, setup_console_logging, setup_file_logging
 from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, launch_hunt, load_api_config,
                           parse_hunt_parameters, split_csv, validate_hunt_id)
+
+SCHEDULE_CHECK = 5  # seconds between looks at the clock, so launches are at most this late
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,6 +34,10 @@ def build_parser() -> argparse.ArgumentParser:
     modes.add_argument("--watch", action="store_true",
                        help="Continuously poll for newly-finished prefixed hunts and export each")
     modes.add_argument("--launch", action="store_true", help="Launch a new hunt (see --launch-*) and print its ID")
+    modes.add_argument("--list-schedules", action="store_true",
+                       help="Check the schedules file and print each schedule's next runs")
+    parser.add_argument("--no-schedule", action="store_true",
+                        help="With --watch: don't launch the hunts in the schedules file")
     launch = parser.add_argument_group("launching a hunt (--launch)")
     launch.add_argument("--launch-artifacts", help="Comma-separated artifact names to collect")
     launch.add_argument("--launch-description",
@@ -62,17 +70,44 @@ def hunt_spec_from_args(args, hunt_prefix: str) -> HuntSpec:
     )
 
 
-def watch(velo_config: dict, es, values: dict, mappings: dict, settings: ExportSettings) -> None:
-    """Poll, export, sleep poll_interval, repeat; never returns."""
-    state_path = values["state_file"]
+def launch_due(velo_config: dict, values: dict, scheduler: Scheduler) -> None:
+    """Launch what is due; a failure is logged and waits for the next time."""
+    scheduler.book.remind()
+    for schedule, scheduled in scheduler.due():
+        try:
+            run_schedule(velo_config, schedule, scheduled, values["hunt_prefix"], state_path(scheduler.book.path))
+        except Exception as exc:
+            log.error(f"schedule {schedule.name}: launch failed: {type(exc).__name__}: {exc}")
+
+
+def _sleep_until_next_poll(velo_config: dict, values: dict, scheduler) -> None:
+    if scheduler is None:
+        time.sleep(values["poll_interval"])
+        return
+    next_poll = time.monotonic() + values["poll_interval"]
+    scheduler.reload()
+    while True:
+        launch_due(velo_config, values, scheduler)
+        remaining = next_poll - time.monotonic()
+        if remaining <= 0:
+            return
+        time.sleep(min(remaining, SCHEDULE_CHECK))
+
+
+def watch(velo_config: dict, es, values: dict, mappings: dict, settings: ExportSettings, scheduler=None) -> None:
+    """Poll, export, wait poll_interval while launching the scheduled hunts that
+    come due, repeat; never returns."""
+    state_file = values["state_file"]
     reported_unmapped = set()
+    if scheduler is not None:
+        scheduler.start()
     while True:
         try:
-            poll_once(velo_config, es, load_state(state_path), state_path, mappings, values["hunt_prefix"],
+            poll_once(velo_config, es, load_state(state_file), state_file, mappings, values["hunt_prefix"],
                       reported_unmapped, values["max_attempts"], settings)
         except Exception as exc:  # e.g. Velociraptor briefly unreachable: keep watching, as the GUI does
             log.error(f"poll failed, will retry next poll: {type(exc).__name__}: {exc}")
-        time.sleep(values["poll_interval"])
+        _sleep_until_next_poll(velo_config, values, scheduler)
         mappings = reload_mappings(values["mappings_dir"], mappings)
 
 
@@ -107,19 +142,26 @@ def run(args, values: dict, spec: HuntSpec) -> None:
     if args.hunt:
         export_and_record(velo_config, es, values["state_file"], args.hunt, mappings, settings)
     else:
-        watch(velo_config, es, values, mappings, settings)
+        scheduler = None if args.no_schedule else Scheduler(ScheduleBook(values["schedules_file"]))
+        watch(velo_config, es, values, mappings, settings, scheduler)
 
 
 def main(argv=None) -> None:
     setup_console_logging()
     parser = build_parser()
     args = parser.parse_args(argv)
-    if not (args.hunt or args.watch or args.launch):
-        parser.error("must specify --hunt <ID>, --watch or --launch")
+    if not (args.hunt or args.watch or args.launch or args.list_schedules):
+        parser.error("must specify --hunt <ID>, --watch, --launch or --list-schedules")
+    if args.no_schedule and not args.watch:
+        parser.error("--no-schedule is only for --watch")
     try:
         values = config.load_settings(args)
     except config.SettingsError as exc:
         parser.error(str(exc))
+    if args.list_schedules:
+        text, ok = list_schedules(values["schedules_file"], datetime.datetime.now())
+        print(text)
+        sys.exit(0 if ok else 1)
     need_es = not args.launch
     errors = config.validate(values, need_es=need_es)
     if errors:
