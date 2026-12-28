@@ -46,6 +46,9 @@ anything that matches `logs-*` sees them.
   Elasticsearch; failures are retried and recorded in `state.json`.
 - **Scheduled hunts:** launch hunts periodically with cron times and moving date
   parameters while watch mode is on ([how](velo_to_so_full/USAGE.md#scheduled-hunts)).
+
+  ![Editing a schedule in the VElastic GUI](docs/velastic-scheduler.png)
+
 - **GUI:** settings (applied at once), hunt launch, export with progress/ETA,
   watch mode, mapping editor with ECS suggestions, a prompt for results that
   have no mapping yet, server health indicators, and CPU/memory gauges.
