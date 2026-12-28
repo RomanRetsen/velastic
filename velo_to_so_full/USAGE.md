@@ -126,6 +126,69 @@ options are `--launch-include-labels`, `--launch-exclude-labels`, and
 (exit code 2). `--launch` needs only the Velociraptor config, not
 Elasticsearch.
 
+## Scheduled hunts
+
+VElastic can launch hunts periodically, like cron. It does so **only while
+watch mode is on** (`--watch`, or Start watch in the GUI), so every hunt it
+launches can also be exported. Nothing is launched while VElastic is closed.
+
+The schedules are in `schedules.yaml` next to the scripts (`--schedules-file`).
+Use the GUI's Schedules... dialog, or copy
+[`schedules.example.yaml`](schedules.example.yaml), which has five commented
+examples, and edit it by hand:
+
+```yaml
+schedules:
+  - name: evtx_logons
+    cron: "0 6,18 * * *"        # minute hour day-of-month month day-of-week, local time
+    artifacts: [Windows.EventLogs.Evtx]
+    parameters:
+      Windows.EventLogs.Evtx:
+        StartDate: "{now-12h}"
+        EndDate: "{now}"
+        IDRegex: "^(4624|4625)$"
+    os: windows
+    expires: 6h
+```
+
+Then check it; this needs no server and exits with 1 if something is invalid:
+
+    python3 velastic_cli.py --list-schedules
+
+- **Quotes:** placeholders and dates need quotes in the file. Without them YAML
+  reads `{now-12h}` as a dictionary, and VElastic rejects the schedule.
+- **Placeholders:** `{now}` is the scheduled time in UTC; `{now-12h}` and
+  `{now+1d}` move it (`m`, `h`, `d`, `w`). Set both `StartDate` and `EndDate` so
+  that windows follow each other. Without an end date, clients that answer late
+  also return newer events, and the next hunt exports those a second time.
+- **Expiry:** Velociraptor keeps a hunt running until it expires, even if every
+  client has answered, and only then is it exported. A run is skipped while the
+  schedule's previous hunt is still running, so keep `expires` shorter than the
+  time between runs. VElastic warns if it isn't.
+- **Missed and late runs:** runs missed while watch mode was off are skipped. A
+  run that comes due during an export is launched once the export is done, with
+  dates still counted from its scheduled time; if several came due, only the
+  latest is launched. A launch that fails is logged and waits for the next run.
+- **Names:** the hunts are called
+  `export_scheduled_<name>_<date>_<time>`, starting with your `--hunt-prefix`.
+  The GUI marks them with a ⏱, and typing `scheduled` in the hunts filter lists
+  only them.
+- **Changes** apply without a restart: `--watch` reads the file again after each
+  poll, the GUI every 30 seconds. If the file or one schedule in it is broken,
+  its previous version stays in use, until VElastic is closed. The error is
+  logged at once and then every hour, and the GUI shows it in red in the status
+  bar.
+
+In the GUI's schedule editor, parameters are Velociraptor's `specs` JSON. You can
+paste a whole request from Velociraptor's hunt wizard, but only its `specs` are
+used. **Show parameters** lists what the selected artifacts accept. Saving in the
+GUI rewrites `schedules.yaml`, so comments you added are lost.
+
+`--watch --no-schedule` exports without launching anything. As with `--launch`,
+the API user needs a role that may start hunts, e.g. `investigator`.
+`schedule_state.json`, next to `schedules.yaml`, records each schedule's last
+hunt; you don't need to edit it.
+
 ## GUI
 
     python3 velastic_gui.py            # same options as velastic_cli.py
@@ -140,7 +203,8 @@ missing (see Field check), gold retrying, red failed, blue skipped (see
 [Missing mappings](#missing-mappings)), grey waiting.
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
-Export hunt... / Launch hunt... / Mappings... / ECS hints... / Settings... (Ctrl+,). The
+Export hunt... / Launch hunt... / Schedules... / Mappings... / ECS hints... /
+Settings... (Ctrl+,). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
 countdown to the next poll is at the right of the toolbar and in the status
 bar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
@@ -290,6 +354,9 @@ returned every row.
 | `--config` | `api_client.yaml` in the repo root (absolute path) | Velociraptor API client config (from `velociraptor config api_client`) |
 | `--hunt` | — | Export this one finished hunt ID and exit |
 | `--watch` | off | Poll continuously for newly-finished hunts |
+| `--no-schedule` | off | With `--watch`: don't launch the hunts in the schedules file |
+| `--list-schedules` | — | Check the schedules file, print each schedule's next five runs and exit |
+| `--schedules-file` | `schedules.yaml` next to the scripts | Hunts to launch periodically in watch mode |
 | `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
 | `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
 | `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed verifications or field mismatches |
