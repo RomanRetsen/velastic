@@ -24,6 +24,8 @@ Only the latest commit on `main` is supported.
   paste it into issues, or attach it to bug reports. If it leaks, generate a
   new one on the Velociraptor server and revoke the old user's roles
   (`acl grant <user> '{"roles": []}'`).
+- Results that hold secrets or personal data (saved passwords, private keys,
+  cookies) are exported only with `allow_sensitive` on; it is off by default.
 - The Elasticsearch password is never written to `velastic.yaml`. Prefer the
   `VELO_ES_PASSWORD` environment variable to `--es-password` on the command
   line, which ends up in shell history and `ps` output.

@@ -9,6 +9,9 @@ import os
 import time
 from dataclasses import dataclass
 
+import elasticsearch
+import grpc
+
 from velociraptor import (
     get_hunt_status,
     get_hunt_id,
@@ -23,7 +26,7 @@ from velociraptor import (
     DEFAULT_QUERY_TIMEOUT,
 )
 from mappings import MappingError, load_mappings, missing_fields
-from sensitive import SENSITIVE, sensitive_mappings, warn_sensitive
+from sensitive import SENSITIVE, describe_sensitive, sensitive_mappings, warn_sensitive
 from normalize import normalize_row_full
 from es_index import (
     stream_index,
@@ -51,15 +54,18 @@ class ExportSettings:
     chunk_size: int = DEFAULT_CHUNK_SIZE
     velo_timeout: int = DEFAULT_QUERY_TIMEOUT
     es_workers: int = DEFAULT_ES_WORKERS
+    allow_sensitive: bool = False  # export the mappings listed in sensitive.py too
 
 
 DEFAULT_SETTINGS = ExportSettings()
 
 
 class ExportVerificationError(SystemExit):
-    """Elasticsearch was reachable but doesn't hold everything we exported, or
-    the results don't match the mapping (see check_fields()). `permanent`: a
-    retry would fail the same way, as only invalid rows were refused."""
+    """The servers answered, but the hunt isn't completely in Elasticsearch:
+    documents are missing, an artifact can't be exported, or the results don't
+    match the mapping (see check_fields()). Uses up one of max_attempts.
+    `permanent`: a retry would fail the same way, as only invalid rows were
+    refused."""
 
     def __init__(self, message: str, permanent: bool = False):
         super().__init__(message)
@@ -70,6 +76,23 @@ class ExportCancelled(Exception):
     """The caller asked the export to stop (the GUI's Stop button). The hunt
     is neither marked exported nor counted as a failure; exporting it again
     later is safe because document _ids are deterministic."""
+
+
+def _server_down(exc: Exception) -> bool:
+    """True if a server can't be reached or rejects the login: the hunt's other
+    artifacts would fail the same way."""
+    if isinstance(exc, grpc.RpcError):
+        return exc.code() in (grpc.StatusCode.UNAVAILABLE, grpc.StatusCode.UNAUTHENTICATED)
+    return isinstance(exc, (ConnectionError, elasticsearch.ConnectionError, elasticsearch.ConnectionTimeout,
+                            elasticsearch.AuthenticationException))
+
+
+def _may_pass(exc: Exception) -> bool:
+    """True for an error that says more about the server than the artifact
+    (overloaded, timed out, no permission yet): it uses up no attempt."""
+    if isinstance(exc, elasticsearch.ApiError):
+        return exc.status_code in (403, 408, 429) or exc.status_code >= 500
+    return isinstance(exc, grpc.RpcError)
 
 
 def check_cancel(cancel) -> None:
@@ -185,6 +208,14 @@ def mapped_artifacts(status: dict, mappings: dict, skipped=()) -> list:
     """The mappings a hunt's results are exported with, without the names the user skipped."""
     return [name for artifact in get_hunt_artifacts(status) for name in mapped_names(artifact, mappings)
             if not _is_skipped_name(name, skipped)]
+
+
+def blocked_names(status: dict, mappings: dict, settings: ExportSettings, skipped=()) -> dict:
+    """{name: what it holds} of the hunt's sensitive results that are left out
+    because allow_sensitive is off."""
+    if settings.allow_sensitive:
+        return {}
+    return sensitive_mappings(mapped_artifacts(status, mappings, skipped), SENSITIVE)
 
 
 def undecided_names(status: dict, mappings: dict, skipped, stats) -> dict:
@@ -304,7 +335,11 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         raise SystemExit(f"hunt not finished: {hunt_id}")
 
     artifacts = get_hunt_artifacts(status)
-    to_export = mapped_artifacts(status, mappings, skipped)
+    blocked = blocked_names(status, mappings, settings, skipped)
+    to_export = [name for name in mapped_artifacts(status, mappings, skipped) if name not in blocked]
+    if not to_export and blocked:
+        raise SystemExit(f"nothing to export from {hunt_id}: {describe_sensitive(blocked)} is only exported "
+                         "with allow_sensitive turned on")
     if not to_export and skipped:
         raise SystemExit(f"nothing to export from {hunt_id}: its other results were skipped "
                          "(GUI: right-click the hunt, Undo skip)")
@@ -315,6 +350,9 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
     for artifact in artifacts:
         if not mapped_names(artifact, mappings) and not _is_skipped_name(artifact, skipped):
             log.warning(f"skipping {hunt_id}/{artifact}: no mapping for {artifact}")
+    if blocked:
+        log.warning(f"not exporting sensitive data of {hunt_id}: {describe_sensitive(blocked)}. To export it, turn "
+                    "on allow_sensitive and export the hunt again")
     warn_sensitive(hunt_id, sensitive_mappings(to_export, SENSITIVE), "exporting")
     observer.hunt_started(hunt_id, to_export)
     field_warning = check_fields(velo_config, hunt_id, to_export, mappings, cancel)
@@ -326,6 +364,18 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
 
     problems = []
     permanent = True
+    may_pass = False
+
+    def artifact_failed(message: str, exc: Exception, retry: bool) -> None:
+        """Note the error and go on with the next artifact, unless a server is down."""
+        nonlocal permanent, may_pass
+        if _server_down(exc):
+            raise SystemExit(message) from exc
+        log.error(message)
+        problems.append(message)
+        permanent = False
+        may_pass = may_pass or retry
+
     for artifact in to_export:
         check_cancel(cancel)
         mapping = mappings[artifact]
@@ -333,7 +383,8 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
             ensure_index_template(es, artifact, mapping)
             ensure_hunt_id_field(es, artifact)
         except Exception as exc:
-            raise SystemExit(f"failed to prepare index template/mapping for {artifact}: {exc}") from exc
+            artifact_failed(f"failed to prepare index template/mapping for {artifact}: {exc}", exc, _may_pass(exc))
+            continue
         # Rows are fetched, normalized and indexed as a stream: nothing is
         # held for the whole artifact except the row hashes.
         progress = _Progress(hunt_id, artifact, observer, cancel, total=totals.get(artifact))
@@ -349,7 +400,9 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         except ExportCancelled:
             raise
         except Exception as exc:
-            raise SystemExit(f"failed to export {hunt_id}/{artifact} after {stream.rows} rows: {exc}") from exc
+            artifact_failed(f"failed to export {hunt_id}/{artifact} after {stream.rows} rows: {exc}", exc,
+                            _may_pass(exc))
+            continue
         finally:
             # Ends the Velociraptor query now, even when the export stopped
             # between rows (cancel after a chunk, an indexing error).
@@ -363,11 +416,15 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         try:
             problem = verify_artifact(es, hunt_id, artifact, stream.rows, stream.unique, result)
         except Exception as exc:
-            raise SystemExit(f"could not verify {hunt_id}/{artifact}: {exc}") from exc
+            # Says nothing about the import itself, so it never uses up an attempt.
+            artifact_failed(f"could not verify {hunt_id}/{artifact}: {exc}", exc, True)
+            continue
         if problem:
             problems.append(f"{artifact}: {problem}")
             permanent = permanent and 0 < result.failed == result.invalid
 
+    if may_pass:
+        raise SystemExit(f"export of {hunt_id} is incomplete: {'; '.join(problems)}")
     if problems:
         raise ExportVerificationError(f"verification failed for {hunt_id}: {'; '.join(problems)}", permanent)
     return {**status, "field_warning": field_warning}
@@ -416,6 +473,16 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
                 if hunt_id not in reported_unmapped:
                     log.warning(f"ignoring {hunt_id}: no mapping file for its artifacts "
                                 f"({', '.join(get_hunt_artifacts(status)) or 'none'})")
+                    reported_unmapped.add(hunt_id)
+                continue
+            blocked = blocked_names(status, mappings, settings, skipped)
+            if len(blocked) == len(mapped_artifacts(status, mappings, skipped)):
+                # Not recorded either: it is exported once allow_sensitive is on.
+                observer.hunt_pending(hunt_id, description, "sensitive data not allowed")
+                waiting += 1
+                if hunt_id not in reported_unmapped:
+                    log.warning(f"ignoring {hunt_id}: {describe_sensitive(blocked)} is only exported with "
+                                "allow_sensitive turned on")
                     reported_unmapped.add(hunt_id)
                 continue
             try:

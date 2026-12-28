@@ -212,11 +212,11 @@ def test_watch_launches_between_polls_without_moving_the_next_poll(tmp_path, mon
 
     monkeypatch.setattr(velastic_cli, "poll_once", poll)
     monkeypatch.setattr(velastic_cli, "time", SimpleNamespace(monotonic=lambda: elapsed[0], sleep=sleep))
-    monkeypatch.setattr(velastic_cli, "run_schedule", lambda cfg, schedule, scheduled, prefix, state:
+    monkeypatch.setattr(velastic_cli, "run_schedule", lambda cfg, schedule, scheduled, prefix, state, **_k:
                         events.append((schedule.name, elapsed[0])))
     scheduler = Scheduler(ScheduleBook(str(tmp_path / "schedules.yaml")),
                           lambda: start + datetime.timedelta(seconds=elapsed[0]))
-    values = {"state_file": str(tmp_path / "state.json"), "hunt_prefix": "export_", "max_attempts": 3,
+    values = {"state_file": str(tmp_path / "state.json"), "hunt_prefix": "export_", "allow_sensitive": False, "max_attempts": 3,
               "poll_interval": 600, "mappings_dir": str(tmp_path)}
     with pytest.raises(KeyboardInterrupt):
         velastic_cli.watch({}, "es", values, {}, None, scheduler)
@@ -225,10 +225,10 @@ def test_watch_launches_between_polls_without_moving_the_next_poll(tmp_path, mon
 
 def test_a_failed_scheduled_launch_is_logged(tmp_path, monkeypatch, capsys):
     from types import SimpleNamespace
-    monkeypatch.setattr(velastic_cli, "run_schedule", lambda *a: (_ for _ in ()).throw(RuntimeError("refused")))
+    monkeypatch.setattr(velastic_cli, "run_schedule", lambda *a, **_k: (_ for _ in ()).throw(RuntimeError("refused")))
     scheduler = SimpleNamespace(due=lambda: [(SimpleNamespace(name="ps"), None)],
                                 book=SimpleNamespace(path=str(tmp_path / "s.yaml"), remind=lambda: None))
-    velastic_cli.launch_due({}, {"hunt_prefix": "export_"}, scheduler)
+    velastic_cli.launch_due({}, {"hunt_prefix": "export_", "allow_sensitive": False}, scheduler)
     assert "schedule ps: launch failed: RuntimeError: refused" in capsys.readouterr().err
 
 

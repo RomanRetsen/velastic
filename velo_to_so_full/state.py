@@ -9,14 +9,26 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+class StateError(Exception):
+    pass
+
+
 def load_state(path: str) -> dict:
+    """Raises StateError if the file is damaged (e.g. a slip while editing it):
+    taking it as empty would export every hunt again, forget the skipped
+    results, and overwrite the file."""
     p = Path(path)
     if not p.exists():
         return {"exported_hunts": []}
     try:
-        return json.loads(p.read_text())
-    except json.JSONDecodeError:
-        return {"exported_hunts": []}
+        state = json.loads(p.read_text())
+    except (OSError, ValueError) as exc:
+        raise StateError(f"cannot read the state file {path}: {exc}. Nothing is exported until it is "
+                         "corrected (or deleted, which exports every hunt again)") from exc
+    if not isinstance(state, dict):
+        raise StateError(f"the state file {path} is not a JSON object. Nothing is exported until it is "
+                         "corrected (or deleted, which exports every hunt again)")
+    return state
 
 
 def save_state(path: str, state: dict) -> None:

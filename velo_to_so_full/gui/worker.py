@@ -107,7 +107,7 @@ class Backend:
 
     def export_settings(self) -> ExportSettings:
         return ExportSettings(chunk_size=self.values["chunk_size"], velo_timeout=self.values["velo_timeout"],
-                              es_workers=self.values["es_workers"])
+                              es_workers=self.values["es_workers"], allow_sensitive=self.values["allow_sensitive"])
 
 
 class _SignalObserver(ExportObserver):
@@ -296,13 +296,14 @@ class Worker(QObject):
     def _do_launch(self, cancel, spec):
         hunt_id = launch_hunt(self.backend.velo_config(), spec)
         log.info(f"launched hunt {hunt_id} ({spec.description})")
-        warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched")
+        warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched",
+                       self.backend.values["allow_sensitive"])
         self.connection_status.emit("velo", True, "connected")
         self.launched.emit(hunt_id)
 
     def _do_run_schedule(self, cancel, schedule, scheduled, state_file):
         hunt_id = run_schedule(self.backend.velo_config(), schedule, scheduled, self.backend.values["hunt_prefix"],
-                               state_file)
+                               state_file, allow_sensitive=self.backend.values["allow_sensitive"])
         if hunt_id:
             self.launched.emit(hunt_id)
 

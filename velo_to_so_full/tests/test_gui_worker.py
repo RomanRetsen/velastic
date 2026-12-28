@@ -15,6 +15,7 @@ VALUES = {
     "config": "x.yaml", "es_url": "https://x:9200", "es_user": "u", "es_password": "p",
     "es_verify_certs": True, "es_timeout": 1.0, "hunt_prefix": "export_", "max_attempts": 3,
     "chunk_size": 10, "es_workers": 1, "velo_timeout": 10, "mappings_dir": "unused", "poll_interval": 600,
+    "allow_sensitive": False,
 }
 
 
@@ -262,7 +263,7 @@ def test_row_stats_failure_is_not_remembered(monkeypatch, capsys):
 
 def test_scheduled_launch_runs_on_the_worker(qtbot, worker, monkeypatch):
     calls = []
-    monkeypatch.setattr(worker_module, "run_schedule", lambda *args: calls.append(args) or "H.9")
+    monkeypatch.setattr(worker_module, "run_schedule", lambda *args, **_k: calls.append(args) or "H.9")
     schedule = type("S", (), {"name": "ps"})()
     with qtbot.waitSignal(worker.launched, timeout=3000) as launched:
         worker.run_schedule(schedule, "when", "/x/schedule_state.json")

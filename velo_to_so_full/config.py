@@ -69,6 +69,9 @@ OPTIONS = (
            no_flag="--es-no-verify-certs"),
     Option("es_timeout", float, DEFAULT_REQUEST_TIMEOUT,
            "Seconds to wait for one Elasticsearch request before retrying it", "Elasticsearch"),
+    Option("allow_sensitive", bool, False,
+           "Also export results that hold secrets or personal data (passwords, private keys, cookies; "
+           "listed in sensitive.py)", "Elasticsearch", no_flag="--no-allow-sensitive"),
     Option("poll_interval", int, DEFAULT_POLL_INTERVAL,
            "Seconds between the end of one poll and the start of the next in watch mode", "Watch"),
     Option("hunt_prefix", str, DEFAULT_HUNT_PREFIX,

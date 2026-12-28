@@ -74,7 +74,9 @@ some unmapped artifacts, only the mapped ones are exported (the GUI asks first, 
 rules apply to `--hunt <ID>`, which exits with an error if nothing is mapped. The state
 file persists across restarts — stopping and re-running `--watch` will not
 re-export hunts already recorded there. `state.json` is gitignored; back it up
-separately if you rely on it.
+separately if you rely on it. If it can't be read (e.g. a slip while editing
+it), nothing is exported and the error names the line: correct it, or delete it
+to start over.
 
 ## Settings file: velastic.yaml
 
@@ -348,8 +350,13 @@ re-export they are accepted as already present, with a warning.
 `--hunt` exits non-zero if verification fails. `--watch` retries on later polls;
 after `--max-attempts` failures it records the hunt as `failed` under
 `failed_hunts` in the state file, with the reason, and stops retrying. After
-fixing the cause, stop `--watch`, delete that entry and restart. Connection errors
-don't count as attempts and are retried indefinitely.
+fixing the cause, stop `--watch`, delete that entry and restart.
+
+An error on one artifact (e.g. Elasticsearch refuses its field types) doesn't
+stop the hunt's other artifacts: they are exported, and the hunt then counts as
+one failed attempt. Errors that may pass by themselves don't count as attempts
+and are retried indefinitely: a server that is unreachable (which also ends the
+hunt's export for now), overloaded or timing out, or a missing permission.
 
 If the only problem is rows whose data Elasticsearch refuses (status 400), the
 hunt is recorded as `failed` right away: the same rows would be refused again.
@@ -372,12 +379,13 @@ returned every row.
 | `--schedules-file` | `schedules.yaml` next to the scripts | Hunts to launch periodically in watch mode |
 | `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
 | `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
-| `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed verifications or field mismatches |
+| `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed exports (see [Import verification](#import-verification)) |
 | `--mappings-dir` | `mappings/` next to the scripts | Per-artifact mapping files, `<Artifact.Name>.yaml` |
 | `--es-url` | — (required) | Elasticsearch endpoint |
 | `--es-user` | `$VELO_ES_USER` | Elasticsearch username |
 | `--es-password` | `$VELO_ES_PASSWORD` | Elasticsearch password |
 | `--es-verify-certs` / `--es-no-verify-certs` | verify on | TLS cert verification for the ES connection |
+| `--allow-sensitive` / `--no-allow-sensitive` | off | Also export results that hold secrets or personal data (see "Sensitive data" below) |
 | `--state-file` | `state.json` next to the scripts | Where `--watch` mode tracks already-exported hunt IDs |
 | `--log-dir` | `logs/` next to the scripts | Where the log is saved: `velastic.log` (rotated, 5 × 5 MB) and `hunts/<hunt ID>.log` |
 | `--chunk-size` | `2000` | Rows per Elasticsearch bulk request |
@@ -479,10 +487,20 @@ fields:
 **Sensitive data.** Some mappings export secrets or personal data: saved
 passwords, SSH private keys, BitLocker recovery passwords, browser cookies,
 autofill and card data, clipboard and SMS contents. They are listed, with what
-they hold, in `SENSITIVE` in `sensitive.py`. Launching a hunt that collects one
-(CLI `--launch` or the GUI) and exporting one log a warning naming the hunt and
-the data, since it becomes searchable by anyone who can read the data stream.
-To stop exporting one, delete its mapping file.
+they hold, in `SENSITIVE` in `sensitive.py`. They are
+**not exported by default**, because they become searchable by anyone who can
+read the data stream. To export them, use `--allow-sensitive`, set
+`allow_sensitive: true` in `velastic.yaml`, or tick Settings > Elasticsearch >
+Export sensitive data. While it is off:
+
+- A hunt's other results are exported as usual, and a warning names what was
+  left out. The hunt counts as exported: to add the sensitive results later,
+  turn the option on and export the hunt again.
+- `--watch` leaves a hunt with only sensitive results waiting, and exports it
+  once the option is on; `--hunt` on one exits with an error.
+
+Launching such a hunt, or exporting its sensitive results, logs a warning
+either way.
 
 For artifacts with nested results (see `mappings/Windows.EventLogs.Evtx.yaml`):
 

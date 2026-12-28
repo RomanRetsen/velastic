@@ -75,7 +75,8 @@ def launch_due(velo_config: dict, values: dict, scheduler: Scheduler) -> None:
     scheduler.book.remind()
     for schedule, scheduled in scheduler.due():
         try:
-            run_schedule(velo_config, schedule, scheduled, values["hunt_prefix"], state_path(scheduler.book.path))
+            run_schedule(velo_config, schedule, scheduled, values["hunt_prefix"], state_path(scheduler.book.path),
+                         allow_sensitive=values["allow_sensitive"])
         except Exception as exc:
             log.error(f"schedule {schedule.name}: launch failed: {type(exc).__name__}: {exc}")
 
@@ -119,7 +120,7 @@ def run(args, values: dict, spec: HuntSpec) -> None:
         launched = f"launched hunt {hunt_id} ({spec.description})"
         print(launched, file=sys.stderr)
         log.info(launched, extra={"console": False})  # already printed: this copy is for the saved log
-        warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched")
+        warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched", values["allow_sensitive"])
         print(hunt_id, flush=True)
         return
     try:
@@ -138,7 +139,7 @@ def run(args, values: dict, spec: HuntSpec) -> None:
         raise ConnectionError(f"cannot connect to Elasticsearch at {_without_userinfo(values['es_url'])}: "
                               f"{exc}") from exc
     settings = ExportSettings(chunk_size=values["chunk_size"], velo_timeout=values["velo_timeout"],
-                              es_workers=values["es_workers"])
+                              es_workers=values["es_workers"], allow_sensitive=values["allow_sensitive"])
     if args.hunt:
         export_and_record(velo_config, es, values["state_file"], args.hunt, mappings, settings)
     else:

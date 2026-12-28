@@ -146,3 +146,7 @@ def test_schedules_file_is_relative_to_the_settings_file(tmp_path):
     path = tmp_path / "velastic.yaml"
     path.write_text("schedules_file: my.yaml\n")
     assert config.load_settings_file(str(path)) == {"schedules_file": str(tmp_path / "my.yaml")}
+
+
+def test_sensitive_data_is_off_unless_asked_for():
+    assert config.defaults()["allow_sensitive"] is False

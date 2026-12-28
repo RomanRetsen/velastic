@@ -1,12 +1,12 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """Mappings whose rows hold secrets or personal data. They are exported like
-any other (the mapping file is the choice to export them), but a launch or an
-export that includes one logs a warning, because the values become searchable
-in Elasticsearch by anyone who can read the data stream.
+any other only when the allow_sensitive option is on (off by default), because
+the values become searchable in Elasticsearch by anyone who can read the data
+stream. A launch or an export that includes one logs a warning either way.
 
-Names are mapping names: an artifact, or Artifact/Source. Delete the mapping
-file to stop exporting one; add a name here when a new mapping holds such data."""
+Names are mapping names: an artifact, or Artifact/Source. Add a name here when
+a new mapping holds such data."""
 from velastic_log import log
 
 SENSITIVE = {
@@ -50,10 +50,15 @@ def sensitive_launch(artifacts, table: dict = None) -> dict:
     return {name: what for name, what in table.items() if name.split("/", 1)[0] in artifacts}
 
 
-def warn_sensitive(hunt_id: str, found: dict, doing: str) -> None:
-    """One warning listing the sensitive data a hunt holds; nothing if none."""
+def describe_sensitive(found: dict) -> str:
+    return "; ".join(f"{name} ({what})" for name, what in found.items())
+
+
+def warn_sensitive(hunt_id: str, found: dict, doing: str, allowed: bool = True) -> None:
+    """One warning listing the sensitive data a hunt holds; nothing if none.
+    `allowed`: whether the allow_sensitive option is on."""
     if not found:
         return
-    held = "; ".join(f"{name} ({what})" for name, what in found.items())
-    log.warning(f"{doing} {hunt_id}, which holds sensitive data: {held}. "
-                f"In Elasticsearch it is searchable by anyone who can read logs-velociraptor.*")
+    effect = ("In Elasticsearch it is searchable by anyone who can read logs-velociraptor.*" if allowed
+              else "It won't be exported unless allow_sensitive is turned on")
+    log.warning(f"{doing} {hunt_id}, which holds sensitive data: {describe_sensitive(found)}. {effect}")

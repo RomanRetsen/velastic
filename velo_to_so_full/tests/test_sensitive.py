@@ -43,3 +43,9 @@ def test_warn_sensitive_logs_one_warning_naming_what_is_held(capsys):
 def test_warn_sensitive_is_silent_when_nothing_is_sensitive(capsys):
     warn_sensitive("H.1", {}, "exporting")
     assert capsys.readouterr().err == ""
+
+
+def test_warn_sensitive_says_when_the_data_will_not_be_exported(capsys):
+    warn_sensitive("H.1", {"Linux.Ssh.PrivateKeys": "SSH private keys"}, "launched", allowed=False)
+    err = capsys.readouterr().err
+    assert "allow_sensitive" in err and "searchable" not in err

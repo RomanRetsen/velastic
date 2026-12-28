@@ -13,7 +13,8 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLay
 from gui.search import matches
 from gui.style import COLORS, bold, dot_icon, dot_pixmap, muted
 from schedule import SCHEDULED_PART
-from state import ProcessedHunt, load_state, processed_hunts
+from state import ProcessedHunt, StateError, load_state, processed_hunts
+from velastic_log import log
 
 DESCRIPTION_ROLE = Qt.ItemDataRole.UserRole + 1
 SKIPPED_ROLE = Qt.ItemDataRole.UserRole + 2  # how many of its results the user skipped
@@ -75,6 +76,7 @@ class HuntsPanel(QWidget):
         self._processed = []
         self._pending = []
         self._scheduled_prefix = None
+        self._state_error = ""  # the last one logged
 
         title = bold(QLabel("Processed hunts"))
         self.count_label = muted(QLabel("0"))
@@ -130,7 +132,15 @@ class HuntsPanel(QWidget):
         layout.addWidget(self.legend)
 
     def load_state_file(self, path: str) -> None:
-        self.set_processed(processed_hunts(load_state(path)))
+        try:
+            state = load_state(path)
+        except StateError as exc:
+            if str(exc) != self._state_error:  # once, not after every job; the list stays as it was
+                self._state_error = str(exc)
+                log.error(str(exc))
+            return
+        self._state_error = ""
+        self.set_processed(processed_hunts(state))
 
     def set_missing_count(self, count: int) -> None:
         self.missing_button.setText(f"Missing mappings ({count})…")

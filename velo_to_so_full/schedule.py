@@ -432,7 +432,8 @@ def load_schedule_state(path: str) -> dict:
 
 
 def run_schedule(velo_config: dict, schedule: Schedule, scheduled: datetime.datetime, hunt_prefix: str,
-                 state_file: str, launch=launch_hunt, hunt_status=get_hunt_status) -> str:
+                 state_file: str, launch=launch_hunt, hunt_status=get_hunt_status,
+                 allow_sensitive: bool = False) -> str:
     """Launch the hunt and record it; "" if the previous one still runs.
     Raises if the server can't be asked or refuses: the caller logs it."""
     state = load_schedule_state(state_file)
@@ -446,7 +447,7 @@ def run_schedule(velo_config: dict, schedule: Schedule, scheduled: datetime.date
     spec = spec_for(schedule, scheduled, hunt_prefix)
     hunt_id = launch(velo_config, spec)
     log.info(f"launched hunt {hunt_id} ({spec.description})")
-    warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched")
+    warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched", allow_sensitive)
     state[schedule.name] = {"hunt_id": hunt_id, "scheduled": scheduled.isoformat(timespec="minutes")}
     save_state(state_file, state)
     return hunt_id

@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 import threading
 
+import elasticsearch
+import grpc
 import pytest
 
 import exporter as export_module
@@ -826,11 +828,16 @@ def test_poll_once_exports_a_hunt_whose_artifact_is_mapped_by_source(monkeypatch
     assert exported == ["H.SRC"]
 
 
+ALLOW_SENSITIVE = export_module.ExportSettings(allow_sensitive=True)
+
+
 def test_export_hunt_warns_about_sensitive_data(monkeypatch, fake_export_deps, capsys):
     monkeypatch.setattr(export_module, "SENSITIVE", {"A2": "passwords"})
     _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
 
-    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS, ALLOW_SENSITIVE)
+
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A1", "A2"]
 
     err = capsys.readouterr().err
     assert "H.111" in err and "A2" in err and "passwords" in err and "sensitive" in err
@@ -1038,3 +1045,108 @@ def test_export_and_record_only_new_ignores_an_exported_hunt(monkeypatch, tmp_pa
     exported = _record_exports(monkeypatch)
     export_module.export_and_record({}, "fake-es", path, "H.1", MAPPINGS, only_new=True)
     assert exported == []
+
+
+def test_sensitive_results_are_left_out_unless_allowed(monkeypatch, fake_export_deps, capsys):
+    monkeypatch.setattr(export_module, "SENSITIVE", {"A2": "passwords"})
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A1"]
+    assert fake_export_deps["templates"] == ["A1"]
+    err = capsys.readouterr().err
+    assert "A2 (passwords)" in err and "allow_sensitive" in err
+
+
+def test_a_hunt_with_only_sensitive_results_is_not_exported(monkeypatch, fake_export_deps, tmp_path):
+    monkeypatch.setattr(export_module, "SENSITIVE", {"A2": "passwords"})
+    _set_hunt_artifacts(monkeypatch, ["A2"])
+    path = str(tmp_path / "state.json")
+    with pytest.raises(SystemExit, match="allow_sensitive"):
+        export_module.export_and_record({}, "fake-es", path, "H.1", MAPPINGS)
+    assert fake_export_deps["bulk"] == []
+    assert export_module.load_state(path) == {"exported_hunts": []}
+
+
+def test_poll_leaves_an_only_sensitive_hunt_waiting_until_allowed(monkeypatch, fake_export_deps, tmp_path, capsys):
+    monkeypatch.setattr(export_module, "SENSITIVE", {"A2": "passwords"})
+    _set_hunt_artifacts(monkeypatch, ["A2"])
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [
+        {"HuntId": "H.1", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["A2"]}])
+    path, reported, observer = str(tmp_path / "state.json"), set(), _Recorder()
+    state = {"exported_hunts": []}
+    for _ in range(2):
+        state = export_module.poll_once({}, "fake-es", state, path, MAPPINGS, reported_unmapped=reported,
+                                        observer=observer)
+    assert state == {"exported_hunts": []}
+    assert capsys.readouterr().err.count("allow_sensitive") == 1  # logged once, not on every poll
+    state = export_module.poll_once({}, "fake-es", state, path, MAPPINGS, settings=ALLOW_SENSITIVE)
+    assert state["exported_hunts"] == ["H.1"]
+
+
+def _api_error(status):
+    from elastic_transport import ApiResponseMeta, HttpHeaders, NodeConfig
+    from elasticsearch import ApiError
+    meta = ApiResponseMeta(status, "1.1", HttpHeaders(), 0.1, NodeConfig("https", "x", 9200))
+    return ApiError("refused", meta, {})
+
+
+class _RpcError(grpc.RpcError):
+    def __init__(self, code):
+        self._code = code
+
+    def code(self):
+        return self._code
+
+
+def _fail_template(monkeypatch, calls, artifact, exc):
+    def template(es, name, mapping):
+        if name == artifact:
+            raise exc
+        calls["templates"].append(name)
+    monkeypatch.setattr(export_module, "ensure_index_template", template)
+
+
+@pytest.mark.parametrize("exc, counted", [
+    (_api_error(400), True),           # e.g. a mapping Elasticsearch refuses
+    (ValueError("bad row"), True),
+    (_api_error(503), False),          # overloaded: retried without using up attempts
+    (_api_error(429), False),
+    (_RpcError(grpc.StatusCode.DEADLINE_EXCEEDED), False),
+])
+def test_one_artifact_failing_does_not_block_the_next(monkeypatch, fake_export_deps, capsys, exc, counted):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    _fail_template(monkeypatch, fake_export_deps, "A1", exc)
+    with pytest.raises(SystemExit, match="A1") as info:
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A2"]
+    assert isinstance(info.value, export_module.ExportVerificationError) is counted
+    assert not getattr(info.value, "permanent", False)
+    assert "A1" in capsys.readouterr().err  # logged when it happens, before the next artifact
+
+
+@pytest.mark.parametrize("exc", [
+    elasticsearch.ConnectionError("down"), elasticsearch.ConnectionTimeout("slow"), ConnectionError("down"),
+    _RpcError(grpc.StatusCode.UNAVAILABLE),
+])
+def test_an_unreachable_server_stops_the_hunt_without_using_up_an_attempt(monkeypatch, fake_export_deps, exc):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    _fail_template(monkeypatch, fake_export_deps, "A1", exc)
+    with pytest.raises(SystemExit) as info:
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert fake_export_deps["bulk"] == []
+    assert not isinstance(info.value, export_module.ExportVerificationError)
+
+
+def test_an_indexing_error_in_one_artifact_still_exports_the_next(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1", "A2"])
+    good = export_module.stream_index
+
+    def stream(es, actions, **kwargs):
+        if actions.artifact == "A1":
+            next(iter(actions))
+            raise ValueError("cannot serialize")
+        return good(es, actions, **kwargs)
+    monkeypatch.setattr(export_module, "stream_index", stream)
+    with pytest.raises(export_module.ExportVerificationError, match="A1 after 1 rows: cannot serialize"):
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert [c[1] for c in fake_export_deps["bulk"]] == ["A2"]

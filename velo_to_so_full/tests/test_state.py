@@ -1,6 +1,8 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
-from state import load_state, save_state, is_exported, mark_exported
+import pytest
+
+from state import StateError, load_state, save_state, is_exported, mark_exported
 
 
 def test_load_state_missing_file_returns_empty(tmp_path):
@@ -24,10 +26,20 @@ def test_save_and_reload_state_persists(tmp_path):
     assert is_exported(reloaded, "H.111")
 
 
-def test_load_state_corrupt_file_returns_empty(tmp_path):
+@pytest.mark.parametrize("content", [b"not valid json{", b"", b"[]", b"\xff\xfe"])
+def test_load_state_refuses_a_damaged_file_and_leaves_it_alone(tmp_path, content):
     path = tmp_path / "state.json"
-    path.write_text("not valid json{")
-    assert load_state(str(path)) == {"exported_hunts": []}
+    path.write_bytes(content)
+    with pytest.raises(StateError, match="state.json"):
+        load_state(str(path))
+    assert path.read_bytes() == content
+
+
+def test_a_damaged_state_file_error_says_where(tmp_path):
+    path = tmp_path / "state.json"
+    path.write_text('{\n  "exported_hunts": ["H.1",]\n}')
+    with pytest.raises(StateError, match="line 2"):
+        load_state(str(path))
 
 
 def test_mark_exported_is_idempotent_for_repeated_calls():

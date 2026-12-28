@@ -125,3 +125,15 @@ def test_filter_words_match_in_any_order(qtbot):
                          ProcessedHunt("H.2", "exported", "export_evtx", "", 0, "")])
     panel.filter_edit.setText("evtx scheduled")
     assert panel.hunt_ids() == ["H.1"]
+
+
+def test_a_damaged_state_file_keeps_the_list_and_is_reported_once(qtbot, tmp_path, capsys):
+    path = tmp_path / "state.json"
+    save_state(str(path), mark_exported({"exported_hunts": []}, "H.X", "export_x"))
+    panel = make(qtbot)
+    panel.load_state_file(str(path))
+    path.write_text("{")
+    panel.load_state_file(str(path))
+    panel.load_state_file(str(path))
+    assert panel.hunt_ids() == ["H.X"]
+    assert capsys.readouterr().err.count("state.json") == 1

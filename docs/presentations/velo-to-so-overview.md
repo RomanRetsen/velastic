@@ -208,10 +208,11 @@ python3 velastic_cli.py --config ../api_client.yaml \
 ```
 
 - Polls `SELECT * FROM hunts()` every `--poll-interval` seconds (default 600, counted from the end of the previous poll, so polls and exports never overlap) and logs a one-line summary per poll.
-- Exports every hunt that is `STOPPED`, has a description starting with `export_`, has at least one mapped artifact, and isn't already recorded in `state.json`.
+- Exports every hunt that is `STOPPED`, has a description starting with `export_`, has at least one mapped artifact (results holding secrets need `allow_sensitive`), and isn't already recorded in `state.json`.
 - Persists progress to `state.json` (`exported_hunts`, `failed_hunts`), so it survives restarts.
 - **Fault isolation**: `poll_once()` catches and logs a hunt's failure, and a poll that fails as a whole (server down) is logged and retried; the loop keeps going.
-- A hunt that fails verification is retried on the next poll, up to `--max-attempts` (default 3), then recorded under `failed_hunts` and skipped. Other errors (for example, Elasticsearch unreachable) are retried indefinitely.
+- **One artifact failing** doesn't stop the hunt's other artifacts; the hunt then counts as failed.
+- A hunt that fails verification or has a failing artifact is retried on the next poll, up to `--max-attempts` (default 3), then recorded under `failed_hunts` and skipped. Other errors (for example, Elasticsearch unreachable) are retried indefinitely.
 - In the GUI: **Start watch** / **Stop**, with the countdown to the next poll always visible (minimum interval 10 s), and **Poll now**.
 
 ---

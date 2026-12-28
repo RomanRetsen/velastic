@@ -15,6 +15,7 @@ from gui.tasks import run_in_background
 LABELS = {
     "config": "API client config", "es_url": "URL", "es_user": "User", "es_password": "Password",
     "es_verify_certs": "Verify TLS certificate", "es_timeout": "Request timeout",
+    "allow_sensitive": "Export sensitive data",
     "poll_interval": "Poll interval", "hunt_prefix": "Hunt prefix", "max_attempts": "Max verification attempts",
     "state_file": "State file", "schedules_file": "Schedules file",
     "mappings_dir": "Mappings directory", "log_dir": "Log directory",
@@ -82,6 +83,7 @@ class SettingsDialog(QDialog):
         if option.type is bool:
             widget = QCheckBox()
             widget.setChecked(bool(value))
+            widget.setToolTip(option.help)
             widget.toggled.connect(self._validate)
             self.editors[name] = widget
             return widget
