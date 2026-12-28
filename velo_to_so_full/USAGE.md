@@ -208,8 +208,7 @@ missing (see Field check), gold retrying, red failed, blue skipped (see
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Schedules... / Mappings... / ECS hints... /
 Settings... (Ctrl+,). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
-countdown to the next poll is at the right of the toolbar and in the status
-bar. Next to it, small gauges show CPU and memory use of the whole machine
+countdown to the next poll is at the right of the toolbar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
 turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
 machine, so one busy core on a 16-core server reads 6%; hover for the figure in

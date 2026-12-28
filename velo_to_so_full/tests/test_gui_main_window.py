@@ -52,7 +52,7 @@ def test_start_watch_polls_and_shows_the_countdown(window, monkeypatch):
     assert polls == [1] and window.countdown_label.text() == "Syncing now…"
     window._job_finished("poll", "Poll", True)
     assert window.countdown_label.text() == "Next sync in 10:00"
-    assert window.status_countdown.text() == "Next sync in 10:00"
+    assert window.mode_label.text() == "Watching"
     window.stop_action.trigger()
     assert window.countdown_label.text() == "Watch off"
 

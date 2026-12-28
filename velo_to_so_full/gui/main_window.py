@@ -261,13 +261,11 @@ class MainWindow(QMainWindow):
         self.schedule_label = QLabel()
         self.schedule_problem.hide()
         self.schedule_label.hide()
-        self.status_countdown = QLabel(format_countdown(IDLE, 0))
         bar = self.statusBar()
         bar.addWidget(self.velo_dot)
         bar.addWidget(self.es_dot)
         bar.addWidget(self.schedule_problem)
         bar.addPermanentWidget(self.mode_label)
-        bar.addPermanentWidget(self.status_countdown)
         bar.addPermanentWidget(self.schedule_label)
         bar.addPermanentWidget(self.prefix_label)
         self._update_prefix_label()
@@ -594,9 +592,7 @@ class MainWindow(QMainWindow):
                           on_error=lambda message: report(False, message))
 
     def _watch_changed(self, state: str, remaining: int) -> None:
-        text = format_countdown(state, remaining)
-        self.countdown_label.setText(text)
-        self.status_countdown.setText(text)
+        self.countdown_label.setText(format_countdown(state, remaining))
         self._update_mode()
         self._update_actions()
 
