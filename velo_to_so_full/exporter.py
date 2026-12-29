@@ -21,18 +21,19 @@ from velociraptor import (
     get_hunt_artifacts,
     get_hunt_results,
     get_all_hunts,
+    host_details,
     hunt_row_counts,
     sample_rows,
     DEFAULT_QUERY_TIMEOUT,
 )
-from mappings import MappingError, load_mappings, missing_fields
+from mappings import MappingError, detail_fields, load_mappings, missing_fields
 from sensitive import SENSITIVE, describe_sensitive, sensitive_mappings, warn_sensitive
 from normalize import normalize_row_full
 from es_index import (
     stream_index,
     ActionStream,
     count_hunt_docs,
-    ensure_hunt_id_field,
+    ensure_added_fields,
     ensure_index_template,
     DEFAULT_CHUNK_SIZE,
     DEFAULT_ES_WORKERS,
@@ -361,6 +362,14 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
     except Exception as exc:
         log.warning(f"could not count the rows of {hunt_id} ({exc}); progress is shown without a total")
         totals = {}
+    try:
+        hosts = host_details(velo_config)
+    except Exception as exc:
+        # Not exported without them: a later export wouldn't add them to
+        # documents that are already present.
+        raise SystemExit(f"could not read the clients' IP and OS for {hunt_id}: {exc}") from exc
+    if not hosts:
+        log.warning(f"Velociraptor listed no clients; exporting {hunt_id} without the hosts' IP and OS")
 
     problems = []
     permanent = True
@@ -381,7 +390,7 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         mapping = mappings[artifact]
         try:
             ensure_index_template(es, artifact, mapping)
-            ensure_hunt_id_field(es, artifact)
+            ensure_added_fields(es, artifact, mapping)
         except Exception as exc:
             artifact_failed(f"failed to prepare index template/mapping for {artifact}: {exc}", exc, _may_pass(exc))
             continue
@@ -390,9 +399,10 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
         progress = _Progress(hunt_id, artifact, observer, cancel, total=totals.get(artifact))
         rows = _cancellable(get_hunt_results(velo_config, hunt_id, artifact, timeout=settings.velo_timeout,
                                              on_batch=progress.batch_fetched), cancel)
+        details = detail_fields(mapping)
         stream = ActionStream(
             hunt_id, artifact, rows,
-            lambda row: normalize_row_full(row, artifact, mapping, hunt_id),
+            lambda row: normalize_row_full(row, artifact, mapping, hunt_id, hosts, details),
         )
         try:
             result = stream_index(es, stream, chunk_size=settings.chunk_size,

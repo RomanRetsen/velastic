@@ -5,7 +5,8 @@ driven by one mapping file per artifact in `mappings/`. A mapping is an
 **allowlist**: only the Velociraptor fields it lists are indexed, each renamed
 to its ECS target and given an explicit Elasticsearch type. Every document also
 gets `@timestamp`, `host.id`/`host.name` and `event.dataset` (`velociraptor.<artifact_name>`, matching the data stream name), and
-`velociraptor.hunt_id`. All other fields are dropped
+`velociraptor.hunt_id`, plus where the row came from (see "Host details"
+below). All other fields are dropped
 (there is no raw copy of the row). Artifacts without a mapping file are
 not exported at all.
 
@@ -333,6 +334,26 @@ applies to new exports: exporting the same hunt again doesn't add the field to
 documents already in Elasticsearch, which count as already present. Delete the
 hunt's documents (by `velociraptor.hunt_id`) first, then export it again.
 
+## Host details
+
+Each document also gets these fields, when Velociraptor knows them:
+
+| Field | Value |
+|---|---|
+| `host.ip` | the IP the client last connected to Velociraptor from |
+| `host.os.type` | `windows`, `linux` or `macos` |
+| `host.os.name` | the OS release, as Velociraptor reports it |
+| `velociraptor.flow_id` | the collection (flow) the row came from |
+
+- The IP and OS are read once per hunt, at export time. With DHCP, VPN, NAT or a
+  proxy, the IP may not be the one the host had when the event happened.
+  A loopback address is left out.
+- If a mapping writes to one of these fields itself (`Windows.Sys.Interfaces`
+  writes `host.ip`), only the mapping's value is used.
+- Existing data streams get the new fields at the next export, without a
+  rollover. Documents already exported are not updated.
+- If the client list can't be read, the hunt isn't exported; `--watch` retries it.
+
 ## Import verification
 
 After indexing each artifact, the tool checks that the import succeeded:
@@ -519,7 +540,7 @@ For artifacts with nested results (see `mappings/Windows.EventLogs.Evtx.yaml`):
   empty, unreadable or unset (`0001-01-01`, epoch 0).
 - **Checking:** files are checked when the tool starts. Bad YAML, an unknown
   type, a missing `target`, a duplicate target, or a target that clashes with
-  another target or with the base fields (`@timestamp`, `host.*`, `event.dataset`, `velociraptor.hunt_id`) stops the
+  another target or with the base fields (`@timestamp`, `host.id`, `host.name`, `event.dataset`, `velociraptor.hunt_id`) stops the
   tool with an error naming the file. In `--watch` mode, a file that breaks
   later is logged and the previous good mappings stay in use.
 

@@ -28,7 +28,7 @@ def fake_export_deps(monkeypatch):
     )
     monkeypatch.setattr(
         export_module, "normalize_row_full",
-        lambda row, artifact, mapping, hunt_id: {"norm": row, "mapping": mapping},
+        lambda row, artifact, mapping, hunt_id, hosts, details: {"norm": row, "mapping": mapping},
     )
     monkeypatch.setattr(
         export_module, "ensure_index_template",
@@ -41,7 +41,8 @@ def fake_export_deps(monkeypatch):
         return BulkResult(success=len(docs))
 
     monkeypatch.setattr(export_module, "stream_index", fake_stream_index)
-    monkeypatch.setattr(export_module, "ensure_hunt_id_field", lambda es, artifact: None)
+    monkeypatch.setattr(export_module, "ensure_added_fields", lambda es, artifact, mapping: None)
+    monkeypatch.setattr(export_module, "host_details", lambda config: {"C.1": {"host.ip": "10.0.0.5"}})
     monkeypatch.setattr(export_module, "hunt_row_counts", lambda config, hunt_id: {})
     monkeypatch.setattr(export_module, "sample_rows",
                         lambda config, hunt_id, artifact, limit: [{"x": artifact}])
@@ -503,7 +504,7 @@ def test_export_hunt_memory_stays_bounded_for_large_hunts(monkeypatch, fake_expo
     monkeypatch.setattr(export_module, "get_hunt_results",
                         lambda *a, **k: ({"x": i, "pad": pad + str(i)} for i in range(rows)))
     monkeypatch.setattr(export_module, "normalize_row_full",
-                        lambda row, artifact, mapping, hunt_id: dict(row))
+                        lambda row, artifact, mapping, hunt_id, hosts, details: dict(row))
 
     def chunked_bulk(es, actions, chunk_size, **kwargs):
         chunk = []
@@ -1150,3 +1151,39 @@ def test_an_indexing_error_in_one_artifact_still_exports_the_next(monkeypatch, f
     with pytest.raises(export_module.ExportVerificationError, match="A1 after 1 rows: cannot serialize"):
         export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
     assert [c[1] for c in fake_export_deps["bulk"]] == ["A2"]
+
+
+def test_export_hunt_adds_host_details_to_rows(monkeypatch, fake_export_deps):
+    import normalize
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    monkeypatch.setattr(export_module, "normalize_row_full", normalize.normalize_row_full)
+    monkeypatch.setattr(export_module, "get_hunt_results", lambda config, hunt_id, artifact, timeout, on_batch=None:
+                        iter([{"x": "1", "ClientId": "C.1", "FlowId": "F.9"}]))
+
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+
+    (doc,) = fake_export_deps["bulk"][0][2]
+    assert doc["host"] == {"id": "C.1", "ip": "10.0.0.5"}
+    assert doc["velociraptor"] == {"hunt_id": "H.111", "flow_id": "F.9"}
+
+
+def test_export_hunt_indexes_nothing_when_host_details_cannot_be_read(monkeypatch, fake_export_deps):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+
+    def fail(config):
+        raise RuntimeError("down")
+    monkeypatch.setattr(export_module, "host_details", fail)
+
+    # Not an ExportVerificationError: watch mode retries without using an attempt.
+    with pytest.raises(SystemExit, match="IP and OS for H.111: down") as error:
+        export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert not isinstance(error.value, export_module.ExportVerificationError)
+    assert fake_export_deps["bulk"] == []
+
+
+def test_export_hunt_goes_on_when_no_clients_are_listed(monkeypatch, fake_export_deps, capsys):
+    _set_hunt_artifacts(monkeypatch, ["A1"])
+    monkeypatch.setattr(export_module, "host_details", lambda config: {})
+    export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
+    assert len(fake_export_deps["bulk"]) == 1
+    assert "without the hosts' IP and OS" in capsys.readouterr().err

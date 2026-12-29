@@ -140,7 +140,7 @@ fields:
 
 - **Allowlist**: only listed columns are indexed, renamed to their ECS `target`. Everything else is dropped.
 - **Typed**: `ensure_index_template()` builds an index template from the mapping, so each field gets the listed Elasticsearch type (`keyword`, `text`, `ip`, `long`, `double`, `date`, `boolean`, or `object`, which copies a whole dictionary such as Evtx's `EventData` and indexes every subfield as keyword).
-- **Added to every document**: `@timestamp`, `host.id` / `host.name`, `event.dataset` (`velociraptor.<artifact>`, which also names the data stream) and `velociraptor.hunt_id`.
+- **Added to every document**: `@timestamp`, `host.id` / `host.name`, `event.dataset` (`velociraptor.<artifact>`, which also names the data stream) and `velociraptor.hunt_id`; when known, also `host.ip`, `host.os.type` / `host.os.name` and `velociraptor.flow_id`.
 - **No mapping, no export**: an artifact without a mapping file is skipped and logged. There is no fallback.
 - Mapping files are re-read on every `--watch` poll, so adding or editing one needs no restart. An invalid file keeps the previous set in use.
 - Write them by hand, or in the GUI's mapping editor, which fills a table from a finished hunt's sample rows (section 14).

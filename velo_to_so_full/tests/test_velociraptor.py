@@ -460,3 +460,21 @@ def test_artifact_descriptions():
     from velociraptor import artifact_descriptions
     rows = [{"name": "A", "description": "Lists\nthings"}, {"name": "B", "description": None}]
     assert artifact_descriptions({}, lambda config, vql: rows) == {"A": "Lists\nthings", "B": ""}
+
+
+def test_host_details_reads_ip_and_os():
+    from velociraptor import host_details
+    rows = [
+        {"client_id": "C.1", "System": "windows", "Release": "Windows 10", "LastIp": "10.0.0.5:51234"},
+        {"client_id": "C.2", "System": "darwin", "Release": None, "LastIp": "[fe80::1%eth0]:443"},
+        {"client_id": "C.3", "System": "linux", "Release": "ubuntu 24.04", "LastIp": "127.0.0.1:4000"},
+        {"client_id": "C.4", "System": None, "Release": "", "LastIp": "not an ip"},
+        {"client_id": "C.5", "LastIp": "2001:db8::1"},
+    ]
+    assert host_details({}, run_vql_fn=lambda config, vql: rows) == {
+        "C.1": {"host.ip": "10.0.0.5", "host.os.type": "windows", "host.os.name": "Windows 10"},
+        "C.2": {"host.ip": "fe80::1", "host.os.type": "macos"},
+        "C.3": {"host.os.type": "linux", "host.os.name": "ubuntu 24.04"},
+        "C.4": {},
+        "C.5": {"host.ip": "2001:db8::1"},
+    }

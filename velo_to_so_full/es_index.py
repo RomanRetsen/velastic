@@ -16,7 +16,7 @@ import urllib3
 from elasticsearch import AuthenticationException, Elasticsearch
 from elasticsearch.helpers import streaming_bulk
 
-from mappings import template_dynamic_templates, template_properties
+from mappings import detail_fields, field_properties, template_dynamic_templates, template_properties
 from velastic_log import log
 
 # Must beat Elasticsearch's built-in logs-*-* template (priority 100).
@@ -118,20 +118,28 @@ def ensure_index_template(es, artifact: str, mapping: dict) -> None:
     )
 
 
-def ensure_hunt_id_field(es, artifact: str) -> None:
-    """Add velociraptor.hunt_id to a data stream created before that field
-    existed: the template alone would not reach it until its next rollover."""
+def _has_property(props: dict, name: str) -> bool:
+    for part in name.split("."):
+        if part not in props:
+            return False
+        props = props[part].get("properties", {})
+    return True
+
+
+def ensure_added_fields(es, artifact: str, mapping: dict) -> None:
+    """Add velociraptor.hunt_id and the detail fields (host.ip, ...) to a data
+    stream created before they existed: the template alone would not reach it
+    until its next rollover."""
     index = index_name_for_artifact(artifact)
     if not es.indices.exists(index=index):
         return
-    for backing in es.indices.get_mapping(index=index).values():
-        props = backing.get("mappings", {}).get("properties", {})
-        if "hunt_id" not in props.get("velociraptor", {}).get("properties", {}):
-            es.indices.put_mapping(
-                index=index,
-                properties={"velociraptor": {"properties": {"hunt_id": {"type": "keyword"}}}},
-            )
-            return
+    streams = [backing.get("mappings", {}).get("properties", {})
+               for backing in es.indices.get_mapping(index=index).values()]
+    wanted = {"velociraptor.hunt_id": "keyword", **detail_fields(mapping)}
+    missing = {name: field_type for name, field_type in wanted.items()
+               if not all(_has_property(props, name) for props in streams)}
+    if missing:
+        es.indices.put_mapping(index=index, properties=field_properties(missing))
 
 
 def count_hunt_docs(es, hunt_id: str, artifact: str) -> int:

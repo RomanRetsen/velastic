@@ -4,6 +4,7 @@ import datetime
 
 import pytest
 
+from mappings import detail_fields
 from normalize import normalize_row_full
 
 PSLIST_MAPPING = {
@@ -113,3 +114,29 @@ def test_normalize_writes_the_event_time_as_strict_iso_utc(value, expected):
 
     assert doc["@timestamp"] == expected
     assert doc["event"]["ingested"].endswith("Z")
+
+
+HOSTS = {"C.1": {"host.ip": "10.0.0.5", "host.os.type": "windows", "host.os.name": "Windows 10"}}
+
+
+def test_normalize_adds_host_details_and_flow_id():
+    row = {"ClientId": "C.1", "Fqdn": "WIN-01", "FlowId": "F.9"}
+    doc = normalize_row_full(row, "A.B", {}, "H.1", HOSTS, detail_fields({}))
+    assert doc["host"] == {"id": "C.1", "name": "WIN-01", "ip": "10.0.0.5",
+                           "os": {"type": "windows", "name": "Windows 10"}}
+    assert doc["velociraptor"] == {"hunt_id": "H.1", "flow_id": "F.9"}
+
+
+def test_normalize_unknown_client_gets_no_host_details():
+    doc = normalize_row_full({"ClientId": "C.2"}, "A.B", {}, "H.1", HOSTS, detail_fields({}))
+    assert doc["host"] == {"id": "C.2"}
+    assert doc["velociraptor"] == {"hunt_id": "H.1"}
+
+
+def test_normalize_mapped_target_wins_over_the_host_detail():
+    mapping = {"IP": {"target": "host.ip", "type": "ip"}}
+    for value, expected in (("192.168.1.1", "192.168.1.1"), (None, None)):
+        doc = normalize_row_full({"ClientId": "C.1", "IP": value}, "A.B", mapping, "H.1", HOSTS,
+                                 detail_fields(mapping))
+        assert doc["host"].get("ip") == expected
+        assert doc["host"]["os"]["type"] == "windows"

@@ -13,7 +13,7 @@ from es_index import (
     BulkResult,
     stream_index,
     ensure_index_template,
-    ensure_hunt_id_field,
+    ensure_added_fields,
     count_hunt_docs,
     event_dataset,
     make_es_client,
@@ -183,17 +183,35 @@ class FakeVerifyES:
         return {"count": 7, "_shards": {"failed": self._failed}}
 
 
-def test_ensure_hunt_id_field_adds_it_to_existing_stream():
-    es = FakeVerifyES(mapping={"b1": HAS_FIELD, "b2": {"mappings": {}}})
-    ensure_hunt_id_field(es, "A.B")
+HAS_ALL = {"mappings": {"properties": {
+    "host": {"properties": {"ip": {"type": "ip"}, "os": {"properties": {"type": {"type": "keyword"},
+                                                                         "name": {"type": "keyword"}}}}},
+    "velociraptor": {"properties": {"hunt_id": {"type": "keyword"}, "flow_id": {"type": "keyword"}}},
+}}}
+
+
+def test_ensure_added_fields_adds_missing_ones_to_existing_stream():
+    es = FakeVerifyES(mapping={"b1": HAS_ALL, "b2": HAS_FIELD})
+    ensure_added_fields(es, "A.B", {})
     (_, kwargs), = es.calls
     assert kwargs["index"] == STREAM
-    assert kwargs["properties"] == {"velociraptor": {"properties": {"hunt_id": {"type": "keyword"}}}}
+    assert kwargs["properties"] == {
+        "host": {"properties": {"ip": {"type": "ip"}, "os": {"properties": {"type": {"type": "keyword"},
+                                                                             "name": {"type": "keyword"}}}}},
+        "velociraptor": {"properties": {"flow_id": {"type": "keyword"}}},
+    }
 
 
-def test_ensure_hunt_id_field_noop_when_present_or_stream_missing():
-    for es in (FakeVerifyES(mapping={"b1": HAS_FIELD}), FakeVerifyES(exists=False)):
-        ensure_hunt_id_field(es, "A.B")
+def test_ensure_added_fields_leaves_a_mapped_field_alone():
+    es = FakeVerifyES(mapping={"b1": HAS_FIELD})
+    ensure_added_fields(es, "A.B", {"IP": {"target": "host.ip", "type": "keyword"}})
+    (_, kwargs), = es.calls
+    assert set(kwargs["properties"]["host"]["properties"]) == {"os"}
+
+
+def test_ensure_added_fields_noop_when_present_or_stream_missing():
+    for es in (FakeVerifyES(mapping={"b1": HAS_ALL}), FakeVerifyES(exists=False)):
+        ensure_added_fields(es, "A.B", {})
         assert es.calls == []
 
 

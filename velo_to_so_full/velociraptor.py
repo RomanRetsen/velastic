@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Velociraptor gRPC/VQL fetch helpers, following the connection pattern in
 tools/query_velo.py."""
+import ipaddress
 import json
 import re
 from dataclasses import dataclass, field
@@ -266,6 +267,42 @@ def hunt_row_stats(config: dict, hunt_id: str, run_vql_fn=run_vql) -> tuple:
             # Each source is exported on its own (mapping Artifact/Source).
             add({name for name in names if "/" in name}, result_rows)
     return {name: n for name, n in counts.items() if name not in ambiguous}, ambiguous
+
+
+def _ip_of(address) -> str:
+    """The IP of a client's last_ip ("10.0.0.5:51234", "[fe80::1]:443"), or ""
+    if there is none. Loopback (a client on the server itself, or a local
+    proxy) identifies no host. Elasticsearch rejects a row with a bad ip."""
+    text = str(address or "").strip()
+    if text.startswith("["):
+        text = text[1:].partition("]")[0]
+    elif text.count(":") == 1:
+        text = text.partition(":")[0]
+    try:
+        ip = ipaddress.ip_address(text.partition("%")[0])
+    except ValueError:
+        return ""
+    return "" if ip.is_loopback or ip.is_unspecified else str(ip)
+
+
+ECS_OS_TYPES = {"darwin": "macos"}  # the others have the same name in ECS
+
+
+def host_details(config: dict, run_vql_fn=run_vql) -> dict:
+    """{client ID: {ECS field: value}}: each client's OS and the IP it last
+    connected from. What the server doesn't know is left out."""
+    rows = run_vql_fn(config, "SELECT client_id, os_info.system AS System, os_info.release AS Release, "
+                              "last_ip AS LastIp FROM clients()")
+    details = {}
+    for row in rows:
+        system = str(row.get("System") or "").lower()
+        fields = {
+            "host.ip": _ip_of(row.get("LastIp")),
+            "host.os.type": ECS_OS_TYPES.get(system, system),
+            "host.os.name": row.get("Release"),
+        }
+        details[row.get("client_id")] = {name: value for name, value in fields.items() if value}
+    return details
 
 
 def sample_rows(config: dict, hunt_id: str, artifact: str, limit: int = 5, run_vql_fn=run_vql) -> list:

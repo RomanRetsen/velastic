@@ -57,6 +57,16 @@ BASE_FIELDS = {
     "velociraptor.hunt_id": "keyword",
 }
 
+# Also added to every document when known: where the row came from. Unlike the
+# base fields a mapping may use these targets itself (Windows.Sys.Interfaces
+# writes host.ip); its own field then wins, see detail_fields().
+DETAIL_FIELDS = {
+    "host.ip": "ip",
+    "host.os.type": "keyword",
+    "host.os.name": "keyword",
+    "velociraptor.flow_id": "keyword",
+}
+
 
 class MappingError(Exception):
     pass
@@ -101,10 +111,28 @@ def _add_property(props: dict, target: str, field_type: str, prop: dict = None) 
     node[parts[-1]] = prop if prop is not None else _es_type(field_type)
 
 
-def template_properties(mapping: dict) -> dict:
+def _overlap(a: str, b: str) -> bool:
+    """True if the dotted names are equal or one lies inside the other."""
+    return f"{a}.".startswith(f"{b}.") or f"{b}.".startswith(f"{a}.")
+
+
+def detail_fields(mapping: dict) -> dict:
+    """The DETAIL_FIELDS that no target of the mapping uses."""
+    targets = [target for spec in mapping.values() for target in targets_of(spec)]
+    return {name: field_type for name, field_type in DETAIL_FIELDS.items()
+            if not any(_overlap(name, target) for target in targets)}
+
+
+def field_properties(fields: dict) -> dict:
+    """Elasticsearch properties for {dotted name: type}."""
     props = {}
-    for target, field_type in BASE_FIELDS.items():
+    for target, field_type in fields.items():
         _add_property(props, target, field_type, {"type": field_type})
+    return props
+
+
+def template_properties(mapping: dict) -> dict:
+    props = field_properties({**BASE_FIELDS, **detail_fields(mapping)})
     props[TIMESTAMP] = dict(TIMESTAMP_PROPERTY)
     for spec in mapping.values():
         for target in targets_of(spec):
@@ -212,7 +240,7 @@ def load_mappings(mappings_dir: str) -> dict:
     return mappings
 
 
-def _set_dotted(doc: dict, target: str, value) -> None:
+def set_dotted(doc: dict, target: str, value) -> None:
     parts = target.split(".")
     node = doc
     for part in parts[:-1]:
@@ -309,7 +337,7 @@ def apply_mapping(row: dict, mapping: dict, doc: dict) -> set:
         if spec.get("lowercase"):
             value = _lowercased(value)
         for target in targets_of(spec):
-            _set_dotted(doc, target, value)
+            set_dotted(doc, target, value)
             written.add(target)
     return written
 

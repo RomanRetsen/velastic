@@ -1,13 +1,14 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """Mapping-driven ECS normalization: every document gets a small baseline
-(@timestamp, host.id/host.name, event.dataset, velociraptor.hunt_id) plus only the fields listed in the artifact's
-mapping file (see mappings.py), each renamed to its ECS target. Fields not in
-the mapping are dropped."""
+(@timestamp, host.id/host.name, event.dataset, velociraptor.hunt_id), the
+host's IP and OS and the flow ID when known, plus only the fields listed in the
+artifact's mapping file (see mappings.py), each renamed to its ECS target.
+Fields not in the mapping are dropped."""
 import datetime
 
 from es_index import event_dataset
-from mappings import TIMESTAMP, apply_mapping
+from mappings import TIMESTAMP, apply_mapping, set_dotted
 
 
 
@@ -82,8 +83,16 @@ def _event_time(value):
     return parsed.isoformat() + "Z"
 
 
-def normalize_row_full(row: dict, artifact: str, mapping: dict, hunt_id: str) -> dict:
+def normalize_row_full(row: dict, artifact: str, mapping: dict, hunt_id: str, hosts: dict = None,
+                       details=()) -> dict:
+    """`hosts` is what velociraptor.host_details() returned; `details` names
+    the fields to add (mappings.detail_fields())."""
     doc = _base_doc(row, artifact, hunt_id)
+    client_id = _first(row, "ClientId", "client_id")
+    known = {**(hosts or {}).get(client_id, {}), "velociraptor.flow_id": _first(row, "FlowId", "flow_id")}
+    for name in details:
+        if known.get(name):
+            set_dotted(doc, name, known[name])
     base_timestamp = doc["@timestamp"]
     if TIMESTAMP in apply_mapping(row, mapping, doc):
         event_time = _event_time(doc["@timestamp"])

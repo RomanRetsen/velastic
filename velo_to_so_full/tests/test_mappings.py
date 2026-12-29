@@ -563,3 +563,15 @@ def test_optional_is_loaded_and_kept_when_saving(tmp_path):
 def test_optional_must_be_a_boolean():
     with pytest.raises(MappingError, match="'optional' must be true or false"):
         validate_fields("Some.Artifact", {"A": {"target": "t.a", "type": "long", "optional": "maybe"}})
+
+
+def test_detail_fields_are_typed_unless_the_mapping_uses_them():
+    from mappings import detail_fields, template_properties
+    host = template_properties({})["host"]["properties"]
+    assert host["ip"] == {"type": "ip"}
+    assert host["os"]["properties"] == {"type": {"type": "keyword"}, "name": {"type": "keyword"}}
+
+    # The same field, or one around it, is the mapping's own.
+    mapping = {"a": {"target": ["host.ip", "x.y"], "type": "keyword"}, "b": {"target": "host.os", "type": "object"}}
+    assert set(detail_fields(mapping)) == {"velociraptor.flow_id"}
+    assert template_properties(mapping)["host"]["properties"]["os"] == {"type": "object"}
