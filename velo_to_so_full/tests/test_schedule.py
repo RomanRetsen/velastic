@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 import schedule as sch
-from schedule import ScheduleBook, Scheduler, next_run, next_runs, parse_cron, parse_schedule, resolve
+from schedule import ScheduleBook, Scheduler, next_run, parse_cron, parse_schedule, resolve
 
 D = datetime.datetime
 EVTX = "Windows.EventLogs.Evtx"

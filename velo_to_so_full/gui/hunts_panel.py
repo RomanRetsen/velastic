@@ -178,7 +178,8 @@ class HuntsPanel(QWidget):
         for hunt in pending + self._processed:
             if not matches(needle, f"{hunt.hunt_id} {hunt.description}"):
                 continue
-            item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])), item_text(hunt, self._is_scheduled(hunt)))
+            item = QListWidgetItem(dot_icon(COLORS.get(hunt.status, COLORS["unknown"])),
+                                   item_text(hunt, self._is_scheduled(hunt)))
             item.setData(Qt.ItemDataRole.UserRole, (hunt.hunt_id, hunt.status))
             item.setData(DESCRIPTION_ROLE, hunt.description)
             item.setData(SKIPPED_ROLE, hunt.skipped)

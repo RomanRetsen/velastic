@@ -142,7 +142,6 @@ def test_runtime_failure_is_one_line_and_releases_the_lock(tmp_path, monkeypatch
     acquire(str(tmp_path / "velastic.lock"), "test").release()  # the lock was released
 
 
-
 def test_watch_survives_a_failed_poll(monkeypatch, tmp_path, capsys):
     polls = []
 
@@ -224,7 +223,8 @@ def test_watch_launches_between_polls_without_moving_the_next_poll(tmp_path, mon
                         events.append((schedule.name, elapsed[0])))
     scheduler = Scheduler(ScheduleBook(str(tmp_path / "schedules.yaml")),
                           lambda: start + datetime.timedelta(seconds=elapsed[0]))
-    values = {"state_file": str(tmp_path / "state.json"), "hunt_prefix": "export_", "allow_sensitive": False, "max_attempts": 3,
+    values = {"state_file": str(tmp_path / "state.json"), "hunt_prefix": "export_", "allow_sensitive": False,
+              "max_attempts": 3,
               "poll_interval": 600, "mappings_dir": str(tmp_path)}
     with pytest.raises(KeyboardInterrupt):
         velastic_cli.watch({}, "es", values, {}, None, scheduler)

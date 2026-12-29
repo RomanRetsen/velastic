@@ -112,7 +112,8 @@ def test_rule_listed_in_index_under_its_status(folder):
 def test_index_links_only_existing_rules():
     index = (RULES / "README.md").read_text()
     for status, name in re.findall(r"\]\((confirmed|proposed)/([^/)]+)/\)", index):
-        assert (RULES / status / name).is_dir(), f"detection-rules/README.md links {status}/{name}/, which doesn't exist"
+        assert (RULES / status / name).is_dir(), (
+            f"detection-rules/README.md links {status}/{name}/, which doesn't exist")
 
 
 @pytest.mark.parametrize("path", sorted(RULES.glob("*/*/rule.ndjson")), ids=lambda p: p.parent.name)

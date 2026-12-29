@@ -64,7 +64,7 @@ class _TargetDelegate(QStyledItemDelegate):
 class MappingsDialog(QDialog):
     rollover_requested = pyqtSignal(str)
 
-    def __init__(self, mappings_dir: str, lookups, parent=None, artifact: str = None, hunt_id: str = None,
+    def __init__(self, mappings_dir: str, lookups, parent=None, artifact: str | None = None, hunt_id: str | None = None,
                  hints_path: str = DEFAULT_HINTS_PATH):
         """`artifact` and `hunt_id`: open on the mapping of that artifact, with
         sample rows of that hunt."""
@@ -128,9 +128,10 @@ class MappingsDialog(QDialog):
         add_button.clicked.connect(lambda: self.add_field_row("", "", "keyword"))
         remove_button = QPushButton("Remove selected")
         remove_button.clicked.connect(self._remove_selected)
-        hint = muted(QLabel("Tick the fields to index. A highlighted target has no ECS suggestion: enter one. Several targets: separate with commas. "
-                            "Type object copies a whole dictionary. Lowercase (keyword and text only) "
-                            "indexes the value in lower case. Optional: don't warn when the results lack this field."))
+        hint = muted(QLabel("Tick the fields to index. A highlighted target has no ECS suggestion: enter one. "
+                            "Several targets: separate with commas. Type object copies a whole dictionary. "
+                            "Lowercase (keyword and text only) indexes the value in lower case. "
+                            "Optional: don't warn when the results lack this field."))
         hint.setWordWrap(True)
         table_buttons = QHBoxLayout()
         table_buttons.addWidget(add_button)
@@ -227,7 +228,7 @@ class MappingsDialog(QDialog):
                 continue
         return sorted(targets)
 
-    def _reload_artifacts(self, select: str = None) -> None:
+    def _reload_artifacts(self, select: str | None = None) -> None:
         names = mapping_names(self.mappings_dir)
         target = select if select in names else (names[0] if names else None)
         self.artifact_combo.blockSignals(True)
@@ -439,9 +440,9 @@ class MappingsDialog(QDialog):
         self._refresh()
         if unticked and self.save_button.isEnabled():
             source = self.table.item(item.row(), COL_SOURCE).text()
-            self._say(f"Unticked {', '.join(unticked)}: {source} replaces {'them' if len(unticked) > 1 else 'it'}. A dictionary is indexed either "
-                      "whole (type object, every subfield as keyword) or by its subfields (each with its "
-                      "own type), not both.", "warning")
+            self._say(f"Unticked {', '.join(unticked)}: {source} replaces {'them' if len(unticked) > 1 else 'it'}. "
+                      "A dictionary is indexed either whole (type object, every subfield as keyword) or by its "
+                      "subfields (each with its own type), not both.", "warning")
 
     def _row_targets(self, row: int) -> list:
         target = parse_target(self.table.item(row, COL_TARGET).text())

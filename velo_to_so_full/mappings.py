@@ -96,7 +96,7 @@ def _es_type(field_type: str) -> dict:
     return {"type": field_type}
 
 
-def _add_property(props: dict, target: str, field_type: str, prop: dict = None) -> None:
+def _add_property(props: dict, target: str, field_type: str, prop: dict | None = None) -> None:
     parts = target.split(".")
     node = props
     for i, part in enumerate(parts[:-1]):
@@ -230,7 +230,7 @@ def load_mappings(mappings_dir: str) -> dict:
         if path.suffix not in (".yaml", ".yml"):
             continue
         try:
-            data = _load_yaml(path.read_text())
+            data = _load_yaml(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             raise MappingError(f"{path.name}: invalid YAML: {exc}") from exc
         artifact, mapping = _validate(path, data)
@@ -404,7 +404,7 @@ def read_mapping(mappings_dir: str, artifact: str) -> dict:
     """One artifact's mapping, validated exactly as load_mappings does."""
     path = mapping_path(mappings_dir, artifact)
     try:
-        data = _load_yaml(path.read_text())
+        data = _load_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise MappingError(f"{path.name}: invalid YAML: {exc}") from exc
     return _validate(path, data)[1]
@@ -421,7 +421,7 @@ def yaml_scalar(text: str) -> str:
     return json.dumps(text, ensure_ascii=False)  # a JSON string is a valid double-quoted YAML scalar
 
 
-def mapping_to_yaml(artifact: str, fields: dict, header: str = None) -> str:
+def mapping_to_yaml(artifact: str, fields: dict, header: str | None = None) -> str:
     """The mapping file text, one flow-style line per field like the shipped files."""
     if header is None:
         header = DEFAULT_HEADER.format(artifact=artifact)
@@ -442,7 +442,7 @@ def mapping_to_yaml(artifact: str, fields: dict, header: str = None) -> str:
     return header + "\n".join(lines) + "\n"
 
 
-def leading_comments(text: str) -> str:
+def leading_comments(text: str) -> str | None:
     """The comment lines at the top of a file's text, or None."""
     header = list(itertools.takewhile(lambda line: line.startswith("#"), text.splitlines()))
     return "\n".join(header) + "\n" if header else None
@@ -454,10 +454,10 @@ def inner_comments(text: str) -> bool:
     return any(line.strip().startswith("#") for line in rest)
 
 
-def existing_header(path) -> str:
+def existing_header(path) -> str | None:
     """The comment lines at the top of a mapping file, or None."""
     try:
-        return leading_comments(Path(path).read_text())
+        return leading_comments(Path(path).read_text(encoding="utf-8"))
     except OSError:
         return None
 
@@ -465,7 +465,7 @@ def existing_header(path) -> str:
 def has_inner_comments(path) -> bool:
     """True if a comment line follows the leading comment block; saving drops those."""
     try:
-        return inner_comments(Path(path).read_text())
+        return inner_comments(Path(path).read_text(encoding="utf-8"))
     except OSError:
         return False
 
@@ -486,7 +486,7 @@ def atomic_write(path: Path, text: str) -> None:
         raise
 
 
-def save_mapping(mappings_dir: str, artifact: str, fields: dict, header: str = None) -> Path:
+def save_mapping(mappings_dir: str, artifact: str, fields: dict, header: str | None = None) -> Path:
     """Validate and write <artifact>.yaml atomically; return its path. Nothing
     is written if the fields are invalid."""
     path = mapping_path(mappings_dir, artifact)

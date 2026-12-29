@@ -425,7 +425,7 @@ def state_path(schedules_path: str) -> str:
 def load_schedule_state(path: str) -> dict:
     """{schedule: {"hunt_id", "scheduled"}} of each last launch; {} if missing or damaged."""
     try:
-        data = json.loads(Path(path).read_text())
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return {k: v for k, v in data.items() if isinstance(v, dict)} if isinstance(data, dict) else {}

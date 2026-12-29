@@ -60,7 +60,8 @@ PATH_OPTIONS = ("config", "state_file", "schedules_file", "mappings_dir", "log_d
 GROUPS = ("Velociraptor", "Elasticsearch", "Watch", "Paths", "Performance")
 
 OPTIONS = (
-    Option("config", str, os.path.normpath(os.path.join(TOOL_DIR, "..", "api_client.yaml")), "Path to the Velociraptor api_client.yaml", "Velociraptor"),
+    Option("config", str, os.path.normpath(os.path.join(TOOL_DIR, "..", "api_client.yaml")),
+           "Path to the Velociraptor api_client.yaml", "Velociraptor"),
     Option("es_url", str, None, "Elasticsearch URL, e.g. https://elasticsearch-host:9200", "Elasticsearch"),
     Option("es_user", str, None, "Elasticsearch user", "Elasticsearch", env="VELO_ES_USER"),
     Option("es_password", str, None, "Elasticsearch password (never saved to the settings file)",
@@ -81,7 +82,8 @@ OPTIONS = (
            "offline clients are not waited for", "Watch", no_flag="--no-auto-stop"),
     Option("max_attempts", int, DEFAULT_MAX_ATTEMPTS,
            "Stop retrying a hunt after this many failed import verifications", "Watch"),
-    Option("state_file", str, os.path.join(TOOL_DIR, "state.json"), "File recording which hunts were exported", "Watch"),
+    Option("state_file", str, os.path.join(TOOL_DIR, "state.json"),
+           "File recording which hunts were exported", "Watch"),
     Option("schedules_file", str, os.path.join(TOOL_DIR, "schedules.yaml"),
            "Hunts to launch periodically in watch mode (see schedules.example.yaml)", "Watch"),
     Option("mappings_dir", str, DEFAULT_MAPPINGS_DIR,
@@ -149,7 +151,7 @@ def load_settings_file(path: str) -> dict:
     if not p.exists():
         return {}
     try:
-        data = yaml.safe_load(p.read_text())
+        data = yaml.safe_load(p.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise SettingsError(f"{p.name}: invalid YAML: {exc}") from exc
     except (OSError, UnicodeDecodeError) as exc:
@@ -200,7 +202,7 @@ def save_settings(path: str, values: dict) -> None:
     p = Path(path)
     fd, tmp_path = tempfile.mkstemp(dir=str(p.parent), prefix=p.name, suffix=".tmp")
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
         os.replace(tmp_path, p)
     except BaseException:

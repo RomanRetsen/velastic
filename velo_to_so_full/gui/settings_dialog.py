@@ -20,7 +20,8 @@ LABELS = {
     "auto_stop": "Stop answered hunts", "max_attempts": "Max verification attempts",
     "state_file": "State file", "schedules_file": "Schedules file",
     "mappings_dir": "Mappings directory", "log_dir": "Log directory",
-    "chunk_size": "Bulk chunk size", "es_workers": "Parallel bulk requests", "velo_timeout": "Velociraptor query timeout",
+    "chunk_size": "Bulk chunk size", "es_workers": "Parallel bulk requests",
+    "velo_timeout": "Velociraptor query timeout",
 }
 PATH_KINDS = {"config": "open", "state_file": "save", "schedules_file": "save", "mappings_dir": "dir", "log_dir": "dir"}
 SPINS = {  # name: (minimum, maximum, suffix)

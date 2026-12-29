@@ -5,11 +5,22 @@ from pathlib import Path
 import pytest
 
 from mappings import (
+    MAPPING_NAME_RE,
     MappingError,
-    load_mappings,
-    missing_fields,
     apply_mapping,
+    delete_mapping,
+    existing_header,
+    load_mappings,
+    mapping_names,
+    mapping_to_yaml,
+    missing_fields,
+    read_mapping,
+    sample_fields,
+    save_mapping,
+    suggest_type,
     template_properties,
+    type_changes,
+    validate_fields,
 )
 
 REPO_MAPPINGS_DIR = Path(__file__).parent.parent / "mappings"
@@ -311,11 +322,6 @@ def test_load_mappings_rejects_target_repeated_across_lists(tmp_path):
         load_mappings(str(tmp_path))
 
 
-from mappings import (
-    delete_mapping, existing_header, mapping_names, mapping_to_yaml, read_mapping, sample_fields, save_mapping,
-    suggest_type, type_changes, validate_fields, MAPPING_NAME_RE,
-)
-
 EDITOR_FIELDS = {
     "Pid": {"target": "process.pid", "type": "long"},
     "System.TimeCreated.SystemTime": {"target": ["@timestamp", "winlog.time_created"], "type": "date"},
@@ -392,7 +398,6 @@ def test_sample_fields_flattens_nested_dicts():
 ])
 def test_suggest_type(value, expected):
     assert suggest_type(value) == expected
-
 
 
 @pytest.mark.parametrize("name", ["123", "1.5", "A.B\n", ".A"])

@@ -11,10 +11,10 @@ from es_index import event_dataset
 from mappings import TIMESTAMP, apply_mapping, set_dotted
 
 
-
 def _utc_now() -> str:
     """Current UTC time as ISO 8601 with a "Z", e.g. 2026-12-15T10:30:00.123456Z."""
     return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z"
+
 
 def _first(row: dict, *keys: str):
     for key in keys:
@@ -24,7 +24,7 @@ def _first(row: dict, *keys: str):
 
 
 def _iso_from_epoch(seconds) -> str:
-    return datetime.datetime.utcfromtimestamp(seconds).isoformat() + "Z"
+    return datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z"
 
 
 def _base_doc(row: dict, artifact: str, hunt_id: str) -> dict:
@@ -83,7 +83,7 @@ def _event_time(value):
     return parsed.isoformat() + "Z"
 
 
-def normalize_row_full(row: dict, artifact: str, mapping: dict, hunt_id: str, hosts: dict = None,
+def normalize_row_full(row: dict, artifact: str, mapping: dict, hunt_id: str, hosts: dict | None = None,
                        details=()) -> dict:
     """`hosts` is what velociraptor.host_details() returned; `details` names
     the fields to add (mappings.detail_fields())."""

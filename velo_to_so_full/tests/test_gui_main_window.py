@@ -253,9 +253,11 @@ def test_closing_stops_the_health_timer(window):
 
 def test_launch_offers_the_artifact_of_a_source_mapping(window, monkeypatch, tmp_path):
     (tmp_path / "Windows.Forensics.SRUM@Network Usage.yaml").write_text(
-        'artifact: "Windows.Forensics.SRUM/Network Usage"\nfields:\n  BytesSent: {target: srum.bytes_sent, type: long}\n')
+        'artifact: "Windows.Forensics.SRUM/Network Usage"\nfields:\n'
+        '  BytesSent: {target: srum.bytes_sent, type: long}\n')
     (tmp_path / "Windows.Forensics.SRUM@Execution Stats.yaml").write_text(
-        'artifact: "Windows.Forensics.SRUM/Execution Stats"\nfields:\n  App: {target: process.executable, type: keyword}\n')
+        'artifact: "Windows.Forensics.SRUM/Execution Stats"\nfields:\n'
+        '  App: {target: process.executable, type: keyword}\n')
     offered = []
 
     class FakeLaunch:
@@ -336,10 +338,13 @@ def test_changing_the_log_dir_moves_the_saved_log(window, tmp_path, monkeypatch)
         def __init__(self, values, *_args):
             self._values = {**values, "log_dir": str(tmp_path / "newlogs")}
             self.persist = False
+
         def exec(self):
             return True
+
         def values(self):
             return self._values
+
         def deleteLater(self):
             pass
     monkeypatch.setattr(mw, "SettingsDialog", FakeSettings)
@@ -406,7 +411,8 @@ def test_undo_skip_exports_the_hunt_again(window, monkeypatch):
 def test_schedules_run_only_while_watching(window, monkeypatch, tmp_path):
     path = tmp_path / "schedules.yaml"
     good = ("schedules:\n- {name: ps, cron: '0 2 * * *', artifacts: [A]}\n"
-            "- {name: b, cron: '0 3 * * *', artifacts: [A]}\n- {name: c, cron: '0 1 * * *', artifacts: [A], enabled: false}\n")
+            "- {name: b, cron: '0 3 * * *', artifacts: [A]}\n"
+            "- {name: c, cron: '0 1 * * *', artifacts: [A], enabled: false}\n")
     path.write_text(good)
     window._reload_schedules()
     dot = window.schedule_dot

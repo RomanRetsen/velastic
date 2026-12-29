@@ -1,7 +1,6 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 import sys
-import logging
 import logging.handlers
 
 from velastic_log import (ConsoleHandler, HuntFileHandler, LOG_BACKUPS, MAX_LOG_BYTES, hunt_context,

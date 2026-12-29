@@ -12,7 +12,7 @@ import sys
 import time
 
 import config
-from es_index import CHECK_TIMEOUT, _without_userinfo, es_info, make_es_client
+from es_index import CHECK_TIMEOUT, without_userinfo, es_info, make_es_client
 from exporter import ExportSettings, export_and_record, poll_once, reload_mappings
 from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings
@@ -136,7 +136,7 @@ def run(args, values: dict, spec: HuntSpec) -> None:
     try:
         log.info(f"connected to Elasticsearch: {es_info(es, timeout=min(values['es_timeout'], CHECK_TIMEOUT))}")
     except Exception as exc:
-        raise ConnectionError(f"cannot connect to Elasticsearch at {_without_userinfo(values['es_url'])}: "
+        raise ConnectionError(f"cannot connect to Elasticsearch at {without_userinfo(values['es_url'])}: "
                               f"{exc}") from exc
     settings = ExportSettings(chunk_size=values["chunk_size"], velo_timeout=values["velo_timeout"],
                               es_workers=values["es_workers"], allow_sensitive=values["allow_sensitive"],

@@ -142,7 +142,6 @@ class ExportObserver:
     def artifact_progress(self, hunt_id: str, artifact: str, fetched: int, indexed: int,
                           rate: float, total) -> None:
         """`total` is how many rows the artifact has, or None if unknown."""
-        pass
 
     def hunt_exported(self, hunt_id: str, description: str) -> None:
         pass
@@ -155,7 +154,6 @@ class ExportObserver:
 
     def mapping_needed(self, missing: MissingMappings) -> None:
         """Only reported to callers that pass `ask_unmapped`."""
-        pass
 
 
 NULL_OBSERVER = ExportObserver()
@@ -291,7 +289,7 @@ def check_fields(velo_config: dict, hunt_id: str, artifacts: list, mappings: dic
     return "; ".join(incomplete)
 
 
-def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, result) -> str:
+def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, result) -> str | None:
     """Return why the import is incomplete, or None if it is verified.
     `rows` is how many rows were sent, `expected` how many distinct _ids they
     had (every row has its own, see es_index.ActionStream), `result` the
@@ -469,7 +467,7 @@ def _auto_stop(velo_config: dict, status: dict, settings: ExportSettings):
 
 
 def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dict,
-              hunt_prefix: str = DEFAULT_HUNT_PREFIX, reported_unmapped: set = None,
+              hunt_prefix: str = DEFAULT_HUNT_PREFIX, reported_unmapped: set | None = None,
               max_attempts: int = DEFAULT_MAX_ATTEMPTS, settings: ExportSettings = DEFAULT_SETTINGS,
               observer: ExportObserver = NULL_OBSERVER, cancel=None, ask_unmapped=None) -> dict:
     """Export every finished, prefixed, mapped hunt not yet in `state`; with

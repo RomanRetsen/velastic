@@ -27,7 +27,8 @@ class FakeLookups:
 
 
 def shown(widget) -> list:
-    return [widget.item(i).data(Qt.ItemDataRole.UserRole) for i in range(widget.count()) if not widget.item(i).isHidden()]
+    return [widget.item(i).data(Qt.ItemDataRole.UserRole) for i in range(widget.count())
+            if not widget.item(i).isHidden()]
 
 
 def test_every_word_must_match_in_any_order_and_case():

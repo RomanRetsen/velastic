@@ -1,9 +1,10 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
+import json
+
 import pytest
 
 import velociraptor as velo_module
-
 from velociraptor import (
     validate_hunt_id,
     parse_responses,
@@ -17,6 +18,16 @@ from velociraptor import (
     get_hunt_artifacts,
     get_hunt_results,
     get_all_hunts,
+    HuntSpec,
+    _collector_args,
+    build_hunt_query,
+    describe_hunt_query,
+    launch_hunt,
+    list_artifacts,
+    parse_hunt_parameters,
+    ping,
+    sample_rows,
+    split_csv,
 )
 
 
@@ -193,16 +204,6 @@ def test_iter_rows_reports_each_non_empty_batch():
     assert batches == [2, 1]
 
 
-import json as _json
-
-import pytest as _pytest
-
-from velociraptor import (
-    HuntSpec, _collector_args, build_hunt_query, describe_hunt_query, launch_hunt, list_artifacts,
-    parse_hunt_parameters, ping, sample_rows, split_csv,
-)
-
-
 def test_collector_args_carry_query_variables():
     args = _collector_args("SELECT 1 FROM scope()", 10, {"HuntId": "H.1"})
     assert [(e.key, e.value) for e in args.env] == [("HuntId", "H.1")]
@@ -225,8 +226,8 @@ def test_build_hunt_query_with_targeting_and_parameters():
                 "include_labels=parse_json_array(data=HuntIncludeLabels)",
                 "exclude_labels=parse_json_array(data=HuntExcludeLabels)"):
         assert arg in vql
-    assert _json.loads(env["HuntSpec"]) == {"A.B": {"Regex": "svc"}}
-    assert _json.loads(env["HuntExcludeLabels"]) == ["dc", "prod"]
+    assert json.loads(env["HuntSpec"]) == {"A.B": {"Regex": "svc"}}
+    assert json.loads(env["HuntExcludeLabels"]) == ["dc", "prod"]
     assert env["HuntExpiresSec"] == "7200"
 
 
@@ -235,7 +236,7 @@ def test_build_hunt_query_with_an_os():
     assert "os=HuntOs" in vql and env["HuntOs"] == "windows"
 
 
-@_pytest.mark.parametrize("spec, message", [
+@pytest.mark.parametrize("spec, message", [
     (HuntSpec("export_x", []), "at least one artifact"),
     (HuntSpec("", ["A"]), "description"),
     (HuntSpec("export_x", ["A"], os="beos"), "os"),
@@ -245,7 +246,7 @@ def test_build_hunt_query_with_an_os():
     (HuntSpec("export_x", ["A"], os="linux", exclude_labels=["dc"]), "OS or by labels, not both"),
 ])
 def test_build_hunt_query_rejects_bad_specs(spec, message):
-    with _pytest.raises(ValueError, match=message):
+    with pytest.raises(ValueError, match=message):
         build_hunt_query(spec)
 
 
@@ -266,7 +267,7 @@ def test_launch_hunt_returns_new_hunt_id():
 
 
 def test_launch_hunt_without_id_raises():
-    with _pytest.raises(RuntimeError, match="no hunt id"):
+    with pytest.raises(RuntimeError, match="no hunt id"):
         launch_hunt({}, HuntSpec("export_x", ["A.B"]), run_vql_fn=lambda c, v, env=None: [{"Hunt": None}])
 
 
@@ -283,7 +284,7 @@ def test_sample_rows_uses_variables_and_limit():
 
 
 def test_sample_rows_rejects_bad_hunt_id():
-    with _pytest.raises(ValueError):
+    with pytest.raises(ValueError):
         sample_rows({}, "x' OR 1", "A", run_vql_fn=lambda *a, **k: [])
 
 
@@ -294,7 +295,7 @@ def test_list_artifacts_returns_sorted_names():
 
 def test_parse_hunt_parameters():
     assert parse_hunt_parameters(["A=1", " B = x=y ", ""]) == {"A": "1", "B": "x=y"}
-    with _pytest.raises(ValueError, match="KEY=VALUE"):
+    with pytest.raises(ValueError, match="KEY=VALUE"):
         parse_hunt_parameters(["oops"])
 
 
@@ -305,7 +306,7 @@ def test_split_csv():
 
 def test_ping_runs_a_trivial_query():
     assert ping({}, run_vql_fn=lambda c, v, env=None, timeout=None: [{"ok": 1}]) is None
-    with _pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError):
         ping({}, run_vql_fn=lambda c, v, env=None, timeout=None: [])
 
 
@@ -322,7 +323,7 @@ def test_ping_reports_a_grpc_error_in_one_line():
     def fail(c, v, env=None, timeout=None):
         raise Deadline()
 
-    with _pytest.raises(RuntimeError, match=r"^DEADLINE_EXCEEDED: Deadline Exceeded$"):
+    with pytest.raises(RuntimeError, match=r"^DEADLINE_EXCEEDED: Deadline Exceeded$"):
         ping({}, run_vql_fn=fail)
 
 
@@ -339,9 +340,9 @@ def test_ping_refused_on_localhost_suggests_the_ssh_tunnel():
     def fail(c, v, env=None, timeout=None):
         raise Refused()
 
-    with _pytest.raises(RuntimeError, match=r"UNAVAILABLE: .*SSH tunnel"):
+    with pytest.raises(RuntimeError, match=r"UNAVAILABLE: .*SSH tunnel"):
         ping({"api_connection_string": "127.0.0.1:8001"}, run_vql_fn=fail)
-    with _pytest.raises(RuntimeError) as info:
+    with pytest.raises(RuntimeError) as info:
         ping({"api_connection_string": "velo.example:8001"}, run_vql_fn=fail)
     assert "SSH" not in str(info.value)
 
@@ -353,7 +354,8 @@ def test_ping_passes_its_timeout_to_the_query():
 
 
 def test_launch_hunt_accepts_a_bare_id_or_hunt_id_key():
-    assert launch_hunt({}, HuntSpec("export_x", ["A.B"]), run_vql_fn=lambda c, v, env=None: [{"Hunt": "H.OLD"}]) == "H.OLD"
+    hunt_id = launch_hunt({}, HuntSpec("export_x", ["A.B"]), run_vql_fn=lambda c, v, env=None: [{"Hunt": "H.OLD"}])
+    assert hunt_id == "H.OLD"
     assert launch_hunt({}, HuntSpec("export_x", ["A.B"]),
                        run_vql_fn=lambda c, v, env=None: [{"Hunt": {"hunt_id": "H.LOW"}}]) == "H.LOW"
 
@@ -362,7 +364,7 @@ def test_load_api_config_rejects_a_client_config(tmp_path, monkeypatch):
     import velociraptor
     import pyvelociraptor
     monkeypatch.setattr(pyvelociraptor, "LoadConfigFile", lambda path: {"Client": {}})
-    with _pytest.raises(SystemExit, match="not a Velociraptor API client config"):
+    with pytest.raises(SystemExit, match="not a Velociraptor API client config"):
         velociraptor.load_api_config("client.config.yaml")
 
 
@@ -374,16 +376,15 @@ def test_load_api_config_error_does_not_quote_the_file(monkeypatch):
         raise TypeError("Unable to parse config file: -----BEGIN PRIVATE KEY----- ...")
 
     monkeypatch.setattr(pyvelociraptor, "LoadConfigFile", bad)
-    with _pytest.raises(SystemExit) as info:
+    with pytest.raises(SystemExit) as info:
         velociraptor.load_api_config("api_client.yaml")
     assert "PRIVATE KEY" not in str(info.value) and "TypeError" in str(info.value)
 
 
-
 def test_hunt_queries_reject_bad_hunt_ids():
-    with _pytest.raises(ValueError):
+    with pytest.raises(ValueError):
         get_hunt_status({}, "H.1' OR 1", run_vql_fn=lambda *a, **k: [])
-    with _pytest.raises(ValueError):
+    with pytest.raises(ValueError):
         get_hunt_results({}, "x", "A", iter_vql_fn=lambda *a, **k: iter([]))
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 # GUI tests run without a display; must be set before Qt is imported.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-import pytest
+import pytest  # noqa: E402
 
 
 # The "velastic" logger doesn't propagate to the root logger, so pytest's

@@ -13,6 +13,8 @@ cd velo_to_so_full && pytest -q
 ```
 
 CI runs the same tests on every push (GitHub Actions and Azure Pipelines).
+GitHub Actions also checks the code style: run `ruff check` in the repo root
+(`pip install ruff`; the rules are in `ruff.toml`).
 
 ---
 

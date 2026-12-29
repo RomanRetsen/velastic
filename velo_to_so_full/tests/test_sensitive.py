@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-import sensitive
 from mappings import MAPPING_NAME_RE, mapping_file_stem
 from sensitive import SENSITIVE, sensitive_launch, sensitive_mappings, warn_sensitive
 

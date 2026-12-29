@@ -84,7 +84,7 @@ def parse_responses(responses) -> list:
     return list(iter_rows(responses))
 
 
-def _collector_args(vql: str, timeout: int, env: dict = None):
+def _collector_args(vql: str, timeout: int, env: dict | None = None):
     """The query request; `env` values become VQL variables, so they never
     need quoting inside the VQL text."""
     return api_pb2.VQLCollectorArgs(
@@ -96,7 +96,7 @@ def _collector_args(vql: str, timeout: int, env: dict = None):
     )
 
 
-def iter_vql(config: dict, vql: str, timeout: int = DEFAULT_QUERY_TIMEOUT, on_batch=None, env: dict = None):
+def iter_vql(config: dict, vql: str, timeout: int = DEFAULT_QUERY_TIMEOUT, on_batch=None, env: dict | None = None):
     creds = grpc.ssl_channel_credentials(
         root_certificates=config["ca_certificate"].encode("utf8"),
         private_key=config["client_private_key"].encode("utf8"),
@@ -113,7 +113,7 @@ def iter_vql(config: dict, vql: str, timeout: int = DEFAULT_QUERY_TIMEOUT, on_ba
         yield from iter_rows(stub.Query(_collector_args(vql, timeout, env), timeout=timeout), on_batch)
 
 
-def run_vql(config: dict, vql: str, env: dict = None, timeout: int = SHORT_QUERY_TIMEOUT) -> list:
+def run_vql(config: dict, vql: str, env: dict | None = None, timeout: int = SHORT_QUERY_TIMEOUT) -> list:
     """All rows of a small query, held in memory; never use it for hunt results."""
     return list(iter_vql(config, vql, timeout=timeout, env=env))
 

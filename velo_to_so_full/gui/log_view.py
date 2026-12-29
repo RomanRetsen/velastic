@@ -34,7 +34,7 @@ def format_line(created: float, levelno: int, message: str) -> str:
     return f"{stamp} {logging.getLevelName(levelno):<7} {message}"
 
 
-def _char_format(kind: str = None) -> QTextCharFormat:
+def _char_format(kind: str | None = None) -> QTextCharFormat:
     fmt = QTextCharFormat()
     if kind:
         fmt.setForeground(QColor(COLORS[kind]))

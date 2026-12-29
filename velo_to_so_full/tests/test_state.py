@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 import pytest
 
-from state import StateError, load_state, save_state, is_exported, mark_exported
+from state import (
+    ProcessedHunt, StateError, is_exported, is_failed, is_skipped, load_state, mark_exported, processed_hunts,
+    record_failure, reset_failure, save_state, skip_mapping, skipped_names, undo_skip,
+)
 
 
 def test_load_state_missing_file_returns_empty(tmp_path):
@@ -47,9 +50,6 @@ def test_mark_exported_is_idempotent_for_repeated_calls():
     state = mark_exported(state, "H.111")
     state = mark_exported(state, "H.111")
     assert state["exported_hunts"].count("H.111") == 1
-
-
-from state import ProcessedHunt, processed_hunts, record_failure, reset_failure, is_failed
 
 
 def test_mark_exported_records_time_and_description():
@@ -100,9 +100,6 @@ def test_a_hunt_exported_with_missing_fields_is_a_mismatch_until_a_clean_export(
     hunt = processed_hunts(state)[0]
     assert (hunt.status, hunt.reason) == ("mismatch", "A1 is missing x")
     assert processed_hunts(mark_exported(state, "H.1", "export_x"))[0].status == "exported"
-
-
-from state import is_skipped, skip_mapping, skipped_names, undo_skip
 
 
 def test_skips_add_up_and_can_be_undone():

@@ -21,7 +21,7 @@ def load_state(path: str) -> dict:
     if not p.exists():
         return {"exported_hunts": []}
     try:
-        state = json.loads(p.read_text())
+        state = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise StateError(f"cannot read the state file {path}: {exc}. Nothing is exported until it is "
                          "corrected (or deleted, which exports every hunt again)") from exc
@@ -35,7 +35,7 @@ def save_state(path: str, state: dict) -> None:
     p = Path(path)
     fd, tmp_path = tempfile.mkstemp(dir=str(p.parent) or ".", prefix=p.name, suffix=".tmp")
     try:
-        with os.fdopen(fd, "w") as f:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(state, f, indent=2)
         os.replace(tmp_path, p)
     except Exception:
@@ -118,8 +118,9 @@ def is_skipped(state: dict, hunt_id: str) -> bool:
 @dataclass(frozen=True)
 class ProcessedHunt:
     hunt_id: str
-    status: str            # "exported" | "mismatch" (exported, mapped fields missing)
-                           # | "retrying" | "failed" | "skipped" (the GUI adds "pending")
+    # "exported" | "mismatch" (exported, mapped fields missing) | "retrying"
+    # | "failed" | "skipped" (the GUI adds "pending")
+    status: str
     description: str = ""
     when: str = ""         # ISO time of the export or last attempt; "" if unknown
     attempts: int = 0

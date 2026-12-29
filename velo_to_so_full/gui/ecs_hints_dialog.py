@@ -5,7 +5,6 @@ saved: the table is written into it when the tab is left or on Save, and only
 if something in the table changed, so raw edits keep their comments."""
 from pathlib import Path
 
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel,
                              QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QTableWidget, QTableWidgetItem,
                              QTabWidget, QVBoxLayout, QWidget)
@@ -28,9 +27,9 @@ class EcsHintsDialog(QDialog):
         self._table_dirty = False
         self._comments_lost = False
 
-        intro = muted(QLabel("Which ECS field the mapping editor suggests for a Velociraptor field. Case, spaces, _ and - "
-                             "in a field name don't matter. The artifact is an optional wildcard such as *Pslist*; "
-                             "a hint that has one beats one without."))
+        intro = muted(QLabel("Which ECS field the mapping editor suggests for a Velociraptor field. Case, spaces, _ "
+                             "and - in a field name don't matter. The artifact is an optional wildcard such as "
+                             "*Pslist*; a hint that has one beats one without."))
         intro.setWordWrap(True)
 
         self.search = QLineEdit()
@@ -215,7 +214,8 @@ class EcsHintsDialog(QDialog):
 
     def _save(self) -> None:
         text = self._current_text()
-        lost = self._comments_lost or (self._on_table() and self._table_dirty and inner_comments(self.raw.toPlainText()))
+        lost = self._comments_lost or (self._on_table() and self._table_dirty
+                                       and inner_comments(self.raw.toPlainText()))
         if lost:
             answer = QMessageBox.question(self, "Save hints", "Comments inside the list are not kept when hints are "
                                           "edited in the table. Save anyway?")

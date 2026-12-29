@@ -37,13 +37,13 @@ SENSITIVE = {
 }
 
 
-def sensitive_mappings(names, table: dict = None) -> dict:
+def sensitive_mappings(names, table: dict | None = None) -> dict:
     """{name: what it holds} for the mapping names in `names` that are sensitive."""
     table = SENSITIVE if table is None else table
     return {name: table[name] for name in names if name in table}
 
 
-def sensitive_launch(artifacts, table: dict = None) -> dict:
+def sensitive_launch(artifacts, table: dict | None = None) -> dict:
     """{mapping name: what it holds} for the sensitive mappings a hunt of
     `artifacts` produces (a hunt runs an artifact with all its sources)."""
     table = SENSITIVE if table is None else table

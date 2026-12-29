@@ -20,7 +20,7 @@ def test_normalize_adds_base_timestamp_and_host():
     row = {"Timestamp": ts, "ClientId": "C.abc123", "Hostname": "WIN-01"}
     doc = normalize_row_full(row, "Windows.System.Pslist", PSLIST_MAPPING, "H.111")
 
-    expected_ts = datetime.datetime.utcfromtimestamp(ts).isoformat() + "Z"
+    expected_ts = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z"
     assert doc["@timestamp"] == expected_ts
     assert doc["host"] == {"id": "C.abc123", "name": "WIN-01"}
 

@@ -184,8 +184,8 @@ class FakeVerifyES:
 
 
 HAS_ALL = {"mappings": {"properties": {
-    "host": {"properties": {"ip": {"type": "ip"}, "os": {"properties": {"type": {"type": "keyword"},
-                                                                         "name": {"type": "keyword"}}}}},
+    "host": {"properties": {"ip": {"type": "ip"},
+                            "os": {"properties": {"type": {"type": "keyword"}, "name": {"type": "keyword"}}}}},
     "velociraptor": {"properties": {"hunt_id": {"type": "keyword"}, "flow_id": {"type": "keyword"}}},
 }}}
 
@@ -196,8 +196,8 @@ def test_ensure_added_fields_adds_missing_ones_to_existing_stream():
     (_, kwargs), = es.calls
     assert kwargs["index"] == STREAM
     assert kwargs["properties"] == {
-        "host": {"properties": {"ip": {"type": "ip"}, "os": {"properties": {"type": {"type": "keyword"},
-                                                                             "name": {"type": "keyword"}}}}},
+        "host": {"properties": {"ip": {"type": "ip"},
+                                "os": {"properties": {"type": {"type": "keyword"}, "name": {"type": "keyword"}}}}},
         "velociraptor": {"properties": {"flow_id": {"type": "keyword"}}},
     }
 
@@ -252,7 +252,9 @@ def test_make_es_client_without_cert_verification_warns_once_not_per_request(cap
         warnings.simplefilter("default")
         make_es_client("https://es.example:9200", "u", "p", verify_certs=False)
         warnings.warn("x", urllib3.exceptions.InsecureRequestWarning)
-    assert not [w for w in caught if "insecure" in str(w.message).lower() or w.category is urllib3.exceptions.InsecureRequestWarning]
+    assert not [w for w in caught
+                if "insecure" in str(w.message).lower()
+                or w.category is urllib3.exceptions.InsecureRequestWarning]
     assert "certificate verification is off" in capsys.readouterr().err
 
 
@@ -329,7 +331,6 @@ def test_es_info_with_a_timeout_makes_one_short_attempt():
 
     assert es_index.es_info(ES(), timeout=10) == "so 8.14.3"
     assert seen == {"request_timeout": 10, "max_retries": 0, "retry_on_timeout": False}
-
 
 
 def test_tls_warning_never_logs_url_credentials(capsys):

@@ -199,7 +199,7 @@ class MainWindow(QMainWindow):
         toolbar.setIconSize(QSize(18, 18))
         self.addToolBar(toolbar)
 
-        def action(pixmap: str, text: str, slot, tip: str, shortcut: str = None) -> QAction:
+        def action(pixmap: str, text: str, slot, tip: str, shortcut: str | None = None) -> QAction:
             icon = self.style().standardIcon(getattr(QStyle.StandardPixmap, pixmap))
             act = QAction(icon, text, self)
             act.setToolTip(tip)
@@ -354,7 +354,7 @@ class MainWindow(QMainWindow):
         if spec is not None:
             self.worker.launch(spec)
 
-    def _open_mappings(self, artifact: str = None, hunt_id: str = None) -> None:
+    def _open_mappings(self, artifact: str | None = None, hunt_id: str | None = None) -> None:
         dialog = MappingsDialog(self.values["mappings_dir"], self._lookups(), self, artifact=artifact, hunt_id=hunt_id)
         dialog.rollover_requested.connect(self._rollover)
         dialog.exec()
@@ -484,7 +484,8 @@ class MainWindow(QMainWindow):
 
     def _open_schedules(self) -> None:
         mapped = artifacts_of(mapping_names(self.values["mappings_dir"]))
-        dialog = SchedulesDialog(self.values["schedules_file"], mapped, self.values["hunt_prefix"], self._lookups(), self)
+        dialog = SchedulesDialog(self.values["schedules_file"], mapped, self.values["hunt_prefix"],
+                                 self._lookups(), self)
         dialog.saved.connect(self._reload_schedules)
         dialog.exec()
         dialog.deleteLater()

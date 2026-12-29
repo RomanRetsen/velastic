@@ -77,7 +77,6 @@ def test_save_writes_every_line_even_when_filtered(qtbot, tmp_path):
     assert "one" in path.read_text()
 
 
-
 def test_typing_in_the_filter_applies_after_a_pause(qtbot):
     view = make_view(qtbot)
     view.append(0.0, logging.INFO, "H.AAA exported")

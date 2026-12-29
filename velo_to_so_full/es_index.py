@@ -11,6 +11,7 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from itertools import islice
+from urllib.parse import urlsplit, urlunsplit
 
 import urllib3
 from elasticsearch import AuthenticationException, Elasticsearch
@@ -34,6 +35,8 @@ LOGIN_REJECTED = "login rejected"
 class LoginRejected(Exception):
     """Elasticsearch answered 401: wrong user or password. Its text starts with
     LOGIN_REJECTED, so callers that only get the message can tell."""
+
+
 DEFAULT_CHUNK_SIZE = 2000
 # Bulk requests in flight at once. Measured 2026-12-22 with 30k real USN rows:
 # 2 is much faster than 1, and 4 no faster than 2.
@@ -73,9 +76,8 @@ def doc_id_for_row(hunt_id: str, artifact: str, row: dict) -> str:
     return f"{hunt_id}-{normalized_artifact_name(artifact)}-{row_hash(row)}"
 
 
-def _without_userinfo(url: str) -> str:
+def without_userinfo(url: str) -> str:
     """The URL without any user:password@ part, for log messages."""
-    from urllib.parse import urlsplit, urlunsplit
     parts = urlsplit(url)
     host = parts.netloc.rpartition("@")[2]
     return urlunsplit(parts._replace(netloc=host))
@@ -91,7 +93,7 @@ def make_es_client(url: str, user: str, password: str, verify_certs: bool = True
         # progress lines. Say it once instead.
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         warnings.filterwarnings("ignore", message=".*verify_certs=False is insecure")
-        shown = _without_userinfo(url)
+        shown = without_userinfo(url)
         if shown not in _insecure_warned:  # once: the GUI's status check makes a client every 30 seconds
             _insecure_warned.add(shown)
             log.warning(f"TLS certificate verification is off for {shown}")
@@ -287,7 +289,7 @@ def rollover(es, artifact: str) -> str:
     return response.get("new_index", "")
 
 
-def es_info(es, timeout: float = None) -> str:
+def es_info(es, timeout: float | None = None) -> str:
     """'<cluster name> <version>', for connection tests. With `timeout`, one
     attempt of at most that many seconds (no retries)."""
     if timeout is not None:

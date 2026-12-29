@@ -1,0 +1,20 @@
+# Style checks, run by .github/workflows/tests.yml. Locally: ruff check
+target-version = "py310"
+line-length = 120  # a deliberate exception to PEP 8's 79
+
+[lint]
+preview = true  # the blank-line, indentation and encoding rules below need it
+explicit-preview-rules = true  # ...but only turn on preview rules named here
+select = [
+    "E", "W", "F",  # pycodestyle and pyflakes
+    "E111", "E112", "E113", "E114", "E115", "E116", "E117",  # indentation
+    "E201", "E202", "E203", "E211", "E221", "E222", "E225", "E231",  # whitespace
+    "E251", "E261", "E262", "E265", "E271", "E272", "E275",
+    "E301", "E302", "E303", "E304", "E305", "E306",  # blank lines
+    "RUF013",  # x: str = None instead of x: str | None = None
+    "DTZ003", "DTZ004",  # deprecated datetime.utcnow() and utcfromtimestamp()
+    "PLW1514",  # reading or writing text without an explicit encoding
+]
+
+[lint.per-file-ignores]
+"**/tests/*" = ["PLW1514"]

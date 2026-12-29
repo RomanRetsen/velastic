@@ -160,7 +160,7 @@ def suggest(hints: list, name: str, source: str, value=None):
     return hint.target, hint.type
 
 
-def hints_to_yaml(hints: list, header: str = None) -> str:
+def hints_to_yaml(hints: list, header: str | None = None) -> str:
     lines = []
     for hint in hints:
         artifact = f"artifact: {yaml_scalar(hint.artifact)}, " if hint.artifact else ""

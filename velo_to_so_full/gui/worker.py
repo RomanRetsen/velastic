@@ -8,9 +8,10 @@ import threading
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
-from es_index import (CHECK_TIMEOUT, LoginRejected, _without_userinfo, ensure_index_template, es_info,
+from es_index import (CHECK_TIMEOUT, LoginRejected, without_userinfo, ensure_index_template, es_info,
                       index_name_for_artifact, make_es_client, rollover)
-from exporter import ExportCancelled, check_cancel, ExportObserver, ExportSettings, export_and_record, poll_once, reload_mappings
+from exporter import (ExportCancelled, ExportObserver, ExportSettings, check_cancel, export_and_record, poll_once,
+                      reload_mappings)
 from mappings import load_mappings
 from schedule import run_schedule
 from sensitive import sensitive_launch, warn_sensitive
@@ -90,11 +91,11 @@ class Backend:
         try:
             return es_info(self.es(), timeout=min(self.values["es_timeout"], CHECK_TIMEOUT))
         except LoginRejected as exc:
-            raise ServerLoginRejected(f"Elasticsearch at {_without_userinfo(self.values['es_url'])}: {exc}",
+            raise ServerLoginRejected(f"Elasticsearch at {without_userinfo(self.values['es_url'])}: {exc}",
                                       self.values["es_password"]) from exc
         except Exception as exc:
             raise ServerUnreachable(f"cannot connect to Elasticsearch at "
-                                  f"{_without_userinfo(self.values['es_url'])}: {exc}") from exc
+                                    f"{without_userinfo(self.values['es_url'])}: {exc}") from exc
 
     def mappings(self) -> dict:
         """Re-read on every call, keeping the previous set if the files are
@@ -145,7 +146,8 @@ class Worker(QObject):
     # job_started first. Stop drops every queued network job, not just one.
     job_finished = pyqtSignal(str, str, bool)    # kind, label, ok
     hunt_started = pyqtSignal(str, list)         # hunt_id, artifacts
-    progress = pyqtSignal(str, str, int, int, float, object)  # hunt_id, artifact, fetched, indexed, rows/s, total or None
+    # hunt_id, artifact, fetched, indexed, rows/s, total or None
+    progress = pyqtSignal(str, str, int, int, float, object)
     hunt_exported = pyqtSignal(str, str)         # hunt_id, description
     hunt_failed = pyqtSignal(str, str, str, bool)  # hunt_id, description, reason, final
     pending_hunts = pyqtSignal(list)             # [(hunt_id, description, reason)] from the last poll
@@ -176,7 +178,6 @@ class Worker(QObject):
 
     def launch(self, spec):
         self._enqueue("launch", f"Launch {spec.description}", self._do_launch, spec)
-
 
     def run_schedule(self, schedule, scheduled, state_file: str):
         self._enqueue("schedule", f"Launch schedule {schedule.name}", self._do_run_schedule, schedule, scheduled,

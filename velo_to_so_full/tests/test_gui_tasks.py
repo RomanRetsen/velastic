@@ -37,7 +37,6 @@ def test_dot_pixmap_is_hidpi(qtbot):
     assert pixmap.devicePixelRatio() == 2 and pixmap.width() == 24
 
 
-
 def test_results_arrive_on_the_ui_thread_and_callback_errors_are_contained(qtbot, capsys):
     import threading
     seen = []

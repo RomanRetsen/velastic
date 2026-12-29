@@ -182,7 +182,8 @@ def test_export_hunt_passes_settings_to_fetch_and_index(monkeypatch, fake_export
     _set_hunt_artifacts(monkeypatch, ["A1"])
     seen = {}
     monkeypatch.setattr(export_module, "get_hunt_results",
-                        lambda config, hunt_id, artifact, timeout, on_batch=None: seen.update(timeout=timeout) or iter([]))
+                        lambda config, hunt_id, artifact, timeout, on_batch=None:
+                        seen.update(timeout=timeout) or iter([]))
 
     def fake_stream_index(es, actions, chunk_size, on_chunk=None, workers=1):
         seen["chunk_size"] = chunk_size
@@ -270,7 +271,8 @@ def test_poll_once_ignores_prefixed_hunt_without_mapped_artifact(monkeypatch, tm
         export_module, "get_all_hunts",
         lambda config: [
             {"HuntId": "H.NOMAP", "State": "STOPPED", "hunt_description": "export_x", "Artifacts": ["Unmapped.Thing"]},
-            {"HuntId": "H.PART", "State": "STOPPED", "hunt_description": "export_y", "Artifacts": ["Unmapped.Thing", "A2"]},
+            {"HuntId": "H.PART", "State": "STOPPED", "hunt_description": "export_y",
+             "Artifacts": ["Unmapped.Thing", "A2"]},
         ],
     )
     exported = _record_exports(monkeypatch)
@@ -338,7 +340,8 @@ def test_export_hunt_does_not_log_already_present_docs_as_errors(monkeypatch, fa
     real = {"create": {"_id": "b", "status": 400,
                        "error": {"type": "document_parsing_exception"}}}
     monkeypatch.setattr(export_module, "stream_index",
-                        lambda es, actions, chunk_size, on_chunk=None, workers=1: _consume(actions, _result(3, [conflict, real])))
+                        lambda es, actions, chunk_size, on_chunk=None, workers=1:
+                        _consume(actions, _result(3, [conflict, real])))
 
     with pytest.raises(export_module.ExportVerificationError, match="1 rows rejected"):
         export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
@@ -366,7 +369,8 @@ def _consume(actions, result):
 
 def _set_rows(monkeypatch, rows, bulk_result):
     monkeypatch.setattr(export_module, "get_hunt_results", lambda *a, **k: iter(rows))
-    monkeypatch.setattr(export_module, "stream_index", lambda es, actions, chunk_size, on_chunk=None, workers=1: _consume(actions, bulk_result))
+    monkeypatch.setattr(export_module, "stream_index",
+                        lambda es, actions, chunk_size, on_chunk=None, workers=1: _consume(actions, bulk_result))
 
 
 def test_export_hunt_fails_when_documents_are_missing(monkeypatch, fake_export_deps):
