@@ -485,3 +485,88 @@ def test_host_details_reads_ip_and_os():
         "C.4": {},
         "C.5": {"host.ip": "2001:db8::1"},
     }
+
+
+# ---- auto-stop -----------------------------------------------------------------
+
+def hunt(**condition):
+    return {"hunt_id": "H.1", "state": "RUNNING", "condition": condition}
+
+
+def client(client_id, os_name="windows", labels=(), age=-0.5):
+    return {"client_id": client_id, "System": os_name, "Labels": list(labels), "Age": age}
+
+
+def progress(status, flows, clients):
+    def fake_run(config, vql, env=None):
+        if "hunt_flows" in vql:
+            assert env == {"HuntId": "H.1"}
+            return [{"ClientId": client_id, "State": state} for client_id, state in flows.items()]
+        return clients
+    return velo_module.hunt_progress({}, status, run_vql_fn=fake_run)
+
+
+def test_hunt_progress_counts_finished_pending_and_offline_clients():
+    flows = {"C.1": "FINISHED", "C.2": "ERROR", "C.3": "RUNNING"}
+    clients = [client("C.1"), client("C.2"), client("C.3"), client("C.4"), client("C.5", age=301)]
+    # C.3 is still collecting, C.4 hasn't picked the hunt up, C.5 is offline.
+    assert progress(hunt(), flows, clients) == (2, 2, 1)
+
+
+def test_hunt_progress_without_an_answer_is_all_zero():
+    assert progress(hunt(), {"C.1": "RUNNING"}, [client("C.1")]) == (0, 0, 0)
+
+
+@pytest.mark.parametrize("condition, pending", [
+    ({}, 4),
+    ({"os": {"os": "ALL"}, "labels": {"label": []}, "excluded_labels": {"label": []}}, 4),
+    ({"os": {"os": "LINUX"}}, 1),
+    ({"os": {"os": "OSX"}}, 1),
+    ({"labels": {"label": ["Lab", "dc"]}}, 2),  # any of them, in any case
+    ({"labels": {"label": ["lab"]}, "excluded_labels": {"label": ["old"]}}, 0),
+    ({"excluded_labels": {"label": ["dc"]}}, 3),
+])
+def test_hunt_progress_only_waits_for_clients_the_hunt_targets(condition, pending):
+    clients = [client("C.0"), client("C.1", "linux"), client("C.2", "darwin"),
+               client("C.3", labels=["lab", "old"]), client("C.4", labels=["DC"])]
+    assert progress(hunt(**condition), {"C.0": "FINISHED"}, clients) == (1, pending, 0)
+
+
+@pytest.mark.parametrize("condition", [{"os": {"os": "PLAN9"}}, {"user": {"name": "x"}}])
+def test_hunt_progress_refuses_a_condition_it_does_not_know(condition):
+    with pytest.raises(ValueError, match="unknown hunt condition"):
+        progress(hunt(**condition), {"C.1": "FINISHED"}, [client("C.1")])
+
+
+def test_hunt_progress_does_not_trust_an_empty_client_list():
+    with pytest.raises(RuntimeError, match="no clients"):
+        progress(hunt(), {"C.1": "FINISHED"}, [])
+
+
+@pytest.mark.parametrize("status, running, started", [
+    ({"state": "RUNNING", "start_time": 1798036641450959}, True, 1798036641.450959),
+    ({"state": "PAUSED"}, False, 0),
+])
+def test_hunt_state_and_start_time(status, running, started):
+    assert velo_module.is_hunt_running(status) is running
+    assert velo_module.hunt_started(status) == started
+
+
+def stop(state):
+    queries = []
+
+    def fake_run(config, vql, env=None):
+        queries.append((vql, env))
+        return [{"hunt_id": "H.1", "state": state}] if "hunts()" in vql else [{"Hunt": "H.1"}]
+    return queries, lambda: velo_module.stop_hunt({}, "H.1", run_vql_fn=fake_run)
+
+
+def test_stop_hunt_returns_the_new_status():
+    queries, run = stop("STOPPED")
+    assert run()["state"] == "STOPPED"
+    assert queries[0] == ("SELECT hunt_update(hunt_id=HuntId, stop=TRUE) AS Hunt FROM scope()", {"HuntId": "H.1"})
+
+
+def test_stop_hunt_raises_when_the_hunt_still_runs():
+    with pytest.raises(RuntimeError, match="did not stop the hunt"):
+        stop("RUNNING")[1]()

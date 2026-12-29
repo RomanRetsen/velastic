@@ -140,6 +140,85 @@ def is_hunt_finished(hunt_status: dict) -> bool:
     return _first(hunt_status, "State", "state") == "STOPPED"
 
 
+# A hunt's collection on one client has ended, with or without an error.
+FLOW_ENDED = ("FINISHED", "ERROR")
+ONLINE_WINDOW = 300  # seconds; a connected client is seen "now", so this only allows for reconnects
+CONDITION_OS = {"WINDOWS": "windows", "LINUX": "linux", "OSX": "darwin"}  # ALL (or none) = every client
+
+
+def is_hunt_running(hunt_status: dict) -> bool:
+    return _first(hunt_status, "State", "state") == "RUNNING"
+
+
+def hunt_started(hunt_status: dict) -> float:
+    """When the hunt was started, in seconds since the epoch; 0 if unknown."""
+    return (_first(hunt_status, "StartTime", "start_time") or 0) / 1_000_000
+
+
+def _condition_matcher(hunt_status: dict):
+    """A function (os, labels) -> whether the hunt targets such a client.
+    Raises ValueError for a condition this code doesn't know: guessing could
+    stop a hunt too early."""
+    condition = _first(hunt_status, "Condition", "condition") or {}
+    unknown = sorted(key for key, value in condition.items()
+                     if value and key not in ("os", "labels", "excluded_labels"))
+    os_name = (condition.get("os") or {}).get("os") or "ALL"
+    if os_name != "ALL" and os_name not in CONDITION_OS:
+        unknown.append(f"os {os_name}")
+    if unknown:
+        raise ValueError(f"unknown hunt condition: {', '.join(unknown)}")
+    included, excluded = ({label.lower() for label in (condition.get(key) or {}).get("label") or []}
+                          for key in ("labels", "excluded_labels"))
+
+    def matches(client_os: str, labels) -> bool:
+        have = {label.lower() for label in labels or []}
+        return ((os_name == "ALL" or client_os.lower() == CONDITION_OS[os_name])
+                and (not included or bool(included & have)) and not excluded & have)
+
+    return matches
+
+
+def hunt_progress(config: dict, hunt_status: dict, run_vql_fn=run_vql) -> tuple:
+    """(finished, pending, offline): how many clients have answered the hunt,
+    how many online ones it targets haven't, and how many offline ones it
+    targets haven't. Reads no results."""
+    hunt_id = get_hunt_id(hunt_status)
+    validate_hunt_id(hunt_id)
+    matches = _condition_matcher(hunt_status)
+    # Flows first: a client that answers between the two queries counts as pending, not the reverse.
+    flows = run_vql_fn(config, "SELECT ClientId, Flow.state AS State FROM hunt_flows(hunt_id=HuntId)",
+                       env={"HuntId": hunt_id})
+    finished = {row.get("ClientId") for row in flows if row.get("State") in FLOW_ENDED}
+    if not finished:
+        return 0, 0, 0  # nothing to decide yet
+    # The age is computed on the server, so this machine's clock doesn't matter.
+    clients = run_vql_fn(config, "SELECT client_id, os_info.system AS System, labels AS Labels, "
+                                 "now() - last_seen_at / 1000000 AS Age FROM clients()")
+    if not clients:
+        raise RuntimeError("the server listed no clients")
+    pending = offline = 0
+    for row in clients:
+        if row.get("client_id") in finished or not matches(row.get("System") or "", row.get("Labels")):
+            continue
+        if row["Age"] <= ONLINE_WINDOW:
+            pending += 1
+        else:
+            offline += 1
+    return len(finished), pending, offline
+
+
+def stop_hunt(config: dict, hunt_id: str, run_vql_fn=run_vql) -> dict:
+    """Stop the hunt for good and return its new status."""
+    validate_hunt_id(hunt_id)
+    run_vql_fn(config, "SELECT hunt_update(hunt_id=HuntId, stop=TRUE) AS Hunt FROM scope()",
+               env={"HuntId": hunt_id})
+    status = get_hunt_status(config, hunt_id, run_vql_fn)
+    if not status or not is_hunt_finished(status):
+        raise RuntimeError("the server did not stop the hunt; its reason, if any, is in the 'velociraptor:' "
+                           "log lines above (the API user needs a role that may start hunts, e.g. investigator)")
+    return status
+
+
 def get_hunt_artifacts(hunt_status: dict) -> list:
     return list(_first(hunt_status, "Artifacts", "artifacts") or [])
 
