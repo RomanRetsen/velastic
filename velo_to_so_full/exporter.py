@@ -480,6 +480,17 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
         reported_unmapped = set()
     hunts = get_all_hunts(velo_config)
     exported = failed = waiting = 0
+
+    def hold(hunt_id: str, description: str, reason: str, warning: str = "") -> None:
+        """Leave the hunt to a later poll: it isn't recorded in state. The
+        warning is logged only the first time."""
+        nonlocal waiting
+        waiting += 1
+        observer.hunt_pending(hunt_id, description, reason)
+        if warning and hunt_id not in reported_unmapped:
+            log.warning(warning)
+            reported_unmapped.add(hunt_id)
+
     for status in hunts:
         check_cancel(cancel)
         hunt_id = get_hunt_id(status)
@@ -492,38 +503,28 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
             if not is_hunt_finished(status):
                 stopped = _auto_stop(velo_config, status, settings)
                 if stopped is None:
-                    observer.hunt_pending(hunt_id, description, "not finished")
-                    waiting += 1
+                    hold(hunt_id, description, "not finished")
                     continue
                 status = stopped
             skipped = skipped_names(state, hunt_id)
             undecided = _hold_for_mappings(status, hunt_id, mappings, skipped, ask_unmapped, observer)
             if undecided:
-                observer.hunt_pending(hunt_id, description, "mapping needed")
-                waiting += 1
-                if hunt_id not in reported_unmapped:
-                    log.warning(f"{hunt_id} waits for a decision: no mapping for {', '.join(undecided)} "
-                                "(create one, or skip it)")
-                    reported_unmapped.add(hunt_id)
+                hold(hunt_id, description, "mapping needed",
+                     f"{hunt_id} waits for a decision: no mapping for {', '.join(undecided)} "
+                     "(create one, or skip it)")
                 continue
             if not mapped_artifacts(status, mappings, skipped):
-                # Not recorded in state, so it is picked up once a mapping is added.
-                observer.hunt_pending(hunt_id, description, "no mapping")
-                waiting += 1
-                if hunt_id not in reported_unmapped:
-                    log.warning(f"ignoring {hunt_id}: no mapping file for its artifacts "
-                                f"({', '.join(get_hunt_artifacts(status)) or 'none'})")
-                    reported_unmapped.add(hunt_id)
+                # Picked up once a mapping is added.
+                hold(hunt_id, description, "no mapping",
+                     f"ignoring {hunt_id}: no mapping file for its artifacts "
+                     f"({', '.join(get_hunt_artifacts(status)) or 'none'})")
                 continue
             blocked = blocked_names(status, mappings, settings, skipped)
             if len(blocked) == len(mapped_artifacts(status, mappings, skipped)):
-                # Not recorded either: it is exported once allow_sensitive is on.
-                observer.hunt_pending(hunt_id, description, "sensitive data not allowed")
-                waiting += 1
-                if hunt_id not in reported_unmapped:
-                    log.warning(f"ignoring {hunt_id}: {describe_sensitive(blocked)} is only exported with "
-                                "allow_sensitive turned on")
-                    reported_unmapped.add(hunt_id)
+                # Exported once allow_sensitive is on.
+                hold(hunt_id, description, "sensitive data not allowed",
+                     f"ignoring {hunt_id}: {describe_sensitive(blocked)} is only exported with "
+                     "allow_sensitive turned on")
                 continue
             try:
                 result = export_hunt(velo_config, es, hunt_id, mappings, settings=settings, observer=observer,
