@@ -10,8 +10,7 @@ fields:
   Name:        {target: process.name, type: keyword, lowercase: false}
   CommandLine: {target: process.command_line, type: keyword, lowercase: false}
   Exe:         {target: process.executable, type: keyword, lowercase: false}
-  Hash:        {target: file.hash.md5, type: object}
-  Hash.MD5:    {target: process.hash.md5, type: text, lowercase: false}
+  Hash.MD5:    {target: process.hash.md5, type: keyword, lowercase: false}
   Hash.SHA1:   {target: process.hash.sha1, type: keyword, lowercase: false}
   Hash.SHA256: {target: process.hash.sha256, type: keyword, lowercase: false}
   Username:    {target: user.name, type: keyword, lowercase: false}
