@@ -118,6 +118,7 @@ def test_schedule_becomes_a_hunt_spec(berlin):
     ({"artifacts": []}, "at least one artifact"),
     ({"artifacts": EVTX}, "list of names"),
     ({"os": "beos"}, "unknown os"),
+    ({"os": "windows", "exclude_labels": ["dc"]}, "OS or by labels, not both"),
     ({"expires": "soon"}, "expires"),
     ({"expires": "0m"}, "expiry"),
     ({"parameters": {"Other": {"A": "1"}}}, "not in artifacts"),

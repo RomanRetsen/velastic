@@ -125,8 +125,10 @@ description that doesn't start with `--hunt-prefix` (default `export_`)
 produces a warning, since `--watch` would ignore it. `--launch-param KEY=VALUE`
 (repeatable) sets an artifact parameter for every launched artifact; other
 options are `--launch-include-labels`, `--launch-exclude-labels`, and
-`--launch-expires` (default 3600). Invalid launch options give a usage error
-(exit code 2). `--launch` needs only the Velociraptor config, not
+`--launch-expires` (default 3600). Choose clients by OS or by labels, not both:
+given an OS, Velociraptor ignores the labels and hunts on every client with
+that OS, so VElastic refuses the combination here, in the GUI and in schedules.
+Invalid launch options give a usage error (exit code 2). `--launch` needs only the Velociraptor config, not
 Elasticsearch.
 
 ## Scheduled hunts

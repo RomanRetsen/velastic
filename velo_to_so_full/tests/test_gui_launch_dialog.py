@@ -45,6 +45,16 @@ def test_builds_the_spec_and_previews_the_vql(qtbot):
     assert "pause=FALSE" in dlg.preview.toPlainText()
 
 
+def test_an_os_with_labels_disables_launch_and_says_why(qtbot):
+    dlg = make(qtbot)
+    check(dlg, "Windows.System.Pslist")
+    dlg.os_combo.setCurrentIndex(1)  # Windows
+    assert dlg.launch_button.isEnabled()
+    dlg.exclude_labels.setText("dc")
+    assert not dlg.launch_button.isEnabled()
+    assert "not both" in dlg.preview.toPlainText()
+
+
 def test_warns_when_the_description_lacks_the_prefix(qtbot):
     dlg = make(qtbot)
     dlg.description.setText("adhoc sweep")

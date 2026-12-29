@@ -219,16 +219,20 @@ def test_build_hunt_query_passes_every_value_as_a_variable():
 
 def test_build_hunt_query_with_targeting_and_parameters():
     spec = HuntSpec(description="export_x", artifacts=["A.B"], parameters={"A.B": {"Regex": "svc"}},
-                    os="windows", include_labels=["lab"], exclude_labels=["dc", "prod"], expires_seconds=7200)
+                    include_labels=["lab"], exclude_labels=["dc", "prod"], expires_seconds=7200)
     vql, env = build_hunt_query(spec)
-    for arg in ("spec=parse_json(data=HuntSpec)", "os=HuntOs",
+    for arg in ("spec=parse_json(data=HuntSpec)",
                 "include_labels=parse_json_array(data=HuntIncludeLabels)",
                 "exclude_labels=parse_json_array(data=HuntExcludeLabels)"):
         assert arg in vql
     assert _json.loads(env["HuntSpec"]) == {"A.B": {"Regex": "svc"}}
-    assert env["HuntOs"] == "windows"
     assert _json.loads(env["HuntExcludeLabels"]) == ["dc", "prod"]
     assert env["HuntExpiresSec"] == "7200"
+
+
+def test_build_hunt_query_with_an_os():
+    vql, env = build_hunt_query(HuntSpec("export_x", ["A.B"], os="windows"))
+    assert "os=HuntOs" in vql and env["HuntOs"] == "windows"
 
 
 @_pytest.mark.parametrize("spec, message", [
@@ -236,6 +240,9 @@ def test_build_hunt_query_with_targeting_and_parameters():
     (HuntSpec("", ["A"]), "description"),
     (HuntSpec("export_x", ["A"], os="beos"), "os"),
     (HuntSpec("export_x", ["A"], expires_seconds=10), "at least 60"),
+    # The server would drop the labels and hunt on every client with that OS.
+    (HuntSpec("export_x", ["A"], os="linux", include_labels=["lab"]), "OS or by labels, not both"),
+    (HuntSpec("export_x", ["A"], os="linux", exclude_labels=["dc"]), "OS or by labels, not both"),
 ])
 def test_build_hunt_query_rejects_bad_specs(spec, message):
     with _pytest.raises(ValueError, match=message):

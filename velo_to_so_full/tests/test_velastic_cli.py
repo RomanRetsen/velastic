@@ -18,16 +18,24 @@ def files(tmp_path):
 
 def test_hunt_spec_from_args():
     spec = velastic_cli.hunt_spec_from_args(parse([
-        "--launch", "--launch-artifacts", "A.B, C.D", "--launch-param", "X=1", "--launch-os", "linux",
-        "--launch-exclude-labels", "dc", "--launch-expires", "600"]), "export_")
+        "--launch", "--launch-artifacts", "A.B, C.D", "--launch-param", "X=1",
+        "--launch-include-labels", "lab", "--launch-exclude-labels", "dc", "--launch-expires", "600"]), "export_")
     assert spec == HuntSpec(description="export_cli_hunt", artifacts=["A.B", "C.D"],
-                            parameters={"A.B": {"X": "1"}, "C.D": {"X": "1"}}, os="linux",
-                            include_labels=[], exclude_labels=["dc"], expires_seconds=600)
+                            parameters={"A.B": {"X": "1"}, "C.D": {"X": "1"}},
+                            include_labels=["lab"], exclude_labels=["dc"], expires_seconds=600)
 
 
 def test_hunt_spec_needs_artifacts():
     with pytest.raises(ValueError, match="--launch-artifacts"):
         velastic_cli.hunt_spec_from_args(parse(["--launch"]), "export_")
+
+
+def test_launch_with_an_os_and_labels_is_a_usage_error(tmp_path, capsys):
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--launch", "--launch-artifacts", "A.B", "--launch-os", "windows",
+                           "--launch-exclude-labels", "dc"] + files(tmp_path))
+    assert info.value.code == 2
+    assert "OS or by labels, not both" in capsys.readouterr().err
 
 
 def test_main_requires_a_mode(capsys):

@@ -182,6 +182,10 @@ def build_hunt_query(spec: HuntSpec) -> tuple:
         raise ValueError("a hunt needs at least one artifact")
     if spec.os and spec.os not in HUNT_OS_CHOICES:
         raise ValueError(f"unknown os {spec.os!r} (valid: {', '.join(HUNT_OS_CHOICES)})")
+    if spec.os and (spec.include_labels or spec.exclude_labels):
+        # hunt() (seen on 0.74.5) silently drops the labels when it is given an OS.
+        raise ValueError("choose clients by OS or by labels, not both: Velociraptor would ignore the labels and "
+                         f"run the hunt on every {spec.os} client")
     if spec.expires_seconds < MIN_HUNT_EXPIRY:
         raise ValueError(f"expiry must be at least {MIN_HUNT_EXPIRY} seconds")
     env = {

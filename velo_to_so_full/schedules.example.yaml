@@ -11,7 +11,8 @@
 # parameters: per artifact. {now} is the scheduled time in UTC; {now-12h} is
 #   12 hours earlier (m, h, d, w).
 #   PLACEHOLDERS AND DATES NEED QUOTES: "{now-12h}", "2026-12-29T00:00:00Z".
-# Also possible: os (windows, linux, darwin), include_labels, exclude_labels.
+# Also possible: os (windows, linux, darwin), or include_labels and
+# exclude_labels; not an OS together with labels.
 
 schedules:
   # Every hour
