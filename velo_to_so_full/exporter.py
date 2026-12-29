@@ -18,6 +18,10 @@ from velociraptor import (
     get_hunt_description,
     matches_hunt_prefix,
     is_hunt_finished,
+    is_hunt_running,
+    hunt_progress,
+    hunt_started,
+    stop_hunt,
     get_hunt_artifacts,
     get_hunt_results,
     get_all_hunts,
@@ -45,6 +49,7 @@ from velastic_log import FIELD_MISMATCH, hunt_context, log, progress_log
 DEFAULT_HUNT_PREFIX = "export_"
 DEFAULT_MAX_ATTEMPTS = 3
 DEFAULT_POLL_INTERVAL = 600
+AUTO_STOP_MIN_AGE = 60  # seconds a hunt runs before it may be stopped, so clients can pick it up
 FIELD_CHECK_ROWS = 20  # rows read per artifact to compare with its mapping
 FIELD_ADVICE = "re-check the mapping: the artifact's field names (naming convention) may have changed"
 DEFAULT_MAPPINGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mappings")
@@ -56,6 +61,7 @@ class ExportSettings:
     velo_timeout: int = DEFAULT_QUERY_TIMEOUT
     es_workers: int = DEFAULT_ES_WORKERS
     allow_sensitive: bool = False  # export the mappings listed in sensitive.py too
+    auto_stop: bool = False  # poll_once() stops hunts whose online clients have all answered
 
 
 DEFAULT_SETTINGS = ExportSettings()
@@ -440,11 +446,34 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
     return {**status, "field_warning": field_warning}
 
 
+def _auto_stop(velo_config: dict, status: dict, settings: ExportSettings):
+    """Stop a running hunt once every online client it targets has answered,
+    and return its new status; None if it has to go on. Offline clients don't
+    hold it back. A problem is logged and leaves the hunt to the next poll
+    (or to its own expiry)."""
+    if not settings.auto_stop or not is_hunt_running(status):
+        return None
+    started, hunt_id = hunt_started(status), get_hunt_id(status)
+    if not started or time.time() - started < AUTO_STOP_MIN_AGE:
+        return None
+    try:
+        finished, pending, offline = hunt_progress(velo_config, status)
+        if not finished or pending:
+            return None
+        stopped = stop_hunt(velo_config, hunt_id)
+    except Exception as exc:
+        log.warning(f"{hunt_id} could not be stopped, will retry next poll: {exc}")
+        return None
+    log.info(f"{hunt_id} stopped: {finished} clients answered, {offline} offline skipped")
+    return stopped
+
+
 def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dict,
               hunt_prefix: str = DEFAULT_HUNT_PREFIX, reported_unmapped: set = None,
               max_attempts: int = DEFAULT_MAX_ATTEMPTS, settings: ExportSettings = DEFAULT_SETTINGS,
               observer: ExportObserver = NULL_OBSERVER, cancel=None, ask_unmapped=None) -> dict:
-    """Export every finished, prefixed, mapped hunt not yet in `state`.
+    """Export every finished, prefixed, mapped hunt not yet in `state`; with
+    settings.auto_stop, first stop those whose online clients have all answered.
     One hunt's failure never stops the others; ExportCancelled does.
     `ask_unmapped` (hunt ID -> hunt_row_stats() or None) holds back a hunt
     with unmapped results and reports it to observer.mapping_needed();
@@ -463,9 +492,12 @@ def poll_once(velo_config: dict, es, state: dict, state_path: str, mappings: dic
         with hunt_context(hunt_id):
             description = get_hunt_description(status)
             if not is_hunt_finished(status):
-                observer.hunt_pending(hunt_id, description, "not finished")
-                waiting += 1
-                continue
+                stopped = _auto_stop(velo_config, status, settings)
+                if stopped is None:
+                    observer.hunt_pending(hunt_id, description, "not finished")
+                    waiting += 1
+                    continue
+                status = stopped
             skipped = skipped_names(state, hunt_id)
             undecided = _hold_for_mappings(status, hunt_id, mappings, skipped, ask_unmapped, observer)
             if undecided:

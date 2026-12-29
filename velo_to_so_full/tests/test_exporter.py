@@ -1,6 +1,7 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 import threading
+import time
 
 import elasticsearch
 import grpc
@@ -1187,3 +1188,68 @@ def test_export_hunt_goes_on_when_no_clients_are_listed(monkeypatch, fake_export
     export_module.export_hunt({}, "fake-es", "H.111", MAPPINGS)
     assert len(fake_export_deps["bulk"]) == 1
     assert "without the hosts' IP and OS" in capsys.readouterr().err
+
+
+# ---- auto-stop -----------------------------------------------------------------
+
+def _poll_running(monkeypatch, tmp_path, progress=(3, 0, 1), stop=None, auto_stop=True, **changes):
+    """One poll of the running hunt H.RUN and the stopped H.OK.
+    `progress`: what hunt_progress() returns, or an exception it raises."""
+    running = {"hunt_id": "H.RUN", "state": "RUNNING", "hunt_description": "export_run", "artifacts": ["A1"],
+               "start_time": (time.time() - 120) * 1_000_000, **changes}
+    done = {"hunt_id": "H.OK", "state": "STOPPED", "hunt_description": "export_ok", "artifacts": ["A1"]}
+    monkeypatch.setattr(export_module, "get_all_hunts", lambda config: [running, done])
+    stopped = []
+
+    def fake_progress(config, status):
+        if isinstance(progress, Exception):
+            raise progress
+        return progress
+
+    def fake_stop(config, hunt_id):
+        if stop:
+            raise stop
+        stopped.append(hunt_id)
+        return {**running, "state": "STOPPED"}
+
+    monkeypatch.setattr(export_module, "hunt_progress", fake_progress)
+    monkeypatch.setattr(export_module, "stop_hunt", fake_stop)
+    exported = _record_exports(monkeypatch)
+    observer = RecordingObserver()
+    export_module.poll_once({}, "fake-es", {"exported_hunts": []}, str(tmp_path / "s.json"), MAPPINGS,
+                            settings=export_module.ExportSettings(auto_stop=auto_stop), observer=observer)
+    return stopped, exported, observer.events
+
+
+def test_poll_once_stops_an_answered_hunt_and_exports_it_at_once(monkeypatch, tmp_path, capsys):
+    stopped, exported, _events = _poll_running(monkeypatch, tmp_path)
+    assert stopped == ["H.RUN"] and exported == ["H.RUN", "H.OK"]
+    assert "H.RUN stopped: 3 clients answered, 1 offline skipped" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("case", [
+    {"progress": (3, 1, 0)},                                # an online client hasn't answered
+    {"progress": (0, 0, 0)},                                # nobody has
+    {"auto_stop": False},
+    {"state": "PAUSED"},
+    {"start_time": time.time() * 1_000_000 + 60_000_000},   # too young
+    {"start_time": 0},                                      # unknown age
+])
+def test_poll_once_leaves_other_hunts_running(monkeypatch, tmp_path, case):
+    stopped, exported, events = _poll_running(monkeypatch, tmp_path, **case)
+    assert stopped == [] and exported == ["H.OK"]
+    assert ("pending", "H.RUN", "not finished") in events
+
+
+def test_poll_once_never_stops_a_hunt_without_the_prefix(monkeypatch, tmp_path):
+    stopped, exported, events = _poll_running(monkeypatch, tmp_path, hunt_description="adhoc")
+    assert stopped == [] and exported == ["H.OK"]
+    assert all(event[1] != "H.RUN" for event in events)
+
+
+@pytest.mark.parametrize("case", [{"progress": RuntimeError("no answer")}, {"stop": RuntimeError("no answer")}])
+def test_a_failed_auto_stop_is_logged_and_the_poll_goes_on(monkeypatch, tmp_path, capsys, case):
+    stopped, exported, events = _poll_running(monkeypatch, tmp_path, **case)
+    assert stopped == [] and exported == ["H.OK"]
+    assert ("pending", "H.RUN", "not finished") in events
+    assert "H.RUN could not be stopped, will retry next poll: no answer" in capsys.readouterr().err
