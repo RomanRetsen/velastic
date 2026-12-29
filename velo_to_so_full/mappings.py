@@ -81,6 +81,17 @@ def _load_yaml(text: str):
     return yaml.load(text, Loader=_YAML_LOADER)
 
 
+def _read_yaml(path: Path):
+    """The file's contents. Every problem is a MappingError, so that one bad
+    file never ends watch mode (see exporter.reload_mappings())."""
+    try:
+        return _load_yaml(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise MappingError(f"{path.name}: invalid YAML: {exc}") from exc
+    except (OSError, UnicodeDecodeError) as exc:
+        raise MappingError(f"{path.name}: cannot read: {exc}") from exc
+
+
 def targets_of(spec: dict) -> list:
     target = spec["target"]
     return target if isinstance(target, list) else [target]
@@ -229,10 +240,7 @@ def load_mappings(mappings_dir: str) -> dict:
     for path in sorted(directory.iterdir()):
         if path.suffix not in (".yaml", ".yml"):
             continue
-        try:
-            data = _load_yaml(path.read_text(encoding="utf-8"))
-        except yaml.YAMLError as exc:
-            raise MappingError(f"{path.name}: invalid YAML: {exc}") from exc
+        data = _read_yaml(path)
         artifact, mapping = _validate(path, data)
         if artifact in mappings:
             raise MappingError(f"{path.name}: duplicate mapping for {artifact}")
@@ -403,10 +411,7 @@ def mapping_names(mappings_dir: str) -> list:
 def read_mapping(mappings_dir: str, artifact: str) -> dict:
     """One artifact's mapping, validated exactly as load_mappings does."""
     path = mapping_path(mappings_dir, artifact)
-    try:
-        data = _load_yaml(path.read_text(encoding="utf-8"))
-    except yaml.YAMLError as exc:
-        raise MappingError(f"{path.name}: invalid YAML: {exc}") from exc
+    data = _read_yaml(path)
     return _validate(path, data)[1]
 
 
@@ -458,7 +463,7 @@ def existing_header(path) -> str | None:
     """The comment lines at the top of a mapping file, or None."""
     try:
         return leading_comments(Path(path).read_text(encoding="utf-8"))
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None
 
 
@@ -466,7 +471,7 @@ def has_inner_comments(path) -> bool:
     """True if a comment line follows the leading comment block; saving drops those."""
     try:
         return inner_comments(Path(path).read_text(encoding="utf-8"))
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return False
 
 

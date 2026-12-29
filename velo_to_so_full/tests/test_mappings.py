@@ -10,6 +10,7 @@ from mappings import (
     apply_mapping,
     delete_mapping,
     existing_header,
+    has_inner_comments,
     load_mappings,
     mapping_names,
     mapping_to_yaml,
@@ -104,6 +105,19 @@ def test_load_mappings_rejects_invalid_yaml(tmp_path):
 
     with pytest.raises(MappingError, match="A.B.yaml"):
         load_mappings(str(tmp_path))
+
+
+def test_a_file_that_is_not_utf8_is_a_mapping_error(tmp_path):
+    path = tmp_path / "A.B.yaml"
+    path.write_bytes(b"# caf\xe9\nartifact: A.B\nfields:\n  X: {target: x, type: keyword}\n")
+
+    with pytest.raises(MappingError, match="A.B.yaml: cannot read"):
+        load_mappings(str(tmp_path))
+    with pytest.raises(MappingError, match="A.B.yaml: cannot read"):
+        read_mapping(str(tmp_path), "A.B")
+    # The mapping editor asks for these right after showing the error above.
+    assert existing_header(path) is None
+    assert has_inner_comments(path) is False
 
 
 def test_load_mappings_rejects_duplicate_targets(tmp_path):

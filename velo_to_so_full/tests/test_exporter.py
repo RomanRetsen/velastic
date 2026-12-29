@@ -327,6 +327,13 @@ def test_reload_mappings_keeps_previous_set_when_reload_fails(tmp_path, capsys):
     assert "reload failed" in capsys.readouterr().err
 
 
+def test_reload_mappings_keeps_previous_set_when_a_file_is_not_utf8(tmp_path, capsys):
+    (tmp_path / "A.B.yaml").write_bytes(b"artifact: A.B  # caf\xe9\n")
+
+    assert export_module.reload_mappings(str(tmp_path), MAPPINGS) is MAPPINGS
+    assert "A.B.yaml: cannot read" in capsys.readouterr().err
+
+
 def test_reload_mappings_returns_new_set(tmp_path):
     (tmp_path / "A.B.yaml").write_text("artifact: A.B\nfields:\n  X: {target: x, type: keyword}\n")
 
