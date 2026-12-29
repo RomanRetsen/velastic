@@ -2,12 +2,13 @@
 
 VElastic is a tool that sends the results of
 [Velociraptor](https://docs.velociraptor.app/) hunts to
-[Security Onion](https://securityonionsolutions.com/).
+Elasticsearch. It should work with any Elasticsearch 8 or 9 and is tested with
+[Security Onion](https://securityonionsolutions.com/) 2.4.
 
 You run a hunt in Velociraptor across your endpoints; VElastic takes the
 results (process lists, event logs, Prefetch, USN journal, SRUM, ...),
 converts them to the Elastic Common Schema (ECS) and indexes them into
-Security Onion's Elasticsearch. There you can search them alongside your other
+Elasticsearch. There you can search them alongside your other
 logs and run Kibana detection rules (KQL, EQL, ES|QL) over them; a set of
 ready-made rules is in [`detection-rules/`](detection-rules/).
 
@@ -82,9 +83,10 @@ downloading the video, set `GIT_LFS_SKIP_SMUDGE=1`.
 
 - Velociraptor server with the gRPC API enabled and an API user
   (`api` role to export; `investigator` too if you want to launch hunts).
-- Security Onion 2.4 (Elasticsearch 8/9) reachable on port 9200.
+- Elasticsearch 8 or 9 with Kibana, reachable on port 9200 (tested with
+  Security Onion 2.4).
 - For the EQL and ES|QL rules in `detection-rules/`: the Elastic Security app
-  in Kibana (Security Onion's own Detections module takes Sigma, Suricata and
+  in Kibana (on Security Onion, its own Detections module takes Sigma, Suricata and
   YARA only).
 - Python 3.10+ (tested on 3.12). On Linux the GUI also needs `libxcb-cursor0` (Qt ≥ 6.5).
 
@@ -109,12 +111,12 @@ python3 tools/query_velo.py --vql "SELECT hunt(description='export_pslist', arti
 # Export it once it has stopped
 cd velo_to_so_full
 python3 velastic_cli.py --config ../api_client.yaml \
-  --es-url https://<security-onion-manager>:9200 \
+  --es-url https://<elasticsearch-host>:9200 \
   --es-user <user> --es-password '<password>' \
   --hunt H.XXXXXXXX
 
 # ...or keep exporting every finished export_* hunt
-python3 velastic_cli.py --config ../api_client.yaml --es-url https://<security-onion-manager>:9200 --watch
+python3 velastic_cli.py --config ../api_client.yaml --es-url https://<elasticsearch-host>:9200 --watch
 
 # GUI with the same options
 python3 velastic_gui.py

@@ -1,6 +1,6 @@
 # velo_to_so_full usage
 
-Exports finished Velociraptor hunt results into Security Onion's Elasticsearch,
+Exports finished Velociraptor hunt results into Elasticsearch (tested with Security Onion's),
 driven by one mapping file per artifact in `mappings/`. A mapping is an
 **allowlist**: only the Velociraptor fields it lists are indexed, each renamed
 to its ECS target and given an explicit Elasticsearch type. Every document also
@@ -24,12 +24,12 @@ name of `velastic_cli.py` and still works as an alias.
 
     python3 velastic_cli.py \
       --config ../api_client.yaml \
-      --es-url https://<security-onion-manager>:9200 \
+      --es-url https://<elasticsearch-host>:9200 \
       --es-user elastic \
       --es-password '<password>' \
       --hunt H.C1234567
 
-Add `--es-no-verify-certs` if Security Onion's Elasticsearch presents a
+Add `--es-no-verify-certs` if your Elasticsearch presents a
 self-signed certificate you haven't imported into your local trust store.
 The tool then prints a single `WARNING: TLS certificate verification is off`
 line to stderr instead of a Python warning on every request.
@@ -38,12 +38,12 @@ Credentials can also come from environment variables instead of flags:
 
     export VELO_ES_USER=elastic
     export VELO_ES_PASSWORD='<password>'
-    python3 velastic_cli.py --es-url https://<security-onion-manager>:9200 --hunt H.C1234567
+    python3 velastic_cli.py --es-url https://<elasticsearch-host>:9200 --hunt H.C1234567
 
 ## Watch mode: export every hunt as it finishes
 
     python3 velastic_cli.py \
-      --es-url https://<security-onion-manager>:9200 \
+      --es-url https://<elasticsearch-host>:9200 \
       --watch \
       --poll-interval 600 \
       --state-file state.json
@@ -97,7 +97,7 @@ the current directory.
 
 ```yaml
 config: ../api_client.yaml
-es_url: https://<security-onion-manager>:9200
+es_url: https://<elasticsearch-host>:9200
 es_user: elastic
 es_verify_certs: true
 poll_interval: 600
@@ -433,7 +433,7 @@ Slowdowns are absorbed rather than fatal:
   `--watch` retries it on the next poll, from the start (already-indexed rows
   are skipped/overwritten thanks to the deterministic `_id`).
 
-If Security Onion's Elasticsearch is struggling, set `--es-workers 1`, lower
+If Elasticsearch is struggling, set `--es-workers 1`, lower
 `--chunk-size` (e.g. `200`) and raise `--es-timeout`. If one artifact of a hunt takes longer than
 `--velo-timeout` to export, raise it.
 
@@ -452,7 +452,7 @@ Each artifact gets its own **data stream**,
 `logs-velociraptor.<artifact-name>-default` (lowercased, dots replaced with
 underscores). For example, `Linux.Sys.Pslist` →
 `logs-velociraptor.linux_sys_pslist-default`. Because the name starts with
-`logs-`, Security Onion and Elastic rules, dashboards and data views that query
+`logs-`, Elastic rules, dashboards and data views that query
 `logs-*` see these documents too.
 
 Data streams are append-only, so the tool writes with `create` operations, using

@@ -3,7 +3,7 @@
 # Valid types: keyword, text, ip, long, double, date, boolean, object
 #
 # Targets follow the layout Elastic Agent / Winlogbeat give Windows events
-# (winlog.*), so Security Onion rules and searches written for those fields
+# (winlog.*), so rules and searches written for those fields
 # match these documents too.
 #
 # - Dotted sources (System.Provider.Name) read inside the System dictionary,

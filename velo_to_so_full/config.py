@@ -61,7 +61,7 @@ GROUPS = ("Velociraptor", "Elasticsearch", "Watch", "Paths", "Performance")
 
 OPTIONS = (
     Option("config", str, os.path.normpath(os.path.join(TOOL_DIR, "..", "api_client.yaml")), "Path to the Velociraptor api_client.yaml", "Velociraptor"),
-    Option("es_url", str, None, "Elasticsearch URL, e.g. https://so-manager:9200", "Elasticsearch"),
+    Option("es_url", str, None, "Elasticsearch URL, e.g. https://elasticsearch-host:9200", "Elasticsearch"),
     Option("es_user", str, None, "Elasticsearch user", "Elasticsearch", env="VELO_ES_USER"),
     Option("es_password", str, None, "Elasticsearch password (never saved to the settings file)",
            "Elasticsearch", env="VELO_ES_PASSWORD", persist=False),

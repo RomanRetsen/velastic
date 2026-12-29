@@ -2,7 +2,7 @@
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7A8499"/></marker></defs>
 <rect width="1600" height="1024" fill="#FFFFFF"/>
 <text x="20" y="40" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="22" font-weight="bold" fill="#14213D" text-anchor="start" >VElastic: operational cycle</text>
-<text x="470" y="40" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#55607A" text-anchor="start" >From launching a hunt to verified documents in Security Onion's Elasticsearch · same core behind the CLI and the GUI</text>
+<text x="470" y="40" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="13" font-weight="normal" fill="#55607A" text-anchor="start" >From launching a hunt to verified documents in Elasticsearch · same core behind the CLI and the GUI</text>
 <rect x="20" y="70" width="300" height="780" rx="12" fill="#EEF1F6" stroke="#55607A" stroke-width="1.6"/>
 <text x="36" y="96" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#55607A" text-anchor="start" >1 · Launch a hunt</text>
 <rect x="35" y="110" width="270" height="125" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
@@ -124,7 +124,7 @@
 <text x="1320" y="206" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="bold" fill="#D9661F" text-anchor="end" >repeat for each mapped artifact</text>
 <rect x="850" y="215" width="470" height="62" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
 <text x="860" y="236" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" >2 · Prepare the index</text>
-<text x="860" y="252" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >ensure_index_template() + ensure_hunt_id_field()</text>
+<text x="860" y="252" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >ensure_index_template() + ensure_added_fields()</text>
 <text x="860" y="270.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >field types from the mapping → index template</text>
 <path d="M 1085 277 L 1085 298" fill="none" stroke="#7A8499" stroke-width="1.6" marker-end="url(#arrow)"/>
 <rect x="850" y="300" width="470" height="62" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
@@ -146,7 +146,7 @@
 <path d="M 1085 561 L 1085 583" fill="none" stroke="#7A8499" stroke-width="1.6" marker-end="url(#arrow)"/>
 <rect x="850" y="585" width="470" height="76" rx="8" fill="#FFFFFF" stroke="#7A8499" stroke-width="1.4"/>
 <text x="860" y="606" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" >6 · Send to Elasticsearch</text>
-<text x="860" y="622" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >stream_index(): streaming_bulk, 500 rows per chunk</text>
+<text x="860" y="622" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >stream_index(): streaming_bulk, 2,000 rows per chunk, 2 at a time</text>
 <text x="860" y="640.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >429 → back off 2–60 s, up to 8 retries per chunk</text>
 <text x="860" y="654.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >timeouts retried · 409 = already present (counted)</text>
 <path d="M 1085 661 L 1085 691" fill="none" stroke="#7A8499" stroke-width="1.6" marker-end="url(#arrow)"/>
@@ -155,14 +155,14 @@
 <text x="860" y="730" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >verify_artifact()</text>
 <text x="860" y="748.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >no rows rejected, and _count(velociraptor.hunt_id)</text>
 <text x="860" y="762.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >≥ rows sent → pass, else check failed</text>
-<text x="1085" y="805" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="middle" >steps 3 → 6 stream one chunk at a time: flat memory (~130 MB for 1M rows)</text>
+<text x="1085" y="805" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="middle" >steps 3 → 6 stream in chunks: flat memory (~130 MB for 1M rows)</text>
 <text x="1085" y="825" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="middle" >an error before step 7 → other error · any artifact failing step 7 → check failed</text>
 <rect x="1345" y="110" width="220" height="62" rx="8" fill="#EEF1F6" stroke="#7A8499" stroke-width="1.4"/>
 <text x="1355" y="131" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" >Velociraptor</text>
 <text x="1355" y="147" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >gRPC API :8001, mTLS</text>
 <rect x="1345" y="215" width="220" height="554" rx="8" fill="#EEF1F6" stroke="#7A8499" stroke-width="1.4"/>
 <text x="1355" y="236" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#14213D" text-anchor="start" >Elasticsearch</text>
-<text x="1355" y="252" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >Security Onion :9200</text>
+<text x="1355" y="252" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="11" font-weight="normal" fill="#55607A" text-anchor="start" >Port 9200</text>
 <text x="1355" y="270.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >data stream</text>
 <text x="1355" y="284.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >logs-velociraptor.</text>
 <text x="1355" y="299.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >  &lt;artifact&gt;-default</text>
@@ -170,7 +170,7 @@
 <text x="1355" y="328.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >event.dataset</text>
 <text x="1355" y="342.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >  velociraptor.&lt;artifact&gt;</text>
 <text x="1355" y="357.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" ></text>
-<text x="1355" y="371.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >visible to SO's</text>
+<text x="1355" y="371.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >visible to</text>
 <text x="1355" y="386.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >logs-* detection rules,</text>
 <text x="1355" y="400.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" >dashboards and hunting</text>
 <text x="1355" y="415.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" font-weight="normal" fill="#14213D" text-anchor="start" ></text>
@@ -204,5 +204,5 @@
 <text x="482" y="973" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" >check failed (counts toward --max-attempts)</text>
 <rect x="790" y="961" width="16" height="16" rx="3" fill="#FDECEC" stroke="#C62828"/>
 <text x="812" y="973" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" >other error (retried forever)</text>
-<text x="20" y="1001" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" >Defaults shown: --hunt-prefix export_ · --max-attempts 3 · --poll-interval 600 · --chunk-size 500 · --es-timeout 120 · --velo-timeout 21600</text>
+<text x="20" y="1001" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-size="12" font-weight="normal" fill="#55607A" text-anchor="start" >Defaults shown: --hunt-prefix export_ · --max-attempts 3 · --poll-interval 600 · --chunk-size 2000 · --es-workers 2 · --es-timeout 120 · --velo-timeout 21600</text>
 </svg>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
-"""VElastic CLI: export finished Velociraptor hunts into Security Onion's
+"""VElastic CLI: export finished Velociraptor hunts into
 Elasticsearch, one by ID (--hunt) or continuously (--watch), or launch a new
 hunt (--launch). Options can also come from velastic.yaml (shared with
 velastic_gui.py); only one VElastic process may run at a time."""

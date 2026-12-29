@@ -1,7 +1,7 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """Core of VElastic, shared by velastic_cli.py and velastic_gui.py: export
-finished Velociraptor hunt results into Security Onion's Elasticsearch.
+finished Velociraptor hunt results into Elasticsearch.
 Only artifacts that have a mapping file in the mappings directory are
 exported, and only the fields that mapping lists are indexed. Output goes to
 the "velastic" logger (see velastic_log.py), never straight to the console."""

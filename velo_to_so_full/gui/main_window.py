@@ -91,7 +91,7 @@ class MainWindow(QMainWindow):
         self._closing = False
         self.worker_stuck = False  # set when the worker thread would not stop at close
         self._current_job = ""
-        self.setWindowTitle("VElastic — Velociraptor to Security Onion")
+        self.setWindowTitle("VElastic — Velociraptor to Elasticsearch")
 
         self.log_view = LogView()
         self.hunts = HuntsPanel()

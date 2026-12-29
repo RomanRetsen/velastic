@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Elasticsearch data stream naming, doc-id, and bulk-indexing helpers.
 Each artifact goes to its own logs-velociraptor.<artifact>-default data stream,
-so it is matched by Security Onion / Elastic rules that query logs-*."""
+so it is matched by Elastic rules that query logs-*."""
 import hashlib
 import json
 import re

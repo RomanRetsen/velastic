@@ -1,4 +1,4 @@
-# Velociraptor → Security Onion: Hunt Result Export
+# Velociraptor → Elasticsearch: Hunt Result Export
 
 *A walkthrough of `tools/query_velo.py` and `velo_to_so_full/`*
 
@@ -9,9 +9,9 @@
 A small framework that bridges two DFIR tools that don't natively talk to each other:
 
 - **Velociraptor**: endpoint DFIR/hunting server. It holds raw collection results per client.
-- **Security Onion (SO)**: SOC/NSM platform built on **Elasticsearch**, where analysts already search and triage.
+- **Elasticsearch** (with Kibana): where analysts already search and triage logs. The tested setup is **Security Onion (SO)**, a SOC/NSM platform built on it.
 
-The framework pulls **finished hunt results** out of Velociraptor over its gRPC API and writes them into SO's Elasticsearch as ECS-mapped `logs-velociraptor.<artifact>-default` data streams. Hunt data then sits alongside the network and host telemetry analysts already work with, and anything that targets `logs-*` (rules, dashboards, data views) sees it too.
+The framework pulls **finished hunt results** out of Velociraptor over its gRPC API and writes them into Elasticsearch as ECS-mapped `logs-velociraptor.<artifact>-default` data streams. Hunt data then sits alongside the network and host telemetry analysts already work with, and anything that targets `logs-*` (rules, dashboards, data views) sees it too.
 
 Two components, one repo:
 - `tools/query_velo.py`: ad-hoc VQL query CLI, used for exploration
@@ -144,7 +144,7 @@ fields:
 - **No mapping, no export**: an artifact without a mapping file is skipped and logged. There is no fallback.
 - Mapping files are re-read on every `--watch` poll, so adding or editing one needs no restart. An invalid file keeps the previous set in use.
 - Write them by hand, or in the GUI's mapping editor, which fills a table from a finished hunt's sample rows (section 14).
-- Mapped today: `Windows.System.Pslist`, `Linux.Sys.Pslist`, `Windows.Applications.Firefox.History`, `Windows.EventLogs.Evtx` (Winlogbeat-style `winlog.*` fields, so SO rules match).
+- Mapped today: `Windows.System.Pslist`, `Linux.Sys.Pslist`, `Windows.Applications.Firefox.History`, `Windows.EventLogs.Evtx` (Winlogbeat-style `winlog.*` fields, so rules written for Winlogbeat data match).
 
 ---
 
@@ -157,9 +157,9 @@ fields:
  └───────┬────────┘                              └──────────────┘
          │ one row at a time: _id + normalize_row_full()
          ▼
- ┌────────────────┐  _bulk, 500 rows or 10 MB    ┌──────────────┐
+ ┌────────────────┐  _bulk, 2,000 rows or 10 MB  ┌──────────────┐
  │ streaming_bulk │ ───────────────────────────▶ │ Elasticsearch│
- │                │ ◀─────────────────────────── │  (SO backend)│
+ │                │ ◀─────────────────────────── │              │
  └────────────────┘  per-row status, then count  └──────────────┘
 ```
 
@@ -175,7 +175,7 @@ fields:
 - **Elasticsearch sets the pace**: measured on the single-node SO cluster with 100k real Pslist rows, fetching alone ran at about 6,600 rows/s and indexing alone at about 3,800 rows/s, and the whole export took about as long as indexing alone. A separate reader thread ("prefetch") was tried and was only about 13% faster, within run-to-run noise, so it was dropped to keep the code simple. That was with 500-row chunks sent one at a time. On a local test Elasticsearch, 2,000-row chunks sent two at a time index about 1.6 times as fast; `tools/bench_es.py` measures it on your own server. An export can't go faster than Velociraptor delivers rows.
 - **Progress**: the CLI prints one stdout line per batch fetched from Velociraptor and per chunk indexed (with new / already present / failed counts and rows/s), then a final `exported …` and `verified …` line per artifact. The GUI shows the same counts in a progress bar.
 - **Stop**: the GUI's Stop button sets a `threading.Event` that the export checks per row and per bulk chunk (`ExportCancelled`); the gRPC stream is closed cleanly. A stopped hunt isn't recorded, so the next export fills in what's missing.
-- Only about one gRPC batch plus one bulk chunk are in memory at a time. The one thing that grows with the hunt is the set of unique-row hashes kept for verification. Test bench peak for 1M rows: about 134 MB, versus about 4 GB when the whole hunt was loaded first.
+- Only a few chunks are in memory at a time: up to two being sent, plus the next one being read. The one thing that grows with the hunt is the set of unique-row hashes kept for verification. Test bench peak for 1M rows: about 134 MB, versus about 4 GB when the whole hunt was loaded first.
 - **429 (overloaded)**: only the rejected rows are re-sent, with backoff 2, 4, 8 … 60 s, up to 8 times (about 4 minutes per chunk).
 - **Timeouts / dropped connections**: the client retries that one request (up to 5 times, `--es-timeout` 120 s), so one slow chunk never restarts the artifact.
 
@@ -186,7 +186,7 @@ fields:
 ```bash
 cd velo_to_so_full
 python3 velastic_cli.py --config ../api_client.yaml \
-  --es-url https://so-manager:9200 \
+  --es-url https://elasticsearch-host:9200 \
   --es-user elastic --es-password '<password>' \
   --hunt H.C1234567
 ```
@@ -202,7 +202,7 @@ python3 velastic_cli.py --config ../api_client.yaml \
 
 ```bash
 python3 velastic_cli.py --config ../api_client.yaml \
-  --es-url https://so-manager:9200 \
+  --es-url https://elasticsearch-host:9200 \
   --es-user elastic --es-password '<password>' \
   --watch
 ```
@@ -235,7 +235,7 @@ python3 velastic_cli.py --launch --launch-artifacts Windows.System.Pslist \
 
 ```bash
 cd velo_to_so_full
-VELO_ES_PASSWORD='<password>' python3 velastic_gui.py --es-url https://so-manager:9200 --es-user elastic
+VELO_ES_PASSWORD='<password>' python3 velastic_gui.py --es-url https://elasticsearch-host:9200 --es-user elastic
 ```
 
 - Same options as the CLI, all adjustable in **Settings…** (with Velociraptor and Elasticsearch connection tests). If no password is given by flag or environment, it asks once and keeps it in memory only.

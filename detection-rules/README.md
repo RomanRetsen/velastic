@@ -1,7 +1,7 @@
 # Detection rules
 
 Elastic Security detection rules over the Velociraptor hunt results that
-[`velo_to_so_full`](../velo_to_so_full/) exports to Security Onion
+[`velo_to_so_full`](../velo_to_so_full/) exports to Elasticsearch
 (`logs-velociraptor.<artifact>-default` data streams).
 
 ## Layout
