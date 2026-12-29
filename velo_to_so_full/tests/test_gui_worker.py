@@ -15,7 +15,7 @@ VALUES = {
     "config": "x.yaml", "es_url": "https://x:9200", "es_user": "u", "es_password": "p",
     "es_verify_certs": True, "es_timeout": 1.0, "hunt_prefix": "export_", "max_attempts": 3,
     "chunk_size": 10, "es_workers": 1, "velo_timeout": 10, "mappings_dir": "unused", "poll_interval": 600,
-    "allow_sensitive": False,
+    "allow_sensitive": False, "auto_stop": True,
 }
 
 
@@ -287,3 +287,8 @@ def test_poll_with_a_server_down_does_not_report_ok(qtbot, worker, monkeypatch):
     with qtbot.waitSignal(worker.job_finished, timeout=3000):
         worker.poll()
     assert passed == []
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_export_settings_carry_auto_stop(value):
+    assert Backend(dict(VALUES, auto_stop=value)).export_settings().auto_stop is value

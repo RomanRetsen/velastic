@@ -107,7 +107,8 @@ class Backend:
 
     def export_settings(self) -> ExportSettings:
         return ExportSettings(chunk_size=self.values["chunk_size"], velo_timeout=self.values["velo_timeout"],
-                              es_workers=self.values["es_workers"], allow_sensitive=self.values["allow_sensitive"])
+                              es_workers=self.values["es_workers"], allow_sensitive=self.values["allow_sensitive"],
+                              auto_stop=self.values["auto_stop"])
 
 
 class _SignalObserver(ExportObserver):

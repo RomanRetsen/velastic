@@ -76,6 +76,9 @@ OPTIONS = (
            "Seconds between the end of one poll and the start of the next in watch mode", "Watch"),
     Option("hunt_prefix", str, DEFAULT_HUNT_PREFIX,
            "Watch mode only exports hunts whose description starts with this (case-sensitive)", "Watch"),
+    Option("auto_stop", bool, True,
+           "Watch mode stops a running hunt once every online client has answered, then exports it; "
+           "offline clients are not waited for", "Watch", no_flag="--no-auto-stop"),
     Option("max_attempts", int, DEFAULT_MAX_ATTEMPTS,
            "Stop retrying a hunt after this many failed import verifications", "Watch"),
     Option("state_file", str, os.path.join(TOOL_DIR, "state.json"), "File recording which hunts were exported", "Watch"),

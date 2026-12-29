@@ -150,3 +150,15 @@ def test_schedules_file_is_relative_to_the_settings_file(tmp_path):
 
 def test_sensitive_data_is_off_unless_asked_for():
     assert config.defaults()["allow_sensitive"] is False
+
+
+def test_auto_stop_is_on_and_can_be_turned_off(tmp_path):
+    import argparse
+    parser = argparse.ArgumentParser()
+    config.add_options(parser)
+    path = tmp_path / "velastic.yaml"
+    args = ["--settings-file", str(path)]
+    assert config.load_settings(parser.parse_args(args))["auto_stop"] is True
+    assert config.load_settings(parser.parse_args(args + ["--no-auto-stop"]))["auto_stop"] is False
+    path.write_text("auto_stop: false\n")
+    assert config.load_settings(parser.parse_args(args))["auto_stop"] is False

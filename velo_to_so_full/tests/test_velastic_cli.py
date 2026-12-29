@@ -258,3 +258,16 @@ def test_no_schedule_needs_watch(tmp_path, capsys):
     with pytest.raises(SystemExit) as info:
         velastic_cli.main(["--hunt", "H.ABC", "--no-schedule"] + files(tmp_path))
     assert info.value.code == 2 and "--no-schedule" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("flags, expected", [([], True), (["--no-auto-stop"], False)])
+def test_watch_gets_the_auto_stop_option(tmp_path, monkeypatch, flags, expected):
+    seen = []
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})
+    monkeypatch.setattr(velastic_cli, "make_es_client", lambda *a, **k: "es")
+    monkeypatch.setattr(velastic_cli, "es_info", lambda es, timeout: "so 9")
+    monkeypatch.setattr(velastic_cli, "watch", lambda cfg, es, values, mappings, settings, scheduler:
+                        seen.append(settings.auto_stop))
+    velastic_cli.main(["--watch", "--no-schedule", "--es-url", "https://x:9200", "--es-user", "u",
+                       "--es-password", "p", "--mappings-dir", str(tmp_path)] + flags + files(tmp_path))
+    assert seen == [expected]
