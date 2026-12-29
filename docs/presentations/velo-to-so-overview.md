@@ -208,6 +208,7 @@ python3 velastic_cli.py --config ../api_client.yaml \
 ```
 
 - Polls `SELECT * FROM hunts()` every `--poll-interval` seconds (default 600, counted from the end of the previous poll, so polls and exports never overlap) and logs a one-line summary per poll.
+- Stops each running `export_` hunt once every online client it targets has answered (`auto_stop`, on by default), and exports it in the same poll.
 - Exports every hunt that is `STOPPED`, has a description starting with `export_`, has at least one mapped artifact (results holding secrets need `allow_sensitive`), and isn't already recorded in `state.json`.
 - Persists progress to `state.json` (`exported_hunts`, `failed_hunts`), so it survives restarts.
 - **Fault isolation**: `poll_once()` catches and logs a hunt's failure, and a poll that fails as a whole (server down) is logged and retried; the loop keeps going.

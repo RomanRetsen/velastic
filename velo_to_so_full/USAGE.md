@@ -54,6 +54,22 @@ that aren't yet recorded in `--state-file`, and exports each. Hunts without the
 prefix are ignored, so name a hunt e.g. `export_pslist_sweep` to opt it in. The
 match is case-sensitive. `--hunt <ID>` ignores the prefix.
 
+**Stopping answered hunts.** Velociraptor keeps a hunt running until it expires,
+even if every client has answered. At each poll, watch mode therefore stops a
+running hunt with the prefix, and exports it right away, once:
+
+- it has run for at least a minute,
+- at least one client has answered, and
+- every online client it targets has answered (a failed collection counts).
+
+This includes hunts started in Velociraptor's own GUI. Paused hunts are left
+alone. Clients that have been offline for more than 5 minutes are not waited
+for, so they are never collected. To wait for them, give the hunt another
+prefix and export it with `--hunt`, or turn this off with `--no-auto-stop`,
+`auto_stop: false` in `velastic.yaml`, or Settings > Watch > Stop answered
+hunts. Hunts then stop only when they expire. The API user needs a role that
+may start hunts, such as `investigator`.
+
 Polls run every `--poll-interval` seconds, default 600 (the GUI enforces a
 10 s minimum). A runtime failure such as a bad config file or the server
 being down prints one `LOG:` line and exits 1 instead of a traceback; Ctrl-C
@@ -120,8 +136,8 @@ can't be opened, VElastic refuses to start.
 
 The bare hunt ID is printed on stdout (the `launched hunt ...` line goes to
 stderr), so `HUNT=$(python3 velastic_cli.py --launch ...)` captures it. The
-hunt starts unpaused; watch mode exports it once it has stopped (expired). A
-description that doesn't start with `--hunt-prefix` (default `export_`)
+hunt starts unpaused; watch mode exports it once every online client has
+answered, or it has expired. A description that doesn't start with `--hunt-prefix` (default `export_`)
 produces a warning, since `--watch` would ignore it. `--launch-param KEY=VALUE`
 (repeatable) sets an artifact parameter for every launched artifact; other
 options are `--launch-include-labels`, `--launch-exclude-labels`, and
@@ -166,10 +182,11 @@ Then check it; this needs no server and exits with 1 if something is invalid:
   `{now+1d}` move it (`m`, `h`, `d`, `w`). Set both `StartDate` and `EndDate` so
   that windows follow each other. Without an end date, clients that answer late
   also return newer events, and the next hunt exports those a second time.
-- **Expiry:** Velociraptor keeps a hunt running until it expires, even if every
-  client has answered, and only then is it exported. A run is skipped while the
-  schedule's previous hunt is still running, so keep `expires` shorter than the
-  time between runs. VElastic warns if it isn't.
+- **Expiry:** a run is skipped while the schedule's previous hunt is still
+  running. Watch mode stops a hunt once every online client has answered (see
+  [Watch mode](#watch-mode-export-every-hunt-as-it-finishes)), but a client that
+  never answers keeps it running until it expires, so keep `expires` shorter than
+  the time between runs. VElastic warns if it isn't.
 - **Missed and late runs:** runs missed while watch mode was off are skipped. A
   run that comes due during an export is launched once the export is done, with
   dates still counted from its scheduled time; if several came due, only the
@@ -402,6 +419,7 @@ returned every row.
 | `--schedules-file` | `schedules.yaml` next to the scripts | Hunts to launch periodically in watch mode |
 | `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
 | `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
+| `--auto-stop` / `--no-auto-stop` | on | `--watch` stops a running hunt once every online client has answered, then exports it |
 | `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed exports (see [Import verification](#import-verification)) |
 | `--mappings-dir` | `mappings/` next to the scripts | Per-artifact mapping files, `<Artifact.Name>.yaml` |
 | `--es-url` | — (required) | Elasticsearch endpoint |

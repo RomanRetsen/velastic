@@ -758,8 +758,8 @@ cd velo_to_so_full && pytest -v
 
 ## Known limitations
 
-- A hunt is exported only once its state is `STOPPED`: launch it with a short
-  `expires=` or stop it yourself.
+- A hunt is exported only once it has stopped. Watch mode stops it when every
+  online client has answered; otherwise it stops when it expires.
 - After a data-stream rollover, re-exporting a hunt can create duplicates.
 - Changing a field's type in a mapping needs a `POST <data-stream>/_rollover`
   before it takes effect.

@@ -21,6 +21,7 @@ es_user: <elasticsearch-user>
 # Watch mode
 # hunt_prefix: export_         # only hunts whose description starts with this
 # poll_interval: 600           # seconds between polls
+# auto_stop: true              # stop a hunt once every online client has answered
 # max_attempts: 3              # failed verifications before a hunt is given up
 # state_file: state.json       # which hunts were exported
 # schedules_file: schedules.yaml  # hunts to launch periodically
