@@ -230,7 +230,7 @@ missing (see Field check), gold retrying, red failed, blue skipped (see
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Schedules... / Mappings... / ECS hints... /
-Settings... (Ctrl+,). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
+Settings... (Ctrl+,) / Network map... (in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
 countdown to the next poll is at the right of the toolbar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
 turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
@@ -243,6 +243,30 @@ Mappings... edits the mapping files and can list the fields of sample rows
 from a finished hunt. Saving drops comments inside the `fields:` list (the
 leading comment block is kept). Changing a field's type offers to roll the
 data stream over. Settings... changes every option, with connection tests.
+
+### Network map
+
+Network map... (bottom right) opens a window with every client the server knows
+and the IPv4 subnets they are in. It reads from Velociraptor only, and exports
+go on behind it.
+
+- Subnets come from the addresses and masks that clients reported in
+  `Generic.Network.InterfaceAddresses` or `Windows.Network.InterfaceAddresses`
+  hunts (the 10 newest; each client's newest answer counts). **Collect
+  interfaces...** opens Launch hunt... with the first one ticked. It has a
+  mapping, so watch mode also exports that hunt.
+- Clients without such data are listed under "Subnet unknown".
+- Colour is the operating system; an outline means offline (not seen in the last
+  5 minutes). Heavier links belong to hosts in several subnets.
+- Click a subnet to show or hide its hosts (more than 30 start hidden). Click a
+  host for its addresses, MACs and when they were collected.
+- Loopback, link-local, IPv6, /32 and host-only addresses (Docker, WSL,
+  VirtualBox...) aren't drawn, but are in the host's details with the reason.
+- **Export...** saves what is shown as SVG or PNG. The file contains hostnames
+  and internal IP addresses.
+
+The map shows subnet membership, not cabling, switches or routes. Two sites that
+use the same range, such as `192.168.1.0/24`, appear as one subnet.
 
 ### Keyword search
 
