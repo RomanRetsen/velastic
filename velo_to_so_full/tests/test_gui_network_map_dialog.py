@@ -307,3 +307,76 @@ def test_the_red_line_does_not_push_the_map_out_of_view(dialog, jobs, qtbot):
     dialog.resize(900, 600)
     qtbot.wait(50)
     assert not fits()  # the user's own zoom is kept
+
+
+# ---- table -------------------------------------------------------------------
+
+def listed(dlg):
+    return {shown.node[1] for shown in dlg.table.shown_rows()}
+
+
+def test_the_table_replaces_the_map_and_back(loaded, jobs):
+    assert loaded.view.isVisible() and loaded.map_button.isChecked()
+    loaded.table_button.click()
+    assert loaded.table.isVisible() and not loaded.view.isVisible()
+    assert not loaded.fit_button.isEnabled() and not loaded.legend.isVisible()
+    assert len(loaded.table.shown_rows()) == 44  # also the hosts of the collapsed subnet; C.both has two addresses
+    loaded.map_button.click()
+    assert loaded.view.isVisible() and loaded.fit_button.isEnabled() and loaded.legend.isVisible()
+    assert not jobs  # switching loads nothing and launches no hunt
+
+
+def test_the_search_filters_the_table(loaded):
+    loaded.table_button.click()
+    loaded.search.setText("C.both")
+    loaded._search()
+    assert listed(loaded) == {"C.both"}
+    loaded.search.setText("nothing like this")
+    loaded._search()
+    assert listed(loaded) == set()
+    loaded.search.clear()
+    loaded._search()
+    assert len(listed(loaded)) == 43
+
+
+def test_picking_a_row_shows_the_same_details_as_the_map(devices):
+    devices.table_button.click()
+    row_of = [shown.node for shown in devices.table.shown_rows()].index(("device", ROUTER))
+    devices.table.selectRow(row_of)
+    assert ROUTER in devices.details.toPlainText() and devices.known_button.isVisible()
+
+
+def test_a_name_and_a_refresh_reach_the_table(devices, jobs, monkeypatch):
+    monkeypatch.setattr(nmd.QInputDialog, "getText", lambda *args: ("Router", True))
+    devices._clicked("device", ROUTER)
+    devices.known_button.click()
+    assert "Router" in {shown.values[0] for shown in devices.table.shown_rows()}
+    devices.refresh()
+    jobs.finish("map", network())
+    assert ROUTER not in listed(devices)
+
+
+@pytest.mark.parametrize("table, typed, chosen, written", [
+    (True, "out", "CSV (*.csv)", "out.csv"), (True, "out.csv", "CSV (*.csv)", "out.csv"),
+    (False, "out", "PNG (*.png)", "out.png"), (False, "out.svg", "SVG (*.svg)", "out.svg")])
+def test_export_saves_what_is_shown(loaded, tmp_path, monkeypatch, table, typed, chosen, written):
+    monkeypatch.setattr(nmd.QFileDialog, "getSaveFileName", lambda *args: (str(tmp_path / typed), chosen))
+    (loaded.table_button if table else loaded.map_button).click()
+    loaded.search.setText("C.small")
+    loaded._search()
+    loaded.export_button.click()
+    assert [path.name for path in tmp_path.iterdir()] == [written]
+    assert loaded.status.text() == f"Exported to {tmp_path / written}"
+    if table:
+        lines = (tmp_path / written).read_text(encoding="utf-8-sig").splitlines()
+        assert len(lines) == 2 and lines[1].startswith("C.small,client,windows,yes,10.1.0.1,")
+
+
+def test_a_csv_that_cannot_be_written_is_reported(loaded, tmp_path, monkeypatch):
+    shown = []
+    monkeypatch.setattr(nmd.QFileDialog, "getSaveFileName",
+                        lambda *args: (str(tmp_path / "missing" / "out.csv"), "CSV (*.csv)"))
+    monkeypatch.setattr(nmd.QMessageBox, "warning", lambda *args: shown.append(args[1]))
+    loaded.table_button.click()
+    loaded.export_button.click()
+    assert shown == ["Not exported"]

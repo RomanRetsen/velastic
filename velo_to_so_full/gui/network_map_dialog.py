@@ -1,18 +1,21 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """The network map window: subnets as hubs with their hosts, and the devices
-without an agent, around them. What is where comes from network_map.py; this
-file draws it, and searches for such devices when it opens."""
+without an agent, around them, or all of it as a table (network_map_table.py).
+What is where comes from network_map.py; this file draws it, and searches for
+such devices when it opens."""
 import time
 from dataclasses import dataclass
 
 from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPalette, QPen
 from PyQt6.QtSvg import QSvgGenerator
-from PyQt6.QtWidgets import (QDialog, QFileDialog, QGraphicsScene, QGraphicsView, QHBoxLayout, QInputDialog, QLabel,
-                             QMessageBox, QPlainTextEdit, QPushButton, QSplitter, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QButtonGroup, QDialog, QFileDialog, QGraphicsScene, QGraphicsView, QHBoxLayout,
+                             QInputDialog, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QSplitter,
+                             QStackedWidget, QVBoxLayout, QWidget)
 
 import network_map
+from gui.network_map_table import MapTable, write_csv
 from gui.search import SearchBox, matches
 from gui.style import COLORS, bold, colored, mono_font
 from gui.tasks import run_in_background
@@ -232,6 +235,7 @@ class NetworkMapDialog(QDialog):
         self._scan_timer.setInterval(SCAN_POLL_MS)
         self._scan_timer.timeout.connect(self._check_scan)
         self.network = None
+        self._read_at = 0.0  # when, for the last-seen times
         self.layout_ = None
         self.expanded = set()
 
@@ -241,6 +245,12 @@ class NetworkMapDialog(QDialog):
         self._search_timer.setInterval(SEARCH_DELAY_MS)
         self._search_timer.timeout.connect(self._search)
         self.search.textChanged.connect(lambda _text: self._search_timer.start())
+        self.map_button, self.table_button = QPushButton("Map"), QPushButton("Table")
+        views = QButtonGroup(self)  # one of them is always on
+        for button in (self.map_button, self.table_button):
+            button.setCheckable(True)
+            views.addButton(button)
+        self.map_button.setChecked(True)
         self.refresh_button = QPushButton("Refresh")
         self.fit_button = QPushButton("Fit")
         self.scan_button = QPushButton("Search again")
@@ -248,7 +258,8 @@ class NetworkMapDialog(QDialog):
         self.export_button = QPushButton("Export…")
         top = QHBoxLayout()
         top.addWidget(self.search, 1)
-        for button in (self.refresh_button, self.fit_button, self.scan_button, self.export_button):
+        for button in (self.map_button, self.table_button, self.refresh_button, self.fit_button, self.scan_button,
+                       self.export_button):
             button.setAutoDefault(False)
             top.addWidget(button)
 
@@ -256,6 +267,10 @@ class NetworkMapDialog(QDialog):
         self.notice.hide()
 
         self.view = MapView()
+        self.table = MapTable()
+        self.pages = QStackedWidget()
+        self.pages.addWidget(self.view)
+        self.pages.addWidget(self.table)
         self.details = QPlainTextEdit()
         self.details.setReadOnly(True)
         self.details.setFont(mono_font())
@@ -269,7 +284,7 @@ class NetworkMapDialog(QDialog):
         side_box.addWidget(self.details)
         side_box.addWidget(self.known_button)
         splitter = QSplitter()
-        splitter.addWidget(self.view)
+        splitter.addWidget(self.pages)
         splitter.addWidget(side)
         splitter.setStretchFactor(0, 1)
         splitter.setSizes([820, 280])
@@ -278,7 +293,8 @@ class NetworkMapDialog(QDialog):
         self.status.setWordWrap(True)
         bottom = QHBoxLayout()
         bottom.addWidget(self.status, 1)
-        bottom.addWidget(QLabel(LEGEND))
+        self.legend = QLabel(LEGEND)
+        bottom.addWidget(self.legend)
 
         box = QVBoxLayout(self)
         box.addLayout(top)
@@ -286,6 +302,7 @@ class NetworkMapDialog(QDialog):
         box.addWidget(splitter, 1)
         box.addLayout(bottom)
 
+        self.table_button.toggled.connect(self._show_table)
         self.refresh_button.clicked.connect(lambda: self.refresh())
         self.fit_button.clicked.connect(lambda: self.view.fit())
         self.scan_button.clicked.connect(lambda: self._start_scan(reuse=False))
@@ -293,6 +310,7 @@ class NetworkMapDialog(QDialog):
         self.known_button.clicked.connect(lambda: self._toggle_known())
         self.export_button.clicked.connect(lambda: self._export())
         self.view.node_clicked.connect(self._clicked)
+        self.table.node_picked.connect(self._clicked)
         self.export_button.setEnabled(False)
 
     # ---- loading ---------------------------------------------------------------
@@ -316,7 +334,7 @@ class NetworkMapDialog(QDialog):
             network = network_map.with_names(network, load_known(self._known_path))
         except KnownDevicesError as exc:
             problem = f" Known devices: {exc}"
-        self.network = network
+        self.network, self._read_at = network, time.time()
         self.export_button.setEnabled(bool(network.hosts))
         self.status.setText(network_map.summary(network) + self._scan_note + problem)
         self._draw()
@@ -402,8 +420,16 @@ class NetworkMapDialog(QDialog):
                   if matches(query, network_map.device_search_text(device))}
         return {subnet for node in found.values() for subnet in node.subnets}, set(found)
 
+    def _show_table(self, on: bool) -> None:
+        self.pages.setCurrentWidget(self.table if on else self.view)
+        self.fit_button.setEnabled(not on)
+        self.legend.setVisible(not on)
+
     def _draw(self) -> None:
+        """The map and the table: the search dims on one and hides in the other."""
         lit = self._lit()
+        self.table.show_rows([row for row in network_map.table_rows(self.network, self._read_at)
+                              if lit is None or row.node[1] in lit[1]])
         self.layout_ = network_map.layout(self.network, self.expanded | (lit[0] if lit else set()))
         palette = self.palette()
         theme = Theme(palette.color(QPalette.ColorRole.Base), palette.color(QPalette.ColorRole.Text))
@@ -475,17 +501,23 @@ class NetworkMapDialog(QDialog):
     # ---- export ----------------------------------------------------------------
 
     def _export(self) -> None:
+        """The table as CSV or the map as a picture, whichever is shown."""
+        table = self.table_button.isChecked()
         path, chosen = QFileDialog.getSaveFileName(
-            self, "Export the map (it contains hostnames and internal IP addresses)", "network-map.svg",
-            "SVG (*.svg);;PNG (*.png)")
+            self, "Export (the file contains hostnames and internal IP addresses)",
+            "network-map.csv" if table else "network-map.svg",
+            "CSV (*.csv)" if table else "SVG (*.svg);;PNG (*.png)")
         if not path:
             return
-        if not path.lower().endswith((".svg", ".png")):
-            path += ".png" if "png" in chosen else ".svg"
+        if not path.lower().endswith((".csv",) if table else (".svg", ".png")):
+            path += ".csv" if table else ".png" if "png" in chosen else ".svg"
         try:
-            self.export_to(path)
+            if table:
+                write_csv(path, self.table.shown_rows())
+            else:
+                self.export_to(path)
         except OSError as exc:
-            QMessageBox.warning(self, "Map not exported", str(exc))
+            QMessageBox.warning(self, "Not exported", str(exc))
         else:
             self.status.setText(f"Exported to {path}")
 

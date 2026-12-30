@@ -281,8 +281,14 @@ online clients have answered, or after 2 minutes, the devices are added.
 - `(!)` marks a device that uses the address of a client with another MAC: a
   reused DHCP address, or something posing as that client.
 - Searching for `no agent` highlights the unknown devices.
-- **Export...** saves what is shown as SVG or PNG. The file contains hostnames
-  and internal IP and MAC addresses.
+- **Table** shows the same data as a list with one row per address, including
+  the addresses that aren't drawn and why. Click a title to sort. The search
+  hides the hosts and devices that don't match, and shows every address of
+  those that do.
+- **Export...** saves what is shown: the map as SVG or PNG, the table as CSV
+  with the rows in the order on the screen. The file contains hostnames and
+  internal IP and MAC addresses. In the CSV, a value that a spreadsheet would
+  run as a formula starts with an extra `'`.
 
 **An empty list doesn't mean a clean network.** Devices are found in the ARP
 caches of clients, which hold only what a client talked to in the last minutes
