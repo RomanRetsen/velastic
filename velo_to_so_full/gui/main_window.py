@@ -13,8 +13,10 @@ from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMe
                              QSplitter, QStyle, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 import config
+from account_baseline import DEFAULT_BASELINE_PATH
 from ecs_hints import DEFAULT_HINTS_PATH
 from es_index import LOGIN_REJECTED
+from gui.accounts_dialog import AccountsDialog
 from gui.ecs_hints_dialog import EcsHintsDialog
 from gui.export_dialog import ExportDialog
 from gui.hunt_log_dialog import HuntLogDialog
@@ -174,6 +176,7 @@ class MainWindow(QMainWindow):
         self._hunt_logs = {}  # hunt ID -> its open HuntLogDialog
         self.hunts.show_hunt_log.connect(self._show_hunt_log)
         self.network_map = None  # the open NetworkMapDialog
+        self.accounts = None  # the open AccountsDialog
 
         # Status dots: a quick, read-only ping of both servers now and every 30 seconds,
         # on the thread pool so it never waits behind (or holds up) an export.
@@ -229,6 +232,9 @@ class MainWindow(QMainWindow):
         self.map_action = action("SP_DriveNetIcon", "Network map…", self._show_network_map,
                                  "Which endpoints are in which subnet, and which devices there have no agent "
                                  "(launches a small hunt)")
+        self.accounts_action = action("SP_DirHomeIcon", "Accounts…", self._show_accounts,
+                                      "Which accounts were used on which Windows computers in the last 7 days, and "
+                                      "what is new (launches a hunt that reads the Security logs)")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,
                                       "Connections, watch and performance options", "Ctrl+,")
         for act in (self.start_action, self.stop_action, self.poll_action):
@@ -273,14 +279,15 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.es_dot)
         bar.addWidget(self.schedule_dot)
         bar.addWidget(self.schedule_problem)
-        # Not in the toolbar: one more button there would push out the countdown on a 1920-pixel screen.
-        map_button = QToolButton()
-        map_button.setDefaultAction(self.map_action)
-        map_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        map_button.setAutoRaise(True)
         bar.addPermanentWidget(self.mode_label)
         bar.addPermanentWidget(self.prefix_label)
-        bar.addPermanentWidget(map_button)
+        # Not in the toolbar: one more button there would push out the countdown on a 1920-pixel screen.
+        for act in (self.accounts_action, self.map_action):
+            button = QToolButton()
+            button.setDefaultAction(act)
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+            button.setAutoRaise(True)
+            bar.addPermanentWidget(button)
         self._update_prefix_label()
 
     def _place_on_screen(self) -> None:
@@ -471,6 +478,17 @@ class MainWindow(QMainWindow):
         self.network_map.show()
         self.network_map.raise_()
         self.network_map.activateWindow()
+
+    def _show_accounts(self) -> None:
+        if self.accounts is None:
+            dialog = AccountsDialog(self._lookups, DEFAULT_BASELINE_PATH, self)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.destroyed.connect(lambda _obj=None: setattr(self, "accounts", None))
+            self.accounts = dialog
+            dialog.collect(reuse=True)
+        self.accounts.show()
+        self.accounts.raise_()
+        self.accounts.activateWindow()
 
     def _reexport(self, hunt_id: str) -> None:
         answer = QMessageBox.question(self, "Export again", f"Export {hunt_id} again now?\n\nRows already in "

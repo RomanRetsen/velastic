@@ -460,3 +460,16 @@ def test_network_map_opens_once(window, monkeypatch, qtbot):
     qtbot.waitUntil(lambda: window.network_map is None)
     window.map_action.trigger()
     assert window.network_map is not None and len(loads) == 2
+
+
+def test_accounts_opens_once(window, monkeypatch, qtbot):
+    starts = []
+    monkeypatch.setattr("gui.accounts_dialog.run_in_background",
+                        lambda fn, *args, on_done, on_error: starts.append(args))
+    window.accounts_action.trigger()
+    dialog = window.accounts
+    assert dialog.isVisible() and not dialog.isModal()
+    window.accounts_action.trigger()
+    assert window.accounts is dialog and starts == [(True,)]
+    dialog.close()
+    qtbot.waitUntil(lambda: window.accounts is None)
