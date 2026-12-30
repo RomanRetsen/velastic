@@ -698,3 +698,78 @@ def test_scan_progress(monkeypatch):
     assert velo_module.scan_progress({}, "H.1", run_vql_fn=lambda *a, **k: [hunt()]) == (3, 1)
     with pytest.raises(RuntimeError, match="no longer on the server"):
         velo_module.scan_progress({}, "H.1", run_vql_fn=lambda *a, **k: [])
+
+
+# ---- accounts ------------------------------------------------------------------
+
+def accounts_server(hunts=(), flows=None, clients=(), artifact=True):
+    """A server for start_accounts(); its `launched` lists the env of each hunt()."""
+    launched = []
+
+    def fake_run(config, vql, env=None):
+        if "FROM hunts()" in vql:
+            assert env == {"Description": velo_module.ACCOUNTS_DESCRIPTION}
+            return [{"hunt_id": h, "state": state, "Age": age} for h, state, age in hunts]
+        if "hunt_flows" in vql:
+            return [{"ClientId": c, "State": s} for c, s in (flows or {}).get(env["HuntId"], {}).items()]
+        if "artifact_definitions" in vql:
+            return [{"name": env["ArtifactName"]}] if artifact else []
+        if "FROM clients()" in vql:
+            return [{"client_id": c, "Hostname": c.lower(), "System": os, "Age": age} for c, os, age in clients]
+        launched.append(env)
+        return [{"Hunt": {"HuntId": "H.NEW"}}]
+    fake_run.launched = launched
+    return fake_run
+
+
+ONLINE = [("C.1", "windows", 1), ("C.2", "windows", 1), ("C.LINUX", "linux", 1), ("C.OFF", "windows", 9999)]
+
+
+def test_accounts_progress():
+    server = accounts_server(flows={"H.1": {"C.1": "FINISHED", "C.2": "RUNNING", "C.3": "ERROR"}},
+                             clients=ONLINE + [("C.4", "windows", 1), ("C.NEVER", "windows", None)])
+    result = velo_module.accounts_progress({}, "H.1", run_vql_fn=server)
+    assert result.answered == {"C.1", "C.3"} and result.failed == {"C.3"}
+    assert result.waiting == {"C.2", "C.4"} and result.unasked == {"C.4"}
+    assert result.offline == {"C.OFF", "C.NEVER"}
+    assert result.names["C.1"] == "c.1" and "C.LINUX" not in result.names
+
+
+def test_start_accounts_asks_windows_only():
+    server = accounts_server(clients=ONLINE)
+    assert velo_module.start_accounts({}, run_vql_fn=server) == ("H.NEW", 0.0)
+    env = server.launched[0]
+    assert env["HuntOs"] == "windows" and env["HuntExpiresSec"] == "600"
+    assert json.loads(env["HuntArtifacts"]) == [velo_module.ACCOUNTS_ARTIFACT]
+
+
+DONE = {"C.1": "FINISHED", "C.2": "ERROR"}
+
+
+@pytest.mark.parametrize("hunts, flows, expected", [
+    ([("H.1", "RUNNING", 30)], {}, "H.1"),                             # still collecting
+    ([("H.1", "STOPPED", 1800)], DONE, "H.1"),                         # recent and complete
+    ([("H.1", "STOPPED", 900)], {**DONE, "C.2": "RUNNING"}, "H.1"),    # a slow computer is still reading
+    ([("H.1", "STOPPED", 900)], {"C.1": "FINISHED"}, "H.NEW"),         # cancelled before it reached C.2
+    ([("H.1", "STOPPED", 900)], {}, "H.NEW"),
+    ([("H.1", "STOPPED", 3600)], DONE, "H.NEW"),                       # too old
+    ([("H.OLD", "STOPPED", 1800), ("H.1", "STOPPED", 60)], DONE, "H.1"),
+])
+def test_start_accounts_uses_a_recent_result(hunts, flows, expected):
+    server = accounts_server(hunts, {"H.1": flows, "H.OLD": DONE}, ONLINE)
+    assert velo_module.start_accounts({}, run_vql_fn=server)[0] == expected
+    assert velo_module.start_accounts({}, reuse=False, run_vql_fn=server)[0] == "H.NEW"
+
+
+def test_start_accounts_without_the_artifact_or_a_computer():
+    server = accounts_server(clients=ONLINE, artifact=False)
+    assert velo_module.start_accounts({}, run_vql_fn=server) is None
+    server = accounts_server(clients=ONLINE[2:])
+    with pytest.raises(RuntimeError, match="no Windows computer is online"):
+        velo_module.start_accounts({}, run_vql_fn=server)
+    assert server.launched == []
+
+
+def test_the_accounts_hunt_is_not_exported_by_watch_mode():
+    import config
+    assert not velo_module.ACCOUNTS_DESCRIPTION.startswith(config.defaults()["hunt_prefix"])

@@ -448,16 +448,22 @@ SCAN_ARTIFACTS = ("Generic.Network.InterfaceAddresses", *ARP_ARTIFACTS)
 SCAN_SECONDS = 600  # the hunt's expiry; until then, opening the map again uses the same one
 
 
+def _hunts_named(config: dict, description: str, run_vql_fn) -> list:
+    """hunt_id, state and Age (seconds since the start) of these hunts, newest first."""
+    # The age is computed on the server, so this machine's clock doesn't matter.
+    rows = run_vql_fn(config, "SELECT hunt_id, state, now() - start_time / 1000000 AS Age FROM hunts() "
+                              "WHERE hunt_description = Description", env={"Description": description})
+    return sorted(rows, key=lambda row: row["Age"])
+
+
 def start_scan(config: dict, reuse: bool = True, run_vql_fn=run_vql) -> str:
     """Ask every client for its addresses and ARP cache; returns the hunt ID.
     With `reuse`, a search that is still running is used instead of a new one."""
     if reuse:
-        # The age is computed on the server, so this machine's clock doesn't matter.
-        rows = run_vql_fn(config, "SELECT hunt_id, state, now() - start_time / 1000000 AS Age FROM hunts() "
-                                  "WHERE hunt_description = Description", env={"Description": SCAN_DESCRIPTION})
-        running = [row for row in rows if row.get("state") == "RUNNING" and row["Age"] < SCAN_SECONDS]
+        running = [row for row in _hunts_named(config, SCAN_DESCRIPTION, run_vql_fn)
+                   if row.get("state") == "RUNNING" and row["Age"] < SCAN_SECONDS]
         if running:
-            return min(running, key=lambda row: row["Age"])["hunt_id"]
+            return running[0]["hunt_id"]
     return launch_hunt(config, HuntSpec(SCAN_DESCRIPTION, list(SCAN_ARTIFACTS), expires_seconds=SCAN_SECONDS),
                        run_vql_fn)
 
@@ -469,6 +475,66 @@ def scan_progress(config: dict, hunt_id: str, run_vql_fn=run_vql) -> tuple:
         raise RuntimeError(f"{hunt_id} is no longer on the server")
     finished, pending, _offline = hunt_progress(config, status, run_vql_fn)
     return finished, pending
+
+
+ACCOUNTS_DESCRIPTION = "account_baseline"  # without the hunt prefix, so watch mode doesn't export it
+ACCOUNTS_ARTIFACT = "Custom.Velastic.Accounts.LogonSummary"
+ACCOUNTS_SECONDS = 600  # the hunt's expiry, and how long the window waits
+ACCOUNTS_FRESH = 3600   # a result this recent is shown instead of reading every log again
+
+
+@dataclass(frozen=True)
+class CollectionProgress:
+    """How the Windows clients stand with a hunt; all but `names` are sets of client IDs."""
+    names: dict          # {client ID: hostname} of every Windows client
+    answered: frozenset  # with or without an error
+    failed: frozenset    # those with an error
+    waiting: frozenset   # online, and not answered yet
+    unasked: frozenset   # those of `waiting` that the hunt hasn't even reached
+    offline: frozenset   # not answered
+
+
+def accounts_progress(config: dict, hunt_id: str, run_vql_fn=run_vql) -> CollectionProgress:
+    validate_hunt_id(hunt_id)
+    # Flows first: a client that answers between the two queries counts as waiting, not the reverse.
+    flows = run_vql_fn(config, "SELECT ClientId, Flow.state AS State FROM hunt_flows(hunt_id=HuntId)",
+                       env={"HuntId": hunt_id})
+    states = {row["ClientId"]: row.get("State") for row in flows if row.get("ClientId")}
+    clients = [c for c in client_list(config, run_vql_fn) if c["os"] == "windows"]
+    answered = frozenset(c for c, state in states.items() if state in FLOW_ENDED)
+    online = {c["client_id"] for c in clients if _is_online(c)}
+    waiting = frozenset(online - answered)
+    return CollectionProgress({c["client_id"]: c["name"] for c in clients}, answered,
+                              frozenset(c for c in answered if states[c] == "ERROR"), waiting,
+                              waiting - states.keys(),
+                              frozenset(c["client_id"] for c in clients) - online - answered)
+
+
+def _is_online(client: dict) -> bool:
+    return client["age"] is not None and client["age"] <= ONLINE_WINDOW
+
+
+def start_accounts(config: dict, reuse: bool = True, run_vql_fn=run_vql) -> tuple | None:
+    """Count the logons on every Windows client; returns (hunt ID, its age in
+    seconds), or None if the server doesn't have the artifact. With `reuse`, a
+    recent hunt that has reached every online client is used instead of a new one."""
+    if reuse:
+        for row in _hunts_named(config, ACCOUNTS_DESCRIPTION, run_vql_fn):
+            if row["Age"] >= ACCOUNTS_FRESH:
+                break
+            if row.get("state") == "RUNNING" and row["Age"] < ACCOUNTS_SECONDS:
+                return row["hunt_id"], row["Age"]
+            # A cancelled hunt is STOPPED like an expired one, so look at whom it reached.
+            progress = accounts_progress(config, row["hunt_id"], run_vql_fn)
+            if progress.answered and not progress.unasked:
+                return row["hunt_id"], row["Age"]
+    if not run_vql_fn(config, "SELECT name FROM artifact_definitions() WHERE name = ArtifactName",
+                      env={"ArtifactName": ACCOUNTS_ARTIFACT}):
+        return None
+    if not any(c["os"] == "windows" and _is_online(c) for c in client_list(config, run_vql_fn)):
+        raise RuntimeError("no Windows computer is online")
+    spec = HuntSpec(ACCOUNTS_DESCRIPTION, [ACCOUNTS_ARTIFACT], os="windows", expires_seconds=ACCOUNTS_SECONDS)
+    return launch_hunt(config, spec, run_vql_fn), 0.0
 
 
 def sample_rows(config: dict, hunt_id: str, artifact: str, limit: int = 5, run_vql_fn=run_vql) -> list:
