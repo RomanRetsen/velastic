@@ -21,9 +21,12 @@ from velastic_log import log
 from velociraptor import ACCOUNTS_SECONDS
 
 POLL_MS = 3000
+FOLLOW_MS = 10_000  # between checks for late answers, once the table is shown
+MIN_WAIT = 120  # seconds since the hunt's start: a computer that has just started needs time to connect
 SEARCH_DELAY_MS = 250
 HEAT_COLOR = "#4a90d9"
 HEAT_RANGE = (0.08, 0.6)  # how much of it is mixed into the background; more would hide the numbers
+LISTENING = " Computers that answer later are added by themselves."
 STARTING, WAITING, LOADING = "starting", "waiting", "loading"
 
 
@@ -151,6 +154,7 @@ class AccountsDialog(QDialog):
         self._lookups, self._baseline_path = lookups, baseline_path
         self._phase, self._hunt_id, self._started = "", None, 0.0
         self._progress_known = False
+        self._loaded_ids = frozenset()  # the computers in the table
         self._note = ""
         self._selected = None
         self.snapshot, self.news, self.baseline = None, {}, {}
@@ -158,6 +162,10 @@ class AccountsDialog(QDialog):
         self._poll_timer.setSingleShot(True)  # started again by each answer, so checks never pile up
         self._poll_timer.setInterval(POLL_MS)
         self._poll_timer.timeout.connect(self._check)
+        self._follow_timer = QTimer(self)
+        self._follow_timer.setSingleShot(True)
+        self._follow_timer.setInterval(FOLLOW_MS)
+        self._follow_timer.timeout.connect(self._follow)
 
         self.pages = QStackedWidget()
         self.pages.addWidget(self._progress_page())
@@ -176,12 +184,21 @@ class AccountsDialog(QDialog):
         self.cancel_button.setToolTip("Stop the hunt and show what has arrived")
         self.cancel_button.setAutoDefault(False)
         self.cancel_button.clicked.connect(lambda: self._cancel())
+        self.now_button = QPushButton("Show now")
+        self.now_button.setToolTip("Show what has arrived; later answers are added by themselves")
+        self.now_button.setAutoDefault(False)
+        self.now_button.clicked.connect(lambda: self._load())
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+        buttons.addWidget(self.now_button)
+        buttons.addWidget(self.cancel_button)
+        buttons.addStretch()
         page = QWidget()
         box = QVBoxLayout(page)
         box.addStretch()
         box.addWidget(self.progress_label)
         box.addWidget(self.progress_bar)
-        box.addWidget(self.cancel_button, alignment=Qt.AlignmentFlag.AlignCenter)
+        box.addLayout(buttons)
         box.addStretch()
         box.setContentsMargins(120, 0, 120, 0)
         return page
@@ -211,13 +228,13 @@ class AccountsDialog(QDialog):
         self.search.textChanged.connect(lambda _text: self._search_timer.start())
         self.group = QComboBox()
         self.group.addItem("All kinds", "")
-        for group in (accounts.KEYBOARD, accounts.RDP, accounts.OTHER):
+        for group in (accounts.KEYBOARD, accounts.RDP, accounts.OTHER, accounts.NETWORK):
             self.group.addItem(accounts.GROUPS[group], group)
         self.group.currentIndexChanged.connect(lambda _index: self._draw())
         self.only_new = QCheckBox("Only changes")
         self.only_new.toggled.connect(lambda _on: self._draw())
         self.background = QCheckBox("Background logons")
-        self.background.setToolTip("Network, service and batch logons, such as opening a file share")
+        self.background.setToolTip("Service and batch logons, and network logons of a computer to itself")
         self.background.toggled.connect(lambda _on: self._draw())
         self.again_button = QPushButton("Collect again")
         self.again_button.setToolTip("Launch a new hunt that reads the Security log of every Windows computer")
@@ -309,8 +326,10 @@ class AccountsDialog(QDialog):
         if self._phase:
             return
         self._phase, self._note, self._progress_known = STARTING, "", False
+        self._follow_timer.stop()
         self._show_progress("Starting…")
         self.cancel_button.setEnabled(False)
+        self.now_button.setEnabled(False)
         run_in_background(self._lookups().start_accounts, reuse, on_done=self._launched, on_error=self._failed)
 
     def _launched(self, hunt: tuple) -> None:
@@ -331,13 +350,18 @@ class AccountsDialog(QDialog):
         if self._phase != WAITING:  # cancelled meanwhile
             return
         answered, total = len(progress.answered), len(progress.answered) + len(progress.waiting)
-        if (answered and not progress.waiting) or self._elapsed() >= ACCOUNTS_SECONDS:
+        complete = answered and not progress.waiting
+        if (complete and (not progress.offline or self._elapsed() >= MIN_WAIT)) or self._elapsed() >= ACCOUNTS_SECONDS:
             self._load()
             return
+        self.now_button.setEnabled(answered > 0)
         self._progress_known = True
         self.progress_bar.setRange(0, total)
         self.progress_bar.setValue(answered)
-        self._show_progress(f"Reading logon events… {answered} of {total} online Windows computers have answered.")
+        self._show_progress(
+            f"{answered} of {total} online Windows computers have answered. Waiting until {_clock(MIN_WAIT)} for "
+            "others that may still connect." if complete else
+            f"Reading logon events… {answered} of {total} online Windows computers have answered.")
         self._poll_timer.start()
 
     def _check_failed(self, message: str) -> None:
@@ -369,14 +393,51 @@ class AccountsDialog(QDialog):
 
     def _load(self, note: str = "") -> None:
         self._phase, self._note = LOADING, note
+        self._poll_timer.stop()
         self.cancel_button.setEnabled(False)
+        self.now_button.setEnabled(False)
         self._show_progress("Counting the logons…")
         run_in_background(self._lookups().accounts, self._hunt_id, time.time() - self._elapsed(),
                           on_done=self._loaded, on_error=self._failed)
 
+    def _follow(self) -> None:
+        """After the table is shown: has another computer answered?"""
+        hunt_id = self._hunt_id
+        run_in_background(self._lookups().accounts_progress, hunt_id,
+                          on_done=lambda progress: self._followed(hunt_id, progress),
+                          on_error=lambda _message: self._followed(hunt_id, None))
+
+    def _followed(self, hunt_id: str, progress) -> None:
+        if self._phase or hunt_id != self._hunt_id:  # collecting again meanwhile
+            return
+        if progress and progress.answered - self._loaded_ids:
+            log.info("accounts: another computer has answered, updating the table")
+            run_in_background(self._lookups().accounts, hunt_id, self.snapshot.collected,
+                              on_done=lambda snapshot: self._late(hunt_id, snapshot),
+                              on_error=lambda _message: self._followed(hunt_id, None))
+            return
+        # New computers can join until the hunt expires; those that are reading by then have 10 minutes more.
+        limit = ACCOUNTS_SECONDS * (2 if progress is None or progress.waiting else 1)
+        if self._elapsed() < limit:
+            self._follow_timer.start()
+        elif self._note == LISTENING:
+            self._note = ""
+            self._show_status()
+
+    def _late(self, hunt_id: str, snapshot) -> None:
+        if not self._phase and hunt_id == self._hunt_id:
+            self._show_result(snapshot)
+
     def _loaded(self, snapshot) -> None:
-        self._phase = ""
-        self.snapshot, self._selected = snapshot, None
+        self._phase, self._selected = "", None
+        if not self._note and self._elapsed() < ACCOUNTS_SECONDS * (2 if snapshot.waiting else 1):
+            self._note = LISTENING
+        self._show_result(snapshot)
+
+    def _show_result(self, snapshot) -> None:
+        self.snapshot, self._loaded_ids = snapshot, frozenset(snapshot.computers)
+        if self._note == LISTENING:
+            self._follow_timer.start()
         problem = ""
         try:
             self.baseline = load_baseline(self._baseline_path)
@@ -421,12 +482,15 @@ class AccountsDialog(QDialog):
         if not self.baseline:
             self.only_new.setChecked(False)
         self.clear_button.setEnabled(bool(self.baseline))
-        self.status.setText(accounts.summary(self.snapshot, self.news, self.baseline) + self._note)
+        self._show_status()
         notes = accounts.notes(self.snapshot)
         self.notes.setText("\n".join(f"⚠ {note}" for note in notes))
         self.notes.setToolTip("\n".join(accounts.notes(self.snapshot, limit=10_000)))
         self.notes.setVisible(bool(notes))
         self._draw()
+
+    def _show_status(self) -> None:
+        self.status.setText(accounts.summary(self.snapshot, self.news, self.baseline) + self._note)
 
     def _draw(self) -> None:
         if self.snapshot is None:
@@ -499,15 +563,16 @@ class AccountsDialog(QDialog):
         self._compare()
 
     def _save(self) -> None:
+        snapshot = self.snapshot  # a late answer may replace it while the question is open
         shown, background = accounts.count_new(self.snapshot, self.news)
         lines = ["Everything in this result becomes normal, background logons included.",
                  "If an attacker was active in these 7 days, that becomes normal too: review the list first."]
         if shown or background:
             lines.insert(0, f"This approves {shown} new and {background} new in the background.")
-        lines += accounts.notes(self.snapshot)
+        lines += accounts.notes(snapshot)
         answer = QMessageBox.question(self, "Save as baseline", "\n\n".join(lines + ["Save it as baseline?"]))
         if answer == QMessageBox.StandardButton.Yes:
-            self._change_baseline(add_to_baseline, self.snapshot, _today())
+            self._change_baseline(add_to_baseline, snapshot, _today())
 
     def _mark_expected(self) -> None:
         self._change_baseline(add_to_baseline, self.snapshot, _today(), self._new_in_selection())

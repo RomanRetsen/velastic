@@ -48,7 +48,7 @@ def cells(snapshot, news=None, **kwargs):
 
 def test_logons_are_counted_per_account_and_computer():
     snapshot = snap(row(count=3), row(logon_type=11, count=2, user="ANNA"), row("C.2", logon_type=10),
-                    row(logon_type=3, count=500))
+                    row(logon_type=4, count=500))
     assert cells(snapshot) == {("CORP\\anna", "PC1"): "5", ("CORP\\anna", "PC2"): "1"}
     assert cells(snapshot, background=True)["CORP\\anna", "PC1"] == "505"
     assert cells(snapshot, group=ac.RDP) == {("CORP\\anna", "PC2"): "1"}
@@ -56,10 +56,18 @@ def test_logons_are_counted_per_account_and_computer():
 
 @pytest.mark.parametrize("logon_type, group", [
     (2, ac.KEYBOARD), (11, ac.KEYBOARD), (10, ac.RDP), (12, ac.RDP), (9, ac.OTHER), (7, ac.UNLOCK), (13, ac.UNLOCK),
-    (0, ac.BACKGROUND), (3, ac.BACKGROUND), (4, ac.BACKGROUND), (5, ac.BACKGROUND), (8, ac.BACKGROUND),
+    (0, ac.BACKGROUND), (3, ac.NETWORK), (8, ac.NETWORK), (4, ac.BACKGROUND), (5, ac.BACKGROUND),
     (99, ac.BACKGROUND)])
 def test_groups(logon_type, group):
     assert snap(row(logon_type=logon_type)).uses[0].group == group
+
+
+def test_network_logons_from_another_computer_are_shown():
+    snapshot = snap(row(logon_type=3, workstation="DESKTOP-7", count=5), row("C.2", logon_type=3, ip="::1"))
+    assert [use.group for use in snapshot.uses] == [ac.NETWORK, ac.BACKGROUND]
+    assert cells(snapshot) == {("CORP\\anna", "PC1"): "5"}
+    known = baseline_of(snap(row()))
+    assert ac.compare(snapshot, known)["C.1", (ANNA, ac.NETWORK, "")] == ac.NEW_WAY
 
 
 def test_local_accounts_share_a_row_but_are_compared_separately():
@@ -127,7 +135,7 @@ def test_a_computer_outside_the_baseline_is_not_compared():
 
 def test_background_changes_are_counted_apart():
     known = baseline_of(snap(row()))
-    snapshot = snap(row(), row("C.2", logon_type=3), row("C.2", logon_type=8), row("C.2", BOB, "bob"))
+    snapshot = snap(row(), row("C.2", logon_type=4), row("C.2", logon_type=5), row("C.2", BOB, "bob"))
     known["C.2"] = {}
     news = ac.compare(snapshot, known)
     assert ac.count_new(snapshot, news) == (1, 1)
@@ -159,19 +167,20 @@ def test_notes_say_what_is_missing():
         "off: PC1 (2.0)",
         "No logon events at all, is auditing on, or was the log cleared? PC6",
         "Failed or ran out of time, may be incomplete: PC3",
-        "Online but didn't answer: PC4"]
+        "No answer yet: PC4"]
     assert ac.summary(snapshot, {}, {}).startswith("4 of 5 online Windows computers answered, 1 offline.")
     assert "No baseline yet" in ac.summary(snapshot, {}, {})
 
 
 def test_an_empty_table_is_explained():
     assert "Nobody logged on" in ac.summary(snap(), {}, {})
-    assert "Nobody" not in ac.summary(snap(row(logon_type=3)), {}, {})  # hidden background logons
+    assert "Nobody" not in ac.summary(snap(row(logon_type=4)), {}, {})  # hidden background logons
 
 
-def test_a_result_that_came_after_the_progress_counts_as_answered():
-    snapshot = snap(row(), answered=("C.2",), waiting=("C.1",))
-    assert set(snapshot.computers) == {"C.1", "C.2"} and snapshot.waiting == []
+def test_a_computer_that_is_still_reading_is_left_out():
+    snapshot = snap(row(), row("C.2"), answered=("C.2",), waiting=("C.1",))
+    assert set(snapshot.computers) == {"C.2"} and snapshot.waiting == ["PC1"]
+    assert cells(snapshot) == {("CORP\\anna", "PC2"): "1"}
 
 
 def test_two_clients_with_one_name_are_told_apart():
@@ -182,7 +191,7 @@ def test_two_clients_with_one_name_are_told_apart():
 
 def test_details():
     known = baseline_of(snap(row(count=4)))
-    snapshot = snap(row(count=5, days_ago=1), row(logon_type=7, ip="10.0.0.9", count=2), row(logon_type=3, count=70),
+    snapshot = snap(row(count=5, days_ago=1), row(logon_type=7, ip="10.0.0.9", count=2), row(logon_type=4, count=70),
                     row(logon_type=9, ip="::1", outbound="CORP\\da", count=1))
     text = ac.details(snapshot, ac.compare(snapshot, known), known, ANNA, "C.1")
     for line in ["CORP\\anna", "on PC1", "NEW: first use of CORP\\da's credentials here",
@@ -216,12 +225,14 @@ def test_sources(kwargs, source):
 
 def test_routes_show_source_target_and_logon_type():
     snapshot = snap(row(count=2, days_ago=1), row(count=3), row("C.2", logon_type=9, outbound="CORP\\da", days_ago=2),
-                    row("C.2", logon_type=3, workstation="PC1", computer="PC2", count=5))
+                    row("C.2", logon_type=3, workstation="PC1", computer="PC2", count=5),
+                    row(logon_type=5, days_ago=3))
     news = {("C.2", (ANNA, ac.OTHER, "corp\\da")): ac.NEW_WAY}
     found = [(r.client_id, r.logon_type, r.source, r.count, r.new)
              for r in ac.routes(ac.table(snapshot, news, background=True), news)]
-    assert found == [("C.2", 9, ac.SAME, 1, ac.NEW_WAY), ("C.1", 2, ac.SAME, 5, 0), ("C.2", 3, "PC1", 5, 0)]
-    assert len(ac.routes(ac.table(snapshot, news), news)) == 2  # the same filters as the table
+    assert found == [("C.2", 9, ac.SAME, 1, ac.NEW_WAY), ("C.1", 2, ac.SAME, 5, 0), ("C.2", 3, "PC1", 5, 0),
+                     ("C.1", 5, ac.SAME, 1, 0)]
+    assert len(ac.routes(ac.table(snapshot, news), news)) == 3  # the same filters as the table
     assert ac.type_text(9, "CORP\\da") == "9: new credentials, as CORP\\da" and ac.type_text(99) == "99: unknown"
 
 

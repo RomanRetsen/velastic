@@ -8,9 +8,10 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
-KEYBOARD, RDP, OTHER, UNLOCK, BACKGROUND = "keyboard", "rdp", "other", "unlock", "background"
-GROUPS = {KEYBOARD: "At the keyboard", RDP: "Remote desktop", OTHER: "Other credentials", UNLOCK: "Unlock",
-          BACKGROUND: "Background"}
+KEYBOARD, RDP, OTHER, NETWORK = "keyboard", "rdp", "other", "network"
+UNLOCK, BACKGROUND = "unlock", "background"
+GROUPS = {KEYBOARD: "At the keyboard", RDP: "Remote desktop", OTHER: "Other credentials",
+          NETWORK: "From the network", UNLOCK: "Unlock", BACKGROUND: "Background"}
 GROUP_OF_TYPE = {2: KEYBOARD, 11: KEYBOARD, 10: RDP, 12: RDP, 9: OTHER, 7: UNLOCK, 13: UNLOCK}  # others: background
 TYPE_NAMES = {0: "system", 2: "interactive", 3: "network", 4: "batch job", 5: "service", 7: "unlock",
               8: "network, clear text", 9: "new credentials", 10: "remote desktop", 11: "cached credentials",
@@ -105,6 +106,14 @@ def _account(sid: str, user: str, domain: str, computer: str) -> tuple:
     return sid, f"{domain}\\{user}" if domain else user or sid
 
 
+def _group(logon_type: int, source: str) -> str:
+    """Network logons (PowerShell remoting, file shares, ...) are background only if they
+    came from the computer itself; an unknown source counts as another computer."""
+    if logon_type in (3, 8) and source != SAME:
+        return NETWORK
+    return GROUP_OF_TYPE.get(logon_type, BACKGROUND)
+
+
 def _source(ip: str, workstation: str, logon_type: int, computer: str, addresses: dict) -> str:
     """The computer a logon came from. For a network logon Windows records an
     address, a name or both; for remote desktop the name is the target's own."""
@@ -131,11 +140,14 @@ def _computer(client_id: str, name: str, rows: list, failed: bool, collected: fl
 
 
 def build(rows: list, progress, collected: float) -> Snapshot:
-    """`progress` is the velociraptor.CollectionProgress of the hunt."""
+    """`progress` is the velociraptor.CollectionProgress of the hunt, read before
+    `rows`. A computer that is still reading sends its events in parts, so its
+    counts would be too low: it is left out until it has finished."""
     by_client = defaultdict(list)
     for row in rows:
-        by_client[row["ClientId"]].append(row)
-    ids = progress.answered | by_client.keys()  # one may have answered since `progress` was read
+        if row["ClientId"] in progress.answered:
+            by_client[row["ClientId"]].append(row)
+    ids = progress.answered
     names = {c: progress.names.get(c) or (_text(by_client[c][0].get("Computer")) if by_client[c] else "") or c
              for c in ids}
     same = Counter(name.lower() for name in names.values())  # a computer that was enrolled twice
@@ -154,12 +166,12 @@ def build(rows: list, progress, collected: float) -> Snapshot:
             source = _source(_text(row["Ip"]), _text(row["Workstation"]), row["LogonType"], _text(row["Computer"]),
                              progress.addresses)
             uses.append(Use(client_id, row["Sid"], accounts[row["Sid"]][0],
-                            GROUP_OF_TYPE.get(row["LogonType"], BACKGROUND), row["LogonType"],
+                            _group(row["LogonType"], source), row["LogonType"],
                             source, _outbound(row["Outbound"]), row["Day"], row["Count"], row["First"],
                             row["Last"]))
     labels = {key: label for key, (_quality, label) in labels.items()}
-    return Snapshot(computers, labels, uses, sorted(progress.names[c] for c in progress.waiting - ids),
-                    sorted(progress.names[c] for c in progress.offline - ids), collected)
+    return Snapshot(computers, labels, uses, sorted(progress.names[c] for c in progress.waiting),
+                    sorted(progress.names[c] for c in progress.offline), collected)
 
 
 # ---- comparing -----------------------------------------------------------------
@@ -205,7 +217,7 @@ def table(snapshot: Snapshot, news: dict, group: str = "", background: bool = Fa
           matches=lambda text: True) -> Table:
     """`group`: one of GROUPS, or "" for all but the background, which
     `background` adds. `matches(text)` decides on "account computer sources"."""
-    groups = {group} if group else {KEYBOARD, RDP, OTHER, UNLOCK}
+    groups = {group} if group else GROUPS.keys() - {BACKGROUND}
     if background:
         groups = groups | {BACKGROUND}
     found = defaultdict(list)
@@ -346,7 +358,7 @@ def notes(snapshot: Snapshot, limit: int = 5) -> list:
     if failed:
         lines.append(f"Failed or ran out of time, may be incomplete: {_names(failed, limit)}")
     if snapshot.waiting:
-        lines.append(f"Online but didn't answer: {_names(snapshot.waiting, limit)}")
+        lines.append(f"No answer yet: {_names(snapshot.waiting, limit)}")
     return lines
 
 

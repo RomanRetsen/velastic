@@ -90,7 +90,73 @@ def test_after_ten_minutes_the_result_is_shown_as_it_is(dialog, jobs, clock):
     clock[0] += 600
     jobs.finish("progress", progress(answered=("C.1",), waiting=("C.2",)))
     jobs.finish("load", snap(row(), answered=("C.1",), waiting=("C.3",)))
-    assert "Online but didn't answer: PC3" in dialog.notes.text()
+    assert "No answer yet: PC3" in dialog.notes.text()
+
+
+def test_computers_that_may_still_connect_get_two_minutes(dialog, jobs, clock):
+    jobs.finish("start", ("H.1", 0.0))
+    jobs.finish("progress", progress(offline=("C.3",)))
+    assert dialog.progress_label.text().startswith("2 of 2 online Windows computers have answered. Waiting until 2:00")
+    clock[0] += 60
+    dialog._check()
+    jobs.finish("progress", progress(waiting=("C.3",)))  # it has connected
+    clock[0] += 60
+    dialog._check()
+    jobs.finish("progress", progress(waiting=("C.3",)))
+    assert dialog.pages.currentIndex() == PROGRESS  # reading takes as long as it takes
+    dialog._check()
+    jobs.finish("progress", progress(answered=("C.1", "C.2", "C.3"), offline=("C.4",)))
+    assert jobs.pop(0)[0] == "load"
+
+
+def test_show_now_does_not_stop_the_hunt(dialog, jobs):
+    jobs.finish("start", ("H.1", 0.0))
+    assert not dialog.now_button.isEnabled()
+    jobs.finish("progress", progress(answered=("C.1",), waiting=("C.2",)))
+    dialog.now_button.click()
+    assert [job[0] for job in jobs] == ["load"] and not dialog._poll_timer.isActive()
+
+
+def test_a_late_answer_is_added(dialog, jobs, clock):
+    load(dialog, jobs, snap(row(), answered=("C.1", "C.2"), offline=("C.3",)))
+    assert "added by themselves" in dialog.status.text() and dialog._follow_timer.isActive()
+    pick(dialog, ANNA, "C.1")
+    dialog._follow()
+    jobs.finish("progress", progress())
+    assert not jobs and dialog._follow_timer.isActive()  # nothing new
+    dialog._follow()
+    jobs.finish("progress", progress(answered=("C.1", "C.2", "C.3")))
+    jobs.finish("load", snap(row(), row("C.3", BOB, "bob"), answered=("C.1", "C.2", "C.3")))
+    assert dialog.model.columnCount() == 2 and dialog.pages.currentIndex() == RESULT
+    assert dialog.details.toPlainText().startswith("CORP\\anna")  # the selection stays
+    clock[0] += 600
+    dialog._follow()
+    jobs.fail("progress", "tunnel down")
+    assert dialog._follow_timer.isActive()
+    dialog._follow_timer.stop()
+    dialog._follow()
+    jobs.finish("progress", progress(answered=("C.1", "C.2", "C.3")))
+    assert not dialog._follow_timer.isActive() and "added by themselves" not in dialog.status.text()
+
+
+def test_late_answers_of_an_earlier_hunt_are_ignored(dialog, jobs):
+    load(dialog, jobs, snap(row()))
+    dialog._follow()
+    late = jobs.pop(0)
+    dialog.again_button.click()
+    late[2](progress(answered=("C.1", "C.2", "C.3")))
+    assert [job[0] for job in jobs] == ["start"] and not dialog._follow_timer.isActive()
+
+
+def test_only_what_the_question_was_about_is_saved(dialog, jobs, path, monkeypatch):
+    load(dialog, jobs, snap(row()))
+
+    def question(*_args):
+        dialog._late("H.1", snap(row(), row("C.3", BOB, "eve"), answered=("C.1", "C.2", "C.3")))
+        return QMessageBox.StandardButton.Yes
+    monkeypatch.setattr(ad.QMessageBox, "question", question)
+    dialog.save_button.click()
+    assert set(load_baseline(path)) == {"C.1", "C.2"} and dialog.model.columnCount() == 2
 
 
 def test_nobody_has_answered_yet(dialog, jobs):
@@ -160,7 +226,7 @@ def changed(dialog, jobs, path):
     """PC1 and PC2 are in the baseline; anna's remote desktop logon on PC1 is new."""
     add_to_baseline(path, snap(row(), row("C.2", BOB, "bob")), "2026-12-01")
     load(dialog, jobs, snap(row(count=2), row(logon_type=10, ip="10.0.0.9"), row("C.2", BOB, "bob"),
-                            row("C.2", logon_type=3)))
+                            row("C.2", logon_type=4)))
     return dialog
 
 

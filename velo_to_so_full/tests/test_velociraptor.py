@@ -728,11 +728,13 @@ ONLINE = [("C.1", "windows", 1), ("C.2", "windows", 1), ("C.LINUX", "linux", 1),
 
 
 def test_accounts_progress():
-    server = accounts_server(flows={"H.1": {"C.1": "FINISHED", "C.2": "RUNNING", "C.3": "ERROR"}},
-                             clients=ONLINE + [("C.4", "windows", 1), ("C.NEVER", "windows", None)])
+    server = accounts_server(flows={"H.1": {"C.1": "FINISHED", "C.2": "RUNNING", "C.3": "ERROR", "C.LATE": "RUNNING"}},
+                             clients=ONLINE + [("C.4", "windows", 1), ("C.NEVER", "windows", None),
+                                               ("C.LATE", "windows", 9999)])
     result = velo_module.accounts_progress({}, "H.1", run_vql_fn=server)
     assert result.answered == {"C.1", "C.3"} and result.failed == {"C.3"}
-    assert result.waiting == {"C.2", "C.4"} and result.unasked == {"C.4"}
+    assert result.waiting == {"C.2", "C.4", "C.LATE"}  # the last one has just started
+    assert result.unasked == {"C.4"}
     assert result.offline == {"C.OFF", "C.NEVER"}
     assert result.names["C.1"] == "c.1" and "C.LINUX" not in result.names
     assert result.addresses == {"10.0.0.5": "c.linux"}  # a logon may come from any client

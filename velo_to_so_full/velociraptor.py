@@ -526,7 +526,7 @@ class CollectionProgress:
     names: dict          # {client ID: hostname} of every Windows client
     answered: frozenset  # with or without an error
     failed: frozenset    # those with an error
-    waiting: frozenset   # online, and not answered yet
+    waiting: frozenset   # not answered yet, but online or already reading
     unasked: frozenset   # those of `waiting` that the hunt hasn't even reached
     offline: frozenset   # not answered
     addresses: dict = field(default_factory=dict)  # {IP address: hostname} of every client, whatever its OS
@@ -542,11 +542,12 @@ def accounts_progress(config: dict, hunt_id: str, run_vql_fn=run_vql) -> Collect
     clients = [c for c in everyone if c["os"] == "windows"]
     answered = frozenset(c for c, state in states.items() if state in FLOW_ENDED)
     online = {c["client_id"] for c in clients if _is_online(c)}
-    waiting = frozenset(online - answered)
+    # A flow means that the client has connected, even if its last_seen_at says otherwise.
+    waiting = frozenset(c["client_id"] for c in clients if c["client_id"] in online | states.keys()) - answered
     return CollectionProgress({c["client_id"]: c["name"] for c in clients}, answered,
                               frozenset(c for c in answered if states[c] == "ERROR"), waiting,
                               waiting - states.keys(),
-                              frozenset(c["client_id"] for c in clients) - online - answered,
+                              frozenset(c["client_id"] for c in clients) - waiting - answered,
                               {c["last_ip"]: c["name"] for c in everyone if c["last_ip"]})
 
 

@@ -308,8 +308,11 @@ remote desktop logon on a computer, is how a stolen account usually shows up.
 clients. It uses Velociraptor's own `Windows.EventLogs.Evtx`, limited to event
 4624 of the last 7 days in the Security log, so there is nothing to install. The
 events stay on the Velociraptor server, which counts them; VElastic receives
-only the totals. The table appears when every online
-computer has answered, or after 10 minutes. **Cancel** stops the hunt and shows
+only the totals. The table appears when every computer
+that is online or already reading has answered, or after 10 minutes. If some are
+offline, it waits at least 2 minutes, in case one is just starting. **Show now**
+skips the wait. Computers that answer later are added to the table by themselves,
+as long as the window is open. **Cancel** stops the hunt and shows
 what has arrived. A result less than an hour old is shown right away;
 **Collect again** starts a new hunt. The API user needs a role with
 `START_HUNT`. Watch mode doesn't export this hunt.
@@ -332,8 +335,9 @@ what has arrived. A result less than an hour old is shown right away;
   | At the keyboard | 2, 11 |
   | Remote desktop | 10, 12 |
   | Other credentials | 9: `runas /netonly`, also typical of pass-the-hash |
+  | From the network | 3, 8, if they came from another computer: PowerShell remoting, file shares, remote administration |
   | Unlock | 7, 13: only in the details. With a source address it is a remote desktop reconnect |
-  | Background | all others, such as network and service logons: hidden until you tick **Background logons** |
+  | Background | all others: services, scheduled tasks, a computer's network logons to itself. Hidden until you tick **Background logons** |
 
 - Computer and service accounts are left out. Local accounts of the same name
   share a row, but are compared one by one.
