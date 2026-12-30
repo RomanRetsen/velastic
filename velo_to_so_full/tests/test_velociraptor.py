@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
 
+import grpc
 import pytest
 
 import velociraptor as velo_module
@@ -571,3 +572,86 @@ def test_stop_hunt_returns_the_new_status():
 def test_stop_hunt_raises_when_the_hunt_still_runs():
     with pytest.raises(RuntimeError, match="did not stop the hunt"):
         stop("RUNNING")[1]()
+
+
+# ---- network map ---------------------------------------------------------------
+
+def test_client_list_cleans_up_each_client():
+    rows = [{"client_id": "C.1", "Hostname": "WS-01", "Fqdn": "ws-01.lab", "System": "windows",
+             "Release": "Windows 11", "LastIp": "10.0.5.21:50123", "Age": 12},
+            {"client_id": "C.2", "Hostname": "", "Fqdn": None, "System": None, "LastIp": "127.0.0.1:1", "Age": None}]
+    assert velo_module.client_list({}, run_vql_fn=lambda config, vql: rows) == [
+        {"client_id": "C.1", "name": "WS-01", "os": "windows", "release": "Windows 11", "last_ip": "10.0.5.21",
+         "age": 12},
+        {"client_id": "C.2", "name": "C.2", "os": "", "release": "", "last_ip": "", "age": None}]
+
+
+GENERIC, WINDOWS = velo_module.INTERFACE_ARTIFACTS
+
+
+class RpcFailure(grpc.RpcError):
+    def __init__(self, code):
+        self._code = code
+
+    def code(self):
+        return self._code
+
+    def details(self):
+        return "boom"
+
+
+def interfaces(hunts, results, client_ids):
+    """interface_rows() against a fake server: hunts is {hunt ID: (start, artifacts)},
+    results {(hunt ID, artifact): [(client ID, IP)] or an error}."""
+    read = []
+
+    def fake_run(config, vql):
+        return [{"hunt_id": h, "start_time": start * 1_000_000, "artifacts": artifacts}
+                for h, (start, artifacts) in hunts.items()]
+
+    def fake_iter(config, vql, timeout, on_batch, env):
+        key = env["HuntId"], env["ArtifactName"]
+        read.append(key)
+        found = results.get(key, [])
+        if isinstance(found, Exception):
+            raise found
+        for client_id, ip in found:
+            yield {"ClientId": client_id, "IP": ip, "Name": "eth0", "MTU": 1500}
+    found, failed = velo_module.interface_rows({}, client_ids, run_vql_fn=fake_run, iter_vql_fn=fake_iter)
+    return {c: ([row["IP"] for row in rows], start) for c, (rows, start) in found.items()}, failed, read
+
+
+def test_interface_rows_come_from_each_clients_newest_hunt_only():
+    hunts = {"H.1": (100, [GENERIC]), "H.3": (300, [GENERIC]), "H.2": (200, [WINDOWS]),
+             "H.4": (400, ["Windows.System.Pslist"]), "H.5": (0, [GENERIC])}  # H.5 never started
+    results = {("H.3", GENERIC): [("C.1", "10.0.0.1"), ("C.1", "10.0.1.1"), ("C.gone", "10.0.0.9")],
+               ("H.2", WINDOWS): [("C.1", "10.9.9.9"), ("C.2", "10.0.0.2")]}
+    found, failed, read = interfaces(hunts, results, ["C.1", "C.2"])
+    assert found == {"C.1": (["10.0.0.1", "10.0.1.1"], 300), "C.2": (["10.0.0.2"], 200)}
+    assert failed == 0
+    assert read == [("H.3", GENERIC), ("H.2", WINDOWS)]  # H.1 isn't needed any more
+
+
+def test_interface_rows_does_not_double_a_hunt_with_both_artifacts():
+    both = [("C.1", "10.0.0.1")]
+    found, _failed, _read = interfaces({"H.1": (1, [WINDOWS, GENERIC])},
+                                       {("H.1", GENERIC): both, ("H.1", WINDOWS): both}, ["C.1", "C.2"])
+    assert found == {"C.1": (["10.0.0.1"], 1)}
+
+
+def test_interface_rows_stops_at_the_hunt_limit():
+    hunts = {f"H.{i}": (i, [GENERIC]) for i in range(1, 15)}
+    _found, _failed, read = interfaces(hunts, {}, ["C.1"])
+    assert [hunt_id for hunt_id, _artifact in read] == [f"H.{i}" for i in range(14, 4, -1)]
+
+
+def test_interface_rows_skips_a_hunt_it_cannot_read(capsys):
+    results = {("H.2", GENERIC): RpcFailure(grpc.StatusCode.INTERNAL), ("H.1", GENERIC): [("C.1", "10.0.0.1")]}
+    found, failed, _read = interfaces({"H.1": (1, [GENERIC]), "H.2": (2, [GENERIC])}, results, ["C.1"])
+    assert found == {"C.1": (["10.0.0.1"], 1)} and failed == 1
+    assert "could not read H.2: INTERNAL: boom" in capsys.readouterr().err
+
+
+def test_interface_rows_gives_up_when_the_server_is_gone():
+    with pytest.raises(RuntimeError, match="UNAVAILABLE: boom"):
+        interfaces({"H.1": (1, [GENERIC])}, {("H.1", GENERIC): RpcFailure(grpc.StatusCode.UNAVAILABLE)}, ["C.1"])
