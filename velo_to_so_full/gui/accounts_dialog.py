@@ -109,7 +109,7 @@ class AccountsDialog(QDialog):
         """`lookups` returns the current VeloLookups; its methods are called on
         background threads."""
         super().__init__(parent)
-        self.setWindowTitle("Accounts: logons of the last 7 days")
+        self.setWindowTitle("Accounts (experimental): logons of the last 7 days")
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
         self.resize(1100, 700)
         self._lookups, self._baseline_path = lookups, baseline_path

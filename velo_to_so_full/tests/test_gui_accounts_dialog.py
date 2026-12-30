@@ -69,6 +69,7 @@ def pick(dialog, account, client_id):
 
 def test_only_the_progress_shows_until_all_have_answered(dialog, jobs, clock):
     assert dialog.pages.currentIndex() == PROGRESS and not dialog.cancel_button.isEnabled()
+    assert "experimental" in dialog.windowTitle()
     assert jobs[0][1] == (True,)
     jobs.finish("start", ("H.1", 100.0))  # a hunt that is already running
     clock[0] += 30

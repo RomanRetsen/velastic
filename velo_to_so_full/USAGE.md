@@ -295,6 +295,10 @@ or hours, in its own subnet. The map can't see:
 
 ### Accounts
 
+**Experimental:** the counting was checked with sample logs and invented events,
+but not yet with real keyboard, remote desktop and `runas` logons on a live
+computer. Compare the first results with Windows' Event Viewer.
+
 Accounts... (bottom right) shows which accounts were used on which Windows
 computers in the last 7 days, how often and in what way, and **what is new
 compared with a baseline** you approved. A new account, or an account's first
