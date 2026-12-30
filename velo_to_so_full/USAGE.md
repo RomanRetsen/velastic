@@ -230,7 +230,7 @@ missing (see Field check), gold retrying, red failed, blue skipped (see
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Schedules... / Mappings... / ECS hints... /
-Settings... (Ctrl+,) / Accounts... / Network map... (both in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
+Settings... (Ctrl+,) / Accounts... / Self-generated network map... (both in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
 countdown to the next poll is at the right of the toolbar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
 turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
@@ -244,9 +244,9 @@ from a finished hunt. Saving drops comments inside the `fields:` list (the
 leading comment block is kept). Changing a field's type offers to roll the
 data stream over. Settings... changes every option, with connection tests.
 
-### Network map
+### Self-generated network map
 
-Network map... (bottom right) shows every client the server knows, the IPv4
+Self-generated network map... (bottom right) shows every client the server knows, the IPv4
 subnets they are in, and devices there that have **no Velociraptor agent**: a
 machine somebody forgot, a printer or router, or something that shouldn't be
 there. It reads from Velociraptor only, and exports go on behind it.

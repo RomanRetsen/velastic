@@ -49,14 +49,14 @@ anything that matches `logs-*` sees them.
   parameters while watch mode is on ([how](velo_to_so_full/USAGE.md#scheduled-hunts)).
 
   ![Editing a schedule in the VElastic GUI](docs/velastic-scheduler.png)
-- **Network map:** see which endpoints are in which subnet, and find devices that
+- **Self-generated network map:** see which endpoints are in which subnet, and find devices that
   have no Velociraptor agent: forgotten machines, printers, or something that
   shouldn't be there. Arrange it by dragging, add routers, switches, notes and
   lines by hand, or see it as a table; export it as SVG, PNG or CSV. Opening it
   launches a small hunt for the clients' ARP caches
-  ([how](velo_to_so_full/USAGE.md#network-map)).
+  ([how](velo_to_so_full/USAGE.md#self-generated-network-map)).
 
-  ![The network map in the VElastic GUI, with invented names: what is drawn by hand is dashed](docs/velastic-network-map.png)
+  ![The self-generated network map in the VElastic GUI, with invented names: what is drawn by hand is dashed](docs/velastic-network-map.png)
 - **Accounts (experimental):** see which accounts were used on which Windows computers in the
   last 7 days (at the keyboard, by remote desktop, or with other credentials),
   and what is new compared with a baseline you approved: a new account, or an

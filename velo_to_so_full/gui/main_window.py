@@ -230,7 +230,7 @@ class MainWindow(QMainWindow):
                                       "View, add and edit artifact mappings")
         self.hints_action = action("SP_FileDialogContentsView", "ECS hints…", self._open_hints,
                                    "View and edit which ECS field is suggested for a Velociraptor field")
-        self.map_action = action("SP_DriveNetIcon", "Network map…", self._show_network_map,
+        self.map_action = action("SP_DriveNetIcon", "Self-generated network map…", self._show_network_map,
                                  "Which endpoints are in which subnet, and which devices there have no agent "
                                  "(launches a small hunt)")
         self.accounts_action = action("SP_DirHomeIcon", "Accounts…", self._show_accounts,

@@ -37,7 +37,7 @@ class NetworkMapDialog(QDialog):
         background threads. `known_path`: the devices the user recognised;
         `layout_path`: where the user put things."""
         super().__init__(parent)
-        self.setWindowTitle("Network map")
+        self.setWindowTitle("Self-generated network map")
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
         self.resize(1100, 750)
         self._lookups = lookups
@@ -582,7 +582,7 @@ class NetworkMapDialog(QDialog):
             target.setFileName(path)
             target.setSize(area.size().toSize())
             target.setViewBox(QRectF(0, 0, area.width(), area.height()))
-            target.setTitle("Network map")
+            target.setTitle("Self-generated network map")
         else:
             scale = min(2.0, MAX_PNG_SIDE / max(area.width(), area.height()))
             target = QImage(QSize(round(area.width() * scale), round(area.height() * scale)),
