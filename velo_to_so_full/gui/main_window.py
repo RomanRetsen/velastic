@@ -33,10 +33,10 @@ from gui.style import COLORS, colored, dot_pixmap, muted
 from gui.tasks import run_in_background
 from gui.watch import IDLE, STOPPING, WAITING, ScheduleController, WatchController, format_countdown
 from gui.worker import Backend, Worker
+from known_devices import DEFAULT_KNOWN_PATH
 from mappings import artifacts_of, mapping_names
 from schedule import ScheduleBook, Scheduler, state_path
 from velastic_log import log, setup_file_logging
-from velociraptor import INTERFACE_ARTIFACTS
 
 WINDOW_FRACTION = 0.75
 SIDE_FRACTION = 0.22
@@ -227,7 +227,8 @@ class MainWindow(QMainWindow):
         self.hints_action = action("SP_FileDialogContentsView", "ECS hints…", self._open_hints,
                                    "View and edit which ECS field is suggested for a Velociraptor field")
         self.map_action = action("SP_DriveNetIcon", "Network map…", self._show_network_map,
-                                 "Which endpoints are in which subnet")
+                                 "Which endpoints are in which subnet, and which devices there have no agent "
+                                 "(launches a small hunt)")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,
                                       "Connections, watch and performance options", "Ctrl+,")
         for act in (self.start_action, self.stop_action, self.poll_action):
@@ -358,15 +359,8 @@ class MainWindow(QMainWindow):
             self.worker.export_hunt(hunt_id)
 
     def _open_launch(self) -> None:
-        self._launch_dialog((), self)
-
-    def _launch_dialog(self, artifacts, parent) -> None:
-        """The Launch hunt dialog, with `artifacts` already ticked."""
         dialog = LaunchDialog(artifacts_of(mapping_names(self.values["mappings_dir"])), self.values["hunt_prefix"],
-                              self._lookups(), parent)
-        if artifacts:
-            dialog.hunt_form.set_target(artifacts, "", [], [])
-            dialog.hunt_form.scroll_to_checked()
+                              self._lookups(), self)
         spec = dialog.spec() if dialog.exec() else None
         dialog.deleteLater()
         if spec is not None:
@@ -469,10 +463,9 @@ class MainWindow(QMainWindow):
 
     def _show_network_map(self) -> None:
         if self.network_map is None:
-            dialog = NetworkMapDialog(lambda: self._lookups().network_map(), self)
+            dialog = NetworkMapDialog(self._lookups, DEFAULT_KNOWN_PATH, self)
             dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dialog.destroyed.connect(lambda _obj=None: setattr(self, "network_map", None))
-            dialog.collect_requested.connect(lambda: self._launch_dialog(INTERFACE_ARTIFACTS[:1], dialog))
             self.network_map = dialog
             dialog.refresh()
         self.network_map.show()
