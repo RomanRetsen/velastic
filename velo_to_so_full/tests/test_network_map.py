@@ -1,6 +1,7 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 import math
+import re
 
 import pytest
 
@@ -88,12 +89,13 @@ def test_online_means_seen_in_the_last_five_minutes(age, online):
 def test_summary():
     assert nm.summary(nm.build_map([], {})) == "The server lists no clients."
     assert nm.summary(make({"C.1": None})) == ("1 client, 0 subnets, 1 with unknown subnet. "
-                                               "No interface data yet: use Collect interfaces…")
+                                               "Devices without an agent: no data yet. No interface data yet.")
     day = 86400
     network = nm.build_map([client("C.1"), client("C.2")],
                            {"C.1": ([row("10.0.0.1")], 10 * day), "C.2": ([row("10.0.0.2")], 20 * day)}, 1)
     text = nm.summary(network)
-    assert text.startswith("2 clients, 1 subnet, 0 with unknown subnet. Interface data from 1970-01-")
+    assert text.startswith("2 clients, 1 subnet, 0 with unknown subnet. Devices without an agent: no data yet. "
+                           "Interface data from 1970-01-")
     assert " to 1970-01-" in text and text.endswith("Incomplete: 1 hunt could not be read (see the log).")
 
 
@@ -106,6 +108,116 @@ def test_details_and_search_text():
         assert part in text
     assert nm.search_text(host) == "WS-01 C.1 1.2.3.4 10.0.5.0/24 10.0.5.21"
     assert "No interface data." in nm.details(make({"C.1": None}).hosts["C.1"])
+
+
+# ---- devices without an agent --------------------------------------------------
+
+def windows_arp(ip, mac="40-48-6E-00-00-01", interface="Ethernet", state="Reachable"):
+    return {"RemoteAddress": ip, "RemoteMACAddress": mac, "InterfaceAlias": interface, "State": state}
+
+
+def linux_arp(ip, mac="40:48:6e:00:00:01", interface="Ethernet", flags="0x2"):
+    """As Linux.Proc.Arp returns it: split at three or more spaces."""
+    line = f"{ip:<16} 0x{'1':<10}{flags:<12}{mac:<17}     *        {interface}"
+    columns = ("IP_address", "HW_type", "Flags", "HW_address", "Mask", "Device")
+    return dict(zip(columns, re.split(r"\s{3,20}", line)))
+
+
+def seen(hosts, neighbours, clients=None):
+    """The map when these clients reported these ARP rows."""
+    interfaces = {c: (rows, 100.0) for c, rows in hosts.items() if rows is not None}
+    return nm.build_map(clients or [client(c) for c in hosts], interfaces,
+                        neighbours={c: (rows, 200.0 + i) for i, (c, rows) in enumerate(neighbours.items())})
+
+
+ONE = {"C.1": [row("192.168.100.5")]}
+
+
+@pytest.mark.parametrize("arp", [windows_arp, linux_arp])
+@pytest.mark.parametrize("ip", ["192.168.100.1", "192.168.100.100"])  # 15 characters shift Linux's columns
+def test_a_neighbour_that_is_no_client_is_a_device(arp, ip):
+    network = seen(ONE, {"C.1": [arp(ip), arp(ip)]})
+    assert list(network.devices.values()) == [
+        nm.Device("40:48:6e:00:00:01", (ip,), ("192.168.100.0/24",), ("C.1",), 200.0)]
+    assert network.devices_in("192.168.100.0/24") == ["40:48:6e:00:00:01"]
+
+
+def test_the_linux_row_really_is_shifted():
+    assert linux_arp("192.168.100.100")["IP_address"] == "192.168.100.100  0x1"
+    assert "Device" not in linux_arp("192.168.100.100")
+
+
+@pytest.mark.parametrize("ignored", [
+    windows_arp("192.168.100.9", state="Unreachable"),
+    windows_arp("192.168.100.9", state="Incomplete"),
+    linux_arp("192.168.100.9", flags="0x0"),
+    linux_arp("192.168.100.9", mac="00:00:00:00:00:00"),
+    windows_arp("192.168.100.9", mac=""),
+    windows_arp("192.168.100.255", mac="FF-FF-FF-FF-FF-FF"),
+    windows_arp("192.168.100.255"),
+    windows_arp("224.0.0.22", mac="01-00-5E-00-00-16"),
+    windows_arp("fe80::1"),
+    windows_arp("192.168.101.9"),  # not in the client's subnet
+    windows_arp("192.168.100.9", interface="Wi-Fi"),  # not on that interface
+    linux_arp("172.17.0.2", interface="docker0"),
+    {"IP_address": "192.168.100.9"},
+])
+def test_neighbours_that_are_no_devices(ignored):
+    hosts = {"C.1": [row("192.168.100.5"), row("172.17.0.1", "ffff0000", name="docker0")]}
+    network = seen(hosts, {"C.1": [ignored]})
+    assert network.devices == {} and network.arp_clients == 1
+
+
+def test_a_clients_other_adapter_is_recognised_by_its_mac():
+    unplugged = {**row(None, None, name="Wi-Fi", flags="broadcast"), "HardwareAddr": "40:48:6e:00:00:01"}
+    hosts = {"C.1": [row("192.168.100.5")], "C.2": [row("192.168.100.6"), unplugged]}
+    assert seen(hosts, {"C.1": [windows_arp("192.168.100.77")]}).devices == {}
+
+
+def test_a_client_without_interface_data_is_recognised_by_its_last_ip():
+    clients = [client("C.1"), client("C.2", last_ip="192.168.100.6")]
+    network = seen({**ONE, "C.2": None}, {"C.1": [windows_arp("192.168.100.6"), windows_arp("192.168.100.7")]}, clients)
+    assert network.devices == {}  # .7 has the same MAC, so it is that client too
+
+
+def test_another_mac_on_a_clients_address_is_a_device_with_a_warning():
+    clients = [client("C.1"), client("C.2", "WS-02")]
+    network = seen({**ONE, "C.2": [row("192.168.100.6")]}, {"C.1": [windows_arp("192.168.100.6")]}, clients)
+    device = network.devices["40:48:6e:00:00:01"]
+    assert device.warnings == ("192.168.100.6 is also the address of WS-02: a reused DHCP address, or a device "
+                               "using that client's address",)
+    assert "Warning: 192.168.100.6 is also" in nm.device_details(device, network)
+    assert "192.168.100.6  (!)" in nm.unknown_devices(network)
+
+
+def test_one_mac_is_one_device_whoever_saw_it():
+    hosts = {"C.1": [row("10.0.0.5")], "C.2": [row("10.0.1.5")], "C.3": [row("10.0.0.6")]}
+    network = seen(hosts, {"C.1": [windows_arp("10.0.0.1")], "C.2": [linux_arp("10.0.1.1")],
+                           "C.3": [linux_arp("10.0.0.20")]})
+    assert list(network.devices.values()) == [
+        nm.Device("40:48:6e:00:00:01", ("10.0.0.1", "10.0.0.20", "10.0.1.1"), ("10.0.0.0/24", "10.0.1.0/24"),
+                  ("C.1", "C.2", "C.3"), 202.0)]
+
+
+def test_arp_rows_without_the_clients_own_subnet_are_counted_not_used():
+    network = seen({**ONE, "C.2": None}, {"C.1": [], "C.2": [windows_arp("192.168.100.1")]})
+    assert network.devices == {} and (network.arp_clients, network.arp_unusable) == (1, 1)
+    assert "0 devices without agent. The ARP cache of 1 client isn't used: subnet unknown." in nm.summary(network)
+
+
+def test_names_mark_devices_as_known():
+    network = seen(ONE, {"C.1": [windows_arp("192.168.100.1"), windows_arp("192.168.100.2", "02-00-00-00-00-02")]})
+    assert "2 devices without agent." in nm.summary(network)
+    named = nm.with_names(network, {"40:48:6e:00:00:01": "Router"})
+    assert "2 devices without agent (1 known)." in nm.summary(named)
+    router, other = named.devices.values()
+    assert router.known and not other.known
+    assert nm.unknown_devices(named) == ("1 unknown device without agent:\n\n192.168.100.2\n  02:00:00:00:00:02\n"
+                                         "  seen by 1 client")
+    assert "no agent" in nm.device_search_text(other) and "no agent" not in nm.device_search_text(router)
+    assert "Router" in nm.device_details(router, named) and "random" not in nm.device_details(router, named)
+    assert "random or virtual MAC" in nm.device_details(other, named)
+    assert nm.unknown_devices(nm.with_names(network, dict.fromkeys(network.devices, "x"))) == ""
 
 
 # ---- layout --------------------------------------------------------------------
@@ -144,4 +256,32 @@ def test_labels_are_on_the_outer_side():
 
 
 def test_an_empty_map_has_an_empty_layout():
-    assert nm.layout(nm.build_map([], {}), set()) == nm.Layout({}, {}, None)
+    assert nm.layout(nm.build_map([], {}), set()) == nm.Layout({}, {}, {}, None)
+
+
+def test_devices_are_laid_out_like_hosts():
+    hosts = {"C.1": [row("10.0.0.5", "ffff0000")]}
+    neighbours = [linux_arp(f"10.0.1.{i}", f"40:48:6e:00:00:{i:02x}") for i in range(1, 30)]
+    network = seen(hosts, {"C.1": neighbours})
+    assert nm.default_expanded(network) == {"10.0.0.0/16"}
+    result = nm.layout(network, {"10.0.0.0/16"})
+    assert set(result.hosts) == {"C.1"} and set(result.devices) == set(network.devices)
+    points = [(s.x, s.y) for s in (*result.hubs.values(), *result.hosts.values(), *result.devices.values())]
+    assert min(math.dist(a, b) for i, a in enumerate(points) for b in points[:i]) > nm.ROW_SPACING
+    more = seen(hosts, {"C.1": [*neighbours, linux_arp("10.0.2.1", "40:48:6e:00:01:01")]})
+    assert nm.default_expanded(more) == set() and nm.layout(more, set()).devices == {}
+
+
+def test_nothing_sits_on_the_link_of_another_host():
+    hosts = {"C.a": [row("10.0.0.5")], "C.jump": [row("10.0.0.2"), row("10.0.1.2")], "C.b": [row("10.0.1.5")],
+             "C.c": [row("10.0.1.6")], "C.far": [row("10.0.0.3"), row("10.0.2.3")], "C.d": [row("10.0.2.5")]}
+    network = seen(hosts, {c: [linux_arp(f"10.0.{net}.{i}", f"40:48:6e:00:0{net}:{i:02x}") for i in range(20, 24)]
+                           for net, c in enumerate(("C.a", "C.b", "C.d"))})
+    result = nm.layout(network, set(network.subnets))
+    spots = {**result.hosts, **result.devices}
+    assert len(spots) == 18
+    for owner in ("C.jump", "C.far"):
+        for subnet in network.hosts[owner].subnets:
+            hub, start = result.hubs[subnet], spots[owner]
+            assert all(nm._distance((spot.x, spot.y), (start.x, start.y), (hub.x, hub.y)) >= nm.LINK_CLEARANCE
+                       for key, spot in spots.items() if key != owner)

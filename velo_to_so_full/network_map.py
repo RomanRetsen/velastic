@@ -1,11 +1,13 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """The network map without its window: which client is in which IPv4 subnet,
-and where each one is drawn. No Qt and no network access here."""
+which devices there have no agent, and where each one is drawn. No Qt and no
+network access here."""
 import datetime
 import ipaddress
 import math
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field, replace
 from fnmatch import fnmatchcase
 
 from velociraptor import ONLINE_WINDOW
@@ -17,7 +19,7 @@ VIRTUAL_INTERFACES = ("docker*", "br-*", "veth*", "virbr*", "vmnet*", "vmware ne
 # Windows' vEthernet adapters aren't Linux's veth*: only these are internal. An
 # external Hyper-V switch carries the host's real LAN address.
 INTERNAL_VETHERNET = ("vethernet (default switch)*", "vethernet (wsl*")
-COLLAPSE_ABOVE = 30  # hosts; a larger subnet starts collapsed
+COLLAPSE_ABOVE = 30  # hosts and devices; a larger subnet starts collapsed
 
 
 @dataclass(frozen=True)
@@ -56,11 +58,33 @@ class Host:
 
 
 @dataclass(frozen=True)
+class Device:
+    """Something in a client's ARP cache that isn't a client itself."""
+    mac: str
+    ips: tuple
+    subnets: tuple
+    seen_by: tuple  # client IDs
+    collected: float  # start of the newest hunt that saw it
+    warnings: tuple = ()
+    name: str = ""  # given by the user, who recognised it
+
+    @property
+    def known(self) -> bool:
+        return bool(self.name)
+
+
+@dataclass(frozen=True)
 class NetworkMap:
     hosts: dict    # client ID -> Host
     subnets: dict  # "10.0.5.0/24" -> [client ID], both in order
     unknown: list  # client IDs without a subnet
     failed_hunts: int = 0
+    devices: dict = field(default_factory=dict)  # MAC -> Device, in address order
+    arp_clients: int = 0     # clients whose ARP cache was used
+    arp_unusable: int = 0    # clients whose ARP cache wasn't: their own subnets are unknown
+
+    def devices_in(self, subnet: str) -> list:
+        return [mac for mac, device in self.devices.items() if subnet in device.subnets]
 
 
 def _prefix_length(mask) -> int | None:
@@ -108,19 +132,97 @@ def _address(row: dict) -> Address:
     return Address(name, ip_text, str(row.get("HardwareAddr") or ""), subnet, reason)
 
 
-def build_map(clients: list, interfaces: dict, failed_hunts: int = 0) -> NetworkMap:
-    """From velociraptor.client_list() and interface_rows()."""
-    hosts = {}
+def _mac(value) -> str:
+    """"aa:bb:cc:dd:ee:ff" from any usual form; "" for none, or for a broadcast
+    or multicast address, which belongs to no single device."""
+    digits = re.sub(r"[-:.]", "", str(value or "")).lower()
+    if not re.fullmatch(r"[0-9a-f]{12}", digits) or digits == "0" * 12 or int(digits[1], 16) & 1:
+        return ""
+    return ":".join(digits[i:i + 2] for i in range(0, 12, 2))
+
+
+def _neighbour(row: dict) -> tuple | None:
+    """(IPv4 address, MAC, interface) of an ARP cache row, or None if it says nothing."""
+    if row.get("RemoteAddress"):  # Windows.Network.ArpCache
+        ip, mac, interface = row["RemoteAddress"], row.get("RemoteMACAddress"), row.get("InterfaceAlias")
+        if row.get("State") in ("Unreachable", "Incomplete"):
+            return None
+    else:  # Linux.Proc.Arp
+        # It splits lines at three spaces, but after a 15-character address there
+        # are only two: then the first column holds two values and the others
+        # move up. Joined and split again, both kinds come out right.
+        columns = ("IP_address", "HW_type", "Flags", "HW_address", "Mask", "Device")
+        values = " ".join(str(row.get(column) or "") for column in columns).split()
+        if len(values) != len(columns):
+            return None
+        ip, _type, flags, mac, _mask, interface = values
+        if flags == "0x0":  # asked for, never answered
+            return None
+    try:
+        address = ipaddress.IPv4Address(ip)
+    except ValueError:
+        return None
+    mac = _mac(mac)
+    return (address, mac, interface) if mac else None
+
+
+def _find_devices(hosts: dict, client_macs: set, neighbours: dict) -> dict:
+    """{MAC: Device} of everything the clients saw that isn't a client."""
+    owners = {}  # IP -> the client known to have it
+    unmeasured = {h.last_ip for h in hosts.values() if h.collected is None and h.last_ip}
+    for host in hosts.values():
+        owners.update((a.ip, host) for a in host.addresses if a.subnet)
+    client_macs, seen = set(client_macs), {}
+    for client_id, (rows, collected) in neighbours.items():
+        networks = [(a.interface, ipaddress.ip_network(a.subnet)) for a in hosts[client_id].addresses if a.subnet]
+        for ip, mac, interface in filter(None, map(_neighbour, rows)):
+            # Only what is in the client's own subnet on that interface: this
+            # leaves out multicast, and containers behind a virtual interface.
+            network = next((n for name, n in networks if name == interface and ip in n), None)
+            if network is None or (network.prefixlen < 31 and ip == network.broadcast_address):
+                continue
+            if str(ip) in unmeasured:  # that client's MAC isn't known yet: this is it
+                client_macs.add(mac)
+            seen.setdefault(mac, []).append((ip, str(network), client_id, collected))
+    devices = []
+    for mac, sightings in seen.items():
+        if mac in client_macs:
+            continue
+        ips = sorted({ip for ip, *_ in sightings})
+        devices.append(Device(
+            mac, tuple(map(str, ips)), tuple(sorted({s[1] for s in sightings}, key=ipaddress.ip_network)),
+            tuple(sorted({s[2] for s in sightings}, key=lambda c: (hosts[c].name.lower(), c))),
+            max(s[3] for s in sightings),
+            tuple(f"{ip} is also the address of {owners[str(ip)].name}: a reused DHCP address, or a device "
+                  "using that client's address" for ip in ips if str(ip) in owners)))
+    devices.sort(key=lambda d: (ipaddress.ip_address(d.ips[0]), d.mac))
+    return {device.mac: device for device in devices}
+
+
+def with_names(network: NetworkMap, names: dict) -> NetworkMap:
+    """The map with the user's names, {MAC: name}, on its devices."""
+    return replace(network, devices={mac: replace(device, name=names.get(mac, ""))
+                                     for mac, device in network.devices.items()})
+
+
+def build_map(clients: list, interfaces: dict, failed_hunts: int = 0, neighbours: dict | None = None) -> NetworkMap:
+    """From velociraptor.client_list(), and newest_rows() of the interface and
+    the ARP artifacts."""
+    hosts, client_macs = {}, set()
     for client in sorted(clients, key=lambda c: (c["name"].lower(), c["client_id"])):
         rows, collected = interfaces.get(client["client_id"], ((), None))
         addresses = tuple(_address(row) for row in rows if row.get("IP"))
+        client_macs |= {_mac(row.get("HardwareAddr")) for row in rows}  # also adapters without an address
         hosts[client["client_id"]] = Host(**client, addresses=addresses, collected=collected)
     members = {}
     for host in hosts.values():
         for subnet in host.subnets:
             members.setdefault(subnet, []).append(host.client_id)
+    neighbours = neighbours or {}
+    usable = {client_id: found for client_id, found in neighbours.items() if hosts[client_id].subnets}
     return NetworkMap(hosts, {s: members[s] for s in sorted(members, key=ipaddress.ip_network)},
-                      [h.client_id for h in hosts.values() if not h.subnets], failed_hunts)
+                      [h.client_id for h in hosts.values() if not h.subnets], failed_hunts,
+                      _find_devices(hosts, client_macs, usable), len(usable), len(neighbours) - len(usable))
 
 
 # ---- text --------------------------------------------------------------------
@@ -137,10 +239,18 @@ def summary(network: NetworkMap) -> str:
     if not network.hosts:
         return "The server lists no clients."
     text = (f"{_count(len(network.hosts), 'client')}, {_count(len(network.subnets), 'subnet')}, "
-            f"{len(network.unknown):,} with unknown subnet.")
+            f"{len(network.unknown):,} with unknown subnet")
+    if network.arp_clients:
+        text += f", {_count(len(network.devices), 'device')} without agent"
+        known = sum(device.known for device in network.devices.values())
+        text += f" ({known:,} known)." if known else "."
+    else:
+        text += ". Devices without an agent: no data yet."
+    if network.arp_unusable:
+        text += f" The ARP cache of {_count(network.arp_unusable, 'client')} isn't used: subnet unknown."
     days = sorted({_day(h.collected) for h in network.hosts.values() if h.collected is not None})
     if not days:
-        text += " No interface data yet: use Collect interfaces…"
+        text += " No interface data yet."
     elif len(days) == 1:
         text += f" Interface data from {days[0]}."
     else:
@@ -173,6 +283,35 @@ def details(host: Host) -> str:
     return "\n".join(lines)
 
 
+def device_details(device: Device, network: NetworkMap) -> str:
+    lines = [device.name or "Unknown device", "No Velociraptor agent", ""]
+    lines += [f"IP: {ip}" for ip in device.ips]
+    lines.append(f"MAC: {device.mac}")
+    if int(device.mac[1], 16) & 2:
+        lines.append("  random or virtual MAC (phone, VM)")
+    lines += [f"Subnet: {subnet}" for subnet in device.subnets]
+    for warning in device.warnings:
+        lines += ["", f"Warning: {warning}."]
+    lines += ["", f"In the ARP cache of, {_day(device.collected)}:"]
+    return "\n".join(lines + [f"  {network.hosts[client_id].name}" for client_id in device.seen_by])
+
+
+def unknown_devices(network: NetworkMap) -> str:
+    """The devices still to be looked into, as text to copy."""
+    unknown = [device for device in network.devices.values() if not device.known]
+    if not unknown:
+        return ""
+    lines = [f"{_count(len(unknown), 'unknown device')} without agent:"]
+    for device in unknown:
+        lines += ["", ", ".join(device.ips) + ("  (!)" if device.warnings else ""), f"  {device.mac}",
+                  f"  seen by {_count(len(device.seen_by), 'client')}"]
+    return "\n".join(lines)
+
+
+def device_search_text(device: Device) -> str:
+    return " ".join([device.name or "no agent", device.mac, *device.ips, *device.subnets])
+
+
 def search_text(host: Host) -> str:
     return " ".join([host.name, host.client_id, host.last_ip, *host.subnets, *(a.ip for a in host.addresses)])
 
@@ -184,6 +323,7 @@ FIRST_RING = 190      # radius of the innermost ring of hosts
 RING_GAP = 135        # wider than a label, so rings don't collide at the sides
 HOST_SPACING = 125    # along a ring, and between columns of unknown hosts
 ROW_SPACING = 90
+LINK_CLEARANCE = 45   # between a node and someone else's link
 MARGIN = 80           # room for the labels around a subnet
 
 
@@ -198,11 +338,13 @@ class Spot:
 class Layout:
     hubs: dict   # subnet -> Spot
     hosts: dict  # client ID -> Spot; hosts of a collapsed subnet are missing
+    devices: dict  # MAC -> Spot; likewise
     unknown_title: Spot | None
 
 
 def default_expanded(network: NetworkMap) -> set:
-    return {subnet for subnet, members in network.subnets.items() if len(members) <= COLLAPSE_ABOVE}
+    return {subnet for subnet, members in network.subnets.items()
+            if len(members) + len(network.devices_in(subnet)) <= COLLAPSE_ABOVE}
 
 
 def _ring_slots(count: int) -> list:
@@ -217,16 +359,32 @@ def _ring_slots(count: int) -> list:
     return slots
 
 
+def _distance(point: tuple, start: tuple, end: tuple) -> float:
+    """From a point to the line between two others."""
+    (px, py), (ax, ay), (bx, by) = point, start, end
+    length = math.dist(start, end)
+    along = max(0.0, min(1.0, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / length ** 2)) if length else 0.0
+    return math.dist(point, (ax + along * (bx - ax), ay + along * (by - ay)))
+
+
 def layout(network: NetworkMap, expanded) -> Layout:
-    """Subnets on a grid in address order, each with its hosts in rings around
-    it. A host is drawn once, at its first subnet, and always if it is in
-    several; those get the places nearest to their other subnets. The same
-    input always gives the same picture."""
+    """Subnets on a grid in address order, each with its hosts and then its
+    devices in rings around it. Each is drawn once, at its first subnet, and
+    always if it is in several; those get the places nearest to their other
+    subnets, and the rest keep off their links: a device on such a line would
+    look like part of the connection. The same input always gives the same
+    picture."""
     shown = {subnet: [] for subnet in network.subnets}
-    for host in network.hosts.values():
-        if host.subnets and (len(host.subnets) > 1 or host.subnets[0] in expanded):
-            shown[host.subnets[0]].append(host)
-    slots = {subnet: _ring_slots(len(hosts)) for subnet, hosts in shown.items()}
+    nodes = {**{h.client_id: h.subnets for h in network.hosts.values()},
+             **{d.mac: d.subnets for d in network.devices.values()}}
+    for key, subnets in nodes.items():
+        if subnets and (len(subnets) > 1 or subnets[0] in expanded):
+            shown[subnets[0]].append(key)
+    crossing = {subnet: 0 for subnet in shown}  # links that may run through a subnet's rings
+    for subnets in nodes.values():
+        for subnet in subnets if len(subnets) > 1 else ():
+            crossing[subnet] += 1
+    slots = {subnet: _ring_slots(len(keys) + 2 * crossing[subnet] if keys else 0) for subnet, keys in shown.items()}
     reach = {subnet: max([HUB_RADIUS, *(math.hypot(*slot) for slot in places)]) + MARGIN
              for subnet, places in slots.items()}
 
@@ -240,18 +398,28 @@ def layout(network: NetworkMap, expanded) -> Layout:
             left += 2 * reach[subnet]
         top += 2 * height
 
-    hosts = {}
-    for subnet, members in shown.items():
+    spots, links = {}, []
+
+    def place(key: str, subnet: str, index: int) -> None:
+        dx, dy = slots[subnet].pop(index)
+        spots[key] = Spot(hubs[subnet].x + dx, hubs[subnet].y + dy, label_above=dy < -1)
+
+    for subnet, keys in shown.items():
         hub, free = hubs[subnet], slots[subnet]
-        for host in sorted(members, key=lambda h: len(h.subnets) == 1):  # those in several subnets choose first
-            others = [hubs[s] for s in host.subnets[1:]]
-            index = 0
+        for key in keys:
+            others = [hubs[s] for s in nodes[key][1:]]
             if others:
                 x = sum(o.x for o in others) / len(others) - hub.x
                 y = sum(o.y for o in others) / len(others) - hub.y
-                index = min(range(len(free)), key=lambda i: math.hypot(free[i][0] - x, free[i][1] - y))
-            dx, dy = free.pop(index)
-            hosts[host.client_id] = Spot(hub.x + dx, hub.y + dy, label_above=dy < -1)
+                place(key, subnet, min(range(len(free)), key=lambda i: math.dist(free[i], (x, y))))
+                links += [((spots[key].x, spots[key].y), (h.x, h.y)) for h in [hub, *others]]
+    for subnet, keys in shown.items():
+        hub = hubs[subnet]
+        slots[subnet].sort(key=lambda slot: any(
+            _distance((hub.x + slot[0], hub.y + slot[1]), *link) < LINK_CLEARANCE for link in links))
+        for key in keys:
+            if len(nodes[key]) == 1:
+                place(key, subnet, 0)
 
     title = None
     if network.unknown:
@@ -259,5 +427,6 @@ def layout(network: NetworkMap, expanded) -> Layout:
         columns = max(10, math.ceil(math.sqrt(len(network.unknown))))
         for i, client_id in enumerate(network.unknown):
             row, column = divmod(i, columns)
-            hosts[client_id] = Spot(column * HOST_SPACING, top + 60 + row * ROW_SPACING)
-    return Layout(hubs, hosts, title)
+            spots[client_id] = Spot(column * HOST_SPACING, top + 60 + row * ROW_SPACING)
+    return Layout(hubs, {key: spot for key, spot in spots.items() if key in network.hosts},
+                  {key: spot for key, spot in spots.items() if key in network.devices}, title)
