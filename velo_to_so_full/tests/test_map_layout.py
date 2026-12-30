@@ -5,6 +5,7 @@ import stat
 
 import pytest
 
+import map_layout as ml
 import network_map as nm
 from map_layout import MapLayoutError, SavedLayout, load_layout, moved, place, save_layout
 from tests.test_network_map import make, many, row
@@ -125,4 +126,71 @@ def test_a_damaged_file_is_an_error(tmp_path, text):
 def test_the_file_is_readable_json(tmp_path):
     path = tmp_path / "layout.json"
     save_layout(str(path), SavedLayout({A: (1.0, 2.0)}, {"C.1": (A, 3.0, 4.0)}))
-    assert json.loads(path.read_text()) == {"subnets": {A: [1.0, 2.0]}, "nodes": {"C.1": [A, 3.0, 4.0]}}
+    data = json.loads(path.read_text())
+    assert data["subnets"] == {A: [1.0, 2.0]} and data["nodes"] == {"C.1": [A, 3.0, 4.0]}
+
+
+# ---- drawn by hand -----------------------------------------------------------
+
+def test_items_and_lines_are_added_changed_and_removed(tmp_path):
+    net = network()
+    layout = drawn(net)
+    saved = ml.add_item(SavedLayout(), layout, "router", "Main", 10, 20)
+    assert saved.items == {"item:1": ("router", "Main", 10, 20)} and set(saved.hubs) == {A, B, ""}
+    saved = ml.add_item(saved, layout, "note", "Rack 2\nfloor 1", 0, 0)
+    saved = ml.connect(ml.connect(saved, "item:1", "C.1"), A, "item:1")
+    assert ml.connect(saved, "C.1", "item:1") == saved  # the same pair once, whatever the order
+    assert ml.connect(saved, "C.1", "C.1") == saved
+    saved = ml.show_as(ml.rename(saved, "item:1", "Core"), "40:48:6e:00:00:01", "router")
+    path = str(tmp_path / "layout.json")
+    save_layout(path, saved)
+    assert load_layout(path) == saved and saved.items["item:1"][1] == "Core"
+    assert ml.disconnect(saved, ("C.1", "item:1")).lines == ml.connect(SavedLayout(), "item:1", A).lines
+    gone = ml.remove(saved, "item:1")
+    assert set(gone.items) == {"item:2"} and gone.lines == ()
+    assert ml.show_as(saved, "40:48:6e:00:00:01", None).symbols == {}
+
+
+def test_a_drawn_item_moves_and_reset_keeps_the_drawing():
+    net = network()
+    layout = drawn(net)
+    saved = ml.connect(ml.add_item(SavedLayout(), layout, "switch", "S", 10, 20), "item:1", "C.1")
+    saved = moved(saved, layout, net, "item:1", 5, -5)
+    assert saved.items["item:1"] == ("switch", "S", 15, 15) and saved.lines
+    saved = moved(saved, layout, net, "C.1", 5, 5)
+    assert saved.items and saved.lines  # a move forgets no drawing
+    reset = ml.without_positions(saved)
+    assert reset.hubs == {} and reset.nodes == {} and reset.items == saved.items and reset.lines == saved.lines
+
+
+def test_lines_with_a_missing_end_are_kept_but_not_shown():
+    net = network()
+    saved = ml.add_item(SavedLayout(), drawn(net), "router", "R", 0, 0)
+    for end in ("C.1", "C.gone", A):
+        saved = ml.connect(saved, "item:1", end)
+    assert len(ml.visible_lines(saved, drawn(net, saved))) == 2
+    assert len(ml.visible_lines(saved, drawn(net, saved, expanded=set()))) == 1  # C.1's subnet is closed
+    assert len(saved.lines) == 3
+
+
+def test_a_new_subnet_goes_below_the_drawn_items_too():
+    net = network()
+    saved = ml.add_item(SavedLayout(), drawn(net), "router", "R", 0, 5000)
+    assert drawn(network(**{"C.new": [row("10.0.5.1")]}), saved).hosts["C.new"].y > 5000
+
+
+def test_a_file_without_drawings_still_loads(tmp_path):
+    path = tmp_path / "layout.json"
+    path.write_text('{"subnets": {}, "nodes": {}}')
+    assert load_layout(str(path)) == SavedLayout()
+
+
+@pytest.mark.parametrize("more", ['"items": {"item:1": ["spaceship", "x", 1, 2]}',
+                                  '"items": {"item:x": ["note", "x", 1, 2]}',
+                                  '"items": {"item:1": ["note", "x", 1]}', '"lines": [["a"]]', '"lines": 3',
+                                  '"symbols": {"m": "cloud"}'])
+def test_a_damaged_drawing_is_an_error(tmp_path, more):
+    path = tmp_path / "layout.json"
+    path.write_text('{"subnets": {}, "nodes": {}, ' + more + "}")
+    with pytest.raises(MapLayoutError, match="cannot read"):
+        load_layout(str(path))
