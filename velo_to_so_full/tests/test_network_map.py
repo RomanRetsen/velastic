@@ -285,3 +285,48 @@ def test_nothing_sits_on_the_link_of_another_host():
             hub, start = result.hubs[subnet], spots[owner]
             assert all(nm._distance((spot.x, spot.y), (start.x, start.y), (hub.x, hub.y)) >= nm.LINK_CLEARANCE
                        for key, spot in spots.items() if key != owner)
+
+
+# ---- table -------------------------------------------------------------------
+
+def cells(network, *columns, now=1_000_000.0):
+    picked = [nm.COLUMNS.index(column) for column in columns]
+    return [tuple(table_row.values[i] for i in picked) for table_row in nm.table_rows(network, now)]
+
+
+def test_the_table_has_a_row_for_each_address_drawn_or_not():
+    network = make({"C.1": [row("10.0.5.21"), row("127.0.0.1", "ff000000", name="lo")], "C.2": None, "C.3": []})
+    assert cells(network, "Name", "IP", "Subnet", "Interface", "Not drawn because") == [
+        ("C.1", "10.0.5.21", "10.0.5.0/24", "Ethernet", ""), ("C.1", "127.0.0.1", "", "lo", "loopback"),
+        ("C.2", "", "", "", "no interface data"), ("C.3", "", "", "", "no usable address")]
+
+
+def test_the_table_describes_a_client():
+    network = nm.build_map([client("C.1", "WS-01", age=7200, last_ip="1.2.3.4"), client("C.2", "WS-02", age=None)],
+                           {"C.1": ([row("10.0.5.21")], 86400 * 10)})
+    first, second = nm.table_rows(network, now=1_000_000.0)
+    assert first.node == ("host", "C.1") and len(first.values) == len(nm.COLUMNS)
+    assert cells(network, "Type", "OS", "Online", "MAC", "Last connected from", "ID")[0] == (
+        "client", "windows", "no", "00:11:22:33:44:55", "1.2.3.4", "C.1")
+    assert re.fullmatch(r"1970-01-1\d \d\d:\d\d:\d\d", first.values[nm.COLUMNS.index("Last seen")])
+    assert cells(network, "Last seen", "Collected")[1] == ("", "")
+
+
+def test_the_table_has_a_row_for_each_address_of_a_device():
+    mac = "40:48:6e:00:00:01"
+    network = seen({"C.1": [row("10.0.5.21"), row("10.0.6.21", name="Wi-Fi")]},
+                   {"C.1": [windows_arp("10.0.5.9", mac), windows_arp("10.0.6.9", mac, "Wi-Fi")]})
+    wanted = ("Name", "Type", "IP", "MAC", "Subnet", "Seen by")
+    assert cells(network, *wanted)[2:] == [("", "no agent", "10.0.5.9", mac, "10.0.5.0/24", "C.1"),
+                                           ("", "no agent", "10.0.6.9", mac, "10.0.6.0/24", "C.1")]
+    assert nm.table_rows(network, 0.0)[2].node == ("device", mac)
+    assert cells(nm.with_names(network, {mac: "Printer"}), "Name", "Type")[2] == ("Printer", "no agent, known")
+
+
+@pytest.mark.parametrize("column, ordered", [
+    ("IP", ["", "9.0.0.1", "10.0.0.2", "10.0.0.10", "fe80::1%eth0", "nonsense"]),
+    ("Subnet", ["", "9.0.0.0/8", "10.0.0.0/8", "10.0.0.0/24", "10.0.10.0/24"]),
+    ("Name", ["alpha", "Beta", "gamma"]),
+])
+def test_addresses_sort_by_number_and_names_without_case(column, ordered):
+    assert sorted(reversed(ordered), key=lambda value: nm.sort_key(column, value)) == ordered

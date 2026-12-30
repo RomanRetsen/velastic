@@ -316,6 +316,58 @@ def search_text(host: Host) -> str:
     return " ".join([host.name, host.client_id, host.last_ip, *host.subnets, *(a.ip for a in host.addresses)])
 
 
+# ---- table -------------------------------------------------------------------
+
+COLUMNS = ("Name", "Type", "OS", "Online", "IP", "MAC", "Subnet", "Interface", "Not drawn because",
+           "Last connected from", "Last seen", "Seen by", "Collected", "ID")
+
+
+@dataclass(frozen=True)
+class TableRow:
+    node: tuple    # ("host", client ID) or ("device", MAC), as on the map
+    values: tuple  # text, one per COLUMNS
+
+
+def _row(node: tuple, **values) -> TableRow:
+    return TableRow(node, tuple(values.get(column.lower().replace(" ", "_"), "") for column in COLUMNS))
+
+
+def table_rows(network: NetworkMap, now: float) -> list:
+    """One row per address, of clients and then of devices; a client without
+    any gets one too. `now`: when the network was read, for the last-seen times."""
+    rows = []
+    for host in network.hosts.values():
+        seen = "" if host.age is None else f"{datetime.datetime.fromtimestamp(now - host.age):%Y-%m-%d %H:%M:%S}"
+        for address in host.addresses or (Address("", "", "", "", host.unknown_reason),):
+            rows.append(_row(
+                ("host", host.client_id), name=host.name, type="client", os=host.os,
+                online="yes" if host.online else "no", ip=address.ip, mac=address.mac, subnet=address.subnet,
+                interface=address.interface, not_drawn_because=address.reason, last_connected_from=host.last_ip,
+                last_seen=seen, collected="" if host.collected is None else _day(host.collected), id=host.client_id))
+    for device in network.devices.values():
+        for ip in device.ips:
+            for subnet in device.subnets:  # clients with different masks put one address in several
+                if ipaddress.ip_address(ip) in ipaddress.ip_network(subnet):
+                    rows.append(_row(
+                        ("device", device.mac), name=device.name,
+                        type="no agent, known" if device.known else "no agent", ip=ip, mac=device.mac, subnet=subnet,
+                        seen_by="; ".join(network.hosts[client_id].name for client_id in device.seen_by),
+                        collected=_day(device.collected)))
+    return rows
+
+
+def sort_key(column: str, value: str) -> str:
+    """Text that sorts addresses by number: 10.0.0.2 before 10.0.0.10."""
+    if column in ("IP", "Subnet") and value:
+        address, _, prefix = value.partition("/")
+        try:
+            ip = ipaddress.ip_address(address.partition("%")[0])
+        except ValueError:
+            return f"9 {value}"  # after the valid ones
+        return f"{ip.version} {int(ip):039d} {prefix:0>3}"
+    return value.lower()
+
+
 # ---- layout ------------------------------------------------------------------
 
 HUB_RADIUS = 52
