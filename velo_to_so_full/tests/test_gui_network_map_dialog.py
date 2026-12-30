@@ -292,7 +292,9 @@ def test_a_new_load_fits_the_map_unless_the_user_moved_it(loaded, jobs):
 
 
 def test_the_red_line_does_not_push_the_map_out_of_view(dialog, jobs, qtbot):
-    jobs.finish("map", network())
+    dialog.resize(1100, 500)
+    qtbot.wait(20)
+    jobs.finish("map", make({**many(4), "C.unknown": None}))  # taller than wide, so the height decides the zoom
     assert dialog.notice.isVisible()
     view = dialog.view
 
