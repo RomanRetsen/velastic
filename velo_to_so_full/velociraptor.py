@@ -406,30 +406,33 @@ def client_list(config: dict, run_vql_fn=run_vql) -> list:
 # Both have the same columns.
 INTERFACE_ARTIFACTS = ("Generic.Network.InterfaceAddresses", "Windows.Network.InterfaceAddresses")
 INTERFACE_COLUMNS = ("Name", "HardwareAddr", "Flags", "IP", "Mask")
-MAX_INTERFACE_HUNTS = 10
+ARP_ARTIFACTS = ("Windows.Network.ArpCache", "Linux.Proc.Arp")
+ARP_COLUMNS = ("RemoteAddress", "RemoteMACAddress", "InterfaceAlias", "State",
+               "IP_address", "HW_type", "Flags", "HW_address", "Mask", "Device")
+MAX_MAP_HUNTS = 50  # every search from the network map adds one, so offline clients' last answer may be far back
 
 
-def interface_rows(config: dict, client_ids, run_vql_fn=run_vql, iter_vql_fn=iter_vql) -> tuple:
-    """({client ID: (its interface rows, start time of their hunt)}, number of
-    hunts that couldn't be read). Hunts are read newest first, and all rows of
-    a client come from the newest one that has any, so old and new addresses
-    never mix. Stops once every client is covered."""
+def newest_rows(config: dict, client_ids, artifacts, columns, run_vql_fn=run_vql, iter_vql_fn=iter_vql) -> tuple:
+    """({client ID: (its rows of these artifacts, start time of their hunt)},
+    number of hunts that couldn't be read). Hunts are read newest first, and
+    all rows of a client come from the newest one that has any, so old and new
+    results never mix. Stops once every client is covered."""
     missing, found, failed = set(client_ids), {}, 0
     hunts = [h for h in get_all_hunts(config, run_vql_fn)
-             if hunt_started(h) and set(INTERFACE_ARTIFACTS) & set(get_hunt_artifacts(h))]
+             if hunt_started(h) and set(artifacts) & set(get_hunt_artifacts(h))]
     hunts.sort(key=hunt_started, reverse=True)
-    for status in hunts[:MAX_INTERFACE_HUNTS]:
+    for status in hunts[:MAX_MAP_HUNTS]:
         if not missing:
             break
         hunt_id = get_hunt_id(status)
         try:
-            for artifact in INTERFACE_ARTIFACTS:
+            for artifact in artifacts:
                 if artifact not in get_hunt_artifacts(status):
                     continue
                 rows = {}
                 for row in get_hunt_results(config, hunt_id, artifact, SHORT_QUERY_TIMEOUT, iter_vql_fn):
                     if row.get("ClientId") in missing:
-                        rows.setdefault(row["ClientId"], []).append({key: row.get(key) for key in INTERFACE_COLUMNS})
+                        rows.setdefault(row["ClientId"], []).append({key: row.get(key) for key in columns})
                 found.update((client_id, (its_rows, hunt_started(status))) for client_id, its_rows in rows.items())
                 missing -= rows.keys()
         except grpc.RpcError as exc:
@@ -438,6 +441,34 @@ def interface_rows(config: dict, client_ids, run_vql_fn=run_vql, iter_vql_fn=ite
             failed += 1
             log.warning(f"network map: could not read {hunt_id}: {exc.code().name}: {exc.details()}")
     return found, failed
+
+
+SCAN_DESCRIPTION = "network_map_search"  # without the hunt prefix, so watch mode doesn't export it
+SCAN_ARTIFACTS = ("Generic.Network.InterfaceAddresses", *ARP_ARTIFACTS)
+SCAN_SECONDS = 600  # the hunt's expiry; until then, opening the map again uses the same one
+
+
+def start_scan(config: dict, reuse: bool = True, run_vql_fn=run_vql) -> str:
+    """Ask every client for its addresses and ARP cache; returns the hunt ID.
+    With `reuse`, a search that is still running is used instead of a new one."""
+    if reuse:
+        # The age is computed on the server, so this machine's clock doesn't matter.
+        rows = run_vql_fn(config, "SELECT hunt_id, state, now() - start_time / 1000000 AS Age FROM hunts() "
+                                  "WHERE hunt_description = Description", env={"Description": SCAN_DESCRIPTION})
+        running = [row for row in rows if row.get("state") == "RUNNING" and row["Age"] < SCAN_SECONDS]
+        if running:
+            return min(running, key=lambda row: row["Age"])["hunt_id"]
+    return launch_hunt(config, HuntSpec(SCAN_DESCRIPTION, list(SCAN_ARTIFACTS), expires_seconds=SCAN_SECONDS),
+                       run_vql_fn)
+
+
+def scan_progress(config: dict, hunt_id: str, run_vql_fn=run_vql) -> tuple:
+    """(clients that have answered, online clients that haven't)."""
+    status = get_hunt_status(config, hunt_id, run_vql_fn)
+    if status is None:
+        raise RuntimeError(f"{hunt_id} is no longer on the server")
+    finished, pending, _offline = hunt_progress(config, status, run_vql_fn)
+    return finished, pending
 
 
 def sample_rows(config: dict, hunt_id: str, artifact: str, limit: int = 5, run_vql_fn=run_vql) -> list:

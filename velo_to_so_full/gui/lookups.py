@@ -53,5 +53,13 @@ class VeloLookups:
         config = self._config()
         velo.ping(config, timeout=CHECK_TIMEOUT)  # fails fast, with a readable message
         clients = velo.client_list(config)
-        interfaces, failed = velo.interface_rows(config, [client["client_id"] for client in clients])
-        return build_map(clients, interfaces, failed)
+        ids = [client["client_id"] for client in clients]
+        interfaces, failed = velo.newest_rows(config, ids, velo.INTERFACE_ARTIFACTS, velo.INTERFACE_COLUMNS)
+        neighbours, failed_arp = velo.newest_rows(config, ids, velo.ARP_ARTIFACTS, velo.ARP_COLUMNS)
+        return build_map(clients, interfaces, max(failed, failed_arp), neighbours)
+
+    def start_scan(self, reuse: bool) -> str:
+        return velo.start_scan(self._config(), reuse)
+
+    def scan_progress(self, hunt_id: str) -> tuple:
+        return velo.scan_progress(self._config(), hunt_id)

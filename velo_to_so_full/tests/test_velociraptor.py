@@ -601,7 +601,7 @@ class RpcFailure(grpc.RpcError):
 
 
 def interfaces(hunts, results, client_ids):
-    """interface_rows() against a fake server: hunts is {hunt ID: (start, artifacts)},
+    """newest_rows() of the interfaces against a fake server: hunts is {hunt ID: (start, artifacts)},
     results {(hunt ID, artifact): [(client ID, IP)] or an error}."""
     read = []
 
@@ -617,11 +617,12 @@ def interfaces(hunts, results, client_ids):
             raise found
         for client_id, ip in found:
             yield {"ClientId": client_id, "IP": ip, "Name": "eth0", "MTU": 1500}
-    found, failed = velo_module.interface_rows({}, client_ids, run_vql_fn=fake_run, iter_vql_fn=fake_iter)
+    found, failed = velo_module.newest_rows({}, client_ids, velo_module.INTERFACE_ARTIFACTS,
+                                            velo_module.INTERFACE_COLUMNS, run_vql_fn=fake_run, iter_vql_fn=fake_iter)
     return {c: ([row["IP"] for row in rows], start) for c, (rows, start) in found.items()}, failed, read
 
 
-def test_interface_rows_come_from_each_clients_newest_hunt_only():
+def test_newest_rows_come_from_each_clients_newest_hunt_only():
     hunts = {"H.1": (100, [GENERIC]), "H.3": (300, [GENERIC]), "H.2": (200, [WINDOWS]),
              "H.4": (400, ["Windows.System.Pslist"]), "H.5": (0, [GENERIC])}  # H.5 never started
     results = {("H.3", GENERIC): [("C.1", "10.0.0.1"), ("C.1", "10.0.1.1"), ("C.gone", "10.0.0.9")],
@@ -632,26 +633,68 @@ def test_interface_rows_come_from_each_clients_newest_hunt_only():
     assert read == [("H.3", GENERIC), ("H.2", WINDOWS)]  # H.1 isn't needed any more
 
 
-def test_interface_rows_does_not_double_a_hunt_with_both_artifacts():
+def test_newest_rows_does_not_double_a_hunt_with_both_artifacts():
     both = [("C.1", "10.0.0.1")]
     found, _failed, _read = interfaces({"H.1": (1, [WINDOWS, GENERIC])},
                                        {("H.1", GENERIC): both, ("H.1", WINDOWS): both}, ["C.1", "C.2"])
     assert found == {"C.1": (["10.0.0.1"], 1)}
 
 
-def test_interface_rows_stops_at_the_hunt_limit():
-    hunts = {f"H.{i}": (i, [GENERIC]) for i in range(1, 15)}
+def test_newest_rows_stops_at_the_hunt_limit():
+    hunts = {f"H.{i}": (i, [GENERIC]) for i in range(1, 61)}
     _found, _failed, read = interfaces(hunts, {}, ["C.1"])
-    assert [hunt_id for hunt_id, _artifact in read] == [f"H.{i}" for i in range(14, 4, -1)]
+    assert [hunt_id for hunt_id, _artifact in read] == [f"H.{i}" for i in range(60, 10, -1)]
 
 
-def test_interface_rows_skips_a_hunt_it_cannot_read(capsys):
+def test_newest_rows_skips_a_hunt_it_cannot_read(capsys):
     results = {("H.2", GENERIC): RpcFailure(grpc.StatusCode.INTERNAL), ("H.1", GENERIC): [("C.1", "10.0.0.1")]}
     found, failed, _read = interfaces({"H.1": (1, [GENERIC]), "H.2": (2, [GENERIC])}, results, ["C.1"])
     assert found == {"C.1": (["10.0.0.1"], 1)} and failed == 1
     assert "could not read H.2: INTERNAL: boom" in capsys.readouterr().err
 
 
-def test_interface_rows_gives_up_when_the_server_is_gone():
+def test_newest_rows_gives_up_when_the_server_is_gone():
     with pytest.raises(RuntimeError, match="UNAVAILABLE: boom"):
         interfaces({"H.1": (1, [GENERIC])}, {("H.1", GENERIC): RpcFailure(grpc.StatusCode.UNAVAILABLE)}, ["C.1"])
+
+
+def scan(hunts, reuse=True):
+    """start_scan() against a server that has `hunts`; (hunt ID, launched?)."""
+    launched = []
+
+    def fake_run(config, vql, env=None):
+        if "FROM hunts()" in vql:
+            assert env == {"Description": velo_module.SCAN_DESCRIPTION}
+            return hunts
+        launched.append(env)
+        return [{"Hunt": {"HuntId": "H.NEW"}}]
+    hunt_id = velo_module.start_scan({}, reuse, run_vql_fn=fake_run)
+    if launched:
+        assert json.loads(launched[0]["HuntArtifacts"]) == [GENERIC, "Windows.Network.ArpCache", "Linux.Proc.Arp"]
+        assert launched[0]["HuntExpiresSec"] == "600" and "HuntOs" not in launched[0]
+    return hunt_id, bool(launched)
+
+
+def test_start_scan_joins_a_search_that_is_still_running():
+    old = {"hunt_id": "H.OLD", "state": "RUNNING", "Age": 300}
+    recent = {"hunt_id": "H.RECENT", "state": "RUNNING", "Age": 20}
+    assert scan([old, recent]) == ("H.RECENT", False)
+    assert scan([old, recent], reuse=False) == ("H.NEW", True)
+
+
+@pytest.mark.parametrize("hunts", [[], [{"hunt_id": "H.1", "state": "STOPPED", "Age": 20}],
+                                   [{"hunt_id": "H.1", "state": "RUNNING", "Age": 600}]])
+def test_start_scan_launches_one_otherwise(hunts):
+    assert scan(hunts) == ("H.NEW", True)
+
+
+def test_the_search_is_not_exported_by_watch_mode():
+    import config
+    assert not velo_module.SCAN_DESCRIPTION.startswith(config.defaults()["hunt_prefix"])
+
+
+def test_scan_progress(monkeypatch):
+    monkeypatch.setattr(velo_module, "hunt_progress", lambda config, status, run_vql_fn: (3, 1, 4))
+    assert velo_module.scan_progress({}, "H.1", run_vql_fn=lambda *a, **k: [hunt()]) == (3, 1)
+    with pytest.raises(RuntimeError, match="no longer on the server"):
+        velo_module.scan_progress({}, "H.1", run_vql_fn=lambda *a, **k: [])

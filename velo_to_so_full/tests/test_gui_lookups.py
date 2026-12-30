@@ -10,8 +10,13 @@ def test_network_map_combines_clients_and_interfaces(monkeypatch):
     monkeypatch.setattr(lookups.velo, "load_api_config", lambda path: {"path": path})
     monkeypatch.setattr(lookups.velo, "ping", lambda config, timeout: asked.append(timeout))
     monkeypatch.setattr(lookups.velo, "client_list", lambda config: [client])
-    monkeypatch.setattr(lookups.velo, "interface_rows",
-                        lambda config, client_ids: asked.append(client_ids) or ({"C.1": (rows, 5.0)}, 2))
+    arp = [{"RemoteAddress": "10.0.0.9", "RemoteMACAddress": "40-48-6E-00-00-01", "InterfaceAlias": "eth0"}]
+
+    def newest_rows(config, client_ids, artifacts, columns):
+        asked.append(client_ids)
+        return ({"C.1": (arp, 6.0)}, 1) if artifacts == lookups.velo.ARP_ARTIFACTS else ({"C.1": (rows, 5.0)}, 2)
+    monkeypatch.setattr(lookups.velo, "newest_rows", newest_rows)
     network = lookups.VeloLookups("api.yaml").network_map()
     assert network.subnets == {"10.0.0.0/24": ["C.1"]} and network.failed_hunts == 2
-    assert asked == [lookups.CHECK_TIMEOUT, ["C.1"]]
+    assert asked == [lookups.CHECK_TIMEOUT, ["C.1"], ["C.1"]]
+    assert list(network.devices) == ["40:48:6e:00:00:01"]
