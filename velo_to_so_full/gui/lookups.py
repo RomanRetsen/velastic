@@ -3,6 +3,7 @@
 """Short Velociraptor queries the dialogs need (hunt pickers, sample rows,
 the artifact list, connection checks). Call them through
 gui.tasks.run_in_background, never on the UI thread."""
+import accounts
 import velociraptor as velo
 from es_index import CHECK_TIMEOUT, es_info, make_es_client
 from network_map import NetworkMap, build_map
@@ -63,3 +64,20 @@ class VeloLookups:
 
     def scan_progress(self, hunt_id: str) -> tuple:
         return velo.scan_progress(self._config(), hunt_id)
+
+    def start_accounts(self, reuse: bool) -> tuple | None:
+        config = self._config()
+        velo.ping(config, timeout=CHECK_TIMEOUT)  # fails fast, with a readable message
+        return velo.start_accounts(config, reuse)
+
+    def accounts_progress(self, hunt_id: str) -> velo.CollectionProgress:
+        return velo.accounts_progress(self._config(), hunt_id)
+
+    def accounts(self, hunt_id: str, collected: float) -> accounts.Snapshot:
+        config = self._config()
+        progress = velo.accounts_progress(config, hunt_id)
+        rows = velo.get_hunt_results(config, hunt_id, velo.ACCOUNTS_ARTIFACT, velo.SHORT_QUERY_TIMEOUT)
+        return accounts.build(list(rows), progress, collected)
+
+    def stop_hunt(self, hunt_id: str) -> None:
+        velo.stop_hunt(self._config(), hunt_id)
