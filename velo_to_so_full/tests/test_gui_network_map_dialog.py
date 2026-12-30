@@ -289,3 +289,19 @@ def test_a_new_load_fits_the_map_unless_the_user_moved_it(loaded, jobs):
         loaded.refresh()
         jobs.finish("map", with_devices())
     assert fits == [1]
+
+
+def test_the_red_line_does_not_push_the_map_out_of_view(dialog, jobs, qtbot):
+    jobs.finish("map", network())
+    assert dialog.notice.isVisible()
+    view = dialog.view
+
+    def fits():
+        shown = view.mapToScene(view.viewport().rect()).boundingRect()
+        return shown.adjusted(-2, -2, 2, 2).contains(view.sceneRect())
+    qtbot.waitUntil(fits)
+    view.scale(3, 3)
+    view.moved = True
+    dialog.resize(900, 600)
+    qtbot.wait(50)
+    assert not fits()  # the user's own zoom is kept

@@ -182,6 +182,11 @@ class MapView(QGraphicsView):
                 self.resetTransform()
                 self.scale(1.5, 1.5)
 
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if not self.moved:  # also when the red line above the map comes and goes
+            self.fit()
+
     def wheelEvent(self, event) -> None:
         factor = 1.15 ** (event.angleDelta().y() / 120)
         if 0.02 < self.transform().m11() * factor < 5:
