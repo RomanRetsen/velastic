@@ -60,6 +60,8 @@ anything that matches `logs-*` sees them.
   and what is new compared with a baseline you approved: a new account, or an
   account's first remote desktop logon
   ([how](velo_to_so_full/USAGE.md#accounts)).
+
+  ![The Accounts window in the VElastic GUI, with invented names: three changes are marked as new](docs/velastic-accounts.png)
 - **GUI:** settings (applied at once), hunt launch, export with progress/ETA,
   watch mode, mapping editor with ECS suggestions, a prompt for results that
   have no mapping yet, server health indicators, and CPU/memory gauges.
