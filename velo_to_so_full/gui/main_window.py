@@ -36,6 +36,7 @@ from gui.tasks import run_in_background
 from gui.watch import IDLE, STOPPING, WAITING, ScheduleController, WatchController, format_countdown
 from gui.worker import Backend, Worker
 from known_devices import DEFAULT_KNOWN_PATH
+from map_layout import DEFAULT_LAYOUT_PATH
 from mappings import artifacts_of, mapping_names
 from schedule import ScheduleBook, Scheduler, state_path
 from velastic_log import log, setup_file_logging
@@ -470,7 +471,7 @@ class MainWindow(QMainWindow):
 
     def _show_network_map(self) -> None:
         if self.network_map is None:
-            dialog = NetworkMapDialog(self._lookups, DEFAULT_KNOWN_PATH, self)
+            dialog = NetworkMapDialog(self._lookups, DEFAULT_KNOWN_PATH, DEFAULT_LAYOUT_PATH, self)
             dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dialog.destroyed.connect(lambda _obj=None: setattr(self, "network_map", None))
             self.network_map = dialog

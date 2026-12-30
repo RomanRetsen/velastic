@@ -281,6 +281,14 @@ online clients have answered, or after 2 minutes, the devices are added.
 - `(!)` marks a device that uses the address of a client with another MAC: a
   reused DHCP address, or something posing as that client.
 - Searching for `no agent` highlights the unknown devices.
+- **Drag** a host, a device or a subnet to move it; a subnet takes its hosts
+  along, and so does the title "Subnet unknown". Positions are saved in
+  `network_map_layout.json`, next to the tool. From the first move on, every
+  subnet stays where it is, so a large one that you open can cover its
+  neighbours: drag it away. New subnets appear below the others. **Reset
+  layout** forgets all positions.
+- Drag the background to pan, turn the mouse wheel to zoom; **Fit** shows the
+  whole map again.
 - **Table** shows the same data as a list with one row per address, including
   the addresses that aren't drawn and why. Click a title to sort. The search
   hides the hosts and devices that don't match, and shows every address of

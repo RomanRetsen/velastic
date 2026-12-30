@@ -3,12 +3,13 @@
 """Draws the network map: what is where comes from network_map.py."""
 from dataclasses import dataclass
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QLineF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QGraphicsScene, QGraphicsView
 
 import network_map
 from gui.style import COLORS
+from map_layout import UNKNOWN, home
 
 OS_COLORS = {"windows": "#4a90d9", "linux": "#d4a017", "darwin": "#9b6dd6"}
 OTHER_OS = COLORS["unknown"]
@@ -22,7 +23,12 @@ LEGEND = " &nbsp; ".join(
 HOST_RADIUS = 13
 NAME_LENGTH = 16
 DIMMED = 0.15
-NODE = 0  # item data key: ("hub", subnet), ("host", client ID) or ("device", MAC)
+# Item data keys
+NODE = 0  # ("hub", subnet), ("host", client ID) or ("device", MAC)
+HOME = 1  # of a host's or device's items: the subnet that takes it along
+ENDS = 2  # of a link: (kind, key, home) of the host or device, and of the subnet
+CLICK_DISTANCE = 4  # pixels; further is a drag
+PAN_ROOM = 100_000  # around the map, so that it can always be panned
 FONT = "sans-serif"  # named, or an SVG opened elsewhere falls back to a serif font
 
 
@@ -67,7 +73,7 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
     def opacity(kind: int, key: str) -> float:
         return 1.0 if lit is None or key in lit[kind] else DIMMED
 
-    def text(value, x, y, size, color, node=None, bold=False, strength=1.0, plate=False):
+    def text(value, x, y, size, color, node=None, place=None, bold=False, strength=1.0, plate=False):
         font = QFont(FONT)
         font.setPixelSize(size)
         font.setBold(bold)
@@ -77,11 +83,13 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
         item.setZValue(2)
         item.setOpacity(strength)
         item.setData(NODE, node)
+        item.setData(HOME, place)
         if plate:  # links to hosts further out may pass behind the text
             back = scene.addRect(item.sceneBoundingRect(), QPen(Qt.PenStyle.NoPen), theme.background)
             back.setZValue(1.5)
             back.setOpacity(strength)
             back.setData(NODE, node)
+            back.setData(HOME, place)
         return item
 
     for subnet, spot in layout.hubs.items():
@@ -93,7 +101,7 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
         hub.setZValue(1)
         hub.setOpacity(strength)
         hub.setData(NODE, node)
-        hub.setToolTip("Click to show or hide the hosts")
+        hub.setToolTip("Click to show or hide the hosts, drag to move them all")
         hidden = any(c not in layout.hosts for c in members) or any(m not in layout.devices for m in devices)
         count = f"{len(members):,} host{'' if len(members) == 1 else 's'}{' ▸' if hidden else ''}"
         top = spot.y - (24 if devices else 16)
@@ -102,23 +110,24 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
         if devices:
             text(f"{len(devices):,} no agent", spot.x, top + 33, 11, muted, node, strength=strength)
 
-    def links(subnets, spot, strength) -> None:
+    def links(subnets, spot, node, strength) -> None:
         several = len(subnets) > 1
         for subnet in subnets:
             hub = layout.hubs[subnet]
             pen = QPen(theme.mix(theme.text.name(), 0.7 if several else 0.3), 2.4 if several else 1.3)
             line = scene.addLine(spot.x, spot.y, hub.x, hub.y, pen)
             line.setOpacity(strength)
+            line.setData(ENDS, ((*node, subnets[0]), ("hub", subnet, None)))
 
-    def labels(first, second, spot, node, strength) -> None:
+    def labels(first, second, spot, node, place, strength) -> None:
         y = spot.y - HOST_RADIUS - 32 if spot.label_above else spot.y + HOST_RADIUS + 3
-        text(_shorten(first), spot.x, y, 12, theme.text, node, strength=strength, plate=True)
-        text(second, spot.x, y + 15, 10, muted, node, strength=strength, plate=True)
+        text(_shorten(first), spot.x, y, 12, theme.text, node, place, strength=strength, plate=True)
+        text(second, spot.x, y + 15, 10, muted, node, place, strength=strength, plate=True)
 
     for client_id, spot in layout.hosts.items():
         host = network.hosts[client_id]
-        strength, node = opacity(1, client_id), ("host", client_id)
-        links(host.subnets, spot, strength)
+        strength, node, place = opacity(1, client_id), ("host", client_id), home(network, client_id)
+        links(host.subnets, spot, node, strength)
         color = QColor(OS_COLORS.get(host.os, OTHER_OS))
         r = HOST_RADIUS
         dot = scene.addEllipse(spot.x - r, spot.y - r, 2 * r, 2 * r, QPen(color, 2.5),
@@ -126,40 +135,70 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
         dot.setZValue(1)
         dot.setOpacity(strength)
         dot.setData(NODE, node)
+        dot.setData(HOME, place)
         dot.setToolTip(host.name)
-        labels(host.name, _caption(host), spot, node, strength)
+        labels(host.name, _caption(host), spot, node, place, strength)
 
     for mac, spot in layout.devices.items():
         device = network.devices[mac]
-        strength, node = opacity(1, mac), ("device", mac)
-        links(device.subnets, spot, strength)
+        strength, node, place = opacity(1, mac), ("device", mac), home(network, mac)
+        links(device.subnets, spot, node, strength)
         color = QColor(KNOWN_DEVICE if device.known else UNKNOWN_DEVICE)
         r = HOST_RADIUS - 1
         square = scene.addRect(spot.x - r, spot.y - r, 2 * r, 2 * r, QPen(color, 2.5), color)
         square.setZValue(1)
         square.setOpacity(strength)
         square.setData(NODE, node)
+        square.setData(HOME, place)
         square.setToolTip(f"{device.name or 'Unknown device'}: no Velociraptor agent")
-        labels(*_device_caption(device), spot, node, strength)
+        labels(*_device_caption(device), spot, node, place, strength)
 
     if layout.unknown_title:
-        title = text("Subnet unknown", 0, layout.unknown_title.y, 14, theme.text, bold=True)
-        title.setX(-HOST_RADIUS)
+        spot = layout.unknown_title
+        title = text("Subnet unknown", spot.x, spot.y, 14, theme.text, ("hub", UNKNOWN), bold=True)
+        title.setX(spot.x - HOST_RADIUS)
+        title.setToolTip("Drag to move these hosts")
     scene.setSceneRect(scene.itemsBoundingRect().adjusted(-40, -40, 40, 40))
     return scene
 
 
 class MapView(QGraphicsView):
-    """Wheel zooms, dragging pans, and a click without a drag picks a node."""
+    """Wheel zooms, dragging the background pans, dragging a node moves it, and
+    a click without a drag picks a node."""
     node_clicked = pyqtSignal(str, str)  # "hub", "host" or "device" and its key; two "" for the background
+    node_moved = pyqtSignal(str, float, float)  # its key, and how far
 
     def __init__(self):
         super().__init__()
         self.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        # There is room to pan around the map (PAN_ROOM), so they would say nothing.
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._pressed = None
+        self._node = None      # the node under the mouse when it was pressed
+        self._grabbed = None   # scene position of that press
+        self._dragged = []     # [(function to move an item, its start)] during a drag
+        self.dragging = False
         self.moved = False  # the user chose a position, so don't fit again unasked
+
+    def show_scene(self, scene) -> None:
+        """Replace the scene and stay at the same place."""
+        x, y, old = self.horizontalScrollBar().value(), self.verticalScrollBar().value(), self.scene()
+        scene.setParent(self)  # the view doesn't own its scene
+        self.setScene(scene)
+        self.setSceneRect(scene.sceneRect().adjusted(-PAN_ROOM, -PAN_ROOM, PAN_ROOM, PAN_ROOM))
+        self.horizontalScrollBar().setValue(x)
+        self.verticalScrollBar().setValue(y)
+        if old:
+            old.deleteLater()
+
+    def follow(self, dx: float, dy: float) -> None:
+        """Scroll by a distance on the map, to keep something that jumped in place."""
+        scale = self.transform().m11()
+        self.horizontalScrollBar().setValue(self.horizontalScrollBar().value() + round(dx * scale))
+        self.verticalScrollBar().setValue(self.verticalScrollBar().value() + round(dy * scale))
 
     def fit(self) -> None:
         self.moved = False
@@ -168,6 +207,7 @@ class MapView(QGraphicsView):
             if self.transform().m11() > 1.5:  # a few hosts shouldn't fill the window
                 self.resetTransform()
                 self.scale(1.5, 1.5)
+                self.centerOn(self.scene().sceneRect().center())
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -182,17 +222,71 @@ class MapView(QGraphicsView):
         event.accept()
 
     def mousePressEvent(self, event) -> None:
-        self._pressed = event.position().toPoint() if event.button() == Qt.MouseButton.LeftButton else None
-        super().mousePressEvent(event)
+        if event.button() != Qt.MouseButton.LeftButton:
+            super().mousePressEvent(event)
+            return
+        self._pressed = event.position().toPoint()
+        self._grabbed = self.mapToScene(self._pressed)
+        item = self.itemAt(self._pressed)
+        self._node = item.data(NODE) if item else None
+        if self._node is None:
+            super().mousePressEvent(event)  # pans
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._node is None:
+            super().mouseMoveEvent(event)
+        elif self._pressed is not None:
+            self._drag_to(event.position().toPoint())
 
     def mouseReleaseEvent(self, event) -> None:
-        super().mouseReleaseEvent(event)
-        pressed, self._pressed = self._pressed, None
-        if pressed is None:
+        if event.button() != Qt.MouseButton.LeftButton or self._pressed is None:
+            super().mouseReleaseEvent(event)
             return
-        if (event.position().toPoint() - pressed).manhattanLength() > 4:
+        position, node = event.position().toPoint(), self._node
+        if node is None:
+            super().mouseReleaseEvent(event)
+            if (position - self._pressed).manhattanLength() > CLICK_DISTANCE:
+                self.moved = True
+            else:
+                self.node_clicked.emit("", "")
+        else:
+            self._drag_to(position)
+        dragged, self.dragging = self.dragging, False
+        self._pressed, self._node, self._dragged = None, None, []
+        if dragged:
             self.moved = True
-            return
-        item = self.itemAt(pressed)
-        node = item.data(NODE) if item else None
-        self.node_clicked.emit(*(node or ("", "")))
+            way = self.mapToScene(position) - self._grabbed
+            self.node_moved.emit(node[1], way.x(), way.y())
+        elif node:
+            self.node_clicked.emit(*node)
+
+    def _drag_to(self, position) -> None:
+        if not self.dragging:
+            if (position - self._pressed).manhattanLength() <= CLICK_DISTANCE:
+                return
+            self.dragging, self._dragged = True, self._movers(*self._node)
+        way = self.mapToScene(position) - self._grabbed
+        for move, start in self._dragged:
+            move(start, way)
+
+    def _movers(self, kind: str, key: str) -> list:
+        """What moves with a node: its items, a subnet's hosts, and the links' ends."""
+        def goes(node) -> bool:
+            return node[1] == key or (kind == "hub" and node[2] == key)
+
+        def shift(item):
+            return lambda start, way: item.setPos(start + way)
+
+        def stretch(item, first, second):
+            return lambda line, way: item.setLine(QLineF(line.p1() + way if first else line.p1(),
+                                                         line.p2() + way if second else line.p2()))
+        movers = []
+        for item in self.scene().items():
+            ends, node = item.data(ENDS), item.data(NODE)
+            if ends:
+                first, second = goes(ends[0]), goes(ends[1])
+                if first or second:
+                    movers.append((stretch(item, first, second), item.line()))
+            elif node and goes((*node, item.data(HOME))):
+                movers.append((shift(item), item.pos()))
+        return movers

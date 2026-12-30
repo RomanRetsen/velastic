@@ -19,6 +19,7 @@ from gui.search import SearchBox, matches
 from gui.style import bold, colored, mono_font
 from gui.tasks import run_in_background
 from known_devices import KnownDevicesError, load_known, set_known
+from map_layout import MapLayoutError, SavedLayout, load_layout, moved, place, save_layout
 from velastic_log import log
 
 SEARCH_DELAY_MS = 250
@@ -28,15 +29,19 @@ SCAN_WAIT = 120  # seconds; clients that answer later show up after Refresh
 
 
 class NetworkMapDialog(QDialog):
-    def __init__(self, lookups, known_path: str, parent=None):
+    def __init__(self, lookups, known_path: str, layout_path: str, parent=None):
         """`lookups` returns the current VeloLookups; its methods are called on
-        background threads. `known_path`: the devices the user recognised."""
+        background threads. `known_path`: the devices the user recognised;
+        `layout_path`: where the user put things."""
         super().__init__(parent)
         self.setWindowTitle("Network map")
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
         self.resize(1100, 750)
         self._lookups = lookups
         self._known_path = known_path
+        self._layout_path = layout_path
+        self._saved = SavedLayout()
+        self._late = None  # a map that arrived during a drag
         self._loading = self._reload = False
         self._selected = ("", "")
         self._scanning = False
@@ -66,13 +71,15 @@ class NetworkMapDialog(QDialog):
         self.map_button.setChecked(True)
         self.refresh_button = QPushButton("Refresh")
         self.fit_button = QPushButton("Fit")
+        self.reset_button = QPushButton("Reset layout")
+        self.reset_button.setToolTip("Forget where you put things and arrange the map automatically")
         self.scan_button = QPushButton("Search again")
         self.scan_button.setToolTip("Launch a new hunt that asks all clients for their addresses and ARP caches")
         self.export_button = QPushButton("Export…")
         top = QHBoxLayout()
         top.addWidget(self.search, 1)
-        for button in (self.map_button, self.table_button, self.refresh_button, self.fit_button, self.scan_button,
-                       self.export_button):
+        for button in (self.map_button, self.table_button, self.refresh_button, self.fit_button, self.reset_button,
+                       self.scan_button, self.export_button):
             button.setAutoDefault(False)
             top.addWidget(button)
 
@@ -118,11 +125,14 @@ class NetworkMapDialog(QDialog):
         self.table_button.toggled.connect(self._show_table)
         self.refresh_button.clicked.connect(lambda: self.refresh())
         self.fit_button.clicked.connect(lambda: self.view.fit())
+        self.reset_button.clicked.connect(lambda: self._reset_layout())
+        self.reset_button.setEnabled(False)
         self.scan_button.clicked.connect(lambda: self._start_scan(reuse=False))
         self.scan_button.setEnabled(False)
         self.known_button.clicked.connect(lambda: self._toggle_known())
         self.export_button.clicked.connect(lambda: self._export())
         self.view.node_clicked.connect(self._clicked)
+        self.view.node_moved.connect(self._node_moved)
         self.table.node_picked.connect(self._clicked)
         self.export_button.setEnabled(False)
 
@@ -137,6 +147,9 @@ class NetworkMapDialog(QDialog):
         run_in_background(self._lookups().network_map, on_done=self._loaded, on_error=self._failed)
 
     def _loaded(self, network) -> None:
+        if self.view.dragging:  # drawing now would take the icon out of the user's hand
+            self._late = network
+            return
         self._finished()
         first, known = self.network is None, set(self.network.subnets) if self.network else set()
         # Keep what the user opened or closed; only subnets new to the map get the default.
@@ -147,6 +160,11 @@ class NetworkMapDialog(QDialog):
             network = network_map.with_names(network, load_known(self._known_path))
         except KnownDevicesError as exc:
             problem = f" Known devices: {exc}"
+        try:
+            self._saved = load_layout(self._layout_path)
+        except MapLayoutError as exc:
+            self._saved = SavedLayout()
+            problem += f" Saved positions: {exc}"
         self.network, self._read_at = network, time.time()
         self.export_button.setEnabled(bool(network.hosts))
         self.status.setText(network_map.summary(network) + self._scan_note + problem)
@@ -236,6 +254,7 @@ class NetworkMapDialog(QDialog):
     def _show_table(self, on: bool) -> None:
         self.pages.setCurrentWidget(self.table if on else self.view)
         self.fit_button.setEnabled(not on)
+        self._enable_reset()
         self.legend.setVisible(not on)
 
     def _draw(self) -> None:
@@ -243,18 +262,52 @@ class NetworkMapDialog(QDialog):
         lit = self._lit()
         self.table.show_rows([row for row in network_map.table_rows(self.network, self._read_at)
                               if lit is None or row.node[1] in lit[1]])
-        self.layout_ = network_map.layout(self.network, self.expanded | (lit[0] if lit else set()))
+        automatic = network_map.layout(self.network, self.expanded | (lit[0] if lit else set()))
+        self.layout_ = place(automatic, self.network, self._saved)
+        self._enable_reset()
         palette = self.palette()
         theme = Theme(palette.color(QPalette.ColorRole.Base), palette.color(QPalette.ColorRole.Text))
-        scene = build_scene(self.network, self.layout_, theme, lit)
-        scene.setParent(self.view)  # the view doesn't own its scene
-        old = self.view.scene()
-        self.view.setScene(scene)
-        if old:
-            old.deleteLater()
+        self.view.show_scene(build_scene(self.network, self.layout_, theme, lit))
+
+    # ---- moving ------------------------------------------------------------------
+
+    def _enable_reset(self) -> None:
+        self.reset_button.setEnabled(bool(self._saved.hubs) and self.map_button.isChecked())
+
+    def _node_moved(self, key: str, dx: float, dy: float) -> None:
+        try:
+            saved = moved(load_layout(self._layout_path), self.layout_, self.network, key, dx, dy)
+            save_layout(self._layout_path, saved)
+        except (MapLayoutError, OSError) as exc:
+            QMessageBox.warning(self, "Position not saved", str(exc))
+        else:
+            self._saved = saved
+        self._draw()  # if it wasn't saved, back where it was
+        late, self._late = self._late, None
+        if late is not None:
+            self._loaded(late)
+
+    def _reset_layout(self) -> None:
+        if QMessageBox.question(self, "Reset layout", "Forget where you put everything on the map?") \
+                != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            load_layout(self._layout_path)  # a damaged file is left for the user to repair
+            save_layout(self._layout_path, SavedLayout())
+        except (MapLayoutError, OSError) as exc:
+            QMessageBox.warning(self, "Layout not reset", str(exc))
+            return
+        self._saved = SavedLayout()
+        self._draw()
+        self.view.fit()
+
+    # ---- search and clicks -------------------------------------------------------
 
     def _search(self) -> None:
         if self.network is None:
+            return
+        if self.view.dragging:
+            self._search_timer.start()
             return
         self._draw()
         lit = self._lit()
@@ -267,13 +320,14 @@ class NetworkMapDialog(QDialog):
     def _clicked(self, kind: str, key: str) -> None:
         if self.network is None:
             return
-        if kind != "hub":
+        if kind != "hub" or not key:  # the title of the hosts without a subnet has no key
             self._selected = (kind, key)
             self._show_details()
             return
+        before = self.layout_.hubs[key]
         self.expanded ^= {key}
         self._draw()
-        self.view.centerOn(self.layout_.hubs[key].x, self.layout_.hubs[key].y)
+        self.view.follow(self.layout_.hubs[key].x - before.x, self.layout_.hubs[key].y - before.y)
         self.view.moved = True
 
     # ---- details and known devices -----------------------------------------------

@@ -9,6 +9,7 @@ from gui import network_map_dialog as nmd
 from gui import network_map_scene as scene
 from gui.style import COLORS
 from known_devices import load_known
+from map_layout import SavedLayout, load_layout
 from tests.test_network_map import client, linux_arp, make, many, row, seen
 
 
@@ -42,7 +43,7 @@ def jobs(monkeypatch):
 
 @pytest.fixture
 def dialog(qtbot, jobs, tmp_path):
-    dlg = nmd.NetworkMapDialog(Lookups, str(tmp_path / "known.yaml"))
+    dlg = nmd.NetworkMapDialog(Lookups, str(tmp_path / "known.yaml"), str(tmp_path / "layout.json"))
     qtbot.addWidget(dlg)
     dlg.show()
     dlg.refresh()
@@ -194,7 +195,7 @@ def test_search_dims_the_rest_and_opens_collapsed_subnets(loaded, jobs):
 
     def bright():
         return {item.data(scene.NODE)[1] for item in loaded.view.scene().items()
-                if item.data(scene.NODE) and item.opacity() == 1}
+                if item.data(scene.NODE) and item.data(scene.NODE)[1] and item.opacity() == 1}
     loaded.search.setText("C.10.0.0.7")
     loaded._search()
     assert bright() == {"10.0.0.0/16", "C.10.0.0.7"}
@@ -302,7 +303,7 @@ def test_the_red_line_does_not_push_the_map_out_of_view(dialog, jobs, qtbot):
 
     def fits():
         shown = view.mapToScene(view.viewport().rect()).boundingRect()
-        return shown.adjusted(-2, -2, 2, 2).contains(view.sceneRect())
+        return shown.adjusted(-2, -2, 2, 2).contains(view.scene().sceneRect())
     qtbot.waitUntil(fits)
     view.scale(3, 3)
     view.moved = True
@@ -382,3 +383,126 @@ def test_a_csv_that_cannot_be_written_is_reported(loaded, tmp_path, monkeypatch)
     loaded.table_button.click()
     loaded.export_button.click()
     assert shown == ["Not exported"]
+
+
+# ---- moving icons ------------------------------------------------------------
+
+def screen(dlg, key):
+    layout = dlg.layout_
+    spot = {**layout.hubs, **layout.hosts, **layout.devices, "": layout.unknown_title}[key]
+    return dlg.view.mapFromScene(spot.x, spot.y) + (QPoint(20, 8) if key == "" else QPoint())  # the title's text
+
+
+def drag(qtbot, dlg, start, by, release=True):
+    viewport = dlg.view.viewport()
+    qtbot.mousePress(viewport, Qt.MouseButton.LeftButton, pos=start)
+    for part in (3, 2, 1):
+        qtbot.mouseMove(viewport, start + by / part)
+    if release:
+        qtbot.mouseRelease(viewport, Qt.MouseButton.LeftButton, pos=start + by)
+
+
+def near(first, second):
+    return (first - second).manhattanLength() <= 3
+
+
+def lines(dlg):
+    return sorted((round(line.x1()), round(line.y1()), round(line.x2()), round(line.y2())) for line in
+                  (item.line() for item in dlg.view.scene().items() if item.data(scene.ENDS)))
+
+
+def test_a_dragged_host_stays_there_also_after_a_refresh_and_a_restart(loaded, jobs, qtbot, tmp_path):
+    start, by, hub = screen(loaded, "C.small"), QPoint(60, 45), screen(loaded, "10.1.0.0/24")
+    drag(qtbot, loaded, start, by)
+    assert near(screen(loaded, "C.small"), start + by) and near(screen(loaded, "10.1.0.0/24"), hub)
+    assert loaded.details.toPlainText() == "" and loaded.reset_button.isEnabled()
+    loaded.refresh()
+    jobs.finish("map", network())
+    assert near(screen(loaded, "C.small"), start + by)
+
+    again = nmd.NetworkMapDialog(Lookups, loaded._known_path, loaded._layout_path)
+    qtbot.addWidget(again)
+    again.refresh()
+    jobs.finish("map", network())
+    assert again.layout_ == loaded.layout_
+
+
+def test_a_dragged_subnet_takes_its_hosts_and_is_not_closed(loaded, qtbot):
+    keys, by = ("10.1.0.0/24", "C.small"), QPoint(-50, 40)
+    before = [screen(loaded, key) for key in keys]
+    drag(qtbot, loaded, before[0], by)
+    assert all(near(screen(loaded, key), old + by) for key, old in zip(keys, before))
+    assert "10.1.0.0/24" in loaded.expanded
+
+
+def test_the_unknown_block_is_dragged_by_its_title_and_a_click_there_does_nothing(loaded, qtbot):
+    before, by = screen(loaded, "C.unknown"), QPoint(70, -30)
+    drag(qtbot, loaded, screen(loaded, ""), by)
+    assert near(screen(loaded, "C.unknown"), before + by)
+    expanded = set(loaded.expanded)
+    qtbot.mouseClick(loaded.view.viewport(), Qt.MouseButton.LeftButton, pos=screen(loaded, ""))
+    assert loaded.expanded == expanded
+
+
+@pytest.mark.parametrize("key", ["C.both", "10.0.0.0/16", "10.1.0.0/24"])
+def test_the_links_follow_during_the_drag_as_drawn_after_it(loaded, qtbot, key):
+    before = lines(loaded)
+    start, by = screen(loaded, key), QPoint(60, 60)
+    drag(qtbot, loaded, start, by, release=False)
+    during = lines(loaded)
+    qtbot.mouseRelease(loaded.view.viewport(), Qt.MouseButton.LeftButton, pos=start + by)
+    after = lines(loaded)
+    assert during != before and len(during) == len(after)
+    assert all(abs(a - b) <= 1 for old, new in zip(during, after) for a, b in zip(old, new))
+
+
+def test_a_map_that_arrives_during_a_drag_waits_for_its_end(loaded, jobs, qtbot):
+    start, by = screen(loaded, "C.small"), QPoint(60, 45)
+    loaded.refresh()
+    drag(qtbot, loaded, start, by, release=False)
+    old = loaded.network
+    jobs.finish("map", with_devices())  # without C.small
+    assert loaded.network is old
+    qtbot.mouseRelease(loaded.view.viewport(), Qt.MouseButton.LeftButton, pos=start + by)
+    assert set(loaded.network.devices) == {ROUTER, OTHER} and loaded.refresh_button.isEnabled()
+    assert "C.small" in load_layout(loaded._layout_path).nodes
+
+
+def test_dragging_the_background_pans_even_if_the_whole_map_fits(loaded, qtbot):
+    loaded.view.fit()
+    before, corner = screen(loaded, "C.small"), QPoint(6, 6)
+    assert loaded.view.itemAt(corner) is None
+    drag(qtbot, loaded, corner, QPoint(80, 50))
+    assert near(screen(loaded, "C.small"), before + QPoint(80, 50))
+    assert load_layout(loaded._layout_path) == SavedLayout()  # nothing was moved on the map
+
+
+def test_opening_a_subnet_keeps_it_under_the_mouse(loaded, qtbot):
+    before = screen(loaded, "10.0.0.0/16")
+    qtbot.mouseClick(loaded.view.viewport(), Qt.MouseButton.LeftButton, pos=before)
+    assert "C.10.0.0.7" in loaded.layout_.hosts and near(screen(loaded, "10.0.0.0/16"), before)
+
+
+def test_reset_layout_asks_and_brings_the_automatic_layout_back(loaded, qtbot, monkeypatch):
+    automatic, answers = loaded.layout_, [nmd.QMessageBox.StandardButton.No, nmd.QMessageBox.StandardButton.Yes]
+    monkeypatch.setattr(nmd.QMessageBox, "question", lambda *args: answers.pop(0))
+    assert not loaded.reset_button.isEnabled()
+    drag(qtbot, loaded, screen(loaded, "C.small"), QPoint(60, 45))
+    loaded.reset_button.click()
+    assert loaded.layout_ != automatic
+    loaded.reset_button.click()
+    assert loaded.layout_ == automatic and load_layout(loaded._layout_path) == SavedLayout()
+    assert not loaded.reset_button.isEnabled()
+
+
+def test_a_damaged_layout_file_is_reported_and_kept(loaded, jobs, qtbot, monkeypatch):
+    shown, automatic = [], loaded.layout_
+    monkeypatch.setattr(nmd.QMessageBox, "warning", lambda *args: shown.append(args[-1]))
+    with open(loaded._layout_path, "w") as f:
+        f.write("{")
+    loaded.refresh()
+    jobs.finish("map", network())
+    assert "Saved positions: cannot read" in loaded.status.text() and loaded.layout_ == automatic
+    drag(qtbot, loaded, screen(loaded, "C.small"), QPoint(60, 45))
+    assert "cannot read" in shown[0] and loaded.layout_ == automatic
+    assert open(loaded._layout_path).read() == "{"
