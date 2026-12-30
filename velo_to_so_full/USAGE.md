@@ -246,27 +246,62 @@ data stream over. Settings... changes every option, with connection tests.
 
 ### Network map
 
-Network map... (bottom right) opens a window with every client the server knows
-and the IPv4 subnets they are in. It reads from Velociraptor only, and exports
-go on behind it.
+Network map... (bottom right) shows every client the server knows, the IPv4
+subnets they are in, and devices there that have **no Velociraptor agent**: a
+machine somebody forgot, a printer or router, or something that shouldn't be
+there. It reads from Velociraptor only, and exports go on behind it.
 
-- Subnets come from the addresses and masks that clients reported in
-  `Generic.Network.InterfaceAddresses` or `Windows.Network.InterfaceAddresses`
-  hunts (the 10 newest; each client's newest answer counts). **Collect
-  interfaces...** opens Launch hunt... with the first one ticked. It has a
-  mapping, so watch mode also exports that hunt.
-- Clients without such data are listed under "Subnet unknown".
-- Colour is the operating system; an outline means offline (not seen in the last
-  5 minutes). Heavier links belong to hosts in several subnets.
-- Click a subnet to show or hide its hosts (more than 30 start hidden). Click a
-  host for its addresses, MACs and when they were collected.
-- Loopback, link-local, IPv6, /32 and host-only addresses (Docker, WSL,
-  VirtualBox...) aren't drawn, but are in the host's details with the reason.
+**Opening the map launches a hunt.** The map first shows what is already known.
+At the same time it asks all clients for their addresses and ARP caches, with a
+hunt named `network_map_search` (`Generic.Network.InterfaceAddresses`,
+`Windows.Network.ArpCache`, `Linux.Proc.Arp`; it expires after 10 minutes).
+Meanwhile a red line says "Searching for hidden endpoints...", and when the
+online clients have answered, or after 2 minutes, the devices are added.
+
+- Opening the map again within those 10 minutes uses the same hunt. **Search
+  again** always launches a new one; **Refresh** only reads results again.
+- The API user needs a role with `START_HUNT` (e.g. `investigator`). Without it
+  the map still works, with the data of earlier hunts.
+- Watch mode doesn't export this hunt, because its name lacks the hunt prefix.
+- Nothing is sent to the unknown devices: there is no ping or port scan.
+
+**Reading the map**
+
+- Circles are clients: the colour is the operating system, an outline means
+  offline (not seen in the last 5 minutes). Heavier links belong to hosts in
+  several subnets.
+- Squares are devices without an agent: red if unknown, grey if you marked them
+  as known.
+- Click a subnet to show or hide what is in it (more than 30 start hidden), a
+  host or device for its details, and the background for a list of all unknown
+  devices that you can copy.
+- **Mark as known...** gives a device a name, such as "Printer 2nd floor". Names
+  are kept by MAC address in `known_devices.yaml`, next to the tool. Known means
+  recognised, not trusted: a MAC address can be copied.
+- `(!)` marks a device that uses the address of a client with another MAC: a
+  reused DHCP address, or something posing as that client.
+- Searching for `no agent` highlights the unknown devices.
 - **Export...** saves what is shown as SVG or PNG. The file contains hostnames
-  and internal IP addresses.
+  and internal IP and MAC addresses.
 
-The map shows subnet membership, not cabling, switches or routes. Two sites that
-use the same range, such as `192.168.1.0/24`, appear as one subnet.
+**An empty list doesn't mean a clean network.** Devices are found in the ARP
+caches of clients, which hold only what a client talked to in the last minutes
+or hours, in its own subnet. The map can't see:
+
+- a device no client has talked to recently (search again at other times)
+- subnets where no client reports, and devices behind a router or NAT
+- a device that copies the MAC address of a client
+- what only Macs see: there is no ARP artifact for macOS
+
+A client can also be listed as unknown, if its network adapter was replaced
+since its addresses were collected.
+
+**Where subnets come from:** the addresses and masks each client reported in its
+newest answer. Clients without any are listed under "Subnet unknown". Loopback,
+link-local, IPv6, /32 and host-only addresses (Docker, WSL, VirtualBox...) aren't
+drawn, but are in the host's details with the reason. The map shows subnet
+membership, not cabling, switches or routes. Two sites that use the same range,
+such as `192.168.1.0/24`, appear as one subnet.
 
 ### Keyword search
 

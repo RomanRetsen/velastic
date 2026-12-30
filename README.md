@@ -49,9 +49,10 @@ anything that matches `logs-*` sees them.
   parameters while watch mode is on ([how](velo_to_so_full/USAGE.md#scheduled-hunts)).
 
   ![Editing a schedule in the VElastic GUI](docs/velastic-scheduler.png)
-- **Network map:** see which endpoints are in which subnet, which are offline, and
-  each one's addresses; search it and export it as SVG or PNG. It reads from
-  Velociraptor only ([how](velo_to_so_full/USAGE.md#network-map)).
+- **Network map:** see which endpoints are in which subnet, and find devices that
+  have no Velociraptor agent: forgotten machines, printers, or something that
+  shouldn't be there. Opening it launches a small hunt for the clients' ARP
+  caches ([how](velo_to_so_full/USAGE.md#network-map)).
 
   ![The network map in the VElastic GUI](docs/velastic-network-map.png)
 - **GUI:** settings (applied at once), hunt launch, export with progress/ETA,
