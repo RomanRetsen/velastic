@@ -286,7 +286,19 @@ online clients have answered, or after 2 minutes, the devices are added.
   `network_map_layout.json`, next to the tool. From the first move on, every
   subnet stays where it is, so a large one that you open can cover its
   neighbours: drag it away. New subnets appear below the others. **Reset
-  layout** forgets all positions.
+  layout** forgets all positions, but not what you drew.
+- **Draw** opens a panel to add what the endpoints can't report: a router,
+  switch, firewall, the internet, a note, or a **Line** between two things
+  (click one, then the other; Esc ends). Right-click a drawn item or line to
+  rename or remove it; Delete removes the item you clicked last. All of this is
+  dashed and has no colour, so that your own notes can't be taken for evidence,
+  and it isn't in the table or the CSV.
+- Your router is probably on the map already, as a device without an agent.
+  Right-click it for **Show as router** (or switch, or firewall). It stays red
+  until you mark it as known.
+- A drawn line is hidden while one of its ends isn't on the map, e.g. because
+  its subnet is closed; the line at the bottom says how many. **Subnet lines**
+  in the panel shows or hides all automatic lines.
 - Drag the background to pan, turn the mouse wheel to zoom; **Fit** shows the
   whole map again.
 - **Table** shows the same data as a list with one row per address, including

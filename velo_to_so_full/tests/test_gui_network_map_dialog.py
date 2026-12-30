@@ -9,7 +9,7 @@ from gui import network_map_dialog as nmd
 from gui import network_map_scene as scene
 from gui.style import COLORS
 from known_devices import load_known
-from map_layout import SavedLayout, load_layout
+from map_layout import SavedLayout, connect, disconnect, load_layout
 from tests.test_network_map import client, linux_arp, make, many, row, seen
 
 
@@ -506,3 +506,211 @@ def test_a_damaged_layout_file_is_reported_and_kept(loaded, jobs, qtbot, monkeyp
     drag(qtbot, loaded, screen(loaded, "C.small"), QPoint(60, 45))
     assert "cannot read" in shown[0] and loaded.layout_ == automatic
     assert open(loaded._layout_path).read() == "{"
+
+
+# ---- drawing -----------------------------------------------------------------
+
+@pytest.fixture
+def typed(monkeypatch):
+    """What the user types into the next dialogs: None is Cancel."""
+    answers = []
+
+    def answer(*_args):
+        text = answers.pop(0)
+        return (text or "", text is not None)
+    monkeypatch.setattr(nmd.QInputDialog, "getText", answer)
+    monkeypatch.setattr(nmd.QInputDialog, "getMultiLineText", answer)
+    return answers
+
+
+def saved(dlg):
+    return load_layout(dlg._layout_path)
+
+
+def add(dlg, typed, kind, label):
+    typed.append(label)
+    dlg.draw_button.setChecked(True)
+    dlg.item_buttons[kind].click()
+
+
+def drawn_lines(dlg):
+    return [item.data(scene.LINE) for item in dlg.view.scene().items() if item.data(scene.LINE)]
+
+
+def menu(dlg, target):
+    return dict(dlg._menu_actions(target))
+
+
+def test_the_panel_opens_with_draw_and_only_on_the_map(loaded):
+    assert not loaded.draw_panel.isVisible()
+    loaded.draw_button.click()
+    assert loaded.draw_panel.isVisible()
+    loaded.table_button.click()
+    assert not loaded.draw_panel.isVisible() and not loaded.draw_button.isEnabled()
+    loaded.map_button.click()
+    assert loaded.draw_panel.isVisible()
+
+
+def test_an_item_is_added_in_view_and_dragged(loaded, typed, qtbot):
+    add(loaded, typed, "router", None)
+    add(loaded, typed, "note", "  ")
+    assert saved(loaded).items == {}
+    add(loaded, typed, "router", "Main router")
+    add(loaded, typed, "switch", "")  # a name isn't needed
+    items = saved(loaded).items
+    assert [item[:2] for item in items.values()] == [("router", "Main router"), ("switch", "Switch")]
+    spots = [loaded.view.mapFromScene(*item[2:]) for item in items.values()]
+    assert all(loaded.view.viewport().rect().contains(spot) for spot in spots)
+    assert (spots[0] - spots[1]).manhattanLength() > 20  # not on top of each other
+    loaded.view.centerOn(*items["item:1"][2:])
+    start = loaded.view.mapFromScene(*items["item:1"][2:])
+    drag(qtbot, loaded, start, QPoint(50, 30))
+    assert near(loaded.view.mapFromScene(*saved(loaded).items["item:1"][2:]), start + QPoint(50, 30))
+    assert "Main router" not in {row.values[0] for row in loaded.table.shown_rows()}  # reported data only
+
+
+def test_the_line_tool_connects_until_escape(loaded, typed, qtbot):
+    add(loaded, typed, "switch", "S1")
+    loaded.line_button.click()
+    expanded = set(loaded.expanded)
+    for kind, key in (("item", "item:1"), ("host", "C.small"), ("", ""), ("hub", "10.1.0.0/24"), ("item", "item:1"),
+                      ("item", "item:1"), ("hub", "")):
+        loaded.view.node_clicked.emit(kind, key)
+    assert loaded.expanded == expanded  # a click on a subnet didn't close it
+    assert set(saved(loaded).lines) == {("C.small", "item:1"), ("10.1.0.0/24", "item:1")}
+    assert sorted(drawn_lines(loaded)) == sorted(saved(loaded).lines)
+    qtbot.keyClick(loaded, Qt.Key.Key_Escape)
+    assert loaded.isVisible() and not loaded.line_button.isChecked()
+    loaded.view.node_clicked.emit("host", "C.small")
+    assert "10.1.0.1" in loaded.details.toPlainText() and len(saved(loaded).lines) == 2
+
+
+def test_a_line_to_a_closed_subnet_is_counted_as_hidden(loaded, typed, qtbot):
+    add(loaded, typed, "switch", "S1")
+    loaded._change(lambda drawing: connect(drawing, "item:1", "C.small"))
+    assert "hidden" not in loaded.status.text()
+    loaded._clicked("hub", "10.1.0.0/24")
+    assert drawn_lines(loaded) == [] and loaded.status.text().endswith("1 drawn line hidden: an end isn't on the map.")
+    loaded._clicked("hub", "10.1.0.0/24")
+    assert len(drawn_lines(loaded)) == 1 and "hidden" not in loaded.status.text()
+
+
+def test_drawn_lines_follow_a_drag(loaded, typed, qtbot):
+    add(loaded, typed, "switch", "S1")
+    loaded._change(lambda drawing: connect(drawing, "item:1", "C.small"))
+    start, by = screen(loaded, "10.1.0.0/24"), QPoint(-40, 50)
+    drag(qtbot, loaded, start, by, release=False)
+    during = lines(loaded)
+    qtbot.mouseRelease(loaded.view.viewport(), Qt.MouseButton.LeftButton, pos=start + by)
+    assert all(abs(a - b) <= 1 for old, new in zip(during, lines(loaded)) for a, b in zip(old, new))
+
+
+def test_the_menu_renames_and_removes(loaded, typed, monkeypatch):
+    questions = [nmd.QMessageBox.StandardButton.No, nmd.QMessageBox.StandardButton.Yes]
+    monkeypatch.setattr(nmd.QMessageBox, "question", lambda *args: questions.pop(0))
+    add(loaded, typed, "switch", "S1")
+    typed.append("Core")
+    menu(loaded, ("item", "item:1"))["Rename…"]()
+    assert saved(loaded).items["item:1"][1] == "Core"
+    loaded._change(lambda drawing: connect(drawing, "item:1", "C.small"))
+    menu(loaded, ("item", "item:1"))["Remove"]()  # No: it has a line
+    assert saved(loaded).items
+    menu(loaded, ("line", ("C.small", "item:1")))["Remove line"]()
+    assert saved(loaded).lines == ()
+    menu(loaded, ("item", "item:1"))["Remove"]()  # nothing to ask
+    assert saved(loaded).items == {} and len(questions) == 1
+    assert menu(loaded, ("host", "C.small")) == {} and menu(loaded, None) == {}
+
+
+def test_delete_removes_the_selected_item_only(loaded, typed, qtbot):
+    add(loaded, typed, "note", "Rack 2")
+    loaded.view.setFocus()
+    loaded.view.node_clicked.emit("host", "C.small")
+    qtbot.keyClick(loaded.view, Qt.Key.Key_Delete)
+    assert saved(loaded).items
+    loaded.view.node_clicked.emit("item", "item:1")
+    assert loaded.details.toPlainText().startswith("Rack 2\nNote, drawn by hand")
+    loaded._change(lambda drawing: connect(drawing, "item:1", "C.small"))
+    assert loaded.details.toPlainText().endswith("Connected to:\n  C.small")
+    loaded._change(lambda drawing: disconnect(drawing, ("C.small", "item:1")))
+    qtbot.keyClick(loaded.view, Qt.Key.Key_Delete)
+    assert saved(loaded).items == {}
+
+
+def test_a_device_shown_as_a_router_stays_red(devices):
+    def square():
+        return next(item for item in devices.view.scene().items()
+                    if item.data(scene.NODE) == ("device", ROUTER) and "no Velociraptor agent" in item.toolTip())
+    assert set(menu(devices, ("device", ROUTER))) == {"Show as router", "Show as switch", "Show as firewall"}
+    before = len(devices.view.scene().items())
+    menu(devices, ("device", ROUTER))["Show as router"]()
+    assert saved(devices).symbols == {ROUTER: "router"} and len(devices.view.scene().items()) == before + 1
+    assert square().brush().color().name() == scene.UNKNOWN_DEVICE
+    actions = menu(devices, ("device", ROUTER))
+    assert "Show as router" not in actions
+    actions["Show as device"]()
+    assert saved(devices).symbols == {}
+
+
+def test_right_clicks_find_nodes_and_thin_lines(loaded, typed, qtbot):
+    add(loaded, typed, "switch", "S1")
+    loaded._change(lambda drawing: connect(drawing, "item:1", "C.small"))
+    found = []
+    loaded.view.menu_wanted.connect(lambda target, _pos: found.append(target))
+    loaded._show_menu = lambda *args: None
+    line = next(item.line() for item in loaded.view.scene().items() if item.data(scene.LINE))
+    for point in (loaded.view.mapFromScene(line.pointAt(0.5)) + QPoint(2, 2), screen(loaded, "C.small")):
+        loaded.view.ask_menu(point)
+    assert found == [("line", ("C.small", "item:1")), ("host", "C.small")]
+
+
+def test_subnet_lines_can_be_hidden_and_stay_hidden(loaded, jobs, qtbot):
+    assert lines(loaded)
+    loaded.draw_button.click()
+    loaded.subnet_lines.click()
+    assert not lines(loaded)
+    again = nmd.NetworkMapDialog(Lookups, loaded._known_path, loaded._layout_path)
+    qtbot.addWidget(again)
+    again.refresh()
+    jobs.finish("map", network())
+    assert not again.subnet_lines.isChecked() and not lines(again)
+
+
+def test_the_search_finds_drawn_items(loaded, typed):
+    add(loaded, typed, "router", "Main router")
+    add(loaded, typed, "switch", "Rack 2")
+    loaded.search.setText("main")
+    loaded._search()
+    assert loaded._lit() == (set(), {"item:1"})
+    bright = {item.data(scene.NODE)[1] for item in loaded.view.scene().items()
+              if item.data(scene.NODE) and item.opacity() == 1}
+    assert "item:1" in bright and "item:2" not in bright
+
+
+def test_the_export_contains_the_drawing_and_its_legend(loaded, typed, tmp_path):
+    path = tmp_path / "map.svg"
+    loaded.export_to(str(path))
+    assert "drawn by hand" not in path.read_text(encoding="utf-8") and "by hand" not in loaded.legend.text()
+    add(loaded, typed, "router", "Main router")
+    loaded.export_to(str(path))
+    text = path.read_text(encoding="utf-8")
+    assert "Main router" in text and "drawn by hand" in text and "stroke-dasharray" in text
+    assert "drawn by hand" in loaded.legend.text()
+
+
+def test_reset_layout_keeps_the_drawing(loaded, typed, monkeypatch):
+    monkeypatch.setattr(nmd.QMessageBox, "question", lambda *args: nmd.QMessageBox.StandardButton.Yes)
+    add(loaded, typed, "router", "Main router")
+    loaded.reset_button.click()
+    assert saved(loaded).items and saved(loaded).hubs == {}
+
+
+def test_a_damaged_file_takes_no_drawing(loaded, typed, monkeypatch):
+    shown = []
+    monkeypatch.setattr(nmd.QMessageBox, "warning", lambda *args: shown.append(args[-1]))
+    with open(loaded._layout_path, "w") as f:
+        f.write("{")
+    add(loaded, typed, "router", "R")
+    assert "cannot read" in shown[0] and open(loaded._layout_path).read() == "{"
+    loaded.subnet_lines.click()
+    assert loaded.subnet_lines.isChecked()  # not saved, so not shown as off

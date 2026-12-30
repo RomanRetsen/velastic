@@ -1,15 +1,18 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
-"""Draws the network map: what is where comes from network_map.py."""
+"""Draws the network map: what is where comes from network_map.py, and what the
+user moved or drew from map_layout.py. Colours belong to reported data; what was
+drawn by hand is dashed and has none."""
 from dataclasses import dataclass
 
-from PyQt6.QtCore import QLineF, Qt, pyqtSignal
+from PyQt6.QtCore import QLineF, QPoint, QRect, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QGraphicsScene, QGraphicsView
 
 import network_map
+from gui.network_map_symbols import SYMBOL_PATHS
 from gui.style import COLORS
-from map_layout import UNKNOWN, home
+from map_layout import UNKNOWN, SavedLayout, home, visible_lines
 
 OS_COLORS = {"windows": "#4a90d9", "linux": "#d4a017", "darwin": "#9b6dd6"}
 OTHER_OS = COLORS["unknown"]
@@ -24,10 +27,13 @@ HOST_RADIUS = 13
 NAME_LENGTH = 16
 DIMMED = 0.15
 # Item data keys
-NODE = 0  # ("hub", subnet), ("host", client ID) or ("device", MAC)
+NODE = 0  # ("hub", subnet), ("host", client ID), ("device", MAC) or ("item", its key)
 HOME = 1  # of a host's or device's items: the subnet that takes it along
-ENDS = 2  # of a link: (kind, key, home) of the host or device, and of the subnet
+ENDS = 2  # of a line: (kind, key, home) of the things at its ends
+LINE = 3  # of a line drawn by hand: its keys, as in SavedLayout.lines
 CLICK_DISTANCE = 4  # pixels; further is a drag
+LINE_REACH = 5      # pixels around a right click in which a line is found
+ITEM_RADIUS = 17
 PAN_ROOM = 100_000  # around the map, so that it can always be panned
 FONT = "sans-serif"  # named, or an SVG opened elsewhere falls back to a serif font
 
@@ -64,8 +70,13 @@ def _shorten(name: str) -> str:
     return name if len(name) <= NAME_LENGTH else name[:NAME_LENGTH - 1] + "…"
 
 
-def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
-    """`lit` is (subnets, client IDs and MACs) to stand out, or None for all."""
+def legend(drawing: SavedLayout) -> str:
+    return LEGEND + (" &nbsp; ┄ drawn by hand" if drawing.items or drawing.lines else "")
+
+
+def build_scene(network, layout, theme: Theme, lit=None, drawing=SavedLayout()) -> QGraphicsScene:
+    """`lit` is (subnets, client IDs, MACs and items) to stand out, or None for
+    all. `drawing`: what the user drew."""
     scene = QGraphicsScene()
     scene.setBackgroundBrush(theme.background)
     muted = theme.mix(theme.text.name(), 0.6)
@@ -111,6 +122,8 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
             text(f"{len(devices):,} no agent", spot.x, top + 33, 11, muted, node, strength=strength)
 
     def links(subnets, spot, node, strength) -> None:
+        if not drawing.subnet_lines:
+            return
         several = len(subnets) > 1
         for subnet in subnets:
             hub = layout.hubs[subnet]
@@ -123,6 +136,14 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
         y = spot.y - HOST_RADIUS - 32 if spot.label_above else spot.y + HOST_RADIUS + 3
         text(_shorten(first), spot.x, y, 12, theme.text, node, place, strength=strength, plate=True)
         text(second, spot.x, y + 15, 10, muted, node, place, strength=strength, plate=True)
+
+    def symbol(kind, x, y, size, color, node, place, strength) -> None:
+        item = scene.addPath(SYMBOL_PATHS[kind](size), QPen(color, 1.8))
+        item.setPos(x, y)
+        item.setZValue(1.2)
+        item.setOpacity(strength)
+        item.setData(NODE, node)
+        item.setData(HOME, place)
 
     for client_id, spot in layout.hosts.items():
         host = network.hosts[client_id]
@@ -152,6 +173,36 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
         square.setData(HOME, place)
         square.setToolTip(f"{device.name or 'Unknown device'}: no Velociraptor agent")
         labels(*_device_caption(device), spot, node, place, strength)
+        if mac in drawing.symbols:
+            symbol(drawing.symbols[mac], spot.x, spot.y, r * 0.75, QColor("white"), node, place, strength)
+
+    by_hand = QPen(theme.mix(theme.text.name(), 0.8), 1.6, Qt.PenStyle.DashLine)
+    for key, (kind, label, x, y) in drawing.items.items():
+        strength, node, r = opacity(1, key), ("item", key), ITEM_RADIUS
+        if kind == "note":
+            note = text(label, x, y, 12, theme.text, node, strength=strength)
+            note.setY(y - note.boundingRect().height() / 2)
+            frame = scene.addRect(note.sceneBoundingRect().adjusted(-8, -6, 8, 6), by_hand, theme.background)
+        else:
+            frame = scene.addRect(x - r, y - r, 2 * r, 2 * r, by_hand, theme.background)
+            symbol(kind, x, y, r * 0.65, theme.text, node, None, strength)
+            text(label, x, y + r + 4, 12, theme.text, node, strength=strength, plate=True)
+        frame.setZValue(1.1)
+        frame.setOpacity(strength)
+        frame.setData(NODE, node)
+        frame.setToolTip("Drawn by hand")
+
+    spots = {**{s: (("hub", s, None), spot.x, spot.y) for s, spot in layout.hubs.items()},
+             **{c: (("host", c, home(network, c)), spot.x, spot.y) for c, spot in layout.hosts.items()},
+             **{m: (("device", m, home(network, m)), spot.x, spot.y) for m, spot in layout.devices.items()},
+             **{key: (("item", key, None), x, y) for key, (_kind, _label, x, y) in drawing.items.items()}}
+    for ends in visible_lines(drawing, layout):
+        (first, x1, y1), (second, x2, y2) = (spots[key] for key in ends)
+        line = scene.addLine(x1, y1, x2, y2, by_hand)
+        line.setZValue(0.5)
+        line.setOpacity(1.0 if lit is None or all(key in lit[0] or key in lit[1] for key in ends) else DIMMED)
+        line.setData(ENDS, (first, second))
+        line.setData(LINE, ends)
 
     if layout.unknown_title:
         spot = layout.unknown_title
@@ -165,7 +216,8 @@ def build_scene(network, layout, theme: Theme, lit=None) -> QGraphicsScene:
 class MapView(QGraphicsView):
     """Wheel zooms, dragging the background pans, dragging a node moves it, and
     a click without a drag picks a node."""
-    node_clicked = pyqtSignal(str, str)  # "hub", "host" or "device" and its key; two "" for the background
+    node_clicked = pyqtSignal(str, str)  # "hub", "host", "device" or "item" and its key; two "" for the background
+    menu_wanted = pyqtSignal(object, QPoint)  # what was right-clicked: a node, ("line", its keys) or None; and where
     node_moved = pyqtSignal(str, float, float)  # its key, and how far
 
     def __init__(self):
@@ -259,6 +311,20 @@ class MapView(QGraphicsView):
             self.node_moved.emit(node[1], way.x(), way.y())
         elif node:
             self.node_clicked.emit(*node)
+
+    def contextMenuEvent(self, event) -> None:
+        if self._pressed is None:  # not during a drag
+            self.ask_menu(event.pos())
+        event.accept()
+
+    def ask_menu(self, position) -> None:
+        item = self.itemAt(position)
+        target = item.data(NODE) if item else None
+        if target is None:
+            reach = QPoint(LINE_REACH, LINE_REACH)
+            near = (found.data(LINE) for found in self.items(QRect(position - reach, position + reach)))
+            target = next((("line", keys) for keys in near if keys), None)
+        self.menu_wanted.emit(target, self.viewport().mapToGlobal(position))
 
     def _drag_to(self, position) -> None:
         if not self.dragging:
