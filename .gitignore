@@ -26,6 +26,10 @@ schedule_state.json
 known_devices.yaml
 */known_devices.yaml
 
+# Where things were put on the network map (subnets, client IDs, MAC addresses)
+network_map_layout.json
+*/network_map_layout.json
+
 # Accounts approved as normal per computer (personal data)
 account_baseline.json
 */account_baseline.json
