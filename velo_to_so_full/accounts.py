@@ -303,6 +303,8 @@ def summary(snapshot: Snapshot, news: dict, baseline: dict) -> str:
     answered, online = len(snapshot.computers), len(snapshot.computers) + len(snapshot.waiting)
     text = f"{answered} of {online} online Windows computers answered, {len(snapshot.offline)} offline."
     text += f" Collected {_when(snapshot.collected)}."
+    if snapshot.computers and not snapshot.uses:
+        text += " Nobody logged on: only Windows' own accounts did, if any."
     if not baseline:
         return text + " No baseline yet: review the list, then press Save as baseline."
     text += f" {count_new(snapshot, news)[0]} new."

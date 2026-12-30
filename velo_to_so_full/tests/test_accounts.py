@@ -157,6 +157,11 @@ def test_notes_say_what_is_missing():
     assert "No baseline yet" in ac.summary(snapshot, {}, {})
 
 
+def test_an_empty_table_is_explained():
+    assert "Nobody logged on" in ac.summary(snap(), {}, {})
+    assert "Nobody" not in ac.summary(snap(row(logon_type=3)), {}, {})  # hidden background logons
+
+
 def test_a_result_that_came_after_the_progress_counts_as_answered():
     snapshot = snap(row(), answered=("C.2",), waiting=("C.1",))
     assert set(snapshot.computers) == {"C.1", "C.2"} and snapshot.waiting == []
