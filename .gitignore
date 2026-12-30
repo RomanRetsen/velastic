@@ -26,6 +26,10 @@ schedule_state.json
 known_devices.yaml
 */known_devices.yaml
 
+# Accounts approved as normal per computer (personal data)
+account_baseline.json
+*/account_baseline.json
+
 # VElastic saved logs (velastic.log, hunts/<hunt ID>.log)
 velo_to_so_full/logs/
 

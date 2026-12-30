@@ -475,10 +475,11 @@ def has_inner_comments(path) -> bool:
         return False
 
 
-def atomic_write(path: Path, text: str) -> None:
-    """Replace the file in one step, so a reader never sees half of it."""
+def atomic_write(path: Path, text: str, new_mode: int = 0o644) -> None:
+    """Replace the file in one step, so a reader never sees half of it.
+    `new_mode`: the permissions of a file that doesn't exist yet."""
     # Keep the file's permissions (mkstemp makes it 0600): the exporter may run as another user.
-    mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
+    mode = path.stat().st_mode & 0o777 if path.exists() else new_mode
     fd, tmp_path = tempfile.mkstemp(dir=str(path.parent), prefix=path.name, suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
