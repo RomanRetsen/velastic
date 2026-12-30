@@ -1,8 +1,8 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """Which accounts were used on which Windows computers, and what is new
-compared with the baseline. Works on the rows of the artifact
-Custom.Velastic.Accounts.LogonSummary; no Qt, no network."""
+compared with the baseline. Works on the totals of velociraptor.account_rows();
+no Qt, no network."""
 import datetime
 import math
 from collections import Counter, defaultdict
@@ -47,7 +47,7 @@ class Use:
 class Computer:
     client_id: str
     name: str
-    days: float | None = None  # how far back its log goes, if that isn't the whole period
+    days: float | None = None  # age of its first logon event, if that isn't near the start of the period
     no_logons: bool = False    # not even one of a service: is auditing on?
     failed: bool = False
 
@@ -103,12 +103,11 @@ def _account(sid: str, user: str, domain: str, computer: str) -> tuple:
     return sid, f"{domain}\\{user}" if domain else user or sid
 
 
-def _computer(client_id: str, name: str, rows: list, failed: bool) -> Computer:
-    log_from = min((row["First"] for row in rows), default=None)
-    since = min((row["Since"] for row in rows), default=0)
-    short = log_from is not None and log_from > since
-    return Computer(client_id, name, days=max(0.0, DAYS_BACK - (log_from - since) / DAY) if short else None,
-                    no_logons=not any(row["Kind"] != "log" for row in rows), failed=failed)
+def _computer(client_id: str, name: str, rows: list, failed: bool, collected: float) -> Computer:
+    # Services log on all the time, so a day without any logon event means no log, or a computer that was off.
+    days = (collected - min(row["First"] for row in rows)) / DAY if rows else None
+    return Computer(client_id, name, days=max(0.0, days) if rows and days < DAYS_BACK - 1 else None,
+                    no_logons=not rows, failed=failed)
 
 
 def build(rows: list, progress, collected: float) -> Snapshot:
@@ -121,7 +120,7 @@ def build(rows: list, progress, collected: float) -> Snapshot:
              for c in ids}
     same = Counter(name.lower() for name in names.values())  # a computer that was enrolled twice
     computers = {c: _computer(c, name if same[name.lower()] == 1 else f"{name} ({c})", by_client[c],
-                              c in progress.failed) for c, name in names.items()}
+                              c in progress.failed, collected) for c, name in names.items()}
     uses, labels = [], {}
     for client_id, its_rows in by_client.items():
         logons = [row for row in its_rows if row["Kind"] == "logon"]
@@ -289,10 +288,10 @@ def notes(snapshot: Snapshot, limit: int = 5) -> list:
     failed = [c.name for c in computers if c.failed]
     lines = []
     if short:
-        lines.append(f"Log goes back less than {DAYS_BACK} days, so a missing logon proves nothing (days): "
-                     + _names(short, limit))
+        lines.append("The first logon event is only this many days old, so the log may not go back further, or the "
+                     f"computer was off: {_names(short, limit)}")
     if silent:
-        lines.append(f"No logon events at all, is auditing on? {_names(silent, limit)}")
+        lines.append(f"No logon events at all, is auditing on, or was the log cleared? {_names(silent, limit)}")
     if failed:
         lines.append(f"Failed or ran out of time, may be incomplete: {_names(failed, limit)}")
     if snapshot.waiting:

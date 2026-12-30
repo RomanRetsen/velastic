@@ -5,7 +5,6 @@ Windows computer, then shows accounts x computers as a heatmap, with what is
 new compared with the baseline. What is where comes from accounts.py."""
 import datetime
 import time
-from pathlib import Path
 
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, QTimer
 from PyQt6.QtGui import QColor, QGuiApplication, QKeySequence, QPalette, QPen, QShortcut
@@ -19,20 +18,12 @@ from gui.search import SearchBox, matches
 from gui.style import COLORS, bold, colored, mono_font
 from gui.tasks import run_in_background
 from velastic_log import log
-from velociraptor import ACCOUNTS_ARTIFACT, ACCOUNTS_SECONDS
+from velociraptor import ACCOUNTS_SECONDS
 
 POLL_MS = 3000
 SEARCH_DELAY_MS = 250
 HEAT_COLOR = "#4a90d9"
 HEAT_RANGE = (0.08, 0.6)  # how much of it is mixed into the background; more would hide the numbers
-ARTIFACT_FILE = (Path(__file__).resolve().parents[2] / "custom-velo-hunts" / ACCOUNTS_ARTIFACT
-                 / f"{ACCOUNTS_ARTIFACT}.yaml")
-INSTALL_HELP = (f"The Velociraptor server doesn't have the artifact {ACCOUNTS_ARTIFACT} yet.\n\n"
-                "Install it once, as a Velociraptor administrator:\n"
-                "1. Press Copy artifact.\n"
-                "2. In the Velociraptor GUI, open View Artifacts and press Add an Artifact (the + button).\n"
-                "3. Replace the text there with the copied one, and save.\n"
-                "4. Press Try again here.")
 STARTING, WAITING, LOADING = "starting", "waiting", "loading"
 
 
@@ -163,21 +154,14 @@ class AccountsDialog(QDialog):
         self.message = QLabel()
         self.message.setWordWrap(True)
         self.message.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.copy_button = QPushButton("Copy artifact")
-        self.copy_button.setAutoDefault(False)
-        self.copy_button.clicked.connect(lambda: self._copy_artifact())
         self.retry_button = QPushButton("Try again")
         self.retry_button.setAutoDefault(False)
         self.retry_button.clicked.connect(lambda: self.collect(reuse=True))
-        buttons = QHBoxLayout()
-        buttons.addWidget(self.copy_button)
-        buttons.addWidget(self.retry_button)
-        buttons.addStretch()
         page = QWidget()
         box = QVBoxLayout(page)
         box.addStretch()
         box.addWidget(self.message)
-        box.addLayout(buttons)
+        box.addWidget(self.retry_button, alignment=Qt.AlignmentFlag.AlignLeft)
         box.addStretch()
         box.setContentsMargins(120, 0, 120, 0)
         return page
@@ -269,15 +253,11 @@ class AccountsDialog(QDialog):
         self.cancel_button.setEnabled(False)
         run_in_background(self._lookups().start_accounts, reuse, on_done=self._launched, on_error=self._failed)
 
-    def _launched(self, hunt: tuple | None) -> None:
-        if hunt is None:
-            self._phase = ""
-            self._show_message(INSTALL_HELP, copy=True)
-            return
+    def _launched(self, hunt: tuple) -> None:
         self._hunt_id, age = hunt
         self._started = time.monotonic() - age
         self._phase = WAITING
-        log.info(f"accounts: counting logons with hunt {self._hunt_id}")
+        log.info(f"accounts: collecting logon events with hunt {self._hunt_id}")
         self.cancel_button.setEnabled(True)
         self._show_progress("Reading logon events…")
         self._check()
@@ -330,7 +310,7 @@ class AccountsDialog(QDialog):
     def _load(self, note: str = "") -> None:
         self._phase, self._note = LOADING, note
         self.cancel_button.setEnabled(False)
-        self._show_progress("Loading the result…")
+        self._show_progress("Counting the logons…")
         run_in_background(self._lookups().accounts, self._hunt_id, time.time() - self._elapsed(),
                           on_done=self._loaded, on_error=self._failed)
 
@@ -350,7 +330,7 @@ class AccountsDialog(QDialog):
         self._phase = ""
         log.error(f"accounts: {message}")
         if self.snapshot is None:
-            self._show_message(f"Could not collect the logons: {message}", copy=False)
+            self._show_message(f"Could not collect the logons: {message}")
         else:  # keep the last result
             self._show_problem(f"Could not collect again: {message}")
             self.pages.setCurrentIndex(2)
@@ -363,24 +343,13 @@ class AccountsDialog(QDialog):
             self.progress_bar.setRange(0, 0)  # busy
         self.pages.setCurrentIndex(0)
 
-    def _show_message(self, text: str, copy: bool) -> None:
+    def _show_message(self, text: str) -> None:
         self.message.setText(text)
-        self.copy_button.setVisible(copy)
         self.pages.setCurrentIndex(1)
 
     def _show_problem(self, text: str) -> None:
         self.problem.setText(text)
         self.problem.setVisible(bool(text))
-
-    def _copy_artifact(self) -> None:
-        try:
-            text = ARTIFACT_FILE.read_text(encoding="utf-8")
-        except OSError as exc:
-            QMessageBox.warning(self, "Not copied", f"{exc}\n\nThe artifact is in the project's folder "
-                                                    f"custom-velo-hunts/{ACCOUNTS_ARTIFACT}.")
-            return
-        QGuiApplication.clipboard().setText(text)
-        self.copy_button.setText("Copied")
 
     # ---- the table ---------------------------------------------------------------
 

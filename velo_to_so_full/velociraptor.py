@@ -478,9 +478,44 @@ def scan_progress(config: dict, hunt_id: str, run_vql_fn=run_vql) -> tuple:
 
 
 ACCOUNTS_DESCRIPTION = "account_baseline"  # without the hunt prefix, so watch mode doesn't export it
-ACCOUNTS_ARTIFACT = "Custom.Velastic.Accounts.LogonSummary"
+ACCOUNTS_ARTIFACT = "Windows.EventLogs.Evtx"
+ACCOUNTS_DAYS = 7
 ACCOUNTS_SECONDS = 600  # the hunt's expiry, and how long the window waits
 ACCOUNTS_FRESH = 3600   # a result this recent is shown instead of reading every log again
+
+# Runs on the server, over the hunt's events, and returns totals: one row per computer, account, logon
+# type, source address and day. Kind "other logon" counts the events that were left out.
+ACCOUNTS_VQL = r"""
+-- SYSTEM, services, IIS, anonymous, and the window manager's own accounts.
+LET NotPeople = '^S-1-5-(7|17|18|19|20|80-.+|82-.+|90-.+|96-.+)$'
+
+-- An admin's logon makes two linked events; the one that isn't elevated (%%1843) is left out.
+LET Kinds = SELECT ClientId, System.Computer AS Computer, int(int=System.TimeCreated.SystemTime) AS Time,
+    EventData AS D,
+    NOT str(str=EventData.TargetUserSid) =~ NotPeople
+      AND NOT str(str=EventData.TargetUserName) =~ '\\$$'
+      AND NOT (EventData.TargetLinkedLogonId AND str(str=EventData.ElevatedToken) = '%%1843') AS Person
+  FROM hunt_results(hunt_id=HuntId, artifact=ArtifactName)
+
+-- The source address only where it says something: for network logons it would multiply the rows.
+LET Logons = SELECT ClientId, Computer, Time,
+    if(condition=Person, then='logon', else='other logon') AS Kind,
+    if(condition=Person, then=str(str=D.TargetUserSid), else='') AS Sid,
+    if(condition=Person, then=D.TargetUserName, else='') AS User,
+    if(condition=Person, then=D.TargetDomainName, else='') AS Domain,
+    if(condition=Person, then=D.LogonType, else=-1) AS LogonType,
+    if(condition=Person AND D.LogonType IN (2, 7, 9, 10, 11, 12, 13), then=D.IpAddress, else='') AS Ip,
+    if(condition=Person AND D.LogonType = 9,
+       then=format(format='%v\\%v', args=[D.TargetOutboundDomainName, D.TargetOutboundUserName]),
+       else='') AS Outbound,
+    if(condition=Person, then=int(int=Time / 86400), else=0) AS Day
+  FROM Kinds
+
+SELECT ClientId, Kind, Computer, Sid, User, Domain, LogonType, Ip, Outbound, Day, count() AS Count,
+  min(item=Time) AS First, max(item=Time) AS Last
+FROM Logons
+GROUP BY format(format='%v|%v|%v|%v|%v|%v|%v', args=[ClientId, Kind, Sid, LogonType, Ip, Outbound, Day])
+"""
 
 
 @dataclass(frozen=True)
@@ -514,10 +549,10 @@ def _is_online(client: dict) -> bool:
     return client["age"] is not None and client["age"] <= ONLINE_WINDOW
 
 
-def start_accounts(config: dict, reuse: bool = True, run_vql_fn=run_vql) -> tuple | None:
-    """Count the logons on every Windows client; returns (hunt ID, its age in
-    seconds), or None if the server doesn't have the artifact. With `reuse`, a
-    recent hunt that has reached every online client is used instead of a new one."""
+def start_accounts(config: dict, reuse: bool = True, run_vql_fn=run_vql) -> tuple:
+    """Collect the logon events (4624) of the last 7 days from every Windows
+    client; returns (hunt ID, its age in seconds). With `reuse`, a recent hunt
+    that has reached every online client is used instead of a new one."""
     if reuse:
         for row in _hunts_named(config, ACCOUNTS_DESCRIPTION, run_vql_fn):
             if row["Age"] >= ACCOUNTS_FRESH:
@@ -528,13 +563,23 @@ def start_accounts(config: dict, reuse: bool = True, run_vql_fn=run_vql) -> tupl
             progress = accounts_progress(config, row["hunt_id"], run_vql_fn)
             if progress.answered and not progress.unasked:
                 return row["hunt_id"], row["Age"]
-    if not run_vql_fn(config, "SELECT name FROM artifact_definitions() WHERE name = ArtifactName",
-                      env={"ArtifactName": ACCOUNTS_ARTIFACT}):
-        return None
     if not any(c["os"] == "windows" and _is_online(c) for c in client_list(config, run_vql_fn)):
         raise RuntimeError("no Windows computer is online")
-    spec = HuntSpec(ACCOUNTS_DESCRIPTION, [ACCOUNTS_ARTIFACT], os="windows", expires_seconds=ACCOUNTS_SECONDS)
+    # The server's clock, like the ages above.
+    start = run_vql_fn(config, "SELECT timestamp(epoch=now() - atoi(string=Seconds)) AS Start FROM scope()",
+                       env={"Seconds": str(ACCOUNTS_DAYS * 86400)})[0]["Start"]
+    parameters = {"EvtxGlob": r"%SystemRoot%\System32\winevt\Logs\Security.evtx", "IDRegex": "^4624$",
+                  "StartDate": start}
+    spec = HuntSpec(ACCOUNTS_DESCRIPTION, [ACCOUNTS_ARTIFACT], {ACCOUNTS_ARTIFACT: parameters}, os="windows",
+                    expires_seconds=ACCOUNTS_SECONDS)
     return launch_hunt(config, spec, run_vql_fn), 0.0
+
+
+def account_rows(config: dict, hunt_id: str, run_vql_fn=run_vql) -> list:
+    """The totals of ACCOUNTS_VQL; the events themselves stay on the server."""
+    validate_hunt_id(hunt_id)
+    return run_vql_fn(config, ACCOUNTS_VQL, env={"HuntId": hunt_id, "ArtifactName": ACCOUNTS_ARTIFACT},
+                      timeout=ACCOUNTS_SECONDS)
 
 
 def sample_rows(config: dict, hunt_id: str, artifact: str, limit: int = 5, run_vql_fn=run_vql) -> list:

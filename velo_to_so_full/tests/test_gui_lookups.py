@@ -22,16 +22,10 @@ def test_network_map_combines_clients_and_interfaces(monkeypatch):
     assert list(network.devices) == ["40:48:6e:00:00:01"]
 
 
-def test_accounts_reads_the_rows_of_its_hunt(monkeypatch):
-    from tests.test_accounts import NOW, log, progress, row
+def test_accounts_reads_the_totals_of_its_hunt(monkeypatch):
+    from tests.test_accounts import NOW, other, progress, row
     monkeypatch.setattr(lookups.velo, "load_api_config", lambda path: {"path": path})
     monkeypatch.setattr(lookups.velo, "accounts_progress", lambda config, hunt_id: progress())
-    asked = []
-
-    def results(config, hunt_id, artifact, timeout):
-        asked.append((hunt_id, artifact, timeout))
-        return iter([log(), row()])
-    monkeypatch.setattr(lookups.velo, "get_hunt_results", results)
+    monkeypatch.setattr(lookups.velo, "account_rows", lambda config, hunt_id: [other(), row()])
     snapshot = lookups.VeloLookups("api.yaml").accounts("H.1", NOW)
     assert list(snapshot.labels.values()) == ["CORP\\anna"] and snapshot.collected == NOW
-    assert asked == [("H.1", lookups.velo.ACCOUNTS_ARTIFACT, lookups.velo.SHORT_QUERY_TIMEOUT)]

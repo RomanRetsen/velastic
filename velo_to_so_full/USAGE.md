@@ -300,12 +300,11 @@ computers in the last 7 days, how often and in what way, and **what is new
 compared with a baseline** you approved. A new account, or an account's first
 remote desktop logon on a computer, is how a stolen account usually shows up.
 
-**Once, before the first use,** a Velociraptor administrator adds the artifact
-[Custom.Velastic.Accounts.LogonSummary](../custom-velo-hunts/Custom.Velastic.Accounts.LogonSummary/)
-to the server. If it is missing, the window says so and copies it for you.
-
 **Opening the window launches a hunt** named `account_baseline` on all Windows
-clients, which read their Security log. The table appears when every online
+clients. It uses Velociraptor's own `Windows.EventLogs.Evtx`, limited to event
+4624 of the last 7 days in the Security log, so there is nothing to install. The
+events stay on the Velociraptor server, which counts them; VElastic receives
+only the totals. The table appears when every online
 computer has answered, or after 10 minutes. **Cancel** stops the hunt and shows
 what has arrived. A result less than an hour old is shown right away;
 **Collect again** starts a new hunt. The API user needs a role with
@@ -346,12 +345,13 @@ organisation has rules for such data.
 
 **What it can't tell you**
 
-- The Security log overwrites itself. If it goes back less than 7 days, the
-  window says so; a logon that is missing there proves nothing.
-- An administrator can clear the log. That shows only as a log that doesn't go
-  back far.
-- A log of more than 1 GB, as on some domain controllers, may not finish in 10
-  minutes.
+- The Security log overwrites itself, and an administrator can clear it. If a
+  computer's first logon event is much younger than 7 days, the window says so;
+  it can't tell this from a computer that was off.
+- Every logon event is sent to the server, also those of computers and services,
+  at 1.5 KB or more each. A domain controller with a large log may not finish in
+  10 minutes, or may reach Velociraptor's limit of 1 million rows. It is then
+  listed as failed.
 - Linux and macOS clients are not included.
 
 A client can also be listed as unknown, if its network adapter was replaced

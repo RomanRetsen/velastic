@@ -65,7 +65,7 @@ class VeloLookups:
     def scan_progress(self, hunt_id: str) -> tuple:
         return velo.scan_progress(self._config(), hunt_id)
 
-    def start_accounts(self, reuse: bool) -> tuple | None:
+    def start_accounts(self, reuse: bool) -> tuple:
         config = self._config()
         velo.ping(config, timeout=CHECK_TIMEOUT)  # fails fast, with a readable message
         return velo.start_accounts(config, reuse)
@@ -76,8 +76,7 @@ class VeloLookups:
     def accounts(self, hunt_id: str, collected: float) -> accounts.Snapshot:
         config = self._config()
         progress = velo.accounts_progress(config, hunt_id)
-        rows = velo.get_hunt_results(config, hunt_id, velo.ACCOUNTS_ARTIFACT, velo.SHORT_QUERY_TIMEOUT)
-        return accounts.build(list(rows), progress, collected)
+        return accounts.build(velo.account_rows(config, hunt_id), progress, collected)
 
     def stop_hunt(self, hunt_id: str) -> None:
         velo.stop_hunt(self._config(), hunt_id)

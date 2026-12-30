@@ -8,7 +8,6 @@ import accounts as ac
 from velociraptor import CollectionProgress
 
 NOW = 1_798_600_000.0
-SINCE = NOW - 7 * ac.DAY
 ANNA, BOB, ADMIN1, ADMIN2 = "S-1-5-21-9-9-9-1001", "S-1-5-21-9-9-9-1002", "S-1-5-21-1-1-1-500", "S-1-5-21-2-2-2-500"
 
 
@@ -17,13 +16,14 @@ def row(client_id="C.1", sid=ANNA, user="anna", logon_type=2, count=1, domain="C
     at = NOW - days_ago * ac.DAY
     return {"ClientId": client_id, "Kind": "logon", "Computer": computer, "Sid": sid, "User": user,
             "Domain": domain, "LogonType": logon_type, "Ip": ip, "Outbound": outbound, "Day": int(at // ac.DAY),
-            "Count": count, "First": at - 60, "Last": at, "Since": SINCE}
+            "Count": count, "First": at - 60, "Last": at}
 
 
-def log(client_id="C.1", first=SINCE - 1000, kind="log"):
-    return {"ClientId": client_id, "Kind": kind, "Computer": "PC1.corp.local", "Sid": "", "User": "", "Domain": "",
-            "LogonType": -1, "Ip": "", "Outbound": "", "Day": 0, "Count": 5, "First": first, "Last": NOW,
-            "Since": SINCE}
+def other(client_id="C.1", days_ago=6.9):
+    """The logons of services and computers, which are left out; the first was days_ago."""
+    return {"ClientId": client_id, "Kind": "other logon", "Computer": "PC1.corp.local", "Sid": "", "User": "",
+            "Domain": "", "LogonType": -1, "Ip": "", "Outbound": "", "Day": 0, "Count": 5,
+            "First": NOW - days_ago * ac.DAY, "Last": NOW}
 
 
 def progress(answered=("C.1", "C.2"), failed=(), waiting=(), unasked=(), offline=()):
@@ -32,7 +32,7 @@ def progress(answered=("C.1", "C.2"), failed=(), waiting=(), unasked=(), offline
 
 
 def snap(*rows, **kwargs):
-    return ac.build([log("C.1"), log("C.2"), *rows], progress(**kwargs), NOW)
+    return ac.build([other("C.1"), other("C.2"), *rows], progress(**kwargs), NOW)
 
 
 def baseline_of(snapshot):
@@ -111,7 +111,7 @@ def test_an_unlock_is_new_only_with_its_account():
 
 
 def test_a_computer_outside_the_baseline_is_not_compared():
-    known = baseline_of(ac.build([log("C.1"), row()], progress(answered=("C.1",)), NOW))
+    known = baseline_of(ac.build([other("C.1"), row()], progress(answered=("C.1",)), NOW))
     snapshot = snap(row(), row("C.2", BOB, "bob"))
     news = ac.compare(snapshot, known)
     assert news == {}
@@ -144,19 +144,16 @@ def test_searching_accounts_and_computers():
 
 
 def test_notes_say_what_is_missing():
-    rows = [log("C.1", first=SINCE + 5 * ac.DAY), log("C.1", kind="other logon"), log("C.2")]
-    snapshot = ac.build(rows, progress(answered=("C.1", "C.2", "C.3"), failed=("C.3",), waiting=("C.4",),
-                                       offline=("C.5", "C.6")), NOW)
-    # C.1's oldest row decides, whatever its kind.
-    assert snapshot.computers["C.1"].days is None
-    snapshot = ac.build([rows[0]] + rows[2:], progress(answered=("C.1", "C.2", "C.3"), failed=("C.3",),
-                                                       waiting=("C.4",), offline=("C.5", "C.6")), NOW)
+    rows = [row(days_ago=1), other("C.1", days_ago=2), other("C.2")]
+    snapshot = ac.build(rows, progress(answered=("C.1", "C.2", "C.3", "C.6"), failed=("C.3",), waiting=("C.4",),
+                                       offline=("C.5",)), NOW)
     assert ac.notes(snapshot) == [
-        "Log goes back less than 7 days, so a missing logon proves nothing (days): PC1 (2.0)",
-        "No logon events at all, is auditing on? PC1, PC2",
+        "The first logon event is only this many days old, so the log may not go back further, or the computer was "
+        "off: PC1 (2.0)",
+        "No logon events at all, is auditing on, or was the log cleared? PC6",
         "Failed or ran out of time, may be incomplete: PC3",
         "Online but didn't answer: PC4"]
-    assert ac.summary(snapshot, {}, {}).startswith("3 of 4 online Windows computers answered, 2 offline.")
+    assert ac.summary(snapshot, {}, {}).startswith("4 of 5 online Windows computers answered, 1 offline.")
     assert "No baseline yet" in ac.summary(snapshot, {}, {})
 
 
@@ -167,7 +164,7 @@ def test_a_result_that_came_after_the_progress_counts_as_answered():
 
 def test_two_clients_with_one_name_are_told_apart():
     both = CollectionProgress({"C.1": "PC1", "C.2": "pc1"}, frozenset({"C.1", "C.2"}), *[frozenset()] * 4)
-    snapshot = ac.build([log("C.1"), log("C.2")], both, NOW)
+    snapshot = ac.build([other("C.1"), other("C.2")], both, NOW)
     assert [c.name for c in snapshot.computers.values()].count("PC1 (C.1)") == 1
 
 

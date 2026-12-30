@@ -1,7 +1,6 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 import pytest
-import yaml
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QGuiApplication, QPalette
 from PyQt6.QtWidgets import QMessageBox
@@ -130,18 +129,9 @@ def test_a_failed_check_is_tried_again(dialog, jobs, clock):
     assert dialog.pages.currentIndex() == MESSAGE and "tunnel down" in dialog.message.text()
 
 
-def test_a_missing_artifact_can_be_copied(dialog, jobs):
-    jobs.finish("start", None)
-    assert dialog.pages.currentIndex() == MESSAGE and "View Artifacts" in dialog.message.text()
-    dialog.copy_button.click()
-    assert yaml.safe_load(QGuiApplication.clipboard().text())["name"] == ad.ACCOUNTS_ARTIFACT
-    dialog.retry_button.click()
-    assert jobs[0][:2] == ("start", (True,))
-
-
 def test_a_failure_keeps_the_last_result(dialog, jobs):
     jobs.fail("start", "no Windows computer is online")
-    assert dialog.pages.currentIndex() == MESSAGE and not dialog.copy_button.isVisible()
+    assert dialog.pages.currentIndex() == MESSAGE and "no Windows" in dialog.message.text()
     dialog.retry_button.click()
     load(dialog, jobs, snap(row()))
     dialog.again_button.click()

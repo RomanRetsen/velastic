@@ -702,7 +702,7 @@ def test_scan_progress(monkeypatch):
 
 # ---- accounts ------------------------------------------------------------------
 
-def accounts_server(hunts=(), flows=None, clients=(), artifact=True):
+def accounts_server(hunts=(), flows=None, clients=()):
     """A server for start_accounts(); its `launched` lists the env of each hunt()."""
     launched = []
 
@@ -712,8 +712,9 @@ def accounts_server(hunts=(), flows=None, clients=(), artifact=True):
             return [{"hunt_id": h, "state": state, "Age": age} for h, state, age in hunts]
         if "hunt_flows" in vql:
             return [{"ClientId": c, "State": s} for c, s in (flows or {}).get(env["HuntId"], {}).items()]
-        if "artifact_definitions" in vql:
-            return [{"name": env["ArtifactName"]}] if artifact else []
+        if "AS Start" in vql:
+            assert env == {"Seconds": "604800"}
+            return [{"Start": "2026-12-22T10:00:00Z"}]
         if "FROM clients()" in vql:
             return [{"client_id": c, "Hostname": c.lower(), "System": os, "Age": age} for c, os, age in clients]
         launched.append(env)
@@ -735,12 +736,28 @@ def test_accounts_progress():
     assert result.names["C.1"] == "c.1" and "C.LINUX" not in result.names
 
 
-def test_start_accounts_asks_windows_only():
+def test_start_accounts_asks_windows_for_logons_of_7_days():
     server = accounts_server(clients=ONLINE)
     assert velo_module.start_accounts({}, run_vql_fn=server) == ("H.NEW", 0.0)
     env = server.launched[0]
     assert env["HuntOs"] == "windows" and env["HuntExpiresSec"] == "600"
-    assert json.loads(env["HuntArtifacts"]) == [velo_module.ACCOUNTS_ARTIFACT]
+    assert json.loads(env["HuntArtifacts"]) == ["Windows.EventLogs.Evtx"]
+    assert json.loads(env["HuntSpec"]) == {"Windows.EventLogs.Evtx": {
+        "EvtxGlob": "%SystemRoot%\\System32\\winevt\\Logs\\Security.evtx", "IDRegex": "^4624$",
+        "StartDate": "2026-12-22T10:00:00Z"}}
+
+
+def test_account_rows_counts_on_the_server():
+    asked = []
+
+    def fake_run(config, vql, env, timeout):
+        asked.append((env, timeout))
+        assert "GROUP BY" in vql and r"=~ '\\$$'" in vql and r"'%v\\%v'" in vql  # VQL needs both backslashes
+        return [{"Kind": "logon"}]
+    assert velo_module.account_rows({}, "H.1", run_vql_fn=fake_run) == [{"Kind": "logon"}]
+    assert asked == [({"HuntId": "H.1", "ArtifactName": "Windows.EventLogs.Evtx"}, 600)]
+    with pytest.raises(ValueError):
+        velo_module.account_rows({}, "H.1' OR", run_vql_fn=fake_run)
 
 
 DONE = {"C.1": "FINISHED", "C.2": "ERROR"}
@@ -761,9 +778,7 @@ def test_start_accounts_uses_a_recent_result(hunts, flows, expected):
     assert velo_module.start_accounts({}, reuse=False, run_vql_fn=server)[0] == "H.NEW"
 
 
-def test_start_accounts_without_the_artifact_or_a_computer():
-    server = accounts_server(clients=ONLINE, artifact=False)
-    assert velo_module.start_accounts({}, run_vql_fn=server) is None
+def test_start_accounts_without_a_computer():
     server = accounts_server(clients=ONLINE[2:])
     with pytest.raises(RuntimeError, match="no Windows computer is online"):
         velo_module.start_accounts({}, run_vql_fn=server)
