@@ -345,6 +345,8 @@ organisation has rules for such data.
 
 **What it can't tell you**
 
+- Windows writes new events to the log file with a short delay. After a logon,
+  wait a minute before you press Collect again.
 - The Security log overwrites itself, and an administrator can clear it. If a
   computer's first logon event is much younger than 7 days, the window says so;
   it can't tell this from a computer that was off.
