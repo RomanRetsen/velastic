@@ -1,5 +1,7 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
+import math
+
 import pytest
 
 import network_map as nm
@@ -18,6 +20,10 @@ def make(hosts, **kwargs):
     """A map from {client ID: [interface rows] or None}."""
     interfaces = {c: (rows, 1_798_000_000.0) for c, rows in hosts.items() if rows is not None}
     return nm.build_map([client(c) for c in hosts], interfaces, **kwargs)
+
+
+def many(count, subnet="10.0.0"):
+    return {f"C.{subnet}.{i}": [row(f"{subnet}.{i % 250 + 1}", "ffff0000")] for i in range(count)}
 
 
 @pytest.mark.parametrize("ip, mask, subnet", [
@@ -100,3 +106,42 @@ def test_details_and_search_text():
         assert part in text
     assert nm.search_text(host) == "WS-01 C.1 1.2.3.4 10.0.5.0/24 10.0.5.21"
     assert "No interface data." in nm.details(make({"C.1": None}).hosts["C.1"])
+
+
+# ---- layout --------------------------------------------------------------------
+
+@pytest.mark.parametrize("count", [1, 30, 500])
+def test_nothing_overlaps_and_the_picture_is_repeatable(count):
+    hosts = {**many(count), **many(5, "10.1.0"), **{f"C.u{i}": None for i in range(count)},
+             "C.both": [row("10.0.0.254", "ffff0000"), row("10.1.0.254", "ffff0000")]}
+    network = make(hosts)
+    result = nm.layout(network, set(network.subnets))
+    assert result == nm.layout(network, set(network.subnets))
+    assert set(result.hosts) == set(network.hosts)
+    points = [(s.x, s.y) for s in (*result.hubs.values(), *result.hosts.values())]
+    assert min(math.dist(a, b) for i, a in enumerate(points) for b in points[:i]) > nm.ROW_SPACING - 0.01
+
+
+def test_a_collapsed_subnet_shows_only_hosts_in_several_subnets():
+    network = make({**many(31), "C.one": [row("10.1.0.1")],
+                    "C.both": [row("10.0.0.254", "ffff0000"), row("10.1.0.254")]})
+    assert nm.default_expanded(network) == {"10.1.0.0/24"}
+    assert set(nm.layout(network, nm.default_expanded(network)).hosts) == {"C.one", "C.both"}
+
+
+def test_a_host_in_two_subnets_is_drawn_once_on_the_side_of_the_other():
+    network = make({**many(8), "C.both": [row("10.0.0.254", "ffff0000"), row("10.1.0.254", "ffff0000")]})
+    result = nm.layout(network, set(network.subnets))
+    first, second, host = result.hubs["10.0.0.0/16"], result.hubs["10.1.0.0/16"], result.hosts["C.both"]
+    assert first.x < host.x < second.x
+    assert abs(host.y - first.y) < nm.FIRST_RING / 2
+
+
+def test_labels_are_on_the_outer_side():
+    result = nm.layout(make(many(8)), {"10.0.0.0/16"})
+    hub = result.hubs["10.0.0.0/16"]
+    assert all(spot.label_above == (spot.y < hub.y - 1) for spot in result.hosts.values())
+
+
+def test_an_empty_map_has_an_empty_layout():
+    assert nm.layout(nm.build_map([], {}), set()) == nm.Layout({}, {}, None)

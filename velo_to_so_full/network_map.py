@@ -4,6 +4,7 @@
 and where each one is drawn. No Qt and no network access here."""
 import datetime
 import ipaddress
+import math
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 
@@ -16,6 +17,7 @@ VIRTUAL_INTERFACES = ("docker*", "br-*", "veth*", "virbr*", "vmnet*", "vmware ne
 # Windows' vEthernet adapters aren't Linux's veth*: only these are internal. An
 # external Hyper-V switch carries the host's real LAN address.
 INTERNAL_VETHERNET = ("vethernet (default switch)*", "vethernet (wsl*")
+COLLAPSE_ABOVE = 30  # hosts; a larger subnet starts collapsed
 
 
 @dataclass(frozen=True)
@@ -173,3 +175,89 @@ def details(host: Host) -> str:
 
 def search_text(host: Host) -> str:
     return " ".join([host.name, host.client_id, host.last_ip, *host.subnets, *(a.ip for a in host.addresses)])
+
+
+# ---- layout ------------------------------------------------------------------
+
+HUB_RADIUS = 52
+FIRST_RING = 190      # radius of the innermost ring of hosts
+RING_GAP = 135        # wider than a label, so rings don't collide at the sides
+HOST_SPACING = 125    # along a ring, and between columns of unknown hosts
+ROW_SPACING = 90
+MARGIN = 80           # room for the labels around a subnet
+
+
+@dataclass(frozen=True)
+class Spot:
+    x: float
+    y: float
+    label_above: bool = False  # on the outer side, so links don't cross it
+
+
+@dataclass(frozen=True)
+class Layout:
+    hubs: dict   # subnet -> Spot
+    hosts: dict  # client ID -> Spot; hosts of a collapsed subnet are missing
+    unknown_title: Spot | None
+
+
+def default_expanded(network: NetworkMap) -> set:
+    return {subnet for subnet, members in network.subnets.items() if len(members) <= COLLAPSE_ABOVE}
+
+
+def _ring_slots(count: int) -> list:
+    """(x, y) of `count` hosts around (0, 0), in rings filled from the inside."""
+    slots, radius = [], FIRST_RING
+    while count > 0:
+        n = min(count, int(2 * math.pi * radius / HOST_SPACING))
+        slots += [(radius * math.cos(a), radius * math.sin(a))
+                  for a in (2 * math.pi * i / n - math.pi / 2 for i in range(n))]
+        count -= n
+        radius += RING_GAP
+    return slots
+
+
+def layout(network: NetworkMap, expanded) -> Layout:
+    """Subnets on a grid in address order, each with its hosts in rings around
+    it. A host is drawn once, at its first subnet, and always if it is in
+    several; those get the places nearest to their other subnets. The same
+    input always gives the same picture."""
+    shown = {subnet: [] for subnet in network.subnets}
+    for host in network.hosts.values():
+        if host.subnets and (len(host.subnets) > 1 or host.subnets[0] in expanded):
+            shown[host.subnets[0]].append(host)
+    slots = {subnet: _ring_slots(len(hosts)) for subnet, hosts in shown.items()}
+    reach = {subnet: max([HUB_RADIUS, *(math.hypot(*slot) for slot in places)]) + MARGIN
+             for subnet, places in slots.items()}
+
+    hubs, top, names = {}, 0.0, list(network.subnets)
+    columns = math.ceil(math.sqrt(len(names))) or 1
+    for start in range(0, len(names), columns):
+        row = names[start:start + columns]
+        height, left = max(reach[s] for s in row), 0.0
+        for subnet in row:
+            hubs[subnet] = Spot(left + reach[subnet], top + height)
+            left += 2 * reach[subnet]
+        top += 2 * height
+
+    hosts = {}
+    for subnet, members in shown.items():
+        hub, free = hubs[subnet], slots[subnet]
+        for host in sorted(members, key=lambda h: len(h.subnets) == 1):  # those in several subnets choose first
+            others = [hubs[s] for s in host.subnets[1:]]
+            index = 0
+            if others:
+                x = sum(o.x for o in others) / len(others) - hub.x
+                y = sum(o.y for o in others) / len(others) - hub.y
+                index = min(range(len(free)), key=lambda i: math.hypot(free[i][0] - x, free[i][1] - y))
+            dx, dy = free.pop(index)
+            hosts[host.client_id] = Spot(hub.x + dx, hub.y + dy, label_above=dy < -1)
+
+    title = None
+    if network.unknown:
+        title = Spot(0, top)
+        columns = max(10, math.ceil(math.sqrt(len(network.unknown))))
+        for i, client_id in enumerate(network.unknown):
+            row, column = divmod(i, columns)
+            hosts[client_id] = Spot(column * HOST_SPACING, top + 60 + row * ROW_SPACING)
+    return Layout(hubs, hosts, title)
