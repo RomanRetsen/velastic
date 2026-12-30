@@ -230,7 +230,7 @@ missing (see Field check), gold retrying, red failed, blue skipped (see
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Schedules... / Mappings... / ECS hints... /
-Settings... (Ctrl+,) / Network map... (in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
+Settings... (Ctrl+,) / Accounts... / Network map... (both in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
 countdown to the next poll is at the right of the toolbar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
 turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
@@ -292,6 +292,67 @@ or hours, in its own subnet. The map can't see:
 - subnets where no client reports, and devices behind a router or NAT
 - a device that copies the MAC address of a client
 - what only Macs see: there is no ARP artifact for macOS
+
+### Accounts
+
+Accounts... (bottom right) shows which accounts were used on which Windows
+computers in the last 7 days, how often and in what way, and **what is new
+compared with a baseline** you approved. A new account, or an account's first
+remote desktop logon on a computer, is how a stolen account usually shows up.
+
+**Once, before the first use,** a Velociraptor administrator adds the artifact
+[Custom.Velastic.Accounts.LogonSummary](../custom-velo-hunts/Custom.Velastic.Accounts.LogonSummary/)
+to the server. If it is missing, the window says so and copies it for you.
+
+**Opening the window launches a hunt** named `account_baseline` on all Windows
+clients, which read their Security log. The table appears when every online
+computer has answered, or after 10 minutes. **Cancel** stops the hunt and shows
+what has arrived. A result less than an hour old is shown right away;
+**Collect again** starts a new hunt. The API user needs a role with
+`START_HUNT`. Watch mode doesn't export this hunt.
+
+**Reading the table**
+
+- Accounts are rows, computers are columns, and a cell is the number of logons:
+  the more, the darker. Click a cell for the logon types, source addresses, days
+  and times. Ctrl+C copies the selected cells.
+- What is counted (event 4624):
+
+  | Kind | Logon types |
+  |---|---|
+  | At the keyboard | 2, 11 |
+  | Remote desktop | 10, 12 |
+  | Other credentials | 9: `runas /netonly`, also typical of pass-the-hash |
+  | Unlock | 7, 13: only in the details. With a source address it is a remote desktop reconnect |
+  | Background | all others, such as network and service logons: hidden until you tick **Background logons** |
+
+- Computer and service accounts are left out. Local accounts of the same name
+  share a row, but are compared one by one.
+
+**The baseline**
+
+1. Review the first result, then press **Save as baseline...** Whatever happened
+   in those 7 days counts as normal from then on, also what an attacker did.
+2. After that, a red frame and the word "new" mark an account no computer in the
+   baseline knows, one that is new on this computer, or one used there in a new
+   way. More logons than before are not marked.
+3. **Mark as expected** approves one cell; saving again approves everything.
+   Both only add. **Start over...** forgets the whole baseline.
+
+"(not compared)" under a computer means that it isn't in the baseline yet. The
+baseline is kept in `account_baseline.json`, next to the tool, readable only by
+the user who runs it. It says who worked where and when: check whether your
+organisation has rules for such data.
+
+**What it can't tell you**
+
+- The Security log overwrites itself. If it goes back less than 7 days, the
+  window says so; a logon that is missing there proves nothing.
+- An administrator can clear the log. That shows only as a log that doesn't go
+  back far.
+- A log of more than 1 GB, as on some domain controllers, may not finish in 10
+  minutes.
+- Linux and macOS clients are not included.
 
 A client can also be listed as unknown, if its network adapter was replaced
 since its addresses were collected.

@@ -55,6 +55,11 @@ anything that matches `logs-*` sees them.
   caches ([how](velo_to_so_full/USAGE.md#network-map)).
 
   ![The network map in the VElastic GUI](docs/velastic-network-map.png)
+- **Accounts:** see which accounts were used on which Windows computers in the
+  last 7 days (at the keyboard, by remote desktop, or with other credentials),
+  and what is new compared with a baseline you approved: a new account, or an
+  account's first remote desktop logon
+  ([how](velo_to_so_full/USAGE.md#accounts)).
 - **GUI:** settings (applied at once), hunt launch, export with progress/ETA,
   watch mode, mapping editor with ECS suggestions, a prompt for results that
   have no mapping yet, server health indicators, and CPU/memory gauges.
