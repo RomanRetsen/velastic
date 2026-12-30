@@ -101,7 +101,7 @@ hunt alerts again on the same services.
   all patterns in lower case.
 - In KQL a backslash is escaped as `\\`, so `*\\Users\\*` matches `\Users\`.
 - The data view also covers leftover `velociraptor-*` indices of the removed
-  light tool (see [rule 1](../../confirmed/01-exe-created-run-deleted/)); the index pattern avoids them.
+  light tool (see [rule 1](../../confirmed/01-anti-forensic-cleanup/)); the index pattern avoids them.
 - False positives: `*\\Users\\*` matches per-user installed software (updaters
   under `AppData`), `*echo*` and `*.cmd*` any path containing those letters,
   `*qemu*` the QEMU guest agent on virtual machines. Add exclusions

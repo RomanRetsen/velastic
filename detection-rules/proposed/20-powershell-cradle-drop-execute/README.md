@@ -40,6 +40,6 @@ sequence by host.name with maxspan=10m
   separately as `text` (or give the dynamic template an `ignore_above`) and
   check that `:` wildcards still match.
 - Steps 2 and 3 can't join on the file name because step 1 has none. Add the
-  name join (as in [rule 1](../../confirmed/01-exe-created-run-deleted/)) in a separate two-step rule if this is noisy.
+  name join (as in [rule 1](../../confirmed/01-anti-forensic-cleanup/)) in a separate two-step rule if this is noisy.
 
 Back to the [rule index](../../README.md).

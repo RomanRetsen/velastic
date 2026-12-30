@@ -28,7 +28,7 @@ sequence by host.name, winlog.event_data.TargetUserName with maxspan=10m
 - 4625 records the user name as it was typed (`admin`), 4624 as the account
   spells it (`Admin`), and the join is case-sensitive. Fix: add
   `EventData.TargetUserName: {target: user.name, type: keyword, lowercase: true}`
-  to `Windows.EventLogs.Evtx.yaml` and join on `user.name`. [Rule 6](../../confirmed/06-lateral-movement-logons/) needs
+  to `Windows.EventLogs.Evtx.yaml` and join on `user.name`. [Rule 6](../../confirmed/06-possible-lateral-movement/) needs
   `user.name` too.
 - Password spraying (one source trying many accounts) slips through, because
   the join is per account. A variant joined on `winlog.event_data.IpAddress`

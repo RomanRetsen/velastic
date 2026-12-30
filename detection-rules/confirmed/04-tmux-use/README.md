@@ -75,7 +75,7 @@ that.
   `event.dataset: velociraptor.linux_sys_pslist and` to the query has the
   same effect.
 - `*tmux*` is case-sensitive on this `keyword` field (see the case note under
-  [rule 2](../../confirmed/02-suspicious-services/)) and matches anything with tmux in its path, e.g. a renamed copy
+  [rule 2](../../confirmed/02-suspicious-services-running/)) and matches anything with tmux in its path, e.g. a renamed copy
   under `/tmp/tmux-…`. A renamed binary (say `/tmp/.x`) is not caught. The
   Linux Pslist mapping has no hash (`Hash` is a nested object it leaves out),
   and its `process.command_line` is a `keyword` (the whole command line, as

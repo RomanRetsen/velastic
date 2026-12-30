@@ -10,7 +10,7 @@
 | Kibana export | none yet (added when the rule is confirmed) |
 
 A network logon, then within 2 minutes a service whose image path is a
-remote-execution tool or a shell. This is the event-log version of [rule 2](../../confirmed/02-suspicious-services/).
+remote-execution tool or a shell. This is the event-log version of [rule 2](../../confirmed/02-suspicious-services-running/).
 
 ## Query
 

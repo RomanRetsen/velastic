@@ -28,12 +28,12 @@ fit your environment.
 
 | # | Rule | Type | Severity | Data |
 |---|---|---|---|---|
-| 1 | [Anti-Forensic Cleanup](confirmed/01-exe-created-run-deleted/) | EQL sequence | Medium | Usn, Prefetch |
-| 2 | [Suspicious Services Running](confirmed/02-suspicious-services/) | KQL | Medium | Services |
-| 3 | [URL visited by direct IP address](confirmed/03-url-visited-by-ip/) | Lucene | Critical | Firefox history |
+| 1 | [Anti-Forensic Cleanup](confirmed/01-anti-forensic-cleanup/) | EQL sequence | Medium | Usn, Prefetch |
+| 2 | [Suspicious Services Running](confirmed/02-suspicious-services-running/) | KQL | Medium | Services |
+| 3 | [URL visited by direct IP address](confirmed/03-url-visited-by-direct-ip-address/) | Lucene | Critical | Firefox history |
 | 4 | [Tmux use](confirmed/04-tmux-use/) | KQL | Low | Linux Pslist |
-| 5 | [Possible Exfil](confirmed/05-srum-possible-exfiltration/) | ES\|QL | High | SRUM |
-| 6 | [Possible Lateral movement](confirmed/06-lateral-movement-logons/) | Threshold | High | Evtx |
+| 5 | [Possible Exfil](confirmed/05-possible-exfil/) | ES\|QL | High | SRUM |
+| 6 | [Possible Lateral movement](confirmed/06-possible-lateral-movement/) | Threshold | High | Evtx |
 
 ## Proposed rules
 
@@ -96,7 +96,7 @@ and what follows it (see [NemesIIS](#nemesiis-cve-2026-142748) below).
 - **Don't set a timestamp override** (`event.ingested`) on sequences. Set a
   look-back that covers how far back the hunts reach instead: `from: now-7d`
   for most rules, `now-31d` for anything with SRUM.
-  [Rule 1](confirmed/01-exe-created-run-deleted/#as-a-scheduled-rule) explains
+  [Rule 1](confirmed/01-anti-forensic-cleanup/#as-a-scheduled-rule) explains
   why.
 - **Case.** In EQL, `==`, `in` and join keys are case-sensitive and `:`
   (wildcard) is not. Map join keys with `lowercase: true` when two sources
