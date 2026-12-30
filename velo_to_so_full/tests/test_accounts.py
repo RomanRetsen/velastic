@@ -12,11 +12,11 @@ ANNA, BOB, ADMIN1, ADMIN2 = "S-1-5-21-9-9-9-1001", "S-1-5-21-9-9-9-1002", "S-1-5
 
 
 def row(client_id="C.1", sid=ANNA, user="anna", logon_type=2, count=1, domain="CORP", ip="-", outbound="",
-        days_ago=0, computer="PC1.corp.local"):
+        days_ago=0, computer="PC1.corp.local", workstation="-"):
     at = NOW - days_ago * ac.DAY
     return {"ClientId": client_id, "Kind": "logon", "Computer": computer, "Sid": sid, "User": user,
-            "Domain": domain, "LogonType": logon_type, "Ip": ip, "Outbound": outbound, "Day": int(at // ac.DAY),
-            "Count": count, "First": at - 60, "Last": at}
+            "Domain": domain, "LogonType": logon_type, "Ip": ip, "Workstation": workstation, "Outbound": outbound,
+            "Day": int(at // ac.DAY), "Count": count, "First": at - 60, "Last": at}
 
 
 def other(client_id="C.1", days_ago=6.9):
@@ -26,9 +26,10 @@ def other(client_id="C.1", days_ago=6.9):
             "First": NOW - days_ago * ac.DAY, "Last": NOW}
 
 
-def progress(answered=("C.1", "C.2"), failed=(), waiting=(), unasked=(), offline=()):
+def progress(answered=("C.1", "C.2"), failed=(), waiting=(), unasked=(), offline=(), addresses=None):
     names = {f"C.{n}": f"PC{n}" for n in range(1, 10)}
-    return CollectionProgress(names, *(frozenset(ids) for ids in (answered, failed, waiting, unasked, offline)))
+    return CollectionProgress(names, *(frozenset(ids) for ids in (answered, failed, waiting, unasked, offline)),
+                              addresses or {})
 
 
 def snap(*rows, **kwargs):
@@ -81,6 +82,12 @@ def test_names(kwargs, label):
 
 def test_a_name_with_its_domain_is_preferred():
     assert list(snap(row(days_ago=2), row(user="anna@corp.local", domain="-")).labels.values()) == ["CORP\\anna"]
+
+
+def test_the_short_domain_name_is_preferred_on_every_computer():
+    kerberos = {"domain": "CORP.LOCAL", "logon_type": 3}
+    for rows in ([row(days_ago=2), row("C.2", **kerberos)], [row(**kerberos), row("C.2", days_ago=2)]):
+        assert list(snap(*rows).labels.values()) == ["CORP\\anna"]
 
 
 def test_what_counts_as_new():
@@ -180,7 +187,8 @@ def test_details():
     text = ac.details(snapshot, ac.compare(snapshot, known), known, ANNA, "C.1")
     for line in ["CORP\\anna", "on PC1", "NEW: first use of CORP\\da's credentials here",
                  "NEW: first time here: background", "At the keyboard: 5 (baseline: 4)", "  type 2, interactive: 5",
-                 "  as CORP\\da", "  from 10.0.0.9", "  (from an address: a remote desktop reconnect)",
+                 "  as CORP\\da", "  from 10.0.0.9", "  (from another computer: a remote desktop reconnect)",
+                 "  from same computer",
                  "Background: 70", ANNA]:
         assert line in text.splitlines()
     assert "::1" not in text
@@ -190,6 +198,36 @@ def test_details():
 
 def test_details_of_a_computer_that_is_not_compared():
     assert "This computer is not in the baseline yet." in ac.details(snap(row()), {}, {}, ANNA, "C.1")
+
+
+@pytest.mark.parametrize("kwargs, source", [
+    ({"logon_type": 2, "ip": "127.0.0.1", "workstation": "PC1"}, ac.SAME),
+    ({"logon_type": 2}, ac.SAME),
+    ({"logon_type": 7, "workstation": "PC1"}, ac.SAME),
+    ({"logon_type": 3, "workstation": "DESKTOP-7"}, "DESKTOP-7"),              # NTLM, as seen on a real server
+    ({"logon_type": 3, "workstation": "DESKTOP-7", "ip": "10.0.0.7"}, "DESKTOP-7 (10.0.0.7)"),
+    ({"logon_type": 3, "ip": "10.0.0.8"}, "LAPTOP (10.0.0.8)"),                # Kerberos: the name of the client
+    ({"logon_type": 3, "ip": "::ffff:10.0.0.9"}, "10.0.0.9"),
+    ({"logon_type": 10, "workstation": "PC1", "ip": "10.0.0.9"}, "10.0.0.9"),  # its own name, but another's address
+    ({"logon_type": 3}, ""), ({"logon_type": 10}, "")])
+def test_sources(kwargs, source):
+    assert snap(row(**kwargs), addresses={"10.0.0.8": "LAPTOP"}).uses[0].source == source
+
+
+def test_routes_show_source_target_and_logon_type():
+    snapshot = snap(row(count=2, days_ago=1), row(count=3), row("C.2", logon_type=9, outbound="CORP\\da", days_ago=2),
+                    row("C.2", logon_type=3, workstation="PC1", computer="PC2", count=5))
+    news = {("C.2", (ANNA, ac.OTHER, "corp\\da")): ac.NEW_WAY}
+    found = [(r.client_id, r.logon_type, r.source, r.count, r.new)
+             for r in ac.routes(ac.table(snapshot, news, background=True), news)]
+    assert found == [("C.2", 9, ac.SAME, 1, ac.NEW_WAY), ("C.1", 2, ac.SAME, 5, 0), ("C.2", 3, "PC1", 5, 0)]
+    assert len(ac.routes(ac.table(snapshot, news), news)) == 2  # the same filters as the table
+    assert ac.type_text(9, "CORP\\da") == "9: new credentials, as CORP\\da" and ac.type_text(99) == "99: unknown"
+
+
+def test_searching_by_source():
+    snapshot = snap(row(), row("C.2", logon_type=10, ip="10.0.0.9"))
+    assert list(ac.table(snapshot, {}, matches=lambda text: "10.0.0.9" in text).cells) == [(ANNA, "C.2")]
 
 
 def test_heat_grows_with_the_logarithm():

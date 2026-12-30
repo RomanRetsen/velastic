@@ -6,7 +6,7 @@ new compared with the baseline. What is where comes from accounts.py."""
 import datetime
 import time
 
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, QTimer
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QSortFilterProxyModel, Qt, QTimer
 from PyQt6.QtGui import QColor, QGuiApplication, QKeySequence, QPalette, QPen, QShortcut
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox,
                              QPlainTextEdit, QProgressBar, QPushButton, QSplitter, QStackedWidget,
@@ -91,6 +91,42 @@ class AccountsModel(QAbstractTableModel):
         return name if not self.baseline or client_id in self.baseline else f"{name}\n(not compared)"
 
 
+class RoutesModel(QAbstractTableModel):
+    """The list under the heatmap: who, how, from where, to where."""
+    TITLES = ("Account", "Logon type", "Source (from)", "Target (logged on to)", "Logons", "Last", "New")
+    SORT = Qt.ItemDataRole.UserRole
+
+    def __init__(self):
+        super().__init__()
+        self.routes, self.snapshot = [], None
+
+    def show(self, routes: list, snapshot) -> None:
+        self.beginResetModel()
+        self.routes, self.snapshot = routes, snapshot
+        self.endResetModel()
+
+    def rowCount(self, parent=QModelIndex()) -> int:
+        return 0 if parent.isValid() else len(self.routes)
+
+    def columnCount(self, parent=QModelIndex()) -> int:
+        return 0 if parent.isValid() else len(self.TITLES)
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if role not in (Qt.ItemDataRole.DisplayRole, self.SORT):
+            return None
+        route, column = self.routes[index.row()], index.column()
+        if role == self.SORT and column in (1, 4, 5):
+            return (route.logon_type, route.count, route.last)[(1, 4, 5).index(column)]
+        return (self.snapshot.labels[route.account], accounts.type_text(route.logon_type, route.outbound),
+                route.source or "not recorded", self.snapshot.computers[route.client_id].name, f"{route.count:,}",
+                accounts.when(route.last), "new" if route.new else "")[column]
+
+    def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
+        if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Horizontal:
+            return self.TITLES[section]
+        return None
+
+
 class NewFrame(QStyledItemDelegate):
     """A red frame around what is new; the cell also says "new"."""
 
@@ -111,7 +147,7 @@ class AccountsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Accounts (experimental): logons of the last 7 days")
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint)
-        self.resize(1100, 700)
+        self.resize(1300, 750)
         self._lookups, self._baseline_path = lookups, baseline_path
         self._phase, self._hunt_id, self._started = "", None, 0.0
         self._progress_known = False
@@ -167,7 +203,7 @@ class AccountsDialog(QDialog):
         return page
 
     def _result_page(self) -> QWidget:
-        self.search = SearchBox("Account or computer")
+        self.search = SearchBox("Account, source or target computer")
         self._search_timer = QTimer(self)
         self._search_timer.setSingleShot(True)
         self._search_timer.setInterval(SEARCH_DELAY_MS)
@@ -211,20 +247,44 @@ class AccountsDialog(QDialog):
         self.view.selectionModel().currentChanged.connect(lambda index, _old: self._select(index))
         QShortcut(QKeySequence.StandardKey.Copy, self.view, self._copy_cells,
                   context=Qt.ShortcutContext.WidgetShortcut)
+        self.routes = RoutesModel()
+        self.sorted_routes = QSortFilterProxyModel()
+        self.sorted_routes.setSourceModel(self.routes)
+        self.sorted_routes.setSortRole(RoutesModel.SORT)
+        self.list = QTableView()
+        self.list.setModel(self.sorted_routes)
+        self.list.setSortingEnabled(True)
+        self.list.sortByColumn(-1, Qt.SortOrder.AscendingOrder)  # as delivered, until a title is clicked
+        self.list.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.list.verticalHeader().hide()
+        self.list.clicked.connect(lambda index: self._pick_route(index))
+        QShortcut(QKeySequence.StandardKey.Copy, self.list, self._copy_routes,
+                  context=Qt.ShortcutContext.WidgetShortcut)
+        tables = QSplitter(Qt.Orientation.Vertical)
+        for title, view in (("Number of logons. Rows: accounts. Columns: target, the computer that was logged on to.",
+                             self.view), ("Where they came from:", self.list)):
+            part = QWidget()
+            part_box = QVBoxLayout(part)
+            part_box.setContentsMargins(0, 0, 0, 0)
+            part_box.addWidget(QLabel(title))
+            part_box.addWidget(view)
+            tables.addWidget(part)
+        tables.setSizes([300, 300])
         self.details = QPlainTextEdit()
         self.details.setReadOnly(True)
         self.details.setFont(mono_font())
-        self.details.setPlaceholderText("Click a cell to see its logon types, source addresses and days.")
+        self.details.setPlaceholderText("Click a cell or a line to see its logon types, sources and days.")
         side = QWidget()
         side_box = QVBoxLayout(side)
         side_box.setContentsMargins(0, 0, 0, 0)
         side_box.addWidget(self.details)
         side_box.addWidget(self.expected_button)
         splitter = QSplitter()
-        splitter.addWidget(self.view)
+        splitter.addWidget(tables)
         splitter.addWidget(side)
         splitter.setStretchFactor(0, 1)
-        splitter.setSizes([740, 360])
+        splitter.setSizes([940, 340])
 
         self.status = QLabel()
         self.status.setWordWrap(True)
@@ -377,6 +437,8 @@ class AccountsDialog(QDialog):
         selected = self._selected
         self.model.show(table, self.snapshot, self.baseline)
         self.view.resizeColumnsToContents()
+        self.routes.show(accounts.routes(table, self.news), self.snapshot)
+        self.list.resizeColumnsToContents()
         if selected in table.cells:
             self.view.setCurrentIndex(self.model.index(table.accounts.index(selected[0]),
                                                        table.computers.index(selected[1])))
@@ -388,6 +450,13 @@ class AccountsDialog(QDialog):
         if index.isValid():
             self._selected = self.model.key(index) if self.model.cell(index) else None
             self._show_details()
+
+    def _pick_route(self, index) -> None:
+        """Show the cell a line of the list belongs to."""
+        route = self.routes.routes[self.sorted_routes.mapToSource(index).row()]
+        table = self.model.table
+        self.view.setCurrentIndex(self.model.index(table.accounts.index(route.account),
+                                                   table.computers.index(route.client_id)))
 
     def _show_details(self) -> None:
         text = (accounts.details(self.snapshot, self.news, self.baseline, *self._selected) if self._selected else "")
@@ -411,6 +480,12 @@ class AccountsDialog(QDialog):
             label = self.model.headerData(row, Qt.Orientation.Vertical)
             lines.append("\t".join([label, *(self.model.data(self.model.index(row, c)) or "" for c in columns)]))
         QGuiApplication.clipboard().setText("\n".join(lines))
+
+    def _copy_routes(self) -> None:
+        rows = sorted(index.row() for index in self.list.selectionModel().selectedRows())
+        if rows:
+            lines = [[self.sorted_routes.index(row, c).data() for c in range(len(RoutesModel.TITLES))] for row in rows]
+            QGuiApplication.clipboard().setText("\n".join("\t".join(line) for line in [RoutesModel.TITLES, *lines]))
 
     # ---- the baseline --------------------------------------------------------------
 

@@ -484,7 +484,7 @@ ACCOUNTS_SECONDS = 600  # the hunt's expiry, and how long the window waits
 ACCOUNTS_FRESH = 3600   # a result this recent is shown instead of reading every log again
 
 # Runs on the server, over the hunt's events, and returns totals: one row per computer, account, logon
-# type, source address and day. Kind "other logon" counts the events that were left out.
+# type, source and day. Kind "other logon" counts the events that were left out.
 ACCOUNTS_VQL = r"""
 -- SYSTEM, services, IIS, anonymous, and the window manager's own accounts.
 LET NotPeople = '^S-1-5-(7|17|18|19|20|80-.+|82-.+|90-.+|96-.+)$'
@@ -497,24 +497,26 @@ LET Kinds = SELECT ClientId, System.Computer AS Computer, int(int=System.TimeCre
       AND NOT (EventData.TargetLinkedLogonId AND str(str=EventData.ElevatedToken) = '%%1843') AS Person
   FROM hunt_results(hunt_id=HuntId, artifact=ArtifactName)
 
--- The source address only where it says something: for network logons it would multiply the rows.
+-- The source is an address, a workstation name, both or neither, depending on the kind of logon.
 LET Logons = SELECT ClientId, Computer, Time,
     if(condition=Person, then='logon', else='other logon') AS Kind,
     if(condition=Person, then=str(str=D.TargetUserSid), else='') AS Sid,
     if(condition=Person, then=D.TargetUserName, else='') AS User,
     if(condition=Person, then=D.TargetDomainName, else='') AS Domain,
     if(condition=Person, then=D.LogonType, else=-1) AS LogonType,
-    if(condition=Person AND D.LogonType IN (2, 7, 9, 10, 11, 12, 13), then=D.IpAddress, else='') AS Ip,
+    if(condition=Person, then=D.IpAddress, else='') AS Ip,
+    if(condition=Person, then=D.WorkstationName, else='') AS Workstation,
     if(condition=Person AND D.LogonType = 9,
        then=format(format='%v\\%v', args=[D.TargetOutboundDomainName, D.TargetOutboundUserName]),
        else='') AS Outbound,
     if(condition=Person, then=int(int=Time / 86400), else=0) AS Day
   FROM Kinds
 
-SELECT ClientId, Kind, Computer, Sid, User, Domain, LogonType, Ip, Outbound, Day, count() AS Count,
+SELECT ClientId, Kind, Computer, Sid, User, Domain, LogonType, Ip, Workstation, Outbound, Day, count() AS Count,
   min(item=Time) AS First, max(item=Time) AS Last
 FROM Logons
-GROUP BY format(format='%v|%v|%v|%v|%v|%v|%v', args=[ClientId, Kind, Sid, LogonType, Ip, Outbound, Day])
+GROUP BY format(format='%v|%v|%v|%v|%v|%v|%v|%v',
+  args=[ClientId, Kind, Sid, LogonType, Ip, Workstation, Outbound, Day])
 """
 
 
@@ -527,6 +529,7 @@ class CollectionProgress:
     waiting: frozenset   # online, and not answered yet
     unasked: frozenset   # those of `waiting` that the hunt hasn't even reached
     offline: frozenset   # not answered
+    addresses: dict = field(default_factory=dict)  # {IP address: hostname} of every client, whatever its OS
 
 
 def accounts_progress(config: dict, hunt_id: str, run_vql_fn=run_vql) -> CollectionProgress:
@@ -535,14 +538,16 @@ def accounts_progress(config: dict, hunt_id: str, run_vql_fn=run_vql) -> Collect
     flows = run_vql_fn(config, "SELECT ClientId, Flow.state AS State FROM hunt_flows(hunt_id=HuntId)",
                        env={"HuntId": hunt_id})
     states = {row["ClientId"]: row.get("State") for row in flows if row.get("ClientId")}
-    clients = [c for c in client_list(config, run_vql_fn) if c["os"] == "windows"]
+    everyone = client_list(config, run_vql_fn)
+    clients = [c for c in everyone if c["os"] == "windows"]
     answered = frozenset(c for c, state in states.items() if state in FLOW_ENDED)
     online = {c["client_id"] for c in clients if _is_online(c)}
     waiting = frozenset(online - answered)
     return CollectionProgress({c["client_id"]: c["name"] for c in clients}, answered,
                               frozenset(c for c in answered if states[c] == "ERROR"), waiting,
                               waiting - states.keys(),
-                              frozenset(c["client_id"] for c in clients) - online - answered)
+                              frozenset(c["client_id"] for c in clients) - online - answered,
+                              {c["last_ip"]: c["name"] for c in everyone if c["last_ip"]})
 
 
 def _is_online(client: dict) -> bool:

@@ -15,7 +15,9 @@ GROUP_OF_TYPE = {2: KEYBOARD, 11: KEYBOARD, 10: RDP, 12: RDP, 9: OTHER, 7: UNLOC
 TYPE_NAMES = {0: "system", 2: "interactive", 3: "network", 4: "batch job", 5: "service", 7: "unlock",
               8: "network, clear text", 9: "new credentials", 10: "remote desktop", 11: "cached credentials",
               12: "remote desktop, cached", 13: "unlock, cached"}
-NO_ADDRESS = ("", "-", "::1", "127.0.0.1", "0.0.0.0", "<nil>", "None")
+LOOPBACK = ("::1", "127.0.0.1", "0.0.0.0", "::")
+SAME = "same computer"
+FROM_ELSEWHERE = (3, 8, 10, 12)  # for the others, a source that Windows didn't record is the computer itself
 DAY = 86400
 DAYS_BACK = 7
 
@@ -24,13 +26,13 @@ NEW_ACCOUNT, NEW_WAY, NEW_COMPUTER = 1, 2, 3  # the most serious first
 
 @dataclass(frozen=True)
 class Use:
-    """One result row: an account on a computer, one logon type, source address and day."""
+    """One result row: an account on a computer, one logon type, source and day."""
     client_id: str
     sid: str
     account: str   # the table row it belongs to
     group: str
     logon_type: int
-    ip: str
+    source: str    # where the logon came from: a computer, SAME, or "" if Windows didn't record it
     outbound: str  # type 9: the account whose credentials were used
     day: int       # days since 1970, UTC
     count: int
@@ -103,6 +105,24 @@ def _account(sid: str, user: str, domain: str, computer: str) -> tuple:
     return sid, f"{domain}\\{user}" if domain else user or sid
 
 
+def _source(ip: str, workstation: str, logon_type: int, computer: str, addresses: dict) -> str:
+    """The computer a logon came from. For a network logon Windows records an
+    address, a name or both; for remote desktop the name is the target's own."""
+    ip = ip.removeprefix("::ffff:")
+    name = "" if workstation.lower() == computer.partition(".")[0][:15].lower() else workstation
+    if ip in LOOPBACK or (not ip and not name and (workstation or logon_type not in FROM_ELSEWHERE)):
+        return SAME
+    name = name.lstrip("\\") or addresses.get(ip, "")
+    return f"{name} ({ip})" if name and ip else name or ip
+
+
+def _name_quality(row: dict) -> tuple:
+    """Windows writes one account as CORP\\anna, corp.local\\anna (Kerberos) or
+    anna@corp.local: prefer them in this order, then the newest."""
+    domain = _text(row["Domain"])
+    return bool(domain), "." not in domain, row["Last"]
+
+
 def _computer(client_id: str, name: str, rows: list, failed: bool, collected: float) -> Computer:
     # Services log on all the time, so a day without any logon event means no log, or a computer that was off.
     days = (collected - min(row["First"] for row in rows)) / DAY if rows else None
@@ -124,18 +144,20 @@ def build(rows: list, progress, collected: float) -> Snapshot:
     uses, labels = [], {}
     for client_id, its_rows in by_client.items():
         logons = [row for row in its_rows if row["Kind"] == "logon"]
-        # An account's name may be written in several ways: take the newest that has a domain.
         accounts = {}
-        for row in sorted(logons, key=lambda row: (bool(_text(row["Domain"])), row["Last"])):
-            accounts[row["Sid"]] = _account(row["Sid"], _text(row["User"]), _text(row["Domain"]),
-                                            _text(row["Computer"]))
-        labels.update(accounts.values())
+        for row in sorted(logons, key=_name_quality):
+            key, label = accounts[row["Sid"]] = _account(row["Sid"], _text(row["User"]), _text(row["Domain"]),
+                                                         _text(row["Computer"]))
+            # Also over all computers: the best name wins, not the one of the last computer.
+            labels[key] = max(labels.get(key, (_name_quality(row), label)), (_name_quality(row), label))
         for row in logons:
-            ip = str(row["Ip"])
+            source = _source(_text(row["Ip"]), _text(row["Workstation"]), row["LogonType"], _text(row["Computer"]),
+                             progress.addresses)
             uses.append(Use(client_id, row["Sid"], accounts[row["Sid"]][0],
                             GROUP_OF_TYPE.get(row["LogonType"], BACKGROUND), row["LogonType"],
-                            "" if ip in NO_ADDRESS else ip, _outbound(row["Outbound"]), row["Day"], row["Count"],
-                            row["First"], row["Last"]))
+                            source, _outbound(row["Outbound"]), row["Day"], row["Count"], row["First"],
+                            row["Last"]))
+    labels = {key: label for key, (_quality, label) in labels.items()}
     return Snapshot(computers, labels, uses, sorted(progress.names[c] for c in progress.waiting - ids),
                     sorted(progress.names[c] for c in progress.offline - ids), collected)
 
@@ -182,7 +204,7 @@ def count_new(snapshot: Snapshot, news: dict) -> tuple:
 def table(snapshot: Snapshot, news: dict, group: str = "", background: bool = False, only_new: bool = False,
           matches=lambda text: True) -> Table:
     """`group`: one of GROUPS, or "" for all but the background, which
-    `background` adds. `matches(text)` decides on "account computer"."""
+    `background` adds. `matches(text)` decides on "account computer sources"."""
     groups = {group} if group else {KEYBOARD, RDP, OTHER, UNLOCK}
     if background:
         groups = groups | {BACKGROUND}
@@ -193,7 +215,8 @@ def table(snapshot: Snapshot, news: dict, group: str = "", background: bool = Fa
     cells = {}
     for (account, client_id), uses in found.items():
         new = min((news[client_id, use.combo] for use in uses if (client_id, use.combo) in news), default=0)
-        if (new or not only_new) and matches(f"{snapshot.labels[account]} {snapshot.computers[client_id].name}"):
+        text = " ".join([snapshot.labels[account], snapshot.computers[client_id].name, *{use.source for use in uses}])
+        if (new or not only_new) and matches(text):
             cells[account, client_id] = Cell(tuple(uses), sum(u.count for u in uses if u.group != UNLOCK), new)
     total, new_accounts, new_computers = Counter(), set(), set()
     for (account, client_id), cell in cells.items():
@@ -207,6 +230,34 @@ def table(snapshot: Snapshot, news: dict, group: str = "", background: bool = Fa
                         key=lambda c: (c not in new_computers, snapshot.computers[c].name.lower())), cells)
 
 
+@dataclass(frozen=True)
+class Route:
+    """One line of the list: an account from a source to a target, by one logon type."""
+    account: str
+    client_id: str
+    logon_type: int
+    source: str
+    outbound: str
+    count: int
+    last: float
+    new: int
+
+
+def routes(shown: Table, news: dict) -> list:
+    """What the table shows, with source, target and logon type; changes and the newest first."""
+    found = defaultdict(list)
+    for (account, client_id), cell in shown.cells.items():
+        for use in cell.uses:
+            found[account, client_id, use.logon_type, use.source, use.outbound].append(use)
+    result = [Route(*key, sum(use.count for use in uses), max(use.last for use in uses),
+                    news.get((key[1], uses[0].combo), 0)) for key, uses in found.items()]
+    return sorted(result, key=lambda route: (not route.new, -route.last))
+
+
+def type_text(logon_type: int, outbound: str = "") -> str:
+    return f"{logon_type}: {TYPE_NAMES.get(logon_type, 'unknown')}" + (f", as {outbound}" if outbound else "")
+
+
 def heat(count: int, most: int) -> float:
     """0 to 1, on a logarithmic scale: 5 and 50 logons differ more than 500 and 550."""
     return math.log1p(count) / math.log1p(most) if most else 0.0
@@ -214,7 +265,7 @@ def heat(count: int, most: int) -> float:
 
 # ---- texts ---------------------------------------------------------------------
 
-def _when(timestamp: float) -> str:
+def when(timestamp: float) -> str:
     return datetime.datetime.fromtimestamp(timestamp).strftime("%Y-%m-%d %H:%M")
 
 
@@ -247,13 +298,13 @@ def details(snapshot: Snapshot, news: dict, baseline: dict, account: str, client
         for use in its_uses:
             types[use.logon_type] += use.count
         lines += [f"  type {t}, {TYPE_NAMES.get(t, 'unknown')}: {n:,}" for t, n in sorted(types.items())]
-        lines.append(f"  first {_when(min(u.first for u in its_uses))}")
-        lines.append(f"  last  {_when(max(u.last for u in its_uses))}")
+        lines.append(f"  first {when(min(u.first for u in its_uses))}")
+        lines.append(f"  last  {when(max(u.last for u in its_uses))}")
         lines += [f"  as {name}" for name in sorted({u.outbound for u in its_uses if u.outbound})]
-        remote = sorted({u.ip for u in its_uses if u.ip})
-        lines += [f"  from {ip}" for ip in remote]
-        if group == UNLOCK and remote:
-            lines.append("  (from an address: a remote desktop reconnect)")
+        sources = sorted({u.source for u in its_uses if u.source})
+        lines += [f"  from {source}" for source in sources]
+        if group == UNLOCK and any(source != SAME for source in sources):
+            lines.append("  (from another computer: a remote desktop reconnect)")
         lines.append("")
     lines += ["Per day (UTC), without background:"] + _bars(snapshot, uses)
     sids = sorted({use.sid for use in uses})
@@ -302,7 +353,7 @@ def notes(snapshot: Snapshot, limit: int = 5) -> list:
 def summary(snapshot: Snapshot, news: dict, baseline: dict) -> str:
     answered, online = len(snapshot.computers), len(snapshot.computers) + len(snapshot.waiting)
     text = f"{answered} of {online} online Windows computers answered, {len(snapshot.offline)} offline."
-    text += f" Collected {_when(snapshot.collected)}."
+    text += f" Collected {when(snapshot.collected)}."
     if snapshot.computers and not snapshot.uses:
         text += " Nobody logged on: only Windows' own accounts did, if any."
     if not baseline:

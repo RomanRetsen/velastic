@@ -716,7 +716,8 @@ def accounts_server(hunts=(), flows=None, clients=()):
             assert env == {"Seconds": "604800"}
             return [{"Start": "2026-12-22T10:00:00Z"}]
         if "FROM clients()" in vql:
-            return [{"client_id": c, "Hostname": c.lower(), "System": os, "Age": age} for c, os, age in clients]
+            return [{"client_id": c, "Hostname": c.lower(), "System": os, "Age": age,
+                     "LastIp": "10.0.0.5:50000" if os == "linux" else ""} for c, os, age in clients]
         launched.append(env)
         return [{"Hunt": {"HuntId": "H.NEW"}}]
     fake_run.launched = launched
@@ -734,6 +735,7 @@ def test_accounts_progress():
     assert result.waiting == {"C.2", "C.4"} and result.unasked == {"C.4"}
     assert result.offline == {"C.OFF", "C.NEVER"}
     assert result.names["C.1"] == "c.1" and "C.LINUX" not in result.names
+    assert result.addresses == {"10.0.0.5": "c.linux"}  # a logon may come from any client
 
 
 def test_start_accounts_asks_windows_for_logons_of_7_days():

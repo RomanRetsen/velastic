@@ -295,9 +295,9 @@ or hours, in its own subnet. The map can't see:
 
 ### Accounts
 
-**Experimental:** the counting was checked with sample logs and invented events,
-but not yet with real keyboard, remote desktop and `runas` logons on a live
-computer. Compare the first results with Windows' Event Viewer.
+**Experimental:** the counting was checked with sample logs, with invented events
+and with real PowerShell remoting on live computers, but not yet with real
+remote desktop and `runas` logons. Compare the first results with Windows' Event Viewer.
 
 Accounts... (bottom right) shows which accounts were used on which Windows
 computers in the last 7 days, how often and in what way, and **what is new
@@ -316,9 +316,15 @@ what has arrived. A result less than an hour old is shown right away;
 
 **Reading the table**
 
-- Accounts are rows, computers are columns, and a cell is the number of logons:
-  the more, the darker. Click a cell for the logon types, source addresses, days
-  and times. Ctrl+C copies the selected cells.
+- **Above:** accounts are rows, and columns are the **target**, the computer that
+  was logged on to. A cell is the number of logons: the more, the darker.
+- **Below:** the same logons with their **logon type, source and target**. Click a
+  column title to sort. Ctrl+C copies the selected cells or lines.
+- Click a cell or a line for its days and times at the right.
+- The **source** is what the target's log says: an address, a computer name or
+  both. An address gets the name of the Velociraptor client that last used it.
+  "Not recorded" means that Windows left it out. The name in an NTLM logon is sent
+  by the other side, so an attacker can invent it.
 - What is counted (event 4624):
 
   | Kind | Logon types |

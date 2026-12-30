@@ -226,6 +226,31 @@ def test_a_damaged_baseline_is_reported_and_kept(dialog, jobs, path, monkeypatch
     assert "cannot read" in warned[0] and open(path).read() == "{"
 
 
+def test_the_list_shows_where_logons_came_from(changed):
+    lines = [[changed.sorted_routes.index(r, c).data() for c in range(5)] for r in range(3)]
+    assert lines[0] == ["CORP\\anna", "10: remote desktop", "10.0.0.9", "PC1", "1"]
+    assert ["CORP\\bob", "2: interactive", ac.SAME, "PC2", "1"] in lines
+    assert changed.sorted_routes.index(0, 6).data() == "new"
+    changed.list.sortByColumn(4, Qt.SortOrder.DescendingOrder)
+    assert changed.sorted_routes.index(0, 4).data() == "2"
+    changed.background.setChecked(True)
+    assert changed.sorted_routes.rowCount() == 4
+    changed.search.setText("10.0.0.9")
+    changed._draw()
+    assert changed.sorted_routes.rowCount() == 2  # that cell, with its keyboard logons
+
+
+def test_a_line_opens_its_cell_and_can_be_copied(changed):
+    row_ = next(r for r in range(3) if changed.sorted_routes.index(r, 0).data() == "CORP\\bob")
+    changed._pick_route(changed.sorted_routes.index(row_, 0))
+    assert changed.details.toPlainText().startswith("CORP\\bob\non PC2")
+    changed.list.selectRow(row_)
+    changed._copy_routes()
+    title, line = QGuiApplication.clipboard().text().split("\n")
+    assert title.startswith("Account\tLogon type\tSource")
+    assert line.startswith("CORP\\bob\t2: interactive\tsame computer\tPC2")
+
+
 def test_copying_cells(changed):
     changed.view.selectAll()
     changed._copy_cells()
