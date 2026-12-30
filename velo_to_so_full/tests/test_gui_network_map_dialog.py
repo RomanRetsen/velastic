@@ -6,6 +6,8 @@ from PyQt6.QtGui import QImage, QPalette
 
 import network_map as nm
 from gui import network_map_dialog as nmd
+from gui import network_map_scene as scene
+from gui.style import COLORS
 from known_devices import load_known
 from tests.test_network_map import client, linux_arp, make, many, row, seen
 
@@ -89,7 +91,7 @@ def test_the_clients_are_shown_first_and_the_devices_when_the_search_is_over(dia
     assert dialog.refresh_button.isEnabled() and dialog.export_button.isEnabled()
 
     assert dialog.notice.isVisible() and dialog.notice.text() == "Searching for hidden endpoints…"
-    assert dialog.notice.palette().color(QPalette.ColorRole.WindowText).name() == nmd.COLORS["error"]
+    assert dialog.notice.palette().color(QPalette.ColorRole.WindowText).name() == COLORS["error"]
     assert not dialog.scan_button.isEnabled() and jobs[0][1] == (True,)  # joins a search still running
     jobs.finish("start", "H.1")
     assert dialog._scan_timer.isActive()
@@ -191,8 +193,8 @@ def test_clicking_a_host_shows_its_details_but_dragging_does_not(loaded, jobs, q
 def test_search_dims_the_rest_and_opens_collapsed_subnets(loaded, jobs):
 
     def bright():
-        return {item.data(nmd.NODE)[1] for item in loaded.view.scene().items()
-                if item.data(nmd.NODE) and item.opacity() == 1}
+        return {item.data(scene.NODE)[1] for item in loaded.view.scene().items()
+                if item.data(scene.NODE) and item.opacity() == 1}
     loaded.search.setText("C.10.0.0.7")
     loaded._search()
     assert bright() == {"10.0.0.0/16", "C.10.0.0.7"}
@@ -243,22 +245,22 @@ def test_unknown_devices_are_listed_until_something_is_selected(devices, qtbot):
 def test_a_device_is_marked_as_known_and_forgotten(devices, jobs, monkeypatch):
     def colour():
         return next(item.brush().color().name() for item in devices.view.scene().items()
-                    if item.data(nmd.NODE) == ("device", ROUTER) and "no Velociraptor agent" in item.toolTip())
+                    if item.data(scene.NODE) == ("device", ROUTER) and "no Velociraptor agent" in item.toolTip())
     answers = [("  ", True), ("Router", False), (" Router ", True)]
     monkeypatch.setattr(nmd.QInputDialog, "getText", lambda *args: answers.pop(0))
     devices._clicked("device", ROUTER)
     devices.known_button.click()
     devices.known_button.click()
-    assert colour() == nmd.UNKNOWN_DEVICE and load_known(devices._known_path) == {}
+    assert colour() == scene.UNKNOWN_DEVICE and load_known(devices._known_path) == {}
     devices.known_button.click()
-    assert colour() == nmd.KNOWN_DEVICE and load_known(devices._known_path) == {ROUTER: "Router"}
+    assert colour() == scene.KNOWN_DEVICE and load_known(devices._known_path) == {ROUTER: "Router"}
     assert "(1 known)" in devices.status.text() and devices.known_button.text() == "Forget this device"
     devices.refresh()
     jobs.finish("map", with_devices())
     assert devices.network.devices[ROUTER].name == "Router"
     assert devices.details.toPlainText().startswith("Router")  # still selected
     devices.known_button.click()
-    assert colour() == nmd.UNKNOWN_DEVICE and load_known(devices._known_path) == {}
+    assert colour() == scene.UNKNOWN_DEVICE and load_known(devices._known_path) == {}
 
 
 def test_a_damaged_list_of_known_devices_is_reported_and_kept(devices, jobs, monkeypatch):
