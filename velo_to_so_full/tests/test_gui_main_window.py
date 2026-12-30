@@ -445,3 +445,28 @@ def test_a_broken_schedules_file_shows_in_red_until_fixed(window, tmp_path):
     path.unlink()
     window._reload_schedules()
     assert window.schedule_problem.isHidden() and window.schedule_dot.isHidden()
+
+
+def test_network_map_opens_once_and_can_prepare_a_launch(window, monkeypatch, qtbot):
+    loads, ticked = [], []
+    monkeypatch.setattr("gui.network_map_dialog.run_in_background",
+                        lambda fn, *, on_done, on_error: loads.append(fn))
+    window.map_action.trigger()
+    dialog = window.network_map
+    assert dialog.isVisible() and not dialog.isModal()
+    window.map_action.trigger()
+    assert window.network_map is dialog and len(loads) == 1
+
+    def fake_exec(launch):
+        ticked.append((launch.hunt_form.checked(), launch.parent()))
+        return False
+    monkeypatch.setattr("gui.main_window.LaunchDialog.exec", fake_exec)
+    dialog.collect_button.click()
+    assert ticked == [(["Generic.Network.InterfaceAddresses"], dialog)]
+    window.launch_action.trigger()
+    assert ticked[1] == ([], window)
+
+    dialog.close()
+    qtbot.waitUntil(lambda: window.network_map is None)
+    window.map_action.trigger()
+    assert window.network_map is not None and len(loads) == 2

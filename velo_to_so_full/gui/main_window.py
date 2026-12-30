@@ -10,7 +10,7 @@ import datetime
 from PyQt6.QtCore import QRect, QSize, Qt, QThread, QTimer
 from PyQt6.QtGui import QAction, QCursor, QGuiApplication, QKeySequence
 from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QProgressBar, QSizePolicy,
-                             QSplitter, QStyle, QToolBar, QVBoxLayout, QWidget)
+                             QSplitter, QStyle, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 import config
 from ecs_hints import DEFAULT_HINTS_PATH
@@ -24,6 +24,7 @@ from gui.log_view import LogView, QtLogHandler
 from gui.lookups import VeloLookups, es_check, velo_check
 from gui.mappings_dialog import MappingsDialog
 from gui.missing_mappings_dialog import MissingMappingsDialog
+from gui.network_map_dialog import NetworkMapDialog
 from gui.password_dialog import PasswordDialog
 from gui.resources import ResourceGauges
 from gui.schedules_dialog import SchedulesDialog
@@ -35,6 +36,7 @@ from gui.worker import Backend, Worker
 from mappings import artifacts_of, mapping_names
 from schedule import ScheduleBook, Scheduler, state_path
 from velastic_log import log, setup_file_logging
+from velociraptor import INTERFACE_ARTIFACTS
 
 WINDOW_FRACTION = 0.75
 SIDE_FRACTION = 0.22
@@ -171,6 +173,7 @@ class MainWindow(QMainWindow):
         self.hunts.show_in_log.connect(self.log_view.set_filter)
         self._hunt_logs = {}  # hunt ID -> its open HuntLogDialog
         self.hunts.show_hunt_log.connect(self._show_hunt_log)
+        self.network_map = None  # the open NetworkMapDialog
 
         # Status dots: a quick, read-only ping of both servers now and every 30 seconds,
         # on the thread pool so it never waits behind (or holds up) an export.
@@ -223,6 +226,8 @@ class MainWindow(QMainWindow):
                                       "View, add and edit artifact mappings")
         self.hints_action = action("SP_FileDialogContentsView", "ECS hints…", self._open_hints,
                                    "View and edit which ECS field is suggested for a Velociraptor field")
+        self.map_action = action("SP_DriveNetIcon", "Network map…", self._show_network_map,
+                                 "Which endpoints are in which subnet")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,
                                       "Connections, watch and performance options", "Ctrl+,")
         for act in (self.start_action, self.stop_action, self.poll_action):
@@ -267,8 +272,14 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.es_dot)
         bar.addWidget(self.schedule_dot)
         bar.addWidget(self.schedule_problem)
+        # Not in the toolbar: one more button there would push out the countdown on a 1920-pixel screen.
+        map_button = QToolButton()
+        map_button.setDefaultAction(self.map_action)
+        map_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        map_button.setAutoRaise(True)
         bar.addPermanentWidget(self.mode_label)
         bar.addPermanentWidget(self.prefix_label)
+        bar.addPermanentWidget(map_button)
         self._update_prefix_label()
 
     def _place_on_screen(self) -> None:
@@ -347,8 +358,15 @@ class MainWindow(QMainWindow):
             self.worker.export_hunt(hunt_id)
 
     def _open_launch(self) -> None:
+        self._launch_dialog((), self)
+
+    def _launch_dialog(self, artifacts, parent) -> None:
+        """The Launch hunt dialog, with `artifacts` already ticked."""
         dialog = LaunchDialog(artifacts_of(mapping_names(self.values["mappings_dir"])), self.values["hunt_prefix"],
-                              self._lookups(), self)
+                              self._lookups(), parent)
+        if artifacts:
+            dialog.hunt_form.set_target(artifacts, "", [], [])
+            dialog.hunt_form.scroll_to_checked()
         spec = dialog.spec() if dialog.exec() else None
         dialog.deleteLater()
         if spec is not None:
@@ -448,6 +466,18 @@ class MainWindow(QMainWindow):
         dialog.show()
         dialog.raise_()
         dialog.activateWindow()
+
+    def _show_network_map(self) -> None:
+        if self.network_map is None:
+            dialog = NetworkMapDialog(lambda: self._lookups().network_map(), self)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.destroyed.connect(lambda _obj=None: setattr(self, "network_map", None))
+            dialog.collect_requested.connect(lambda: self._launch_dialog(INTERFACE_ARTIFACTS[:1], dialog))
+            self.network_map = dialog
+            dialog.refresh()
+        self.network_map.show()
+        self.network_map.raise_()
+        self.network_map.activateWindow()
 
     def _reexport(self, hunt_id: str) -> None:
         answer = QMessageBox.question(self, "Export again", f"Export {hunt_id} again now?\n\nRows already in "

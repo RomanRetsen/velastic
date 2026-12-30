@@ -1,0 +1,17 @@
+# Copyright 2026 Roman Nester
+# SPDX-License-Identifier: Apache-2.0
+from gui import lookups
+
+
+def test_network_map_combines_clients_and_interfaces(monkeypatch):
+    client = {"client_id": "C.1", "name": "WS-01", "os": "windows", "release": "", "last_ip": "", "age": 1}
+    rows = [{"Name": "eth0", "HardwareAddr": "", "Flags": "up", "IP": "10.0.0.1", "Mask": "ffffff00"}]
+    asked = []
+    monkeypatch.setattr(lookups.velo, "load_api_config", lambda path: {"path": path})
+    monkeypatch.setattr(lookups.velo, "ping", lambda config, timeout: asked.append(timeout))
+    monkeypatch.setattr(lookups.velo, "client_list", lambda config: [client])
+    monkeypatch.setattr(lookups.velo, "interface_rows",
+                        lambda config, client_ids: asked.append(client_ids) or ({"C.1": (rows, 5.0)}, 2))
+    network = lookups.VeloLookups("api.yaml").network_map()
+    assert network.subnets == {"10.0.0.0/24": ["C.1"]} and network.failed_hunts == 2
+    assert asked == [lookups.CHECK_TIMEOUT, ["C.1"]]

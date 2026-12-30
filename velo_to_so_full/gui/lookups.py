@@ -5,6 +5,7 @@ the artifact list, connection checks). Call them through
 gui.tasks.run_in_background, never on the UI thread."""
 import velociraptor as velo
 from es_index import CHECK_TIMEOUT, es_info, make_es_client
+from network_map import NetworkMap, build_map
 
 
 def velo_check(config_path: str) -> str:
@@ -47,3 +48,10 @@ class VeloLookups:
 
     def sample_rows(self, hunt_id: str, artifact: str) -> list:
         return velo.sample_rows(self._config(), hunt_id, artifact)
+
+    def network_map(self) -> NetworkMap:
+        config = self._config()
+        velo.ping(config, timeout=CHECK_TIMEOUT)  # fails fast, with a readable message
+        clients = velo.client_list(config)
+        interfaces, failed = velo.interface_rows(config, [client["client_id"] for client in clients])
+        return build_map(clients, interfaces, failed)
