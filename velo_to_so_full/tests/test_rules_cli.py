@@ -55,7 +55,7 @@ def test_list_shows_states_and_changes_and_writes_nothing(run, capsys):
     run("--rules-list")
     out = capsys.readouterr().out
     assert "only in Kibana          [VElastic] A  confirmed/01-a" in out
-    assert "different               [VElastic] B  confirmed/02-b" in out and 'repository: "old"' in out
+    assert "different               [VElastic] B  confirmed/02-b" in out and '- "old"' in out
     assert not run.a.exists()
 
 

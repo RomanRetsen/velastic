@@ -161,7 +161,7 @@ folder's `rule.ndjson`.
 | State | Meaning |
 |---|---|
 | same | Kibana and `rule.ndjson` agree |
-| different | both exist but differ; the list shows how. Only saved with `--rules-overwrite` |
+| different | both exist but differ; the list shows the changed lines (`-` repository, `+` Kibana). Only saved with `--rules-overwrite` |
 | only in Kibana | not saved yet, or `(no folder)`: create a folder with a README first ([how](../CONTRIBUTING.md#adding-a-detection-rule)) |
 | only in the repository | `rule.ndjson` exists, but no such rule in Kibana |
 | not ready | the folder has no `rule.ndjson`, and Kibana has no such rule |

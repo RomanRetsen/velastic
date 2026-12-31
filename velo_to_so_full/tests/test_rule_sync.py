@@ -3,8 +3,8 @@ import json
 import pytest
 
 import rule_sync
-from rule_sync import (DIFFERENT, KIBANA_ONLY, NOT_READY, PROBLEM, REPOSITORY_ONLY, SAME, RuleError, clean_rule,
-                       compare, load_folders, save_rule, use_index_patterns)
+from rule_sync import (DIFFERENT, KIBANA_ONLY, NOT_READY, PROBLEM, REPOSITORY_ONLY, SAME, RuleError, changes,
+                       clean_rule, compare, load_folders, save_rule, use_index_patterns)
 
 
 def kibana_rule(name="[VElastic] A", rule_id="r1", **more):
@@ -96,7 +96,21 @@ def test_states(tmp_path):
     assert [(e.name[-1], e.state, e.can_save) for e in entries] == [
         ("A", SAME, False), ("B", DIFFERENT, True), ("C", KIBANA_ONLY, True), ("D", REPOSITORY_ONLY, False),
         ("E", NOT_READY, False), ("F", KIBANA_ONLY, False)]
-    assert entries[1].changes == ["query:", '  repository: "old"', '  Kibana:     "a: 1"']
+    assert entries[1].changes == ["- repository, + Kibana", "query:", '  - "old"', '  + "a: 1"']
+
+
+@pytest.mark.parametrize("old, new, shown", [
+    ("a: (\n *x* or\n *y*\n)", "a: (\n *x* or\n *y* or\n *evil*\n)", ["  - *y*", "  + *y* or", "  + *evil*"]),
+    ("a\nb", "a \n  b", ["  only spaces or line breaks differ"]),
+    ("a\nb", "a\nb\n", ["  only spaces or line breaks differ"]),
+    ("a b", "a\nb", ["  only spaces or line breaks differ"]),
+    (["logs-a*", "x-*"], ["logs-a*"], ['  - "x-*"']),
+    (None, ["t"], ['  + "t"']),
+    (5, None, ["  - 5", "  + (not set)"]),
+    ({"value": 2}, {"value": 3}, ['  - {"value": 2}', '  + {"value": 3}'])])
+def test_only_the_changed_lines_are_shown(old, new, shown):
+    rules = [{"same": "a\nb", **({} if value is None else {"field": value})} for value in (old, new)]
+    assert changes(*rules) == ["- repository, + Kibana", "field:", *shown]
 
 
 def test_a_renamed_rule_is_still_found_by_its_id(tmp_path):

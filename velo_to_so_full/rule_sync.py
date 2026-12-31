@@ -3,6 +3,7 @@
 """Compares the detection rules in Kibana with the folders in detection-rules/,
 and saves a rule as its folder's rule.ndjson. Works on plain dicts; the
 connection is in kibana.py."""
+import difflib
 import json
 import os
 import re
@@ -165,13 +166,32 @@ def named(wanted: str, folders: list, prefix: str) -> str:
     return wanted if wanted.startswith(prefix) else f"{prefix} {wanted}"
 
 
+def _lines(value) -> list:
+    """A list's items or a text's lines, for a comparison line by line."""
+    if isinstance(value, list):
+        return [json.dumps(item, ensure_ascii=False, sort_keys=True) for item in value]
+    return (value or "").splitlines()
+
+
+def _changed(old, new) -> list:
+    """The lines of one field that differ: "- " repository, "+ " Kibana."""
+    if any(isinstance(value, list) or "\n" in str(value or "") for value in (old, new)) and all(
+            value is None or isinstance(value, (list, str)) for value in (old, new)):
+        diff = list(difflib.unified_diff(_lines(old), _lines(new), n=0, lineterm=""))[2:]
+        lines = [f"  {line[0]} {line[1:].strip()}" for line in diff if not line.startswith("@@")]
+        if lines and not (isinstance(old, str) and isinstance(new, str) and old.split() == new.split()):
+            return lines
+        return ["  only spaces or line breaks differ"]
+    return [f"  {sign} {json.dumps(value, ensure_ascii=False) if value is not None else '(not set)'}"
+            for sign, value in (("-", old), ("+", new))]
+
+
 def changes(saved: dict, kibana: dict) -> list:
-    show = lambda rule, name: json.dumps(rule[name], ensure_ascii=False) if name in rule else "(not set)"  # noqa: E731
     lines = []
     for name in sorted(saved.keys() | kibana.keys()):
         if saved.get(name) != kibana.get(name):
-            lines += [f"{name}:", f"  repository: {show(saved, name)}", f"  Kibana:     {show(kibana, name)}"]
-    return lines
+            lines += [f"{name}:"] + _changed(saved.get(name), kibana.get(name))
+    return ["- repository, + Kibana"] + lines if lines else []
 
 
 def compare(kibana_rules: list, folders: list, wanted=lambda name: True) -> list:

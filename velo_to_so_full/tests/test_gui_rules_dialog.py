@@ -81,7 +81,7 @@ def test_shows_the_states_and_nothing_is_ticked(dialog):
 
 def test_selecting_a_rule_shows_its_differences(dialog):
     dialog.table.setCurrentCell(B, 0)
-    assert 'repository: "old"' in dialog.details.toPlainText()
+    assert '- "old"' in dialog.details.toPlainText()
     dialog.table.setCurrentCell(C, 0)
     assert dialog.details.toPlainText() == "No differences and no warnings."
 
