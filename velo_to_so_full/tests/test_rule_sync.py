@@ -142,8 +142,10 @@ def test_a_wrong_directory_is_an_error(tmp_path):
 
 def test_save_writes_one_line_that_then_compares_as_same(tmp_path):
     path = add_folder(tmp_path, "confirmed/01-a", "[VElastic] A")
-    saved = save_rule(only([kibana_rule()], tmp_path))
+    entry = only([kibana_rule()], tmp_path)
+    saved = save_rule(entry)
     assert saved == path / "rule.ndjson"
+    assert entry.state == SAME and not entry.can_save
     assert saved.read_text().count("\n") == 1 and json.loads(saved.read_text())["enabled"] is False
     assert only([kibana_rule()], tmp_path).state == SAME
     assert sorted(p.name for p in path.iterdir()) == ["README.md", "rule.ndjson"]

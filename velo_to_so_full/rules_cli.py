@@ -1,6 +1,6 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
-"""velastic_cli.py's --rules-list and --rules-export."""
+"""velastic_cli.py's --rules-list and --rules-export. gui/rules_dialog.py reads the rules with it too."""
 import re
 import sys
 
@@ -37,9 +37,8 @@ def read_entries(values: dict, wanted, rules=()) -> list:
 
 def show(entries: list) -> None:
     for entry in entries:
-        where = f"{entry.folder.path.parent.name}/{entry.folder.path.name}" if entry.folder else "(no folder)"
-        log.info(f"{entry.state:<23} {entry.name}  {where}")
-        for line in ([entry.problem] if entry.problem else []) + entry.warnings + entry.changes:
+        log.info(f"{entry.state:<23} {entry.name}  {entry.where}")
+        for line in entry.details:
             log.info(f"{'':<23}   {line}")
     if not entries:
         log.info("no rules match")

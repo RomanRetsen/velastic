@@ -109,6 +109,14 @@ class Entry:
     def can_save(self) -> bool:
         return self.folder is not None and self.state in (KIBANA_ONLY, DIFFERENT)
 
+    @property
+    def where(self) -> str:
+        return f"{self.folder.path.parent.name}/{self.folder.path.name}" if self.folder else "(no folder)"
+
+    @property
+    def details(self) -> list:
+        return ([self.problem] if self.problem else []) + self.warnings + self.changes
+
 
 def read_rule(path: Path) -> dict:
     """The one rule in an NDJSON file; Kibana's summary line is ignored."""
@@ -212,7 +220,7 @@ def _fill(entry: Entry, folder: Folder, rule) -> None:
 
 
 def save_rule(entry: Entry) -> Path:
-    """Write the Kibana rule to its folder, all or nothing."""
+    """Write the Kibana rule to its folder, all or nothing. The entry is then "same"."""
     path = entry.folder.path / RULE_FILE
     text = json.dumps(entry.rule, ensure_ascii=False, sort_keys=True) + "\n"
     fd, tmp_path = tempfile.mkstemp(dir=str(path.parent), prefix=path.name, suffix=".tmp")
@@ -225,4 +233,5 @@ def save_rule(entry: Entry) -> Path:
         if os.path.exists(tmp_path):
             os.unlink(tmp_path)
         raise
+    entry.folder.rule, entry.state, entry.changes = entry.rule, SAME, []
     return path
