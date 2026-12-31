@@ -64,6 +64,12 @@ anything that matches `logs-*` sees them.
   ([how](velo_to_so_full/USAGE.md#accounts)).
 
   ![The Accounts window in the VElastic GUI, with invented names: three changes are marked as new](docs/velastic-accounts.png)
+- **Detection rules sync:** compare the rules in Kibana with
+  [`detection-rules/`](detection-rules/), see what differs, and copy one or
+  several either way. New rules arrive in Kibana switched off
+  ([how](velo_to_so_full/USAGE.md#detection-rules-copy-them-from-kibana)).
+
+  ![The Detection rules window in the VElastic GUI: two rules are ticked to be sent to Kibana](docs/velastic-detection-rules.png)
 - **GUI:** settings (applied at once), hunt launch, export with progress/ETA,
   watch mode, mapping editor with ECS suggestions, a prompt for results that
   have no mapping yet, server health indicators, and CPU/memory gauges.
