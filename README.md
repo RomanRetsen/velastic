@@ -28,7 +28,7 @@ anything that matches `logs-*` sees them.
 | [`tools/query_velo.py`](tools/query_velo.py) | Small CLI to run any VQL query over the gRPC API and print the rows as JSON lines (also used to launch hunts). |
 | [`detection-rules/`](detection-rules/) | Elastic detection rules (EQL, KQL, ES\|QL) over the exported data, one folder per rule: `confirmed/` (run in Kibana, with the Kibana export) and `proposed/` (not yet tested). |
 | [`custom-velo-hunts/`](custom-velo-hunts/) | Custom Velociraptor artifacts the rules need (e.g. IIS logs). |
-| [`docs/`](docs/) | Architecture diagrams, the presentation and the video guide. |
+| [`docs/`](docs/) | Architecture diagrams, the presentations and the video guide. |
 
 ## Features
 
@@ -98,6 +98,9 @@ presets, detection rules, accounts and the network map at the bottom.
   hunts, and detection rules in Kibana.
   [Watch it on YouTube](https://youtu.be/JWca7gGBavY) or download the original,
   [guide_part2.mp4](docs/presentations/guide_part2.mp4) (211 MB).
+- **Part 3, slides:** [VElastic_part3.pptx](docs/presentations/VElastic_part3.pptx)
+  covers the additional modules: hunt presets, the scheduler, the self-generated
+  network map, the accounts baseline and the detection rules sync.
 
 [![Watch the VElastic video guide on YouTube](https://img.youtube.com/vi/JWca7gGBavY/maxresdefault.jpg)](https://youtu.be/JWca7gGBavY)
 
