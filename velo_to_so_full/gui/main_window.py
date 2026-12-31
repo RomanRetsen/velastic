@@ -28,6 +28,7 @@ from gui.mappings_dialog import MappingsDialog
 from gui.missing_mappings_dialog import MissingMappingsDialog
 from gui.network_map_dialog import NetworkMapDialog
 from gui.password_dialog import PasswordDialog
+from gui.presets_dialog import PresetsDialog
 from gui.resources import ResourceGauges
 from gui.rules_dialog import RulesDialog
 from gui.schedules_dialog import SchedulesDialog
@@ -232,6 +233,8 @@ class MainWindow(QMainWindow):
                                       "View, add and edit artifact mappings")
         self.hints_action = action("SP_FileDialogContentsView", "ECS hints…", self._open_hints,
                                    "View and edit which ECS field is suggested for a Velociraptor field")
+        self.presets_action = action("SP_ArrowRight", "Presets…", self._open_presets,
+                                     "Named sets of artifacts, launched as one hunt whenever you want")
         self.map_action = action("SP_DriveNetIcon", "Self-generated network map…", self._show_network_map,
                                  "Which endpoints are in which subnet, and which devices there have no agent "
                                  "(launches a small hunt)")
@@ -288,7 +291,7 @@ class MainWindow(QMainWindow):
         bar.addPermanentWidget(self.mode_label)
         bar.addPermanentWidget(self.prefix_label)
         # Not in the toolbar: one more button there would push out the countdown on a 1920-pixel screen.
-        for act in (self.rules_action, self.accounts_action, self.map_action):
+        for act in (self.presets_action, self.rules_action, self.accounts_action, self.map_action):
             button = QToolButton()
             button.setDefaultAction(act)
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
@@ -378,6 +381,14 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
         if spec is not None:
             self.worker.launch(spec)
+
+    def _open_presets(self) -> None:
+        dialog = PresetsDialog(self.values["presets_file"], artifacts_of(mapping_names(self.values["mappings_dir"])),
+                               self.values["hunt_prefix"], self._lookups(), self)
+        dialog.exec()
+        dialog.deleteLater()
+        if dialog.spec is not None:
+            self.worker.launch(dialog.spec, check=True)
 
     def _open_mappings(self, artifact: str | None = None, hunt_id: str | None = None) -> None:
         dialog = MappingsDialog(self.values["mappings_dir"], self._lookups(), self, artifact=artifact, hunt_id=hunt_id)
@@ -672,7 +683,7 @@ class MainWindow(QMainWindow):
         self.stop_action.setEnabled(state != IDLE or self._busy)
         self.poll_action.setEnabled(state in (IDLE, WAITING) and not self._closing and not polling)
         for act in (self.export_action, self.launch_action, self.schedules_action, self.mappings_action,
-                    self.hints_action, self.settings_action):
+                    self.hints_action, self.settings_action, self.presets_action):
             act.setEnabled(not self._closing)
 
     def _update_prefix_label(self) -> None:

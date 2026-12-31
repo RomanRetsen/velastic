@@ -121,6 +121,18 @@ def test_launch_emits_the_new_hunt_id(qtbot, worker, monkeypatch):
     assert got.args == ["H.NEW"]
 
 
+def test_a_preset_with_a_missing_artifact_is_not_launched(qtbot, worker, monkeypatch):
+    def missing(cfg, names):
+        raise RuntimeError(f"not on the server: {names}")
+
+    launched = []
+    monkeypatch.setattr(worker_module, "check_artifacts", missing)
+    monkeypatch.setattr(worker_module, "launch_hunt", lambda cfg, spec: launched.append(spec) or "H.NEW")
+    with qtbot.waitSignal(worker.job_finished, timeout=3000) as done:
+        worker.launch(HuntSpec("export_preset_x", ["A1"]), check=True)
+    assert done.args[-1] is False and not launched
+
+
 def test_settings_survive_a_stop(qtbot, worker, monkeypatch):
     started = threading.Event()
 

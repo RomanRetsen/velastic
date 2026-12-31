@@ -17,7 +17,7 @@ from schedule import run_schedule
 from sensitive import sensitive_launch, warn_sensitive
 from state import load_state, reset_failure, save_state, skip_mapping, undo_skip
 from velastic_log import log
-from velociraptor import hunt_row_stats, launch_hunt, load_api_config, ping
+from velociraptor import check_artifacts, hunt_row_stats, launch_hunt, load_api_config, ping
 
 # Jobs dropped when Stop is pressed; settings and state edits always run.
 CANCELLABLE = {"poll", "export", "launch", "schedule", "rollover"}
@@ -176,8 +176,9 @@ class Worker(QObject):
         """`only_new`: do nothing if a poll has exported the hunt by then."""
         self._enqueue("export", f"Export {hunt_id}", self._do_export, hunt_id, only_new)
 
-    def launch(self, spec):
-        self._enqueue("launch", f"Launch {spec.description}", self._do_launch, spec)
+    def launch(self, spec, check: bool = False):
+        """`check`: first make sure the server has every artifact, as for a preset."""
+        self._enqueue("launch", f"Launch {spec.description}", self._do_launch, spec, check)
 
     def run_schedule(self, schedule, scheduled, state_file: str):
         self._enqueue("schedule", f"Launch schedule {schedule.name}", self._do_run_schedule, schedule, scheduled,
@@ -295,8 +296,11 @@ class Worker(QObject):
         self.connection_status.emit("velo", True, "connected")
         self.connection_status.emit("es", True, "connected")
 
-    def _do_launch(self, cancel, spec):
-        hunt_id = launch_hunt(self.backend.velo_config(), spec)
+    def _do_launch(self, cancel, spec, check):
+        config = self.backend.velo_config()
+        if check:
+            check_artifacts(config, spec.artifacts)
+        hunt_id = launch_hunt(config, spec)
         log.info(f"launched hunt {hunt_id} ({spec.description})")
         warn_sensitive(hunt_id, sensitive_launch(spec.artifacts), "launched",
                        self.backend.values["allow_sensitive"])

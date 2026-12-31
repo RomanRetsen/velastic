@@ -22,7 +22,8 @@ def window(qtbot, tmp_path, monkeypatch):
                         lambda fn, *args, on_done, on_error: checks.append((fn, args, on_done, on_error)))
     values = {**config.defaults(), "es_url": "https://x:9200", "es_user": "u", "es_password": "p",
               "state_file": str(tmp_path / "state.json"), "mappings_dir": str(tmp_path),
-              "schedules_file": str(tmp_path / "schedules.yaml")}
+              "schedules_file": str(tmp_path / "schedules.yaml"),
+              "presets_file": str(tmp_path / "presets.yaml")}
     w = MainWindow(values, str(tmp_path / "velastic.yaml"))
     qtbot.addWidget(w)
     w.health_checks = checks
@@ -488,3 +489,13 @@ def test_detection_rules_open_once_and_only_with_a_login(window, monkeypatch, qt
     monkeypatch.setattr(window, "_ready_for_es", lambda: False)
     window.rules_action.trigger()
     assert window.rules is None and len(reads) == 1
+
+
+@pytest.mark.parametrize("spec, launches", [("a spec", [("a spec", True)]), (None, [])])
+def test_presets_launch_only_what_was_confirmed(window, monkeypatch, spec, launches):
+    seen = []
+    monkeypatch.setattr("gui.main_window.PresetsDialog",
+                        lambda path, *args: SimpleNamespace(exec=lambda: 1, deleteLater=lambda: None, spec=spec))
+    monkeypatch.setattr(window.worker, "launch", lambda spec, check: seen.append((spec, check)))
+    window.presets_action.trigger()
+    assert seen == launches
