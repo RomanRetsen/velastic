@@ -272,3 +272,74 @@ def test_watch_gets_the_auto_stop_option(tmp_path, monkeypatch, flags, expected)
     velastic_cli.main(["--watch", "--no-schedule", "--es-url", "https://x:9200", "--es-user", "u",
                        "--es-password", "p", "--mappings-dir", str(tmp_path)] + flags + files(tmp_path))
     assert seen == [expected]
+
+
+PRESETS = "presets:\n- {name: My sweep, artifacts: [A.B, C.D], os: windows, cpu_limit: 40}\n"
+
+
+@pytest.fixture
+def launched(tmp_path, monkeypatch):
+    """Specs that reach the (fake) server, which has the artifacts A.B and C.D."""
+    (tmp_path / "presets.yaml").write_text(PRESETS)
+    specs = []
+    monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: {})
+    monkeypatch.setattr("velociraptor.list_artifacts", lambda config, _run=None: ["A.B", "C.D"])
+    monkeypatch.setattr(velastic_cli, "launch_hunt", lambda cfg, spec: specs.append(spec) or "H.NEW")
+    return specs
+
+
+def test_launch_preset_prints_only_the_hunt_id(tmp_path, launched, capsys):
+    velastic_cli.main(["--launch-preset", "My sweep"] + files(tmp_path))
+    out, err = capsys.readouterr()
+    assert out == "H.NEW\n" and "launched hunt H.NEW (export_preset_My sweep_" in err
+    assert (launched[0].artifacts, launched[0].os, launched[0].cpu_limit) == (["A.B", "C.D"], "windows", 40)
+
+
+@pytest.mark.parametrize("flags, target", [
+    (["--launch-include-labels", "lab"], ("", ["lab"], [])),
+    (["--launch-include-labels", ""], ("", [], [])),  # all machines
+    (["--launch-os", "linux"], ("linux", [], [])),
+])
+def test_target_flags_replace_the_presets_target(tmp_path, launched, flags, target):
+    velastic_cli.main(["--launch-preset", "My sweep"] + flags + files(tmp_path))
+    assert (launched[0].os, launched[0].include_labels, launched[0].exclude_labels) == target
+
+
+@pytest.mark.parametrize("flags, message", [
+    (["--launch-artifacts", "A.B"], "--launch-artifacts"), (["--launch-param", "A=1"], "--launch-param"),
+    (["--launch-expires", "600"], "--launch-expires"), (["--launch-description", "x"], "--launch-description"),
+    (["--launch-os", "linux", "--launch-include-labels", "lab"], "not both"),
+])
+def test_what_a_preset_already_says_is_refused(tmp_path, launched, capsys, flags, message):
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--launch-preset", "My sweep"] + flags + files(tmp_path))
+    assert info.value.code == 2 and message in capsys.readouterr().err.splitlines()[-1] and not launched
+
+
+@pytest.mark.parametrize("name, text, message", [
+    ("x", PRESETS, "no preset 'x'"), ("", PRESETS, "no preset ''"), ("My sweep", "presets: [", "invalid YAML")])
+def test_an_unusable_preset_is_a_usage_error(tmp_path, launched, capsys, name, text, message):
+    (tmp_path / "presets.yaml").write_text(text)
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--launch-preset", name] + files(tmp_path))
+    assert info.value.code == 2 and message in capsys.readouterr().err and not launched
+
+
+def test_a_missing_artifact_stops_the_launch(tmp_path, launched, monkeypatch, capsys):
+    monkeypatch.setattr("velociraptor.list_artifacts", lambda config, _run=None: ["A.B"])
+    with pytest.raises(SystemExit) as info:
+        velastic_cli.main(["--launch-preset", "My sweep"] + files(tmp_path))
+    out, err = capsys.readouterr()
+    assert info.value.code == 1 and "not on the server: C.D" in err and out == "" and not launched
+
+
+@pytest.mark.parametrize("text, code", [(PRESETS, 0), (PRESETS + "- {name: b}\n", 1)])
+def test_list_presets_needs_no_server_or_lock(tmp_path, capsys, text, code):
+    (tmp_path / "presets.yaml").write_text(text)
+    held = acquire(str(tmp_path / "velastic.lock"), "gui")
+    try:
+        with pytest.raises(SystemExit) as info:
+            velastic_cli.main(["--list-presets"] + files(tmp_path))
+    finally:
+        held.release()
+    assert info.value.code == code and "My sweep: windows, CPU limit 40 %" in capsys.readouterr().out

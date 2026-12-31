@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """VElastic CLI: export finished Velociraptor hunts into
 Elasticsearch, one by ID (--hunt) or continuously (--watch), or launch a new
-hunt (--launch). Options can also come from velastic.yaml (shared with
+hunt (--launch, --launch-preset). Options can also come from velastic.yaml (shared with
 velastic_gui.py); only one VElastic process may run at a time."""
 import argparse
 import contextlib
@@ -16,12 +16,13 @@ from es_index import CHECK_TIMEOUT, without_userinfo, es_info, make_es_client
 from exporter import ExportSettings, export_and_record, poll_once, reload_mappings
 from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings
+from presets import find_preset, list_presets, spec_for
 from rules_cli import name_filter, run_rules
 from schedule import ScheduleBook, Scheduler, list_schedules, run_schedule, state_path
 from state import load_state
 from sensitive import sensitive_launch, warn_sensitive
 from velastic_log import hunt_context, log, remove_file_logging, setup_console_logging, setup_file_logging
-from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, launch_hunt, load_api_config,
+from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, check_artifacts, launch_hunt, load_api_config,
                           parse_hunt_parameters, split_csv, validate_hunt_id)
 
 SCHEDULE_CHECK = 5  # seconds between looks at the clock, so launches are at most this late
@@ -35,6 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
     modes.add_argument("--watch", action="store_true",
                        help="Continuously poll for newly-finished prefixed hunts and export each")
     modes.add_argument("--launch", action="store_true", help="Launch a new hunt (see --launch-*) and print its ID")
+    modes.add_argument("--launch-preset", metavar="NAME",
+                       help="Launch the hunt preset with this name and print the hunt's ID")
+    modes.add_argument("--list-presets", action="store_true", help="Check the presets file and print each preset")
     modes.add_argument("--list-schedules", action="store_true",
                        help="Check the schedules file and print each schedule's next runs")
     modes.add_argument("--rules-list", action="store_true",
@@ -45,15 +49,17 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Send detection rules from the repository to Kibana; new ones arrive switched off")
     parser.add_argument("--no-schedule", action="store_true",
                         help="With --watch: don't launch the hunts in the schedules file")
-    launch = parser.add_argument_group("launching a hunt (--launch)")
+    launch = parser.add_argument_group("launching a hunt (--launch)",
+                                       "With --launch-preset only --launch-os and the two label options are "
+                                       "allowed; together they replace the preset's whole target.")
     launch.add_argument("--launch-artifacts", help="Comma-separated artifact names to collect")
     launch.add_argument("--launch-description",
                         help="Hunt description (default <hunt prefix>cli_hunt); it must start with the "
                              "hunt prefix for --watch to export the hunt")
     launch.add_argument("--launch-os", choices=HUNT_OS_CHOICES, help="Only clients running this OS")
-    launch.add_argument("--launch-include-labels", default="", help="Comma-separated client labels to include")
-    launch.add_argument("--launch-exclude-labels", default="", help="Comma-separated client labels to exclude")
-    launch.add_argument("--launch-expires", type=int, default=3600,
+    launch.add_argument("--launch-include-labels", help="Comma-separated client labels to include")
+    launch.add_argument("--launch-exclude-labels", help="Comma-separated client labels to exclude")
+    launch.add_argument("--launch-expires", type=int,
                         help="Seconds until the hunt expires and stops (default 3600)")
     launch.add_argument("--launch-param", action="append", default=[], metavar="KEY=VALUE",
                         help="Artifact parameter, applied to every launched artifact; repeatable")
@@ -83,8 +89,21 @@ def hunt_spec_from_args(args, hunt_prefix: str) -> HuntSpec:
         os=args.launch_os or "",
         include_labels=split_csv(args.launch_include_labels),
         exclude_labels=split_csv(args.launch_exclude_labels),
-        expires_seconds=args.launch_expires,
+        expires_seconds=3600 if args.launch_expires is None else args.launch_expires,
     )
+
+
+def preset_spec_from_args(args, values: dict) -> HuntSpec:
+    refused = [flag for flag, value in (
+        ("--launch-artifacts", args.launch_artifacts), ("--launch-description", args.launch_description),
+        ("--launch-expires", args.launch_expires), ("--launch-param", args.launch_param or None)) if value is not None]
+    if refused:
+        raise ValueError(f"not allowed with --launch-preset: {', '.join(refused)} (edit the preset instead)")
+    target = None
+    if (args.launch_os, args.launch_include_labels, args.launch_exclude_labels) != (None, None, None):
+        target = (args.launch_os or "", split_csv(args.launch_include_labels), split_csv(args.launch_exclude_labels))
+    return spec_for(find_preset(values["presets_file"], args.launch_preset), datetime.datetime.now(),
+                    values["hunt_prefix"], target)
 
 
 def launch_due(velo_config: dict, values: dict, scheduler: Scheduler) -> None:
@@ -132,6 +151,8 @@ def watch(velo_config: dict, es, values: dict, mappings: dict, settings: ExportS
 def run(args, values: dict, spec: HuntSpec) -> None:
     velo_config = load_api_config(values["config"])
     if spec is not None:
+        if args.launch_preset is not None:
+            check_artifacts(velo_config, spec.artifacts)
         hunt_id = launch_hunt(velo_config, spec)
         # The bare ID alone on stdout, so `$(velastic_cli.py --launch ...)` captures it.
         launched = f"launched hunt {hunt_id} ({spec.description})"
@@ -170,9 +191,10 @@ def main(argv=None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
     rules_mode = args.rules_list or args.rules_export or args.rules_import
-    if not (args.hunt or args.watch or args.launch or args.list_schedules or rules_mode):
-        parser.error("must specify --hunt <ID>, --watch, --launch, --list-schedules, --rules-list, --rules-export or "
-                     "--rules-import")
+    launch_mode = args.launch or args.launch_preset is not None
+    if not (args.hunt or args.watch or launch_mode or args.list_schedules or args.list_presets or rules_mode):
+        parser.error("must specify --hunt <ID>, --watch, --launch, --launch-preset <NAME>, --list-presets, "
+                     "--list-schedules, --rules-list, --rules-export or --rules-import")
     if args.rules_match is not None and not rules_mode:
         parser.error("--rules-match is only for --rules-list, --rules-export and --rules-import")
     if args.rule and not rules_mode:
@@ -187,11 +209,12 @@ def main(argv=None) -> None:
         values = config.load_settings(args)
     except config.SettingsError as exc:
         parser.error(str(exc))
-    if args.list_schedules:
-        text, ok = list_schedules(values["schedules_file"], datetime.datetime.now())
+    if args.list_schedules or args.list_presets:
+        text, ok = (list_presets(values["presets_file"]) if args.list_presets
+                    else list_schedules(values["schedules_file"], datetime.datetime.now()))
         print(text)
         sys.exit(0 if ok else 1)
-    need_es = not args.launch  # the rules use the same address and login
+    need_es = not launch_mode  # the rules use the same address and login
     errors = config.validate(values, need_es=need_es and not (rules_mode and values["kibana_url"]))
     if errors:
         parser.error("; ".join(errors))
@@ -206,13 +229,16 @@ def main(argv=None) -> None:
             validate_hunt_id(args.hunt)
         if args.launch:
             spec = hunt_spec_from_args(args, values["hunt_prefix"])
+        if args.launch_preset is not None:
+            spec = preset_spec_from_args(args, values)
+        if spec is not None:
             build_hunt_query(spec)  # reject a bad spec now, as a usage error
     except ValueError as exc:
         parser.error(str(exc))
     if spec is not None and not spec.description.startswith(values["hunt_prefix"]):
         log.warning(f"the description doesn't start with {values['hunt_prefix']!r}: --watch won't export this hunt")
 
-    mode = ("cli-watch" if args.watch else "cli-launch" if args.launch else "cli-rules" if rules_mode
+    mode = ("cli-watch" if args.watch else "cli-launch" if launch_mode else "cli-rules" if rules_mode
             else "cli-hunt")
     try:
         lock = acquire(args.lock_file, mode)
