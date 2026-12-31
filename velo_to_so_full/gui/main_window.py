@@ -33,7 +33,7 @@ from gui.resources import ResourceGauges
 from gui.rules_dialog import RulesDialog
 from gui.schedules_dialog import SchedulesDialog
 from gui.settings_dialog import LABELS, SettingsDialog
-from gui.style import COLORS, colored, dot_pixmap, muted
+from gui.style import COLORS, colored, dot_pixmap, muted, person_icon, preset_icon
 from gui.tasks import run_in_background
 from gui.watch import IDLE, STOPPING, WAITING, ScheduleController, WatchController, format_countdown
 from gui.worker import Backend, Worker
@@ -209,9 +209,10 @@ class MainWindow(QMainWindow):
         toolbar.setIconSize(QSize(18, 18))
         self.addToolBar(toolbar)
 
-        def action(pixmap: str, text: str, slot, tip: str, shortcut: str | None = None) -> QAction:
-            icon = self.style().standardIcon(getattr(QStyle.StandardPixmap, pixmap))
-            act = QAction(icon, text, self)
+        def action(picture, text: str, slot, tip: str, shortcut: str | None = None) -> QAction:
+            if isinstance(picture, str):  # the name of one of Qt's own icons
+                picture = self.style().standardIcon(getattr(QStyle.StandardPixmap, picture))
+            act = QAction(picture, text, self)
             act.setToolTip(tip)
             if shortcut:
                 act.setShortcut(QKeySequence(shortcut))
@@ -233,12 +234,12 @@ class MainWindow(QMainWindow):
                                       "View, add and edit artifact mappings")
         self.hints_action = action("SP_FileDialogContentsView", "ECS hints…", self._open_hints,
                                    "View and edit which ECS field is suggested for a Velociraptor field")
-        self.presets_action = action("SP_ArrowRight", "Presets…", self._open_presets,
+        self.presets_action = action(preset_icon(), "Presets…", self._open_presets,
                                      "Named sets of artifacts, launched as one hunt whenever you want")
         self.map_action = action("SP_DriveNetIcon", "Self-generated network map…", self._show_network_map,
                                  "Which endpoints are in which subnet, and which devices there have no agent "
                                  "(launches a small hunt)")
-        self.accounts_action = action("SP_DirHomeIcon", "Accounts…", self._show_accounts,
+        self.accounts_action = action(person_icon(), "Accounts…", self._show_accounts,
                                       "Which accounts were used on which Windows computers in the last 7 days, and "
                                       "what is new (launches a hunt that reads the Security logs)")
         self.rules_action = action("SP_FileDialogListView", "Detection rules…", self._show_rules,

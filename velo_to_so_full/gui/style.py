@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Colours and small widget helpers shared by the GUI. The colours are
 mid-tones that read on both light and dark palettes."""
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPalette, QPixmap
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPalette, QPixmap, QPolygonF
 
 COLORS = {
     "ok": "#3fa96b", "exported": "#3fa96b", "success": "#3fa96b",
@@ -32,6 +32,41 @@ def dot_pixmap(color: str, size: int = 12) -> QPixmap:
 
 def dot_icon(color: str, size: int = 12) -> QIcon:
     return QIcon(dot_pixmap(color, size))
+
+
+def _drawn_icon(draw) -> QIcon:
+    """`draw(painter)` fills a 16 x 16 square; sharp up to four times that size."""
+    pixmap = QPixmap(64, 64)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.scale(4, 4)
+    painter.setPen(Qt.PenStyle.NoPen)
+    draw(painter)
+    painter.end()
+    return QIcon(pixmap)
+
+
+def person_icon() -> QIcon:
+    """Head and shoulders."""
+    def draw(painter):
+        painter.setBrush(QColor(COLORS["skipped"]))
+        painter.drawEllipse(QPointF(8, 4.5), 3.5, 3.5)
+        painter.drawChord(QRectF(1.5, 9, 13, 13), 0, 180 * 16)
+
+    return _drawn_icon(draw)
+
+
+def preset_icon() -> QIcon:
+    """A list with a play triangle: a set that is launched together."""
+    def draw(painter):
+        painter.setBrush(QColor(COLORS["warning"]))
+        for y, width in ((1.5, 14), (6.5, 6.5), (11.5, 6.5)):
+            painter.drawRoundedRect(QRectF(1, y, width, 3), 1, 1)
+        painter.setBrush(QColor(COLORS["ok"]))
+        painter.drawPolygon(QPolygonF([QPointF(9, 6), QPointF(15.5, 10.5), QPointF(9, 15)]))
+
+    return _drawn_icon(draw)
 
 
 def mono_font() -> QFont:
