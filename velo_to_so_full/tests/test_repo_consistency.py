@@ -129,7 +129,6 @@ def test_rule_export_is_clean(path):
     assert rows[0]["name"] == folder.name, f"{where}: the name must be {folder.name}, as in the README"
 
 
-@pytest.mark.xfail(reason="Kibana exports not added yet; passes once every confirmed rule has its rule.ndjson")
 def test_confirmed_rules_have_their_export():
     missing = [d.name for d in sorted((RULES / "confirmed").iterdir()) if not (d / "rule.ndjson").is_file()]
     assert not missing, f"export these from Kibana as rule.ndjson: {missing}"
