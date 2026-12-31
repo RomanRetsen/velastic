@@ -11,7 +11,7 @@ detection-rules/
 ├── confirmed/            rules created and run in Kibana
 │   └── NN-short-name/
 │       ├── README.md     what it detects, query, settings, data it needs, test, limits
-│       └── rule.ndjson   the rule as exported from Kibana (Security → Rules → Export)
+│       └── rule.ndjson   the rule as saved by velastic_cli.py --rules-export
 └── proposed/             rules written but not yet run on real data
     └── NN-short-name/
         └── README.md
@@ -139,15 +139,12 @@ checklist for adding a rule; these are the steps for promoting one.
 
 1. Create the rule in Kibana and run it against test data until it fires.
 2. `git mv proposed/NN-name confirmed/NN-name`.
-3. Export it (Security → Rules → select it → Bulk actions → Export) and save
-   the file as `confirmed/NN-name/rule.ndjson`.
-4. Before committing the export, check it holds nothing from your environment:
-   - remove the trailing summary line (`{"exported_count": …}`) if you want one
-     rule per file (import accepts it either way);
-   - look at `created_by` / `updated_by` (your Kibana user name), `id`,
-     `rule_id`, `created_at` / `updated_at`, `execution_summary`,
-     `exceptions_list`, and any host names, IP addresses or user names in the
-     query or exclusions. Blank or generalise what you don't want published.
+3. Save it with `python3 velastic_cli.py --rules-export`
+   ([how](../velo_to_so_full/USAGE.md#detection-rules-copy-them-from-kibana)).
+   This leaves out who made the rule and when, and settings that an older
+   Kibana doesn't know.
+4. Before committing `rule.ndjson`, look for host names, IP addresses and user
+   names in the query. Generalise what you don't want published.
 5. In its `README.md`, change the Status row to Confirmed, add a "Tested"
    section (date, what was run, what matched) and link `rule.ndjson`.
 6. Move its row from "Proposed rules" to "Confirmed rules" above.

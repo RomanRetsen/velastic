@@ -76,10 +76,11 @@ GitHub Actions also checks the code style: run `ruff check` in the repo root
 Once it has run in Kibana and fired on test data:
 
 1. `git mv detection-rules/proposed/NN-name detection-rules/confirmed/NN-name`
-2. Export it from Kibana (Security → Rules → select → Bulk actions → Export)
-   as `confirmed/NN-name/rule.ndjson`. Remove anything from your environment
-   first: `created_by` / `updated_by`, host names, IP addresses and user names
-   in the query or exceptions. ✔ It must be valid NDJSON.
+2. Save it as `confirmed/NN-name/rule.ndjson` with
+   `python3 velastic_cli.py --rules-export`
+   ([how](velo_to_so_full/USAGE.md#detection-rules-copy-them-from-kibana)).
+   Then remove host names, IP addresses and user names from the query. ✔ The
+   file has the README's rule name and only the fields that the export writes.
 3. ✔ In its README, set the Status row to `✅ Confirmed: created and run in
    Kibana`, link `rule.ndjson`, and add a **Tested** section (date, what was
    run, what matched).

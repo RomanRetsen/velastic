@@ -12,6 +12,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from rule_sync import RULE_FILE, clean_rule, load_folders
+
 ROOT = Path(__file__).resolve().parents[2]
 MAPPINGS = ROOT / "velo_to_so_full" / "mappings"
 RULES = ROOT / "detection-rules"
@@ -117,10 +119,14 @@ def test_index_links_only_existing_rules():
 
 
 @pytest.mark.parametrize("path", sorted(RULES.glob("*/*/rule.ndjson")), ids=lambda p: p.parent.name)
-def test_rule_export_is_valid_ndjson(path):
-    for number, line in enumerate(path.read_text().splitlines(), 1):
-        if line.strip():
-            assert isinstance(json.loads(line), dict), f"{path.relative_to(ROOT)} line {number} isn't a JSON object"
+def test_rule_export_is_clean(path):
+    where = path.relative_to(ROOT)
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    assert len(rows) == 1, f"{where}: expected one line with one rule"
+    assert clean_rule(rows[0])[0] == rows[0], f"{where}: save it with velastic_cli.py --rules-export"
+    folder = next(f for f in load_folders(RULES) if f.path / RULE_FILE == path)
+    assert not folder.problem, f"{where}: {folder.problem}"
+    assert rows[0]["name"] == folder.name, f"{where}: the name must be {folder.name}, as in the README"
 
 
 @pytest.mark.xfail(reason="Kibana exports not added yet; passes once every confirmed rule has its rule.ndjson")

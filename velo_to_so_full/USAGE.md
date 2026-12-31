@@ -147,6 +147,50 @@ that OS, so VElastic refuses the combination here, in the GUI and in schedules.
 Invalid launch options give a usage error (exit code 2). `--launch` needs only the Velociraptor config, not
 Elasticsearch.
 
+## Detection rules: copy them from Kibana
+
+    python3 velastic_cli.py --rules-list
+    python3 velastic_cli.py --rules-export            # all rules
+    python3 velastic_cli.py --rules-export --rule 5   # one rule
+
+`--rules-list` compares the rules in Kibana with the folders in
+[`detection-rules/`](../detection-rules/) and changes nothing.
+`--rules-export` shows the same list, asks, and saves each rule as its
+folder's `rule.ndjson`.
+
+| State | Meaning |
+|---|---|
+| same | Kibana and `rule.ndjson` agree |
+| different | both exist but differ; the list shows how. Only saved with `--rules-overwrite` |
+| only in Kibana | not saved yet, or `(no folder)`: create a folder with a README first ([how](../CONTRIBUTING.md#adding-a-detection-rule)) |
+| only in the repository | `rule.ndjson` exists, but no such rule in Kibana |
+| not ready | the folder has no `rule.ndjson`, and Kibana has no such rule |
+| problem | see the line below it; nothing is saved for this rule |
+
+- **Which rules:** all whose name starts with `--rules-prefix` (default
+  `[VElastic]`), or matches `--rules-match REGEX`. For single rules, use
+  `--rule` with the folder number (`5`) or the name (`"Possible Exfil"`, with or
+  without the prefix), once per rule. Elastic's own prebuilt rules are never
+  included. A rule belongs to the folder whose README has its exact
+  name under "Kibana rule name", and once saved, to the folder with its
+  `rule_id`, so it may be renamed later.
+- **Login:** the Elasticsearch user and password. VElastic logs in through
+  Security Onion's web address (`https://<es_url host>/kibana`, port 443), so
+  no tunnel or open port 5601 is needed. Another address: `--kibana-url`. An
+  account with a second factor doesn't work. Unencrypted `http://` is refused,
+  except on this computer (a tunnel).
+- **What is saved:** the rule switched off, with only the settings that
+  Kibana 8.0 already knew, so any Elastic 8.0 or later can import it, also an
+  older one than yours. Names, dates, alert actions, exceptions and newer settings (such as
+  alert suppression) are left out; the list names any that were set. ES|QL
+  rules need Elastic 8.11 or later, new terms rules 8.4.
+- **Before you commit,** read the file. IP addresses, e-mail addresses and
+  default Windows computer names are pointed out; other names can't be
+  recognised.
+
+`--yes` skips the question, for scripts. The exit code is 1 if a rule has a
+problem or Kibana can't be reached.
+
 ## Scheduled hunts
 
 VElastic can launch hunts periodically, like cron. It does so **only while
@@ -578,6 +622,15 @@ returned every row.
 | `--watch` | off | Poll continuously for newly-finished hunts |
 | `--no-schedule` | off | With `--watch`: don't launch the hunts in the schedules file |
 | `--list-schedules` | — | Check the schedules file, print each schedule's next five runs and exit |
+| `--rules-list` | — | Compare the detection rules in Kibana with the repository and exit |
+| `--rules-export` | — | Save detection rules from Kibana to the repository and exit |
+| `--rule` | all with the prefix | Only this rule, by folder number or name; repeatable |
+| `--rules-match` | — | Only rules whose name matches this regular expression |
+| `--rules-overwrite` | off | With `--rules-export`: also replace files that differ |
+| `--yes` | off | With `--rules-export`: don't ask before writing |
+| `--kibana-url` | `/kibana` on the `--es-url` host | Kibana address for the detection rules |
+| `--rules-prefix` | `[VElastic]` | Only rules whose name starts with this |
+| `--rules-dir` | `detection-rules/` in the repo root | Folder with `confirmed/` and `proposed/` |
 | `--schedules-file` | `schedules.yaml` next to the scripts | Hunts to launch periodically in watch mode |
 | `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
 | `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
