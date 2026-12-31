@@ -5,7 +5,7 @@ import re
 import sys
 
 from kibana import Kibana, kibana_url
-from rule_sync import DIFFERENT, PROBLEM, RuleError, compare, load_folders, named, save_rule
+from rule_sync import DIFFERENT, PROBLEM, RuleError, compare, load_folders, named, save_rule, use_index_patterns
 from velastic_log import log
 
 
@@ -26,7 +26,9 @@ def read_entries(values: dict, wanted, rules=()) -> list:
     if names:
         wanted = names.__contains__
     with Kibana(kibana_url(values), values["es_user"], values["es_password"], values["es_verify_certs"]) as kibana:
-        entries = compare(kibana.find_rules(), folders, wanted)
+        found = kibana.find_rules()
+        use_index_patterns(found, kibana.data_view)
+    entries = compare(found, folders, wanted)
     for name in names:
         if not any(name in (entry.name, entry.rule and entry.rule["name"]) for entry in entries):
             raise RuleError(f"no rule named {name}, neither in Kibana nor in the repository")

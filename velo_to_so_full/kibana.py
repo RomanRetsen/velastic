@@ -126,7 +126,7 @@ class Kibana:
             except KibanaError:
                 pass
 
-    def _api(self, method: str, path: str, body=None) -> dict:
+    def _api(self, method: str, path: str, body=None, missing_ok=False) -> dict:
         login = base64.b64encode(f"{self._user}:{self._password}".encode()).decode()
         headers = {"Authorization": f"Basic {login}", "kbn-xsrf": "true"}
         if self._session:
@@ -134,6 +134,8 @@ class Kibana:
         status, _, data = self._send(method, self.url + path, body, headers)
         if status == 200:
             return data
+        if missing_ok and status in (403, 404):
+            return {}
         if 300 <= status < 400:
             raise KibanaError("Security Onion didn't accept the session (an account with a second factor "
                               "isn't supported)")
@@ -155,3 +157,10 @@ class Kibana:
             if not batch or page * PAGE >= found.get("total", 0):
                 return list(rules.values())
             page += 1
+
+    def data_view(self, view_id: str) -> tuple:
+        """(index patterns, whether it has runtime fields) of a data view; no patterns if it can't be read."""
+        path = f"/api/data_views/data_view/{urllib.parse.quote(view_id, safe='')}"
+        view = self._api("GET", path, missing_ok=True).get("data_view") or {}
+        patterns = [part.strip() for part in (view.get("title") or "").split(",")]
+        return [part for part in patterns if part], bool(view.get("runtimeFieldMap"))

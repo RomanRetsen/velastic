@@ -30,6 +30,9 @@ def run(tmp_path, monkeypatch):
         def find_rules(self):
             return self.rules
 
+        def data_view(self, view_id):
+            return ["logs-view*"], False
+
     monkeypatch.setattr(rules_cli, "Kibana", FakeKibana)
     monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: pytest.fail("Velociraptor isn't needed"))
 
@@ -61,6 +64,14 @@ def test_export_saves_new_files_and_skips_different_ones(run, capsys):
     assert json.loads(run.a.read_text())["query"] == "a: 1"
     assert json.loads(run.b.read_text())["query"] == "old"
     assert "1 rule(s) differ and are skipped" in capsys.readouterr().out
+
+
+def test_a_rule_on_a_data_view_is_saved_with_its_patterns(run, monkeypatch, capsys):
+    monkeypatch.setattr(run.kibana, "rules", [kibana_rule(data_view_id="dv", index=None)])
+    run("--rules-export", "--yes", "--rule", "1")
+    assert json.loads(run.a.read_text())["index"] == ["logs-view*"]
+    run("--rules-list", "--rule", "1")
+    assert "same" in capsys.readouterr().out.splitlines()[-2]
 
 
 def test_overwrite_replaces_different_files(run):

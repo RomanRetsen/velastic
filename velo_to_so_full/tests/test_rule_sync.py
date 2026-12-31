@@ -4,7 +4,7 @@ import pytest
 
 import rule_sync
 from rule_sync import (DIFFERENT, KIBANA_ONLY, NOT_READY, PROBLEM, REPOSITORY_ONLY, SAME, RuleError, clean_rule,
-                       compare, load_folders, save_rule)
+                       compare, load_folders, save_rule, use_index_patterns)
 
 
 def kibana_rule(name="[VElastic] A", rule_id="r1", **more):
@@ -64,6 +64,24 @@ def test_private_looking_text_is_reported():
                         "check before publishing, computer name: WIN-AB12CD3"]
 
 
+def test_a_data_view_becomes_its_index_patterns():
+    rules = [kibana_rule(data_view_id="dv", index=["ignored-*"]), kibana_rule(data_view_id="dv", index=None),
+             kibana_rule(data_view_id="runtime"), kibana_rule()]
+    asked = []
+
+    def data_view(view_id):
+        asked.append(view_id)
+        return ["logs-a*", "logs-b*"], view_id == "runtime"
+    use_index_patterns(rules, data_view)
+    assert asked == ["dv", "runtime"]
+    cleaned = [clean_rule(rule) for rule in rules]
+    assert [rule["index"] for rule, _ in cleaned] == [["logs-a*", "logs-b*"]] * 3 + [["logs-*"]]
+    assert "data_view_id" not in cleaned[0][0]
+    replaced = "data view saved as its index patterns: logs-a*, logs-b*"
+    assert [warnings for _, warnings in cleaned] == [
+        [replaced], [replaced], ["left out: data_view_runtime_fields", replaced], []]
+
+
 # ---- states ----
 
 def test_states(tmp_path):
@@ -101,7 +119,7 @@ def test_two_folders_with_one_rule_id_are_a_problem(tmp_path):
 
 
 @pytest.mark.parametrize("more, message", [
-    ({"data_view_id": "dv", "index": None}, "data view"), ({"type": "saved_query", "saved_id": "s"}, "query saved")])
+    ({"data_view_id": "dv", "index": []}, "data view"), ({"type": "saved_query", "saved_id": "s"}, "query saved")])
 def test_rules_that_only_work_on_this_server_are_not_saved(tmp_path, more, message):
     add_folder(tmp_path, "confirmed/01-a", "[VElastic] A")
     entry = only([kibana_rule(**more)], tmp_path)

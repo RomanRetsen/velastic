@@ -182,8 +182,9 @@ folder's `rule.ndjson`.
 - **What is saved:** the rule switched off, with only the settings that
   Kibana 8.0 already knew, so any Elastic 8.0 or later can import it, also an
   older one than yours. Names, dates, alert actions, exceptions and newer settings (such as
-  alert suppression) are left out; the list names any that were set. ES|QL
-  rules need Elastic 8.11 or later, new terms rules 8.4.
+  alert suppression) are left out; the list names any that were set. A rule on a data
+  view is saved with that view's index patterns, because the view itself exists
+  only in your Kibana. ES|QL rules need Elastic 8.11 or later, new terms rules 8.4.
 - **Before you commit,** read the file. IP addresses, e-mail addresses and
   default Windows computer names are pointed out; other names can't be
   recognised.

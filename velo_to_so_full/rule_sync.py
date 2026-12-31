@@ -29,7 +29,7 @@ NEWER_TYPES = {"new_terms": ("8.4", ("new_terms_fields", "history_window_start")
 # Left out without a word: who, when, and Kibana's own bookkeeping.
 SILENT = {"id", "created_at", "created_by", "updated_at", "updated_by", "revision", "version", "execution_summary",
           "rule_source", "immutable", "output_index", "meta", "outcome", "alias_target_id", "alias_purpose",
-          "namespace", "throttle", "enabled", "required_fields", "related_integrations"}
+          "namespace", "throttle", "enabled", "required_fields", "related_integrations", "data_view_id"}
 PRIVATE = (("IP address", re.compile(r"(?<![\d.])(?!127\.|0\.0\.0\.0)(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")),
            ("e-mail address", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
            ("computer name", re.compile(r"\b(?:DESKTOP|WIN)-[A-Z0-9]{5,}\b", re.I)))
@@ -43,6 +43,20 @@ def _is_set(value) -> bool:
     return value is not None and value != "" and value != [] and value != {}
 
 
+def use_index_patterns(rules: list, data_view) -> None:
+    """Give each rule on a data view that view's index patterns: the view exists
+    only in this Kibana. It wins over the rule's own patterns, as in Kibana.
+    `data_view` is Kibana.data_view()."""
+    views = {}
+    for rule in rules:
+        view_id = rule.get("data_view_id")
+        if not view_id:
+            continue
+        if view_id not in views:
+            views[view_id] = data_view(view_id)
+        rule["index"], rule["data_view_runtime_fields"] = views[view_id]
+
+
 def clean_rule(rule: dict) -> tuple:
     """(the rule as it is saved, warnings). Switched off, without anything that
     belongs to one server or that an older Kibana doesn't know."""
@@ -52,6 +66,8 @@ def clean_rule(rule: dict) -> tuple:
     left_out = sorted(name for name, value in rule.items()
                       if name not in kept and name not in SILENT and _is_set(value) and value is not False)
     warnings = [f"left out: {', '.join(left_out)}"] if left_out else []
+    if _is_set(rule.get("data_view_id")) and "index" in kept:
+        warnings.append(f"data view saved as its index patterns: {', '.join(kept['index'])}")
     if since:
         warnings.append(f"rule type {rule['type']} needs Elastic {since} or later")
     text = json.dumps(kept, ensure_ascii=False)
@@ -67,7 +83,7 @@ def cannot_save(rule: dict) -> str:
     if rule.get("type") == "saved_query":
         return "it uses a query saved in Kibana; put the query in the rule itself"
     if _is_set(rule.get("data_view_id")) and not _is_set(rule.get("index")):
-        return "it uses a data view, which exists only in this Kibana; use index patterns instead"
+        return "it uses a data view that can't be read; use index patterns instead"
     return ""
 
 

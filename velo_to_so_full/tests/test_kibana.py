@@ -18,6 +18,7 @@ class Server(ThreadingHTTPServer):
         self.security_onion = True
         self.login_status = 200
         self.api_status = 200
+        self.views = {}
         self.rules = [{"id": str(n), "rule_id": f"r{n}", "name": f"rule {n}"} for n in range(3)]
 
     @property
@@ -56,6 +57,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(401, {})
         if server.api_status != 200:
             return self.answer(server.api_status, {"message": "boom"}, Location="http://elsewhere.invalid/")
+        if "/api/data_views/data_view/" in self.path:
+            view = server.views.get(self.path.rsplit("/", 1)[1])
+            return self.answer(200, {"data_view": view}) if view else self.answer(404, {"message": "not found"})
         page = int(self.path.split("page=")[1].split("&")[0])
         start = (page - 1) * kibana.PAGE
         self.answer(200, {"total": len(server.rules), "data": server.rules[start:start + kibana.PAGE]})
@@ -96,6 +100,15 @@ def test_a_kibana_without_security_onion_needs_no_session(server):
     with connect(server) as client:
         assert len(client.find_rules()) == 3
     assert not any("/auth/" in path for path in paths(server))
+
+
+def test_reads_a_data_view(server):
+    server.views = {"a%2Fb": {"title": "logs-a*, logs-b*", "runtimeFieldMap": {}},
+                    "r": {"title": "logs-*", "runtimeFieldMap": {"x": {"type": "keyword"}}}}
+    with connect(server) as client:
+        assert client.data_view("a/b") == (["logs-a*", "logs-b*"], False)
+        assert client.data_view("r") == (["logs-*"], True)
+        assert client.data_view("gone") == ([], False)
 
 
 def test_reads_every_page(server, monkeypatch):
