@@ -1,7 +1,7 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
-"""A short guide to schedule parameters, opened from the schedule dialogs. It
-doesn't block them, so it can be read while typing."""
+"""A short guide to artifact parameters, opened from the schedule and preset
+dialogs. It doesn't block them, so it can be read while typing."""
 import html
 
 from PyQt6.QtGui import QGuiApplication
@@ -19,11 +19,10 @@ GUIDE = f"""
 <li>In Velociraptor, start a new hunt, choose the artifact and set its parameters.</li>
 <li>In the <b>Review</b> step, copy the whole JSON. You don't need to launch that hunt.</li>
 <li>Here, tick the same artifact and paste the JSON into the <b>Parameters</b> box.</li>
-<li>Replace fixed dates with moving ones (see below), or every run collects the same dates.</li>
-<li>Check the <code>HuntSpec</code> line under <b>VQL of the next run</b>, then press <b>Save</b>.</li>
+<li>Replace fixed dates with moving ones (see below), or every hunt collects the same dates.</li>
+<li>Check the <code>HuntSpec</code> line in the VQL at the bottom, then press <b>Save</b>.</li>
 </ol>
-<p>Only the parameters (<code>specs</code>) are taken from the pasted text. Set the name, times, OS, labels
-and expiry in the form.</p>
+<p>Only the parameters (<code>specs</code>) are taken from the pasted text. Set everything else in the form.</p>
 
 <h3>Or write them yourself</h3>
 <p>Logons (events 4624 and 4625) of the last 12 hours, for a schedule that runs twice a day:</p>
@@ -38,13 +37,13 @@ whose default is fine.</li>
 
 <h3>Moving dates</h3>
 <table cellpadding="3">
-<tr><td><code>{{now}}</code></td><td>the scheduled time</td></tr>
+<tr><td><code>{{now}}</code></td><td>the scheduled time; for a preset, the moment you launch it</td></tr>
 <tr><td><code>{{now-30m}}</code></td><td>30 minutes earlier</td></tr>
 <tr><td><code>{{now-12h}}</code></td><td>12 hours earlier</td></tr>
 <tr><td><code>{{now-1d}}</code></td><td>one day earlier</td></tr>
 <tr><td><code>{{now-1w}}</code></td><td>one week earlier</td></tr>
 </table>
-<p>Match <code>StartDate</code> to the time between runs, or events are missed or collected twice:</p>
+<p>In a schedule, match <code>StartDate</code> to the time between runs, or events are missed or collected twice:</p>
 <table cellpadding="3">
 <tr><td><code>0 * * * *</code></td><td>every hour</td><td><code>{{now-1h}}</code></td></tr>
 <tr><td><code>0 6,18 * * *</code></td><td>twice a day</td><td><code>{{now-12h}}</code></td></tr>
@@ -55,7 +54,8 @@ whose default is fine.</li>
 events, and the next hunt collects those again.</p>
 
 <h3>If Save is grey</h3>
-<p>The box at the bottom says why. Most often the name is empty or has a space, the artifact is not ticked,
+<p>The box at the bottom says why. Most often the name is empty (a schedule's name can't have
+a space either), the artifact is not ticked,
 or a quote, comma or bracket is missing in the parameters.</p>
 """
 

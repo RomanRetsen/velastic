@@ -6,7 +6,8 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMessageBox
 
-from gui.schedules_dialog import HINTS, ScheduleDialog, SchedulesDialog, parameters_from_json
+from gui.parameters_box import parameters_from_json
+from gui.schedules_dialog import HINTS, ScheduleDialog, SchedulesDialog
 from schedule import parse_schedule, read_entries, write_entries
 
 EVTX = "Windows.EventLogs.Evtx"

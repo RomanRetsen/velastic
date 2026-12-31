@@ -4,7 +4,6 @@
 written to schedules.yaml at once; entries that are invalid are kept as they
 are until they are edited or deleted."""
 import datetime
-import json
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QHBoxLayout,
@@ -12,46 +11,17 @@ from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QForm
                              QTableWidgetItem, QVBoxLayout)
 
 from gui.hunt_form import HuntForm
-from gui.parameters_guide import EXAMPLE, guide_button
+from gui.parameters_box import ParametersBox
+from gui.parameters_guide import guide_button
 from gui.style import colored, mono_font, muted
-from gui.tasks import run_in_background
-from schedule import (ScheduleError, check_entries, expiry_warning, format_expires, load_schedule_state, next_run,
-                      next_runs, parse_cron, parse_schedule, read_entries, spec_for, state_path, to_entry,
-                      write_entries)
+from hunt_entries import format_expires
+from schedule import (ScheduleError, check_entries, expiry_warning, load_schedule_state, next_run, next_runs,
+                      parse_cron, parse_schedule, read_entries, spec_for, state_path, to_entry, write_entries)
 from velociraptor import describe_hunt_query
 
 HINTS = [("0 * * * *", "every hour"), ("0 2 * * *", "daily at 02:00"),
          ("0 6,18 * * *", "twice a day, at 06:00 and 18:00"), ("0 2 * * 1-5", "weekdays at 02:00"),
          ("0 3 * * 0", "Sundays at 03:00")]
-
-
-def parameters_from_json(text: str) -> tuple:
-    """({artifact: {parameter: value}}, whether a whole request was given)
-    from Velociraptor's "specs" list, or a request that contains one."""
-    if not text.strip():
-        return {}, False
-    try:
-        data = json.loads(text, strict=False)  # strict would reject a tab inside a value
-        whole = isinstance(data, dict)
-        if whole:
-            data = data.get("start_request", data)["specs"]
-        return {spec["artifact"]: {item["key"]: item.get("value", "") for item in spec["parameters"].get("env") or []}
-                for spec in data}, whole
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"mistake in the parameters: line {exc.lineno}: {exc.msg}. Check the quotes, commas and "
-                         "brackets there and on the line above") from None
-    except (KeyError, TypeError, AttributeError) as exc:
-        raise ValueError(f"the parameters are not Velociraptor's specs JSON: {type(exc).__name__}: {exc}") from None
-
-
-def parameters_to_json(parameters: dict) -> str:
-    """The same specs, one parameter per line."""
-    specs = []
-    for artifact, params in parameters.items():
-        env = ",\n".join("    " + json.dumps({"key": str(k), "value": v}, default=str, ensure_ascii=False)
-                         for k, v in params.items())
-        specs.append(f'{{"artifact": {json.dumps(artifact)},\n  "parameters": {{"env": [\n{env}]}}}}')
-    return f"[{', '.join(specs)}]" if specs else ""
 
 
 class ScheduleDialog(QDialog):
@@ -61,8 +31,6 @@ class ScheduleDialog(QDialog):
         self.setMinimumSize(1080, 760)
         self.taken = set(taken_names)
         self.hunt_prefix = hunt_prefix
-        self.lookups = lookups
-        self._known = {}  # artifact -> its parameter names, once read from the server
         entry = entry if isinstance(entry, dict) else {}
         self._enabled = entry.get("enabled") is not False
 
@@ -73,16 +41,13 @@ class ScheduleDialog(QDialog):
         self.next_runs = muted(QLabel())
         self.next_runs.setWordWrap(True)
         self.hunt_form = HuntForm(mapped_artifacts, lookups, self)
-        self.parameters = QPlainTextEdit()
-        self.parameters.setFont(mono_font())
-        self.parameters.setPlaceholderText("Example (not used until you type or paste):\n" + EXAMPLE)
-        self.show_parameters = QPushButton("Show parameters")
-        self.show_parameters.setToolTip("List the selected artifacts' parameters and defaults")
-        self.show_parameters.clicked.connect(self._load_parameters)
-        self.available = QPlainTextEdit()
-        self.available.setReadOnly(True)
-        self.available.hide()
-        self._fill(entry)
+        self.hunt_form.fill(entry)
+        self.parameters_box = ParametersBox(self.hunt_form, lookups, "the scheduled time", self)
+        self.parameters_box.fill(entry.get("parameters"))
+        # The names the rest of this dialog uses.
+        self.parameters, self.available = self.parameters_box.text, self.parameters_box.available
+        self.show_parameters = self.parameters_box.show_parameters
+        self.guide_button = self.parameters_box.guide_button
 
         form = QFormLayout()
         form.addRow("Name", self.name)
@@ -90,20 +55,9 @@ class ScheduleDialog(QDialog):
         form.addRow("", self.next_runs)
         form.addRow("Artifacts", self.hunt_form.artifact_box)
         self.hunt_form.add_target_rows(form)
-        right = QVBoxLayout()
-        right.addWidget(QLabel("Parameters (Velociraptor's specs JSON; a whole pasted request works too)"))
-        right.addWidget(self.parameters, 3)
-        right.addWidget(muted(QLabel("{now} is the scheduled time in UTC; {now-12h} is 12 hours earlier "
-                                     "(m, h, d, w).")))
-        self.guide_button = guide_button(self)
-        parameter_buttons = QHBoxLayout()
-        parameter_buttons.addWidget(self.show_parameters, 1)
-        parameter_buttons.addWidget(self.guide_button, 1)
-        right.addLayout(parameter_buttons)
-        right.addWidget(self.available, 2)
         columns = QHBoxLayout()
         columns.addLayout(form, 1)
-        columns.addLayout(right, 1)
+        columns.addWidget(self.parameters_box, 1)
 
         self.warning = colored(QLabel(), "warning")
         self.warning.setWordWrap(True)
@@ -136,7 +90,7 @@ class ScheduleDialog(QDialog):
                                       "click to use:")))
         layout.addLayout(hints)
         layout.addWidget(buttons)
-        for signal in (self.name.textChanged, self.cron.textChanged, self.parameters.textChanged,
+        for signal in (self.name.textChanged, self.cron.textChanged, self.parameters_box.changed,
                        self.hunt_form.changed):
             signal.connect(self._refresh)
         self._refresh()
@@ -145,27 +99,9 @@ class ScheduleDialog(QDialog):
         super().showEvent(event)
         QTimer.singleShot(0, self.hunt_form.scroll_to_checked)  # once the list has its size
 
-    def _fill(self, entry: dict) -> None:
-        """As much of the entry as can be shown, so an invalid one can be repaired."""
-        def names(key):
-            value = entry.get(key)
-            return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
-
-        self.hunt_form.set_target(names("artifacts"), entry.get("os") or "", names("include_labels"),
-                                  names("exclude_labels"))
-        params = entry.get("parameters")
-        if isinstance(params, dict):
-            self.parameters.setPlainText(parameters_to_json({a: p for a, p in params.items() if isinstance(p, dict)}))
-        try:
-            probe = parse_schedule({"name": "x", "cron": "0 0 * * *", "artifacts": ["x"],
-                                    "expires": entry.get("expires", "1h")})
-            self.hunt_form.set_expires(probe.expires_seconds)
-        except ValueError:
-            pass  # keep the default
-
     def entry(self) -> dict:
         """The entry for the file; raises ValueError while it is not valid."""
-        parameters, _whole = parameters_from_json(self.parameters.toPlainText())
+        parameters = self.parameters_box.values()
         include_labels, exclude_labels = self.hunt_form.labels()
         schedule = parse_schedule({
             "name": self.name.text().strip(), "enabled": self._enabled, "cron": " ".join(self.cron.text().split()),
@@ -189,34 +125,12 @@ class ScheduleDialog(QDialog):
             when = next_run(parse_cron(schedule.cron), now)
             text, ok = describe_hunt_query(spec_for(schedule, when, self.hunt_prefix)), True
             warnings.append(expiry_warning(schedule))
-            if parameters_from_json(self.parameters.toPlainText())[1]:
-                warnings.append("Only the specs of the pasted request are used; set the rest in this form.")
-            warnings += [f"{artifact} has no parameter {key}" for artifact, params in schedule.parameters.items()
-                         if artifact in self._known for key in params if key not in self._known[artifact]]
+            warnings += self.parameters_box.warnings()
         except ValueError as exc:
             text, ok = f"Not ready: {exc}", False
         self.warning.setText("\n".join(w for w in warnings if w))
         self.preview.setPlainText(text)
         self.save_button.setEnabled(ok)
-
-    def _load_parameters(self) -> None:
-        artifacts = self.hunt_form.checked()
-        self.available.show()
-        if not artifacts:
-            self.available.setPlainText("Select an artifact first.")
-            return
-        self.available.setPlainText("Reading the parameters from the server…")
-        run_in_background(self.lookups.parameters, artifacts, on_done=self._show_available,
-                          on_error=lambda message: self.available.setPlainText(f"Could not read them: {message}"))
-
-    def _show_available(self, found: dict) -> None:
-        self._known = {artifact: {name for name, _d, _t in params} for artifact, params in found.items()}
-        lines = []
-        for artifact, params in found.items():
-            lines.append(artifact)
-            lines += [f"  {name} = {default!r}   {text}".rstrip() for name, default, text in params] or ["  (none)"]
-        self.available.setPlainText("\n".join(lines))
-        self._refresh()
 
 
 class SchedulesDialog(QDialog):
