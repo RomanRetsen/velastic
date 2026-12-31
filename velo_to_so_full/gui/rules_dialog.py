@@ -13,13 +13,18 @@ from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHBox
 from gui.search import SearchBox, matches
 from gui.style import COLORS, colored, dot_icon, mono_font
 from gui.tasks import run_in_background
-from rule_sync import DIFFERENT, KIBANA_ONLY, PROBLEM, REPOSITORY_ONLY, SAME, save_rule
+from rule_sync import DIFFERENT, KIBANA_ONLY, NOT_READY, PROBLEM, REPOSITORY_ONLY, SAME, save_rule
 from rules_cli import name_filter, read_entries, send_entries, send_question
 from velastic_log import log
 
 COL_RULE, COL_STATE, COL_FOLDER = range(3)
 STATE_COLORS = {SAME: "ok", DIFFERENT: "warning", KIBANA_ONLY: "skipped", REPOSITORY_ONLY: "mismatch",
                 PROBLEM: "error"}
+NOTES = {SAME: "No differences.",
+         KIBANA_ONLY: "Not in the repository yet. Saving writes its rule.ndjson.",
+         REPOSITORY_ONLY: "Not in Kibana yet. Sending creates it, switched off.",
+         NOT_READY: "It has only a README: no rule.ndjson yet, and no such rule in Kibana."}
+NO_FOLDER = "Not in the repository. To save it, first create a folder with a README that has this rule name."
 
 
 class RulesDialog(QDialog):
@@ -169,8 +174,12 @@ class RulesDialog(QDialog):
 
     def _show_details(self) -> None:
         row = self.table.currentRow()
-        self.details.setPlainText("\n".join(self.entries[row].details) or "No differences and no warnings."
-                                  if 0 <= row < len(self.entries) else "")
+        if not 0 <= row < len(self.entries):
+            self.details.clear()
+            return
+        entry = self.entries[row]
+        note = NOTES.get(entry.state) if entry.folder else NO_FOLDER
+        self.details.setPlainText("\n".join(([note] if note else []) + entry.details))
 
     def _update_buttons(self) -> None:
         ticked, rows = self.ticked(), self._selectable()

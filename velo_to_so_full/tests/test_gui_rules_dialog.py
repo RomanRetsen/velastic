@@ -83,8 +83,14 @@ def test_shows_the_states_and_nothing_is_ticked(dialog):
 def test_selecting_a_rule_shows_its_differences(dialog):
     dialog.table.setCurrentCell(B, 0)
     assert '- "old"' in dialog.details.toPlainText()
-    dialog.table.setCurrentCell(C, 0)
-    assert dialog.details.toPlainText() == "No differences and no warnings."
+
+
+@pytest.mark.parametrize("row, text", [
+    (A, "Not in the repository yet. Saving"), (C, "No differences."), (D, "Not in Kibana yet. Sending creates it"),
+    (E, "only a README"), (F, "first create a folder")])
+def test_the_details_explain_every_state(dialog, row, text):
+    dialog.table.setCurrentCell(row, 0)
+    assert text in dialog.details.toPlainText()
 
 
 def test_saves_one_rule_without_asking(dialog, root, monkeypatch):
