@@ -22,6 +22,10 @@ schedules.yaml
 schedule_state.json
 */schedule_state.json
 
+# Hunt presets
+presets.yaml
+*/presets.yaml
+
 # Devices without an agent that were recognised on the network map
 known_devices.yaml
 */known_devices.yaml

@@ -55,7 +55,8 @@ class Option:
 # started from a desktop launcher finds the same files as the CLI; relative
 # paths in velastic.yaml are taken relative to that file. Relative paths given
 # as flags keep their usual meaning (relative to the current directory).
-PATH_OPTIONS = ("config", "state_file", "schedules_file", "mappings_dir", "log_dir", "rules_dir")
+PATH_OPTIONS = ("config", "state_file", "schedules_file", "presets_file", "mappings_dir", "log_dir",
+                "rules_dir")
 
 GROUPS = ("Velociraptor", "Elasticsearch", "Kibana", "Watch", "Paths", "Performance")
 
@@ -92,6 +93,8 @@ OPTIONS = (
            "File recording which hunts were exported", "Watch"),
     Option("schedules_file", str, os.path.join(TOOL_DIR, "schedules.yaml"),
            "Hunts to launch periodically in watch mode (see schedules.example.yaml)", "Watch"),
+    Option("presets_file", str, os.path.join(TOOL_DIR, "presets.yaml"),
+           "Hunt presets: named sets of artifacts to launch (see presets.example.yaml)", "Paths"),
     Option("mappings_dir", str, DEFAULT_MAPPINGS_DIR,
            "Directory of per-artifact mapping files, <Artifact.Name>.yaml", "Paths"),
     Option("log_dir", str, os.path.join(TOOL_DIR, "logs"),

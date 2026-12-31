@@ -1,0 +1,30 @@
+# Example of presets.yaml: named sets of artifacts that VElastic launches as one
+# hunt whenever you ask, as often as you like. Copy it to presets.yaml
+# (gitignored) next to this file, or use the GUI's Presets dialog.
+#   Check it:   velastic_cli.py --list-presets
+#   Launch one: velastic_cli.py --launch-preset Persistence
+#
+# cpu_limit: 1-100, default 75. Percent of all cores that the whole Velociraptor
+#   client may use on average, however many artifacts it collects.
+# expires: 30m, 12h, 1d (default 1h).
+# Target: os (windows, linux, darwin), or include_labels and exclude_labels; not
+#   an OS together with labels; none of them = all machines. It can be changed
+#   for a single launch.
+# parameters: optional, per artifact. {now} is the moment of the launch in UTC;
+#   {now-12h} is 12 hours earlier (m, h, d, w).
+#   PLACEHOLDERS AND DATES NEED QUOTES:
+#     parameters:
+#       Windows.EventLogs.Evtx:
+#         StartDate: "{now-12h}"
+
+presets:
+  # Programs that start by themselves on Windows
+  - name: Persistence
+    artifacts:
+      - Windows.System.TaskScheduler
+      - Windows.Sysinternals.Autoruns
+      - Windows.Sys.StartupItems
+      - Windows.System.Services
+    os: windows
+    cpu_limit: 75
+    expires: 1h

@@ -13,7 +13,8 @@ def parse(argv):
 
 def files(tmp_path):
     return ["--settings-file", str(tmp_path / "none.yaml"), "--lock-file", str(tmp_path / "velastic.lock"),
-            "--log-dir", str(tmp_path / "logs"), "--schedules-file", str(tmp_path / "schedules.yaml")]
+            "--log-dir", str(tmp_path / "logs"), "--schedules-file", str(tmp_path / "schedules.yaml"),
+            "--presets-file", str(tmp_path / "presets.yaml")]
 
 
 def test_hunt_spec_from_args():

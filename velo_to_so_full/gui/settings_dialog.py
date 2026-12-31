@@ -19,13 +19,13 @@ LABELS = {
     "kibana_url": "URL", "rules_prefix": "Rule name prefix", "rules_dir": "Rules directory",
     "poll_interval": "Poll interval", "hunt_prefix": "Hunt prefix",
     "auto_stop": "Stop answered hunts", "max_attempts": "Max verification attempts",
-    "state_file": "State file", "schedules_file": "Schedules file",
+    "state_file": "State file", "schedules_file": "Schedules file", "presets_file": "Presets file",
     "mappings_dir": "Mappings directory", "log_dir": "Log directory",
     "chunk_size": "Bulk chunk size", "es_workers": "Parallel bulk requests",
     "velo_timeout": "Velociraptor query timeout",
 }
-PATH_KINDS = {"config": "open", "state_file": "save", "schedules_file": "save", "mappings_dir": "dir", "log_dir": "dir",
-              "rules_dir": "dir"}
+PATH_KINDS = {"config": "open", "state_file": "save", "schedules_file": "save", "presets_file": "save",
+              "mappings_dir": "dir", "log_dir": "dir", "rules_dir": "dir"}
 SPINS = {  # name: (minimum, maximum, suffix)
     "poll_interval": (10, 7 * 86400, " s"),
     "max_attempts": (1, 100, ""),
@@ -33,7 +33,7 @@ SPINS = {  # name: (minimum, maximum, suffix)
     "es_workers": (1, 16, ""),
     "velo_timeout": (1, 7 * 86400, " s"),
 }
-REQUIRED_PATHS = ("config", "state_file", "schedules_file", "mappings_dir", "log_dir")
+REQUIRED_PATHS = ("config", "state_file", "schedules_file", "presets_file", "mappings_dir", "log_dir")
 OPTIONAL_TEXT = {"es_url", "es_user", "es_password", "kibana_url"}  # empty means "not set"
 
 

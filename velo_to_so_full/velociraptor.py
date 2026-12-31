@@ -250,6 +250,7 @@ class HuntSpec:
     include_labels: list = field(default_factory=list)
     exclude_labels: list = field(default_factory=list)
     expires_seconds: int = 3600
+    cpu_limit: int = 0                 # percent of all cores for the whole client; 0 = none sent
 
 
 def build_hunt_query(spec: HuntSpec) -> tuple:
@@ -290,6 +291,9 @@ def build_hunt_query(spec: HuntSpec) -> tuple:
     if spec.exclude_labels:
         env["HuntExcludeLabels"] = json.dumps(list(spec.exclude_labels))
         args.append("exclude_labels=parse_json_array(data=HuntExcludeLabels)")
+    if spec.cpu_limit:
+        env["HuntCpuLimit"] = str(int(spec.cpu_limit))
+        args.append("cpu_limit=atoi(string=HuntCpuLimit)")
     return f"SELECT hunt({', '.join(args)}) AS Hunt FROM scope()", env
 
 
@@ -599,6 +603,14 @@ def list_artifacts(config: dict, run_vql_fn=run_vql) -> list:
     """Names of the server's client artifacts (the ones a hunt can collect)."""
     rows = run_vql_fn(config, "SELECT name FROM artifact_definitions() WHERE type = 'client'")
     return sorted(row["name"] for row in rows if row.get("name"))
+
+
+def check_artifacts(config: dict, names, run_vql_fn=run_vql) -> None:
+    """Raises RuntimeError naming the artifacts the server doesn't have: one is
+    enough for it to refuse the whole hunt."""
+    listed = set(list_artifacts(config, run_vql_fn))
+    if missing := [name for name in names if name not in listed]:
+        raise RuntimeError(f"nothing was launched, because these artifacts are not on the server: {', '.join(missing)}")
 
 
 def artifact_descriptions(config: dict, run_vql_fn=run_vql) -> dict:

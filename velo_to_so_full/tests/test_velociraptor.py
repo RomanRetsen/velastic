@@ -22,6 +22,7 @@ from velociraptor import (
     HuntSpec,
     _collector_args,
     build_hunt_query,
+    check_artifacts,
     describe_hunt_query,
     launch_hunt,
     list_artifacts,
@@ -235,6 +236,20 @@ def test_build_hunt_query_with_targeting_and_parameters():
 def test_build_hunt_query_with_an_os():
     vql, env = build_hunt_query(HuntSpec("export_x", ["A.B"], os="windows"))
     assert "os=HuntOs" in vql and env["HuntOs"] == "windows"
+
+
+def test_build_hunt_query_with_a_cpu_limit():
+    vql, env = build_hunt_query(HuntSpec("export_x", ["A.B"], cpu_limit=75))
+    assert "cpu_limit=atoi(string=HuntCpuLimit)" in vql and env["HuntCpuLimit"] == "75"
+
+
+def test_check_artifacts_names_every_missing_one():
+    def fake_run(config, vql, env=None):
+        return [{"name": "A.B"}, {"name": "C.D"}]
+
+    check_artifacts({}, ["A.B", "C.D"], fake_run)
+    with pytest.raises(RuntimeError, match="not on the server: X.Y, Z$"):
+        check_artifacts({}, ["X.Y", "A.B", "Z"], fake_run)
 
 
 @pytest.mark.parametrize("spec, message", [
