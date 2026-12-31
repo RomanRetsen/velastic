@@ -79,7 +79,8 @@ anything that matches `logs-*` sees them.
 ## Screenshot
 
 The GUI in watch mode: processed hunts on the left, the activity log on the
-right, and the progress of the current export at the bottom.
+right, and server health, the next scheduled hunt and the buttons for
+detection rules, accounts and the network map at the bottom.
 
 ![VElastic GUI](docs/velastic-gui.png)
 
