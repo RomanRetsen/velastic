@@ -1,8 +1,8 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """Compares the detection rules in Kibana with the folders in detection-rules/,
-and saves a rule as its folder's rule.ndjson. Works on plain dicts; the
-connection is in kibana.py."""
+saves a rule as its folder's rule.ndjson, and prepares what is sent to Kibana.
+Works on plain dicts; the connection is in kibana.py."""
 import difflib
 import json
 import os
@@ -109,6 +109,10 @@ class Entry:
     @property
     def can_save(self) -> bool:
         return self.folder is not None and self.state in (KIBANA_ONLY, DIFFERENT)
+
+    @property
+    def can_send(self) -> bool:
+        return self.folder is not None and self.state in (REPOSITORY_ONLY, DIFFERENT)
 
     @property
     def where(self) -> str:
@@ -255,3 +259,28 @@ def save_rule(entry: Entry) -> Path:
         raise
     entry.folder.rule, entry.state, entry.changes = entry.rule, SAME, []
     return path
+
+
+def to_send(entry: Entry, kibana_rules: list) -> dict:
+    """What to send to Kibana for this entry. `kibana_rules` are read just
+    before, so nobody's change since the list was made is overwritten."""
+    saved = entry.folder.rule
+    now = next((rule for rule in kibana_rules if rule["rule_id"] == saved["rule_id"]), None)
+    if entry.state == REPOSITORY_ONLY:
+        if now is not None:
+            raise RuleError("it was created in Kibana meanwhile; read the list again")
+        if any(rule["name"] == saved["name"] for rule in kibana_rules):
+            raise RuleError("Kibana has another rule with this name")
+        return dict(saved)  # switched off, see clean_rule()
+    if now is None:
+        raise RuleError("it was deleted in Kibana meanwhile; read the list again")
+    if clean_rule(now)[0] != entry.rule:
+        raise RuleError("it was changed in Kibana meanwhile; read the list again")
+    if now["type"] != saved["type"]:
+        raise RuleError(f"Kibana can't change a rule's type ({now['type']} to {saved['type']})")
+    body = {name: value for name, value in saved.items() if name != "enabled"}
+    if now.get("data_view_id"):
+        if body.pop("index", None) != now.get("index"):
+            raise RuleError("its index patterns differ, but in Kibana it uses a data view, which wins over them; "
+                            "set the source to index patterns there first")
+    return body

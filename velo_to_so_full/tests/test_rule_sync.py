@@ -4,7 +4,7 @@ import pytest
 
 import rule_sync
 from rule_sync import (DIFFERENT, KIBANA_ONLY, NOT_READY, PROBLEM, REPOSITORY_ONLY, SAME, RuleError, changes,
-                       clean_rule, compare, load_folders, save_rule, use_index_patterns)
+                       clean_rule, compare, load_folders, save_rule, to_send, use_index_patterns)
 
 
 def kibana_rule(name="[VElastic] A", rule_id="r1", **more):
@@ -180,3 +180,52 @@ def test_an_export_from_kibana_itself_can_be_read(tmp_path):
     path = add_folder(tmp_path, "confirmed/01-a", "[VElastic] A")
     (path / "rule.ndjson").write_text(json.dumps(kibana_rule()) + '\n{"exported_count": 1}\n')
     assert only([kibana_rule()], tmp_path).state == SAME
+
+
+# ---- sending ----
+
+def test_a_new_rule_is_sent_switched_off(tmp_path):
+    add_folder(tmp_path, "proposed/01-a", "[VElastic] A", kibana_rule())
+    entry = only([], tmp_path)
+    assert entry.can_send and not entry.can_save
+    body = to_send(entry, [])
+    assert body["enabled"] is False and body["rule_id"] == "r1" and "actions" not in body
+
+
+def test_a_change_leaves_out_what_kibana_must_keep(tmp_path):
+    add_folder(tmp_path, "confirmed/01-a", "[VElastic] A", kibana_rule(query="new"))
+    entry = only([kibana_rule()], tmp_path)
+    body = to_send(entry, [kibana_rule(actions=[{"id": "mail"}])])
+    assert body["query"] == "new" and body["index"] == ["logs-*"]
+    assert not {"enabled", "actions", "exceptions_list"} & body.keys()
+
+
+@pytest.mark.parametrize("now, message", [
+    ([], "deleted"), ([kibana_rule(query="someone else")], "changed in Kibana")])
+def test_a_change_in_kibana_meanwhile_is_not_overwritten(tmp_path, now, message):
+    add_folder(tmp_path, "confirmed/01-a", "[VElastic] A", kibana_rule(query="new"))
+    with pytest.raises(RuleError, match=message):
+        to_send(only([kibana_rule()], tmp_path), now)
+
+
+@pytest.mark.parametrize("now, message", [
+    (kibana_rule(), "created in Kibana"), (kibana_rule(rule_id="r9"), "another rule with this name")])
+def test_a_new_rule_never_makes_a_duplicate(tmp_path, now, message):
+    add_folder(tmp_path, "proposed/01-a", "[VElastic] A", kibana_rule())
+    with pytest.raises(RuleError, match=message):
+        to_send(only([], tmp_path), [now])
+
+
+def test_a_rule_type_cannot_be_changed(tmp_path):
+    add_folder(tmp_path, "confirmed/01-a", "[VElastic] A", kibana_rule(type="eql", language="eql"))
+    with pytest.raises(RuleError, match="type"):
+        to_send(only([kibana_rule()], tmp_path), [kibana_rule()])
+
+
+def test_a_rule_on_a_data_view_keeps_it(tmp_path):
+    add_folder(tmp_path, "confirmed/01-a", "[VElastic] A", kibana_rule(query="new"))
+    now = kibana_rule(data_view_id="dv")  # with the view's patterns, see use_index_patterns()
+    assert "index" not in to_send(only([now], tmp_path), [now])
+    now = kibana_rule(data_view_id="dv", index=["other-*"])
+    with pytest.raises(RuleError, match="data view"):
+        to_send(only([now], tmp_path), [now])
