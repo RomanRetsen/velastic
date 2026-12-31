@@ -29,6 +29,7 @@ from gui.missing_mappings_dialog import MissingMappingsDialog
 from gui.network_map_dialog import NetworkMapDialog
 from gui.password_dialog import PasswordDialog
 from gui.resources import ResourceGauges
+from gui.rules_dialog import RulesDialog
 from gui.schedules_dialog import SchedulesDialog
 from gui.settings_dialog import LABELS, SettingsDialog
 from gui.style import COLORS, colored, dot_pixmap, muted
@@ -178,6 +179,7 @@ class MainWindow(QMainWindow):
         self.hunts.show_hunt_log.connect(self._show_hunt_log)
         self.network_map = None  # the open NetworkMapDialog
         self.accounts = None  # the open AccountsDialog
+        self.rules = None  # the open RulesDialog
 
         # Status dots: a quick, read-only ping of both servers now and every 30 seconds,
         # on the thread pool so it never waits behind (or holds up) an export.
@@ -236,6 +238,9 @@ class MainWindow(QMainWindow):
         self.accounts_action = action("SP_DirHomeIcon", "Accounts…", self._show_accounts,
                                       "Which accounts were used on which Windows computers in the last 7 days, and "
                                       "what is new (launches a hunt that reads the Security logs)")
+        self.rules_action = action("SP_FileDialogListView", "Detection rules…", self._show_rules,
+                                   "Compare the detection rules in Kibana with the detection-rules folder, and save "
+                                   "them there")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,
                                       "Connections, watch and performance options", "Ctrl+,")
         for act in (self.start_action, self.stop_action, self.poll_action):
@@ -283,7 +288,7 @@ class MainWindow(QMainWindow):
         bar.addPermanentWidget(self.mode_label)
         bar.addPermanentWidget(self.prefix_label)
         # Not in the toolbar: one more button there would push out the countdown on a 1920-pixel screen.
-        for act in (self.accounts_action, self.map_action):
+        for act in (self.rules_action, self.accounts_action, self.map_action):
             button = QToolButton()
             button.setDefaultAction(act)
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
@@ -490,6 +495,19 @@ class MainWindow(QMainWindow):
         self.accounts.show()
         self.accounts.raise_()
         self.accounts.activateWindow()
+
+    def _show_rules(self) -> None:
+        if self.rules is None:
+            if not self._ready_for_es():
+                return
+            dialog = RulesDialog(lambda: self.values if self._ready_for_es() else None, self)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.destroyed.connect(lambda _obj=None: setattr(self, "rules", None))
+            self.rules = dialog
+            dialog.refresh()
+        self.rules.show()
+        self.rules.raise_()
+        self.rules.activateWindow()
 
     def _reexport(self, hunt_id: str) -> None:
         answer = QMessageBox.question(self, "Export again", f"Export {hunt_id} again now?\n\nRows already in "

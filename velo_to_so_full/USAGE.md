@@ -275,7 +275,7 @@ missing (see Field check), gold retrying, red failed, blue skipped (see
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Schedules... / Mappings... / ECS hints... /
-Settings... (Ctrl+,) / Accounts... / Self-generated network map... (both in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
+Settings... (Ctrl+,) / Detection rules... / Accounts... / Self-generated network map... (these three in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
 countdown to the next poll is at the right of the toolbar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
 turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
@@ -363,6 +363,16 @@ or hours, in its own subnet. The map can't see:
 - subnets where no client reports, and devices behind a router or NAT
 - a device that copies the MAC address of a client
 - what only Macs see: there is no ARP artifact for macOS
+
+### Detection rules
+
+Detection rules... (bottom right) is `--rules-list` and `--rules-export` in a
+window ([states, login and what is saved](#detection-rules-copy-them-from-kibana)).
+It reads the rules when it opens and on Refresh. Select a rule to see what
+differs. Tick one or several, or use **Select all** (only the rules found by
+the search), and press **Save to repository**. It asks before replacing a file
+that differs. Rules without a tick box can't be saved; the details say why or
+the folder is missing. Nothing is changed in Kibana.
 
 ### Accounts
 

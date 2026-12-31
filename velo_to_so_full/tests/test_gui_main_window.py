@@ -473,3 +473,18 @@ def test_accounts_opens_once(window, monkeypatch, qtbot):
     assert window.accounts is dialog and starts == [(True,)]
     dialog.close()
     qtbot.waitUntil(lambda: window.accounts is None)
+
+
+def test_detection_rules_open_once_and_only_with_a_login(window, monkeypatch, qtbot):
+    reads = []
+    monkeypatch.setattr("gui.rules_dialog.run_in_background",
+                        lambda fn, *args, on_done, on_error: reads.append(args[0]["es_password"]))
+    window.rules_action.trigger()
+    dialog = window.rules
+    window.rules_action.trigger()
+    assert window.rules is dialog and reads == ["p"]
+    dialog.close()
+    qtbot.waitUntil(lambda: window.rules is None)
+    monkeypatch.setattr(window, "_ready_for_es", lambda: False)
+    window.rules_action.trigger()
+    assert window.rules is None and len(reads) == 1
