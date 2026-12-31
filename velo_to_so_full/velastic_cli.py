@@ -41,6 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Compare the detection rules in Kibana with the repository and print each one's state")
     modes.add_argument("--rules-export", action="store_true",
                        help="Save detection rules from Kibana to the repository, as each folder's rule.ndjson")
+    modes.add_argument("--rules-import", action="store_true",
+                       help="Send detection rules from the repository to Kibana; new ones arrive switched off")
     parser.add_argument("--no-schedule", action="store_true",
                         help="With --watch: don't launch the hunts in the schedules file")
     launch = parser.add_argument_group("launching a hunt (--launch)")
@@ -55,15 +57,16 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Seconds until the hunt expires and stops (default 3600)")
     launch.add_argument("--launch-param", action="append", default=[], metavar="KEY=VALUE",
                         help="Artifact parameter, applied to every launched artifact; repeatable")
-    rules = parser.add_argument_group("detection rules (--rules-list, --rules-export)")
+    rules = parser.add_argument_group("detection rules (--rules-list, --rules-export, --rules-import)")
     rules.add_argument("--rule", action="append", default=[], metavar="NUMBER|NAME",
                        help="Only this rule, by its folder number or its name; repeatable. Without it: all rules "
                             "with the rules prefix")
     rules.add_argument("--rules-match", metavar="REGEX",
                        help="Only rules whose name matches this, instead of the rules prefix")
     rules.add_argument("--rules-overwrite", action="store_true",
-                       help="With --rules-export: also replace files that differ from Kibana")
-    rules.add_argument("--yes", action="store_true", help="With --rules-export: don't ask before writing")
+                       help="With --rules-export or --rules-import: also replace rules that differ")
+    rules.add_argument("--yes", action="store_true",
+                       help="With --rules-export or --rules-import: don't ask before writing")
     config.add_options(parser)
     return parser
 
@@ -166,17 +169,18 @@ def main(argv=None) -> None:
     setup_console_logging()
     parser = build_parser()
     args = parser.parse_args(argv)
-    rules_mode = args.rules_list or args.rules_export
+    rules_mode = args.rules_list or args.rules_export or args.rules_import
     if not (args.hunt or args.watch or args.launch or args.list_schedules or rules_mode):
-        parser.error("must specify --hunt <ID>, --watch, --launch, --list-schedules, --rules-list or --rules-export")
+        parser.error("must specify --hunt <ID>, --watch, --launch, --list-schedules, --rules-list, --rules-export or "
+                     "--rules-import")
     if args.rules_match is not None and not rules_mode:
-        parser.error("--rules-match is only for --rules-list and --rules-export")
+        parser.error("--rules-match is only for --rules-list, --rules-export and --rules-import")
     if args.rule and not rules_mode:
-        parser.error("--rule is only for --rules-list and --rules-export")
+        parser.error("--rule is only for --rules-list, --rules-export and --rules-import")
     if args.rule and args.rules_match is not None:
         parser.error("use either --rule or --rules-match")
-    if (args.rules_overwrite or args.yes) and not args.rules_export:
-        parser.error("--rules-overwrite and --yes are only for --rules-export")
+    if (args.rules_overwrite or args.yes) and not (args.rules_export or args.rules_import):
+        parser.error("--rules-overwrite and --yes are only for --rules-export and --rules-import")
     if args.no_schedule and not args.watch:
         parser.error("--no-schedule is only for --watch")
     try:

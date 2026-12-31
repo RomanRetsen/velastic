@@ -4,7 +4,7 @@ import pytest
 
 import rules_cli
 import velastic_cli
-from kibana import KibanaError
+from kibana import KibanaError, KibanaUnreachable
 from tests.test_rule_sync import add_folder, kibana_rule
 
 
@@ -17,6 +17,7 @@ def run(tmp_path, monkeypatch):
 
     class FakeKibana:
         rules = [kibana_rule(), kibana_rule("[VElastic] B", "r2")]
+        sent = []
 
         def __init__(self, url, user, password, verify_certs):
             assert (url, user, password) == ("https://so.example/kibana", "u", "pw")
@@ -33,6 +34,17 @@ def run(tmp_path, monkeypatch):
         def data_view(self, view_id):
             return ["logs-view*"], False
 
+        def create_rule(self, rule):
+            self.sent.append(("create", rule))
+            return {**kibana_rule(), **rule}
+
+        def change_rule(self, rule):
+            self.sent.append(("change", rule))
+            old = next(r for r in self.rules if r["rule_id"] == rule["rule_id"])
+            return {**old, **rule}
+
+    add_folder(root, "proposed/03-c", "[VElastic] C", kibana_rule("[VElastic] C", "r3"))
+    add_folder(root, "proposed/04-d", "[VElastic] D", kibana_rule("[VElastic] D", "r4"))
     monkeypatch.setattr(rules_cli, "Kibana", FakeKibana)
     monkeypatch.setattr(velastic_cli, "load_api_config", lambda path: pytest.fail("Velociraptor isn't needed"))
 
@@ -142,3 +154,66 @@ def test_wrong_options_are_usage_errors(run, argv):
     with pytest.raises(SystemExit) as info:
         run(*argv)
     assert info.value.code == 2
+
+
+# ---- import ----
+
+def sent(run):
+    return [(what, rule["name"][-1]) for what, rule in run.kibana.sent]
+
+
+def test_import_creates_new_rules_and_skips_different_ones(run, capsys):
+    run("--rules-import", "--yes")
+    assert sent(run) == [("create", "C"), ("create", "D")]
+    assert all(rule["enabled"] is False for _, rule in run.kibana.sent)
+    out = capsys.readouterr().out
+    assert "1 rule(s) differ and are skipped; --rules-overwrite replaces Kibana's version" in out
+    assert "created in Kibana, switched off: [VElastic] C" in out and not run.a.exists()
+
+
+def test_import_one_rule_and_overwrite(run):
+    run("--rules-import", "--yes", "--rule", "3")
+    run("--rules-import", "--yes", "--rule", "2", "--rules-overwrite")
+    assert sent(run) == [("create", "C"), ("change", "B")] and run.kibana.sent[1][1]["query"] == "old"
+
+
+@pytest.mark.parametrize("text, count", [("y", 3), ("", 0)])
+def test_import_asks_first(run, monkeypatch, text, count):
+    asked = []
+    answer(monkeypatch, text)
+    monkeypatch.setattr("builtins.input", lambda question: asked.append(question) or text)
+    run("--rules-import", "--rules-overwrite")
+    assert asked == ["In Kibana: create 2 rule(s), switched off and change 1 existing rule(s)? [y/N] "]
+    assert len(run.kibana.sent) == count
+
+
+def test_a_refused_rule_does_not_stop_the_others(run, monkeypatch, capsys):
+    real = run.kibana.create_rule
+
+    def create(self, rule):
+        if rule["name"].endswith("C"):
+            raise KibanaError("Kibana answered 400: unknown type")
+        return real(self, rule)
+    monkeypatch.setattr(run.kibana, "create_rule", create)
+    with pytest.raises(SystemExit) as info:
+        run("--rules-import", "--yes")
+    assert info.value.code == 1 and sent(run) == [("create", "D")]
+    assert "[VElastic] C: Kibana answered 400: unknown type" in capsys.readouterr().err
+
+
+def test_after_no_answer_nothing_more_is_sent(run, monkeypatch, capsys):
+    def create(self, rule):
+        raise KibanaUnreachable("cannot connect to https://so.example: timed out")
+    monkeypatch.setattr(run.kibana, "create_rule", create)
+    with pytest.raises(SystemExit):
+        run("--rules-import", "--yes")
+    err = capsys.readouterr().err
+    assert "[VElastic] C: cannot connect" in err and "may or may not" in err and "[VElastic] D: not sent" in err
+
+
+def test_a_setting_that_kibana_keeps_is_reported(run, monkeypatch, capsys):
+    monkeypatch.setattr(run.kibana, "rules", [kibana_rule("[VElastic] B", "r2", timestamp_override="event.ingested")])
+    with pytest.raises(SystemExit):
+        run("--rules-import", "--yes", "--rules-overwrite", "--rule", "2")
+    assert sent(run) == [("change", "B")]
+    assert "still differs" in (err := capsys.readouterr().err) and "timestamp_override" in err
