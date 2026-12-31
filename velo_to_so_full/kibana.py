@@ -24,6 +24,10 @@ class KibanaError(Exception):
     """A message for the user; never holds the password or the session token."""
 
 
+class KibanaUnreachable(KibanaError):
+    """No answer. After a write it isn't known whether Kibana did it."""
+
+
 def kibana_url(values: dict) -> str:
     """The kibana_url setting, or Security Onion's Kibana on the Elasticsearch host."""
     if values.get("kibana_url"):
@@ -90,7 +94,8 @@ class Kibana:
             with response:
                 status, answer_headers, raw = response.status, response.headers, response.read()
         except (OSError, http.client.HTTPException) as exc:
-            raise KibanaError(f"cannot connect to {self._origin}: {getattr(exc, 'reason', None) or exc}") from None
+            reason = getattr(exc, "reason", None) or exc
+            raise KibanaUnreachable(f"cannot connect to {self._origin}: {reason}") from None
         try:
             data = json.loads(raw)
         except ValueError:
@@ -143,7 +148,8 @@ class Kibana:
             raise KibanaError("Kibana rejected the user or password")
         if status == 403:
             raise KibanaError(f"user {self._user} has no rights for detection rules in Kibana")
-        raise KibanaError(f"Kibana answered {status}: {data.get('message') or 'no message'}")
+        error = KibanaUnreachable if status in (502, 503, 504) else KibanaError  # a proxy that got no answer
+        raise error(f"Kibana answered {status}: {data.get('message') or 'no message'}")
 
     def find_rules(self) -> list:
         """Every rule a person made, as Kibana's dicts; Elastic's prebuilt ones are left out."""
@@ -164,3 +170,10 @@ class Kibana:
         view = self._api("GET", path, missing_ok=True).get("data_view") or {}
         patterns = [part.strip() for part in (view.get("title") or "").split(",")]
         return [part for part in patterns if part], bool(view.get("runtimeFieldMap"))
+
+    def create_rule(self, rule: dict) -> dict:
+        return self._api("POST", "/api/detection_engine/rules", rule)
+
+    def change_rule(self, rule: dict) -> dict:
+        """Change the fields given; Kibana keeps the others, e.g. alert actions and exceptions."""
+        return self._api("PATCH", "/api/detection_engine/rules", rule)

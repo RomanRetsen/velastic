@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 import kibana
-from kibana import Kibana, KibanaError, kibana_url
+from kibana import Kibana, KibanaError, KibanaUnreachable, kibana_url
 
 GOOD = "Basic " + base64.b64encode(b"u@x:secret-pw").decode()
 
@@ -60,11 +60,13 @@ class Handler(BaseHTTPRequestHandler):
         if "/api/data_views/data_view/" in self.path:
             view = server.views.get(self.path.rsplit("/", 1)[1])
             return self.answer(200, {"data_view": view}) if view else self.answer(404, {"message": "not found"})
+        if self.command in ("POST", "PATCH"):
+            return self.answer(200, {"id": "new", **body})
         page = int(self.path.split("page=")[1].split("&")[0])
         start = (page - 1) * kibana.PAGE
         self.answer(200, {"total": len(server.rules), "data": server.rules[start:start + kibana.PAGE]})
 
-    do_GET = do_POST = do_DELETE = handle_any
+    do_GET = do_POST = do_PATCH = do_DELETE = handle_any
 
 
 @pytest.fixture
@@ -170,3 +172,21 @@ def test_the_address_defaults_to_the_elasticsearch_host():
     assert kibana_url({"kibana_url": "http://127.0.0.1:5601/", "es_url": "https://x"}) == "http://127.0.0.1:5601"
     with pytest.raises(KibanaError, match="kibana_url"):
         kibana_url({"kibana_url": None, "es_url": None})
+
+
+@pytest.mark.parametrize("status, unknown", [(400, False), (409, False), (504, True)])
+def test_a_refused_write_differs_from_one_without_an_answer(server, status, unknown):
+    server.api_status = status
+    with connect(server) as client:
+        with pytest.raises(KibanaError) as info:
+            client.create_rule({})
+    assert isinstance(info.value, KibanaUnreachable) is unknown
+
+
+def test_creates_and_changes_a_rule(server):
+    with connect(server) as client:
+        assert client.create_rule({"rule_id": "a", "name": "A"})["id"] == "new"
+        assert client.change_rule({"rule_id": "a", "name": "B"})["name"] == "B"
+    writes = [(method, path, body) for method, path, body, _ in server.calls if "/detection_engine/" in path]
+    assert writes == [("POST", "/kibana/api/detection_engine/rules", {"rule_id": "a", "name": "A"}),
+                      ("PATCH", "/kibana/api/detection_engine/rules", {"rule_id": "a", "name": "B"})]
