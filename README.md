@@ -48,6 +48,8 @@ anything that matches `logs-*` sees them.
 - **Hunt presets:** save a set of artifacts under a name, such as
   "Persistence", and launch it as one hunt whenever you want, on all machines or
   on some, with a CPU limit ([how](velo_to_so_full/USAGE.md#hunt-presets)).
+
+  ![Launching a hunt preset in the VElastic GUI: its artifacts, the target and the query that will run](docs/velastic-presets.png)
 - **Scheduled hunts:** launch hunts periodically with cron times and moving date
   parameters while watch mode is on ([how](velo_to_so_full/USAGE.md#scheduled-hunts)).
 
