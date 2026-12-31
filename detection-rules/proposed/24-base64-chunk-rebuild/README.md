@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] Base64 Chunk Rebuild` |
 | Rule type | EQL sequence |
+| Severity (risk score) | Critical (99) |
 | MITRE ATT&CK | T1140 Deobfuscate/Decode Files |
 | Hunts | Evtx Security (4688, with command lines). |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 Unit 42 saw this when certutil downloads were blocked: many `cmd /c echo
 <chunk>|set /p=>>file` runs, then a decode. The pattern is rare outside

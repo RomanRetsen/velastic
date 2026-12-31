@@ -14,14 +14,18 @@ detection-rules/
 │       └── rule.ndjson   the rule as saved by velastic_cli.py --rules-export
 └── proposed/             rules written but not yet run on real data
     └── NN-short-name/
-        └── README.md
+        ├── README.md
+        └── rule.ndjson   only once the fields it uses are known to exist
 ```
 
 Rule numbers are permanent: a rule keeps its number when it moves from
 `proposed/` to `confirmed/`, and numbers are never reused.
 
-To import a confirmed rule: Kibana → Security → Rules → **Import rules**, then
-pick its `rule.ndjson`. Change the index patterns, schedule and look-back to
+To send rules to Kibana, one or all: `velastic_cli.py --rules-import` or the
+GUI's Detection rules window
+([how](../velo_to_so_full/USAGE.md#detection-rules-send-them-to-kibana)). By
+hand: Kibana → Security → Rules → **Import rules**, then pick a `rule.ndjson`.
+Rules arrive switched off. Change the index patterns, schedule and look-back to
 fit your environment.
 
 ## Confirmed rules
@@ -137,7 +141,8 @@ Any rule here can also be created with `POST /api/detection_engine/rules`
 [CONTRIBUTING.md](../CONTRIBUTING.md#adding-a-detection-rule) has the
 checklist for adding a rule; these are the steps for promoting one.
 
-1. Create the rule in Kibana and run it against test data until it fires.
+1. Send the rule to Kibana (`--rules-import --rule NN`) or create it there,
+   switch it on, and run it against test data until it fires.
 2. `git mv proposed/NN-name confirmed/NN-name`.
 3. Save it with `python3 velastic_cli.py --rules-export`
    ([how](../velo_to_so_full/USAGE.md#detection-rules-copy-them-from-kibana)).

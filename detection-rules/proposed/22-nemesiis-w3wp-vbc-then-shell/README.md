@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] NemesIIS Exploit Execution` |
 | Rule type | EQL sequence |
+| Severity (risk score) | Critical (99) |
 | MITRE ATT&CK | T1190 Exploit Public-Facing Application, T1059.003 Windows Command Shell |
 | Hunts | Evtx Security (4688). |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 The exploit's own footprint: the same worker process first starts the VB.NET
 compiler, then the command it injected. Evtx only.

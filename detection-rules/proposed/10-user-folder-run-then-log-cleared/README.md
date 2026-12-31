@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] Log Cleared After Execution` |
 | Rule type | EQL sequence |
+| Severity (risk score) | High (73) |
 | MITRE ATT&CK | T1070.001 Clear Windows Event Logs |
 | Hunts | `Windows.Forensics.Prefetch`, Evtx (Security 1102, System 104). |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 Clearing a log destroys the events before it, but the "log cleared" event is
 written into the new log, and Prefetch is untouched. The run and the wipe

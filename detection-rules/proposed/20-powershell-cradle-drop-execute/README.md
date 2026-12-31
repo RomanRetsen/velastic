@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] PowerShell Download Cradle` |
 | Rule type | EQL sequence |
+| Severity (risk score) | High (73) |
 | MITRE ATT&CK | T1059.001 PowerShell, T1105 Ingress Tool Transfer |
 | Hunts | Evtx with `Microsoft-Windows-PowerShell%4Operational.evtx` (4104 script block logging), `Windows.Forensics.Usn`, `Windows.Forensics.Prefetch`. |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 PowerShell download cradle → executable dropped → executed.
 

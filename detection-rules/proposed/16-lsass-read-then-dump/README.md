@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] LSASS Dump` |
 | Rule type | EQL sequence |
+| Severity (risk score) | High (73) |
 | MITRE ATT&CK | T1003.001 LSASS Memory |
 | Hunts | Evtx with Sysmon (event 10), `Windows.Forensics.Usn`. |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 LSASS memory read, then a dump file written (credential theft).
 

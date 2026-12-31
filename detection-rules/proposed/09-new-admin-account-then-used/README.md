@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] New Admin Account Used` |
 | Rule type | EQL sequence |
+| Severity (risk score) | High (73) |
 | MITRE ATT&CK | T1136.001 Local Account, T1098 Account Manipulation |
 | Hunts | Evtx, Security (4720, 4732, 4624). |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 New local account, added to Administrators, then used.
 

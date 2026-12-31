@@ -192,6 +192,31 @@ folder's `rule.ndjson`.
 `--yes` skips the question, for scripts. The exit code is 1 if a rule has a
 problem or Kibana can't be reached.
 
+## Detection rules: send them to Kibana
+
+    python3 velastic_cli.py --rules-import            # all rules
+    python3 velastic_cli.py --rules-import --rule 7   # one rule
+
+It shows the same list, asks, and sends the `rule.ndjson` files:
+
+- **Only in the repository:** the rule is created, **switched off**. Read it in
+  Kibana and switch it on there.
+- **Different:** only with `--rules-overwrite`. Kibana's rule is changed to the
+  file's settings. Whether it is on, its alert actions and its exceptions stay.
+- **Not ready:** there is no `rule.ndjson` yet, so nothing is sent.
+
+Nothing is deleted. Just before sending, the rules are read again: one that
+somebody changed since the list was made is left alone. These need a change in
+Kibana by hand, and the message says so:
+
+- A setting that is in Kibana but not in the file: Kibana only takes new
+  values, it doesn't clear old ones.
+- Other index patterns for a rule on a data view: the view wins over them.
+- Another rule type: create a new rule.
+
+The user needs the right to edit rules in Kibana. `--rule`, `--rules-match`
+and `--yes` work as for the export.
+
 ## Scheduled hunts
 
 VElastic can launch hunts periodically, like cron. It does so **only while
@@ -366,13 +391,16 @@ or hours, in its own subnet. The map can't see:
 
 ### Detection rules
 
-Detection rules... (bottom right) is `--rules-list` and `--rules-export` in a
-window ([states, login and what is saved](#detection-rules-copy-them-from-kibana)).
+Detection rules... (bottom right) is `--rules-list`, `--rules-export` and
+`--rules-import` in a window
+([states, login and what is saved](#detection-rules-copy-them-from-kibana),
+[what is sent](#detection-rules-send-them-to-kibana)).
 It reads the rules when it opens and on Refresh. Select a rule to see what
 differs. Tick one or several, or use **Select all** (only the rules found by
-the search), and press **Save to repository**. It asks before replacing a file
-that differs. Rules without a tick box can't be saved; the details say why or
-the folder is missing. Nothing is changed in Kibana.
+the search). **Save to repository** asks before replacing a file that differs;
+**Send to Kibana** always asks and names the rules. A rule that differs can go
+either way, so look at the differences first. Rules without a tick box can't be
+copied: they are the same, not ready, have a problem or have no folder.
 
 ### Accounts
 
@@ -636,9 +664,10 @@ returned every row.
 | `--rules-list` | — | Compare the detection rules in Kibana with the repository and exit |
 | `--rules-export` | — | Save detection rules from Kibana to the repository and exit |
 | `--rule` | all with the prefix | Only this rule, by folder number or name; repeatable |
+| `--rules-import` | — | Send detection rules from the repository to Kibana and exit |
 | `--rules-match` | — | Only rules whose name matches this regular expression |
-| `--rules-overwrite` | off | With `--rules-export`: also replace files that differ |
-| `--yes` | off | With `--rules-export`: don't ask before writing |
+| `--rules-overwrite` | off | With `--rules-export` or `--rules-import`: also replace rules that differ |
+| `--yes` | off | With `--rules-export` or `--rules-import`: don't ask before writing |
 | `--kibana-url` | `/kibana` on the `--es-url` host | Kibana address for the detection rules |
 | `--rules-prefix` | `[VElastic]` | Only rules whose name starts with this |
 | `--rules-dir` | `detection-rules/` in the repo root | Folder with `confirmed/` and `proposed/` |

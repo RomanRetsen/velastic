@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] Webshell Dropped` |
 | Rule type | EQL sequence |
+| Severity (risk score) | High (73) |
 | MITRE ATT&CK | T1505.003 Web Shell |
 | Hunts | Evtx Security (4688), `Windows.Forensics.Usn` (mapped). |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 Persistence and second stages: an `.aspx` dropped in the web root, or a tool
 downloaded to a writable folder.

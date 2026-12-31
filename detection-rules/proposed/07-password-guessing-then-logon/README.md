@@ -5,9 +5,11 @@
 | Status | 🧪 Proposed: not yet run on real data |
 | Kibana rule name | `[VElastic] Brute Force Then Logon` |
 | Rule type | EQL sequence |
+| Severity (risk score) | High (73) |
 | MITRE ATT&CK | T1110.001 Password Guessing |
 | Hunts | `Windows.EventLogs.Evtx`, Security log (4624, 4625). |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), written by hand, not yet run on real data |
+| Schedule | every `1h`, look-back `7d` |
 
 Five failed logons to one account on one host, then a network or RDP logon to
 the same account that works.

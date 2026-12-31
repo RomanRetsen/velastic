@@ -764,8 +764,9 @@ results and limits):
 The files are made for Elastic 8.0 or later; rule 5 (ES|QL) needs 8.11.
 Rules arrive switched off: enable them after the import.
 
-To compare the rules in Kibana with this folder, or save them here, use
-`--rules-list` and `--rules-export`, for one rule or all of them
+To compare the rules in Kibana with this folder and copy them either way, one
+or all of them, use the GUI's Detection rules window or `--rules-list`,
+`--rules-export` and `--rules-import`
 ([how](velo_to_so_full/USAGE.md#detection-rules-copy-them-from-kibana)).
 
 The [index](detection-rules/README.md) lists them all, with the conventions
