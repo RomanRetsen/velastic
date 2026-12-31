@@ -33,7 +33,7 @@ from gui.resources import ResourceGauges
 from gui.rules_dialog import RulesDialog
 from gui.schedules_dialog import SchedulesDialog
 from gui.settings_dialog import LABELS, SettingsDialog
-from gui.style import COLORS, colored, dot_pixmap, muted, person_icon, preset_icon
+from gui.style import COLORS, colored, dot_pixmap, magnifier_icon, muted, person_icon, preset_icon
 from gui.tasks import run_in_background
 from gui.watch import IDLE, STOPPING, WAITING, ScheduleController, WatchController, format_countdown
 from gui.worker import Backend, Worker
@@ -242,7 +242,7 @@ class MainWindow(QMainWindow):
         self.accounts_action = action(person_icon(), "Accounts…", self._show_accounts,
                                       "Which accounts were used on which Windows computers in the last 7 days, and "
                                       "what is new (launches a hunt that reads the Security logs)")
-        self.rules_action = action("SP_FileDialogListView", "Detection rules…", self._show_rules,
+        self.rules_action = action(magnifier_icon(), "Detection rules…", self._show_rules,
                                    "Compare the detection rules in Kibana with the detection-rules folder, and "
                                    "copy them either way")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,

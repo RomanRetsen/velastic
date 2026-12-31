@@ -3,7 +3,7 @@
 """Colours and small widget helpers shared by the GUI. The colours are
 mid-tones that read on both light and dark palettes."""
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPalette, QPixmap, QPolygonF
+from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPalette, QPen, QPixmap, QPolygonF
 
 COLORS = {
     "ok": "#3fa96b", "exported": "#3fa96b", "success": "#3fa96b",
@@ -65,6 +65,20 @@ def preset_icon() -> QIcon:
             painter.drawRoundedRect(QRectF(1, y, width, 3), 1, 1)
         painter.setBrush(QColor(COLORS["ok"]))
         painter.drawPolygon(QPolygonF([QPointF(9, 6), QPointF(15.5, 10.5), QPointF(9, 15)]))
+
+    return _drawn_icon(draw)
+
+
+def magnifier_icon() -> QIcon:
+    """A magnifying glass, for detection."""
+    def draw(painter):
+        painter.setPen(QPen(QColor(COLORS["warning"]), 3, cap=Qt.PenCapStyle.RoundCap))
+        painter.drawLine(QPointF(10.5, 10.5), QPointF(14, 14))
+        glass = QColor(COLORS["skipped"])
+        painter.setPen(QPen(glass, 2))
+        glass.setAlpha(60)
+        painter.setBrush(glass)
+        painter.drawEllipse(QPointF(6.5, 6.5), 5, 5)
 
     return _drawn_icon(draw)
 
