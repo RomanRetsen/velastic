@@ -19,11 +19,11 @@ As created in Kibana (threshold rule):
 
 ```kql
 (
-  (event.code: "4624" and (winlog.logon.type: ("3" or "10" or "9" or "Network" or "RemoteInteractive" or "NewCredentials") or EventData.LogonType: ("3" or "10" or "9")))
+  (event.code: "4624" and (winlog.event_data.LogonType: ("3" or "10" or "9" or "Network" or "RemoteInteractive" or "NewCredentials") or EventData.LogonType: ("3" or "10" or "9")))
   or
   event.code: ("1149" or "21" or "24" or "25")
 )
-and not user.name: ("Administrator" or "administrator" or "SYSTEM" or "LOCAL SERVICE" or "NETWORK SERVICE" or *$)
+and not winlog.event_data.TargetUserName: ("SYSTEM" or "LOCAL SERVICE" or "NETWORK SERVICE" or *$)
 and not source.ip: ("127.0.0.1" or "::1" or "-")
 ```
 
@@ -35,37 +35,33 @@ and not source.ip: ("127.0.0.1" or "::1" or "-")
 | Description | [VElastic] Possible Lateral movement |
 | Source | data view `velociraptor` (`velociraptor-*,logs-velociraptor*`) |
 | Query language | KQL |
-| Threshold | group by `user.name` >= 2, unique values of `host.name` >= 2 |
+| Threshold | group by `winlog.event_data.TargetUserName` >= 2, unique values of `host.name` >= 2 |
 | Severity / Risk score | High / 73 |
 | Max alerts per run | 100 |
-| Tags | `velociraptor` |
+| Tags | `velociraptor`, `velastic` |
 
-## As written it can't fire on our data
+## What works on our data
 
-It uses Winlogbeat's ECS fields, but
-the Evtx mapping ([`velo_to_so_full/mappings/Windows.EventLogs.Evtx.yaml`](../../../velo_to_so_full/mappings/Windows.EventLogs.Evtx.yaml)) copies
-`EventData` whole to `winlog.event_data.*` and writes no `user.name`,
-`source.ip` or `winlog.logon.type`:
+The Evtx mapping ([`velo_to_so_full/mappings/Windows.EventLogs.Evtx.yaml`](../../../velo_to_so_full/mappings/Windows.EventLogs.Evtx.yaml))
+copies `EventData` whole to `winlog.event_data.*` and writes no `user.name`,
+`source.ip` or `winlog.logon.type`. So of this query:
 
-| In the rule | In our documents |
+| Part | Effect |
 |---|---|
-| `winlog.logon.type`, `EventData.LogonType` | `winlog.event_data.LogonType` (`"3"`, `"10"`, … as keyword) |
-| `user.name` | `winlog.event_data.TargetUserName` (4624) |
-| `source.ip` | `winlog.event_data.IpAddress` (keyword) |
+| 4624 with `winlog.event_data.LogonType` 3, 9 or 10 | works: this is what the rule alerts on |
+| `not winlog.event_data.TargetUserName: (…)` | works; `ANONYMOUS LOGON` isn't excluded |
+| `not source.ip: (…)` | none: the address is in `winlog.event_data.IpAddress`, so local logons count too |
+| `1149`, `21`, `24`, `25` | none: these events keep the user elsewhere (see the notes), so the threshold can't group them |
+| `EventData.LogonType` and the logon types by name | none, and harmless |
 
-So the 4624 branch never matches; the `not user.name` / `not source.ip`
-exclusions exclude nothing (a missing field is never equal); and the threshold
-groups by `user.name`, which Evtx documents don't have, so no group ever
-reaches 2 and the rule never alerts.
-
-## Corrected version
+## Tighter version
 
 Network, RDP and runas-netonly logons of 4624 (untested):
 
 ```kql
 winlog.channel: "Security" and event.code: "4624"
 and winlog.event_data.LogonType: ("3" or "10" or "9")
-and not winlog.event_data.TargetUserName: ("Administrator" or "administrator" or "SYSTEM" or "LOCAL SERVICE" or "NETWORK SERVICE" or "ANONYMOUS LOGON" or *$)
+and not winlog.event_data.TargetUserName: ("SYSTEM" or "LOCAL SERVICE" or "NETWORK SERVICE" or "ANONYMOUS LOGON" or *$)
 and not winlog.event_data.IpAddress: ("127.0.0.1" or "::1" or "-")
 ```
 
@@ -84,12 +80,13 @@ header `kbn-xsrf: true`), with the index pattern instead of the data view; set
   "risk_score": 73,
   "max_signals": 100,
   "tags": [
-    "velociraptor"
+    "velociraptor",
+    "velastic"
   ],
   "index": [
     "logs-velociraptor.windows_eventlogs_evtx-*"
   ],
-  "query": "winlog.channel: \"Security\" and event.code: \"4624\" and winlog.event_data.LogonType: (\"3\" or \"10\" or \"9\") and not winlog.event_data.TargetUserName: (\"Administrator\" or \"administrator\" or \"SYSTEM\" or \"LOCAL SERVICE\" or \"NETWORK SERVICE\" or \"ANONYMOUS LOGON\" or *$) and not winlog.event_data.IpAddress: (\"127.0.0.1\" or \"::1\" or \"-\")",
+  "query": "winlog.channel: \"Security\" and event.code: \"4624\" and winlog.event_data.LogonType: (\"3\" or \"10\" or \"9\") and not winlog.event_data.TargetUserName: (\"SYSTEM\" or \"LOCAL SERVICE\" or \"NETWORK SERVICE\" or \"ANONYMOUS LOGON\" or *$) and not winlog.event_data.IpAddress: (\"127.0.0.1\" or \"::1\" or \"-\")",
   "threshold": {
     "field": [
       "winlog.event_data.TargetUserName"
@@ -103,7 +100,7 @@ header `kbn-xsrf: true`), with the index pattern instead of the data view; set
     ]
   },
   "interval": "1h",
-  "from": "now-2h",
+  "from": "now-7d",
   "enabled": true
 }
 ```
@@ -118,7 +115,7 @@ export.
 
 ## Notes
 
-- The RDP events (`1149`, `21`, `24`, `25`) are left out of the corrected
+- The RDP events (`1149`, `21`, `24`, `25`) are left out of the tighter
   version: they keep the user elsewhere (`UserData`, e.g.
   `winlog.user_data.EventXML.User` for 21/24/25, `…Param1` for 1149; check in
   Discover), so one threshold can't group them with 4624. They fit a second
@@ -126,8 +123,8 @@ export.
   restrict them with `winlog.channel:
   "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational"` (1149:
   `…-RemoteConnectionManager/Operational`).
-- Excluding `Administrator` also hides the account attackers most want; keep
-  it only if admins log on to many hosts routinely.
+- `Administrator` isn't excluded: it is the account attackers most want. If
+  admins log on to many hosts routinely, expect alerts for it.
 - Service and monitoring accounts that log on to every host (backup, SCCM,
   vulnerability scanners) will pass the threshold: add them to the exclusion.
 - A second way to fix it: map the ECS fields in the Evtx mapping

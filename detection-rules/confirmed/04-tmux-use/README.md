@@ -30,7 +30,7 @@ process.executable : *tmux*
 | Query language | KQL |
 | Severity / Risk score | Low / 21 |
 | Max alerts per run | 100 |
-| Tags | `tmux`, `velociraptor` |
+| Tags | `velociraptor`, `velastic` |
 | Schedule → Runs every | `5m` |
 
 ## Kibana API
@@ -47,7 +47,7 @@ header `kbn-xsrf: true`), with the index pattern instead of the data view:
   "severity": "low",
   "risk_score": 21,
   "max_signals": 100,
-  "tags": ["tmux", "velociraptor"],
+  "tags": ["velociraptor", "velastic"],
   "index": ["logs-velociraptor.linux_sys_pslist-*"],
   "query": "process.executable : *tmux*",
   "interval": "5m",

@@ -55,7 +55,7 @@ event.dataset: velociraptor.windows_system_services and process.command_line : (
 | Query language | KQL |
 | Severity / Risk score | Medium / 47 |
 | Max alerts per run | 100 |
-| Tags | `velociraptor` |
+| Tags | `velociraptor`, `velastic` |
 
 ## Kibana API
 
@@ -73,7 +73,7 @@ between two exports, because `@timestamp` is the export time:
   "severity": "medium",
   "risk_score": 47,
   "max_signals": 100,
-  "tags": ["velociraptor"],
+  "tags": ["velociraptor", "velastic"],
   "index": ["logs-velociraptor.windows_system_services-*"],
   "query": "event.dataset: velociraptor.windows_system_services and process.command_line : (*qemu* or *COMSPEC* or *127.0.0.1* or *Admin$* or *powershell* or *rundll32* or *cmd.exe* or *echo* or *RemComSvc* or *.bat* or *.cmd* or *certutil* or *vssadmin* or *certmgr* or *bitsadmin* or *\\\\Users\\\\* or *\\\\Windows\\\\Tasks\\\\* or *\\\\PerfLogs\\\\* or *\\\\Windows\\\\Debug\\\\* or *regsvr32* or *msbuild* or *winexesvc.exe* or *DumpSvc.exe* or *pwsh.exe* or *PAExec*)",
   "interval": "1h",

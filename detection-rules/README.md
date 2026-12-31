@@ -28,7 +28,7 @@ fit your environment.
 
 | # | Rule | Type | Severity | Data |
 |---|---|---|---|---|
-| 1 | [Anti-Forensic Cleanup](confirmed/01-anti-forensic-cleanup/) | EQL sequence | Medium | Usn, Prefetch |
+| 1 | [Anti-Forensic Cleanup](confirmed/01-anti-forensic-cleanup/) | EQL sequence | High | Usn, Prefetch |
 | 2 | [Suspicious Services Running](confirmed/02-suspicious-services-running/) | KQL | Medium | Services |
 | 3 | [URL visited by direct IP address](confirmed/03-url-visited-by-direct-ip-address/) | Lucene | Critical | Firefox history |
 | 4 | [Tmux use](confirmed/04-tmux-use/) | KQL | Low | Linux Pslist |
@@ -123,7 +123,7 @@ Any rule here can also be created with `POST /api/detection_engine/rules`
   "description": "<one line>",
   "severity": "high",
   "risk_score": 73,
-  "tags": ["velociraptor"],
+  "tags": ["velociraptor", "velastic"],
   "index": ["logs-velociraptor.<dataset>-*", "..."],
   "query": "<the EQL, on one line, quotes escaped>",
   "interval": "1h",

@@ -38,7 +38,7 @@ AND NOT process.executable RLIKE """.*\\(chrome|msedge|firefox|Teams|OneDrive|sv
 | Query | the query above (ES|QL; no data view or index pattern: `FROM` names the source) |
 | Severity / Risk score | High / 73 |
 | Max alerts per run | 100 |
-| Tags | `velociraptor` |
+| Tags | `velociraptor`, `velastic` |
 
 ## Kibana API
 
@@ -56,7 +56,8 @@ notes):
   "risk_score": 73,
   "max_signals": 100,
   "tags": [
-    "velociraptor"
+    "velociraptor",
+    "velastic"
   ],
   "query": "FROM logs-velociraptor.*\n| WHERE event.dataset == \"velociraptor.windows_forensics_srum_network_usage\"\n| STATS total_mb_sent = SUM(srum.bytes_sent) / 1048576.0,\n        total_records = COUNT(*)\n  BY host.name, process.executable\n| WHERE\ntotal_mb_sent > 1\nAND NOT process.executable RLIKE \"\"\".*\\\\(chrome|msedge|firefox|Teams|OneDrive|svchost)\\.exe\"\"\"\n| SORT total_mb_sent DESC",
   "interval": "1h",

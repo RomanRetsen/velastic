@@ -5,7 +5,7 @@
 | Status | ✅ Confirmed: created and run in Kibana |
 | Kibana rule name | `[VElastic] Anti-Forensic Cleanup` |
 | Rule type | EQL sequence |
-| Severity (risk score) | Medium (47) |
+| Severity (risk score) | High (73) |
 | MITRE ATT&CK | T1070.004 File Deletion |
 | Kibana export | [`rule.ndjson`](rule.ndjson) |
 
@@ -46,7 +46,7 @@ few days deep, so they are always recent:
 |---|---|
 | Source → Index patterns | `logs-velociraptor.windows_forensics_usn-*`, `logs-velociraptor.windows_forensics_prefetch-*` |
 | EQL query | the query above |
-| Advanced → Timestamp override | empty |
+| Advanced → Timestamp override | empty (or `@timestamp`, which means the same) |
 | Schedule → Runs every / Additional look-back | `1h` / `7d` |
 
 Use index patterns, not a data view: the `velociraptor` data view also matched
@@ -67,8 +67,9 @@ header `kbn-xsrf: true`):
   "language": "eql",
   "name": "[VElastic] Anti-Forensic Cleanup",
   "description": "USN journal create -> Prefetch first run -> USN delete of the same program name on one host.",
-  "severity": "medium",
-  "risk_score": 47,
+  "severity": "high",
+  "risk_score": 73,
+  "tags": ["velociraptor", "velastic"],
   "index": ["logs-velociraptor.windows_forensics_usn-*",
             "logs-velociraptor.windows_forensics_prefetch-*"],
   "query": "sequence by host.name with maxspan=10m [any where event.dataset == \"velociraptor.windows_forensics_usn\" and usn.reason in (\"FILE_CREATE\", \"RENAME_NEW_NAME\") and file.name : (\"*.exe\", \"*.com\", \"*.scr\")] by file.name [any where event.dataset == \"velociraptor.windows_forensics_prefetch\"] by process.name [any where event.dataset == \"velociraptor.windows_forensics_usn\" and usn.reason == \"FILE_DELETE\"] by file.name",

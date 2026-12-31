@@ -30,7 +30,7 @@ url.original:/.*[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}.*/
 | Required fields | `url.original` (keyword) |
 | Severity / Risk score | Critical / 99 |
 | Max alerts per run | 100 |
-| Tags | `velociraptor` |
+| Tags | `velociraptor`, `velastic` |
 
 ## Kibana API
 
@@ -47,7 +47,7 @@ set `interval`/`from` to your schedule:
   "severity": "critical",
   "risk_score": 99,
   "max_signals": 100,
-  "tags": ["velociraptor"],
+  "tags": ["velociraptor", "velastic"],
   "index": ["logs-velociraptor.windows_applications_firefox_history-*"],
   "query": "url.original:/.*[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}.*/",
   "required_fields": [{ "name": "url.original", "type": "keyword" }],

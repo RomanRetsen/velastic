@@ -7,14 +7,14 @@
 | Rule type | EQL sequence |
 | MITRE ATT&CK | T1190 Exploit Public-Facing Application |
 | Hunts | `Custom.Velastic.Applications.IISLogs` (new, see below), Evtx Security (4688). |
-| Kibana export | none yet (added when the rule is confirmed) |
+| Kibana export | [`rule.ndjson`](rule.ndjson), not yet run on real data |
 
 [Rule 25](../../proposed/25-nemesiis-request-in-iis-log/) is the same request check on its own, for every attempt.
 
 ## Query
 
 ```eql
-sequence by host.name with maxspan=2m
+sequence by host.name with maxspan=10m
   [any where event.dataset == "velociraptor.custom_velastic_applications_iislogs" and
      (url.path : ("*/.../*", "*/(X(*", "*..") or
       url.original : ("*%u201c*", "*%u201d*", "*%u2028*", "*%u2029*",
