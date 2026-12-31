@@ -147,6 +147,64 @@ that OS, so VElastic refuses the combination here, in the GUI and in schedules.
 Invalid launch options give a usage error (exit code 2). `--launch` needs only the Velociraptor config, not
 Elasticsearch.
 
+## Hunt presets
+
+A preset is a named set of artifacts, such as "Persistence". Create it once,
+then launch it as often as you like. Each launch is **one hunt** with all of its
+artifacts, and watch mode exports it like any other.
+
+In the GUI, press **Presets...** in the status bar: Add..., Edit... and Delete
+change the list, and Launch... starts the selected preset after showing where
+it will run. You can change the target there; that applies to this launch only.
+
+From the CLI (the bare hunt ID is printed on stdout, as with `--launch`):
+
+    python3 velastic_cli.py --launch-preset Persistence
+    python3 velastic_cli.py --launch-preset Persistence --launch-include-labels suspect
+
+The presets are in `presets.yaml` next to the scripts (`--presets-file`). To
+write it by hand, copy [`presets.example.yaml`](presets.example.yaml):
+
+```yaml
+presets:
+  - name: Persistence
+    artifacts:
+      - Windows.System.TaskScheduler
+      - Windows.Sysinternals.Autoruns
+      - Windows.Sys.StartupItems
+      - Windows.System.Services
+    os: windows
+    cpu_limit: 75
+    expires: 1h
+```
+
+Then check it; this needs no server and exits with 1 if something is invalid:
+
+    python3 velastic_cli.py --list-presets
+
+- **Target:** all machines, one OS, or labels; not an OS together with labels.
+  To run a preset on a few machines, give them a label in Velociraptor first. On
+  the command line, `--launch-os`, `--launch-include-labels` and
+  `--launch-exclude-labels` together replace the preset's whole target, so
+  `--launch-include-labels ""` means all machines. The other `--launch-...`
+  options are refused: edit the preset instead.
+- **CPU limit:** 1 to 100 percent, 75 if you don't set it. It is the average
+  share of all cores that the whole Velociraptor client may use on a computer,
+  however many artifacts it collects, so there is no need to divide it. Short
+  peaks above it are normal. A few artifacts bring their own limit, which then
+  applies to them instead.
+- **Parameters:** as in [scheduled hunts](#scheduled-hunts), but `{now}` is the
+  moment you launch. Placeholders and dates need quotes in the file.
+- **Missing artifacts:** if the server doesn't have one of the artifacts,
+  nothing is launched and the log names it.
+- **Shared limits:** the artifacts of a hunt share its row and upload limits on
+  each computer, and the export waits for the slowest one. Split a preset that
+  collects very much.
+- **Names:** the hunts are called `export_preset_<name>_<date>_<time>`, starting
+  with your `--hunt-prefix`.
+
+Saving in the GUI rewrites `presets.yaml`, so comments you added are lost.
+
 ## Detection rules: copy them from Kibana
 
     python3 velastic_cli.py --rules-list
@@ -300,7 +358,7 @@ missing (see Field check), gold retrying, red failed, blue skipped (see
 
 Nothing runs until you press a button: Start watch / Stop / Poll now (F5) /
 Export hunt... / Launch hunt... / Schedules... / Mappings... / ECS hints... /
-Settings... (Ctrl+,) / Detection rules... / Accounts... / Self-generated network map... (these three in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
+Settings... (Ctrl+,) / Presets... / Detection rules... / Accounts... / Self-generated network map... (these four in the status bar). Start watch also turns on the [scheduled hunts](#scheduled-hunts). The
 countdown to the next poll is at the right of the toolbar. Next to it, small gauges show CPU and memory use of the whole machine
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
 turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
@@ -660,6 +718,8 @@ returned every row.
 | `--hunt` | — | Export this one finished hunt ID and exit |
 | `--watch` | off | Poll continuously for newly-finished hunts |
 | `--no-schedule` | off | With `--watch`: don't launch the hunts in the schedules file |
+| `--launch-preset` | — | Launch the [hunt preset](#hunt-presets) with this name, print the hunt's ID and exit |
+| `--list-presets` | — | Check the presets file, print each preset and exit |
 | `--list-schedules` | — | Check the schedules file, print each schedule's next five runs and exit |
 | `--rules-list` | — | Compare the detection rules in Kibana with the repository and exit |
 | `--rules-export` | — | Save detection rules from Kibana to the repository and exit |
@@ -672,6 +732,7 @@ returned every row.
 | `--rules-prefix` | `[VElastic]` | Only rules whose name starts with this |
 | `--rules-dir` | `detection-rules/` in the repo root | Folder with `confirmed/` and `proposed/` |
 | `--schedules-file` | `schedules.yaml` next to the scripts | Hunts to launch periodically in watch mode |
+| `--presets-file` | `presets.yaml` next to the scripts | Hunt presets |
 | `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
 | `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
 | `--auto-stop` / `--no-auto-stop` | on | `--watch` stops a running hunt once every online client has answered, then exports it |

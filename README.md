@@ -45,6 +45,9 @@ anything that matches `logs-*` sees them.
   duplicates.
 - **Verified:** every export is checked by counting the documents in
   Elasticsearch; failures are retried and recorded in `state.json`.
+- **Hunt presets:** save a set of artifacts under a name, such as
+  "Persistence", and launch it as one hunt whenever you want, on all machines or
+  on some, with a CPU limit ([how](velo_to_so_full/USAGE.md#hunt-presets)).
 - **Scheduled hunts:** launch hunts periodically with cron times and moving date
   parameters while watch mode is on ([how](velo_to_so_full/USAGE.md#scheduled-hunts)).
 
@@ -80,7 +83,7 @@ anything that matches `logs-*` sees them.
 
 The GUI in watch mode: processed hunts on the left, the activity log on the
 right, and server health, the next scheduled hunt and the buttons for
-detection rules, accounts and the network map at the bottom.
+presets, detection rules, accounts and the network map at the bottom.
 
 ![VElastic GUI](docs/velastic-gui.png)
 
