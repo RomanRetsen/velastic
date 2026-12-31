@@ -16,6 +16,7 @@ from es_index import CHECK_TIMEOUT, without_userinfo, es_info, make_es_client
 from exporter import ExportSettings, export_and_record, poll_once, reload_mappings
 from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings
+from rules_cli import name_filter, run_rules
 from schedule import ScheduleBook, Scheduler, list_schedules, run_schedule, state_path
 from state import load_state
 from sensitive import sensitive_launch, warn_sensitive
@@ -36,6 +37,10 @@ def build_parser() -> argparse.ArgumentParser:
     modes.add_argument("--launch", action="store_true", help="Launch a new hunt (see --launch-*) and print its ID")
     modes.add_argument("--list-schedules", action="store_true",
                        help="Check the schedules file and print each schedule's next runs")
+    modes.add_argument("--rules-list", action="store_true",
+                       help="Compare the detection rules in Kibana with the repository and print each one's state")
+    modes.add_argument("--rules-export", action="store_true",
+                       help="Save detection rules from Kibana to the repository, as each folder's rule.ndjson")
     parser.add_argument("--no-schedule", action="store_true",
                         help="With --watch: don't launch the hunts in the schedules file")
     launch = parser.add_argument_group("launching a hunt (--launch)")
@@ -50,6 +55,15 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Seconds until the hunt expires and stops (default 3600)")
     launch.add_argument("--launch-param", action="append", default=[], metavar="KEY=VALUE",
                         help="Artifact parameter, applied to every launched artifact; repeatable")
+    rules = parser.add_argument_group("detection rules (--rules-list, --rules-export)")
+    rules.add_argument("--rule", action="append", default=[], metavar="NUMBER|NAME",
+                       help="Only this rule, by its folder number or its name; repeatable. Without it: all rules "
+                            "with the rules prefix")
+    rules.add_argument("--rules-match", metavar="REGEX",
+                       help="Only rules whose name matches this, instead of the rules prefix")
+    rules.add_argument("--rules-overwrite", action="store_true",
+                       help="With --rules-export: also replace files that differ from Kibana")
+    rules.add_argument("--yes", action="store_true", help="With --rules-export: don't ask before writing")
     config.add_options(parser)
     return parser
 
@@ -152,8 +166,17 @@ def main(argv=None) -> None:
     setup_console_logging()
     parser = build_parser()
     args = parser.parse_args(argv)
-    if not (args.hunt or args.watch or args.launch or args.list_schedules):
-        parser.error("must specify --hunt <ID>, --watch, --launch or --list-schedules")
+    rules_mode = args.rules_list or args.rules_export
+    if not (args.hunt or args.watch or args.launch or args.list_schedules or rules_mode):
+        parser.error("must specify --hunt <ID>, --watch, --launch, --list-schedules, --rules-list or --rules-export")
+    if args.rules_match is not None and not rules_mode:
+        parser.error("--rules-match is only for --rules-list and --rules-export")
+    if args.rule and not rules_mode:
+        parser.error("--rule is only for --rules-list and --rules-export")
+    if args.rule and args.rules_match is not None:
+        parser.error("use either --rule or --rules-match")
+    if (args.rules_overwrite or args.yes) and not args.rules_export:
+        parser.error("--rules-overwrite and --yes are only for --rules-export")
     if args.no_schedule and not args.watch:
         parser.error("--no-schedule is only for --watch")
     try:
@@ -164,15 +187,17 @@ def main(argv=None) -> None:
         text, ok = list_schedules(values["schedules_file"], datetime.datetime.now())
         print(text)
         sys.exit(0 if ok else 1)
-    need_es = not args.launch
-    errors = config.validate(values, need_es=need_es)
+    need_es = not args.launch  # the rules use the same address and login
+    errors = config.validate(values, need_es=need_es and not (rules_mode and values["kibana_url"]))
     if errors:
         parser.error("; ".join(errors))
     if need_es and config.missing_credentials(values):
         parser.error("Elasticsearch credentials required (--es-user/--es-password or "
                      "VELO_ES_USER/VELO_ES_PASSWORD)")
-    spec = None
+    spec = wanted = None
     try:
+        if rules_mode:
+            wanted = name_filter(values["rules_prefix"], args.rules_match)
         if args.hunt:
             validate_hunt_id(args.hunt)
         if args.launch:
@@ -183,7 +208,8 @@ def main(argv=None) -> None:
     if spec is not None and not spec.description.startswith(values["hunt_prefix"]):
         log.warning(f"the description doesn't start with {values['hunt_prefix']!r}: --watch won't export this hunt")
 
-    mode = "cli-watch" if args.watch else "cli-launch" if args.launch else "cli-hunt"
+    mode = ("cli-watch" if args.watch else "cli-launch" if args.launch else "cli-rules" if rules_mode
+            else "cli-hunt")
     try:
         lock = acquire(args.lock_file, mode)
     except InstanceLocked as exc:
@@ -193,7 +219,10 @@ def main(argv=None) -> None:
     with hunt_context(args.hunt) if args.hunt else contextlib.nullcontext():
         try:
             setup_file_logging(values["log_dir"])  # after the lock: only one process writes the files
-            run(args, values, spec)
+            if rules_mode:
+                run_rules(args, values, wanted)
+            else:
+                run(args, values, spec)
         except KeyboardInterrupt:
             sys.exit(130)
         except SystemExit as exc:
