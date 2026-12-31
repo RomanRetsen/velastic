@@ -1,8 +1,8 @@
 # Copyright 2026 Roman Nester
 # SPDX-License-Identifier: Apache-2.0
 """The detection rules in Kibana next to the ones in detection-rules/: what
-differs, and saving one or several to the repository. Reading and comparing
-is the same code as --rules-list; nothing is written to Kibana."""
+differs, and copying one or several in either direction. Same code as
+--rules-list, --rules-export and --rules-import."""
 import time
 
 from PyQt6.QtCore import Qt
@@ -13,12 +13,13 @@ from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QHBox
 from gui.search import SearchBox, matches
 from gui.style import COLORS, colored, dot_icon, mono_font
 from gui.tasks import run_in_background
-from rule_sync import DIFFERENT, KIBANA_ONLY, PROBLEM, SAME, save_rule
-from rules_cli import name_filter, read_entries
+from rule_sync import DIFFERENT, KIBANA_ONLY, PROBLEM, REPOSITORY_ONLY, SAME, save_rule
+from rules_cli import name_filter, read_entries, send_entries, send_question
 from velastic_log import log
 
 COL_RULE, COL_STATE, COL_FOLDER = range(3)
-STATE_COLORS = {SAME: "ok", DIFFERENT: "warning", KIBANA_ONLY: "skipped", PROBLEM: "error"}
+STATE_COLORS = {SAME: "ok", DIFFERENT: "warning", KIBANA_ONLY: "skipped", REPOSITORY_ONLY: "mismatch",
+                PROBLEM: "error"}
 
 
 class RulesDialog(QDialog):
@@ -30,9 +31,11 @@ class RulesDialog(QDialog):
         self.resize(980, 640)
         self._login = login
         self.entries = []
+        self._busy = False  # reading or sending
 
         intro = QLabel("Compares the detection rules in Kibana with the detection-rules folder. Tick the rules to "
-                       "save as their folder's rule.ndjson. Nothing is changed in Kibana.")
+                       "copy, then save them as their folder's rule.ndjson or send them to Kibana, where new rules "
+                       "arrive switched off.")
         intro.setWordWrap(True)
         self.search = SearchBox("Search by name, state or folder")
         self.search.textChanged.connect(self._filter)
@@ -68,12 +71,14 @@ class RulesDialog(QDialog):
         self.refresh_button = QPushButton("Refresh")
         self.refresh_button.clicked.connect(self.refresh)
         self.all_button = QPushButton("Select all")
-        self.all_button.setToolTip("Tick every rule in the list that can be saved, or untick them all")
+        self.all_button.setToolTip("Tick every rule in the list that can be copied, or untick them all")
         self.all_button.clicked.connect(self._toggle_all)
         self.save_button = QPushButton()
         self.save_button.clicked.connect(self.save)
+        self.send_button = QPushButton()
+        self.send_button.clicked.connect(self.send)
         row = QHBoxLayout()
-        for button in (self.refresh_button, self.all_button, self.save_button):
+        for button in (self.refresh_button, self.all_button, self.save_button, self.send_button):
             button.setAutoDefault(False)
             row.addWidget(button)
         row.addStretch(1)
@@ -94,22 +99,26 @@ class RulesDialog(QDialog):
         if values is None:
             self._failed("no user and password given")
             return
-        self.refresh_button.setEnabled(False)
         self.error.hide()
-        self.status.setText("Reading the rules from Kibana…")
+        self._set_busy("Reading the rules from Kibana…")
         prefix = values["rules_prefix"]
         run_in_background(read_entries, dict(values), name_filter(prefix),
                           on_done=lambda entries: self._loaded(entries, prefix), on_error=self._failed)
 
+    def _set_busy(self, text: str) -> None:
+        self._busy = bool(text)
+        self.status.setText(text)
+        self._update_buttons()
+
     def _loaded(self, entries: list, prefix: str) -> None:
-        self.refresh_button.setEnabled(True)
+        self._set_busy("")
         self.entries = entries
         self.status.setText(f"{len(entries)} rules whose name starts with {prefix!r}, read at "
                             f"{time.strftime('%H:%M:%S')}")
         self._fill()
 
     def _failed(self, message: str) -> None:
-        self.refresh_button.setEnabled(True)
+        self._set_busy("")
         self.status.setText("The list is from the last successful read." if self.entries else "")
         self.error.setText(f"Kibana's rules could not be read: {message}")
         self.error.show()
@@ -122,7 +131,7 @@ class RulesDialog(QDialog):
         self.table.setRowCount(len(self.entries))
         for row, entry in enumerate(self.entries):
             name = QTableWidgetItem(entry.name)
-            if entry.can_save:
+            if entry.can_save or entry.can_send:
                 name.setFlags(name.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 name.setCheckState(Qt.CheckState.Unchecked)
             state = QTableWidgetItem(dot_icon(COLORS[STATE_COLORS.get(entry.state, "unknown")]), entry.state)
@@ -147,8 +156,9 @@ class RulesDialog(QDialog):
         self._update_buttons()
 
     def _selectable(self) -> list:
-        """The rows on the screen that can be saved."""
-        return [row for row, entry in enumerate(self.entries) if entry.can_save and not self.table.isRowHidden(row)]
+        """The rows on the screen that can be copied."""
+        return [row for row, entry in enumerate(self.entries)
+                if (entry.can_save or entry.can_send) and not self.table.isRowHidden(row)]
 
     def _toggle_all(self) -> None:
         rows = self._selectable()
@@ -163,17 +173,21 @@ class RulesDialog(QDialog):
                                   if 0 <= row < len(self.entries) else "")
 
     def _update_buttons(self) -> None:
-        count = len(self.ticked())
-        rows = self._selectable()
-        self.save_button.setText(f"Save {count} to repository" if count else "Save to repository")
-        self.save_button.setEnabled(count > 0)
+        ticked, rows = self.ticked(), self._selectable()
+        save = sum(entry.can_save for entry in ticked)
+        send = sum(entry.can_send for entry in ticked)
+        self.save_button.setText(f"Save {save} to repository" if save else "Save to repository")
+        self.save_button.setEnabled(save > 0 and not self._busy)
+        self.send_button.setText(f"Send {send} to Kibana…" if send else "Send to Kibana…")
+        self.send_button.setEnabled(send > 0 and not self._busy)
+        self.refresh_button.setEnabled(not self._busy)
         self.all_button.setEnabled(bool(rows))
-        self.all_button.setText("Select none" if rows and count >= len(rows) else "Select all")
+        self.all_button.setText("Select none" if rows and len(ticked) >= len(rows) else "Select all")
 
-    # ---- saving ---------------------------------------------------------------
+    # ---- copying --------------------------------------------------------------
 
     def save(self) -> None:
-        chosen = self.ticked()
+        chosen = [entry for entry in self.ticked() if entry.can_save]
         replaced = [entry.name for entry in chosen if entry.state == DIFFERENT]
         if replaced and QMessageBox.question(
                 self, "Replace files", "These rules differ. Replace the repository's version with Kibana's?\n\n"
@@ -189,3 +203,29 @@ class RulesDialog(QDialog):
         if failed:
             log.error("detection rules not saved: " + "; ".join(failed))
             QMessageBox.warning(self, "Not saved", "\n".join(failed))
+
+    def send(self) -> None:
+        chosen = [entry for entry in self.ticked() if entry.can_send]
+        names = "\n".join(f"{'change' if entry.state == DIFFERENT else 'create'}: {entry.name}" for entry in chosen)
+        if QMessageBox.question(self, "Send to Kibana", f"{send_question(chosen)}\n\n{names}"
+                                ) != QMessageBox.StandardButton.Yes:
+            return
+        values = self._login()
+        if values is None:
+            return
+        self.error.hide()
+        self._set_busy(f"Sending {len(chosen)} rule(s) to Kibana…")
+        run_in_background(send_entries, dict(values), chosen, on_done=self._sent, on_error=self._send_failed)
+
+    def _send_failed(self, message: str) -> None:
+        """Before anything was sent: the login or the first read failed."""
+        self._set_busy("")
+        self.error.setText(f"Nothing was sent: {message}")
+        self.error.show()
+
+    def _sent(self, problems: list) -> None:
+        for problem in problems:
+            log.error(problem)
+        if problems:
+            QMessageBox.warning(self, "Not everything was sent", "\n\n".join(problems))
+        self.refresh()  # shows what Kibana has now

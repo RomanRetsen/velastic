@@ -239,8 +239,8 @@ class MainWindow(QMainWindow):
                                       "Which accounts were used on which Windows computers in the last 7 days, and "
                                       "what is new (launches a hunt that reads the Security logs)")
         self.rules_action = action("SP_FileDialogListView", "Detection rules…", self._show_rules,
-                                   "Compare the detection rules in Kibana with the detection-rules folder, and save "
-                                   "them there")
+                                   "Compare the detection rules in Kibana with the detection-rules folder, and "
+                                   "copy them either way")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,
                                       "Connections, watch and performance options", "Ctrl+,")
         for act in (self.start_action, self.stop_action, self.poll_action):
