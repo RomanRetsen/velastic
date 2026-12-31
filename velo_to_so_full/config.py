@@ -55,9 +55,9 @@ class Option:
 # started from a desktop launcher finds the same files as the CLI; relative
 # paths in velastic.yaml are taken relative to that file. Relative paths given
 # as flags keep their usual meaning (relative to the current directory).
-PATH_OPTIONS = ("config", "state_file", "schedules_file", "mappings_dir", "log_dir")
+PATH_OPTIONS = ("config", "state_file", "schedules_file", "mappings_dir", "log_dir", "rules_dir")
 
-GROUPS = ("Velociraptor", "Elasticsearch", "Watch", "Paths", "Performance")
+GROUPS = ("Velociraptor", "Elasticsearch", "Kibana", "Watch", "Paths", "Performance")
 
 OPTIONS = (
     Option("config", str, os.path.normpath(os.path.join(TOOL_DIR, "..", "api_client.yaml")),
@@ -73,6 +73,12 @@ OPTIONS = (
     Option("allow_sensitive", bool, False,
            "Also export results that hold secrets or personal data (passwords, private keys, cookies; "
            "listed in sensitive.py)", "Elasticsearch", no_flag="--no-allow-sensitive"),
+    Option("kibana_url", str, None,
+           "Kibana URL for the detection rules; empty = https://<Elasticsearch host>/kibana (Security Onion)",
+           "Kibana"),
+    Option("rules_prefix", str, "[VElastic]", "Only detection rules whose name starts with this", "Kibana"),
+    Option("rules_dir", str, os.path.normpath(os.path.join(TOOL_DIR, "..", "detection-rules")),
+           "Directory of detection rules, with confirmed/ and proposed/ in it", "Kibana"),
     Option("poll_interval", int, DEFAULT_POLL_INTERVAL,
            "Seconds between the end of one poll and the start of the next in watch mode", "Watch"),
     Option("hunt_prefix", str, DEFAULT_HUNT_PREFIX,

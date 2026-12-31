@@ -18,6 +18,11 @@ es_user: <elasticsearch-user>
 # es_timeout: 120              # seconds per request before it is retried
 # allow_sensitive: false       # true = also export passwords, private keys, cookies... (see USAGE.md)
 
+# Kibana, for the detection rules (--rules-list, --rules-export)
+# kibana_url: https://<security-onion-manager>/kibana  # default: /kibana on the es_url host
+# rules_prefix: "[VElastic]"   # only rules whose name starts with this
+# rules_dir: ../detection-rules
+
 # Watch mode
 # hunt_prefix: export_         # only hunts whose description starts with this
 # poll_interval: 600           # seconds between polls
