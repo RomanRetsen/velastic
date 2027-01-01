@@ -26,9 +26,9 @@ SCHEDULE_CHECK = 5  # seconds between looks at the clock, so launches are at mos
 
 
 DESCRIPTION = (f"{config.TOOL.name}: export finished Velociraptor hunts into {config.TOOL.server}, one by ID "
-               f"(--hunt) or continuously (--watch), or launch a new hunt (--launch, --launch-preset). Options can also come "
-               f"from {config.TOOL.files['settings']} (shared with {config.TOOL.key}_gui.py); only one {config.TOOL.name} "
-               "process may run at a time.")
+               "(--hunt) or continuously (--watch), or launch a new hunt (--launch, --launch-preset). Options can "
+               f"also come from {config.TOOL.files['settings']} (shared with {config.TOOL.key}_gui.py); only one "
+               f"{config.TOOL.name} process may run at a time.")
 
 
 def _add_rules_options(parser, modes) -> None:
