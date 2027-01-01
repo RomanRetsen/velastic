@@ -155,15 +155,17 @@ def template_properties(mapping: dict) -> dict:
 
 
 def template_dynamic_templates(mapping: dict) -> list:
-    """Index every subfield of each `object` target as keyword."""
+    """Index every subfield of each `object` target as keyword. One template
+    per JSON type: OpenSearch refuses a list in match_mapping_type."""
     return [
-        {f"{target}.*": {
+        {f"{target}.*:{json_type}": {
             "path_match": f"{target}.*",
-            "match_mapping_type": OBJECT_SUBFIELD_JSON_TYPES,
+            "match_mapping_type": json_type,
             "mapping": OBJECT_SUBFIELD_MAPPING,
         }}
         for spec in mapping.values() if spec["type"] == "object"
         for target in targets_of(spec)
+        for json_type in OBJECT_SUBFIELD_JSON_TYPES
     ]
 
 

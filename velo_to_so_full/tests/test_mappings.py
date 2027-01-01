@@ -314,11 +314,11 @@ def test_template_maps_object_subfields_as_keyword_and_adds_event_ingested(tmp_p
     assert props["winlog"]["properties"]["event_data"] == {"type": "object"}
     assert props["event"]["properties"]["ingested"]["type"] == "date"
     assert props["event"]["properties"]["code"]["type"] == "keyword"
-    assert template_dynamic_templates(mapping) == [{"winlog.event_data.*": {
+    assert template_dynamic_templates(mapping) == [{f"winlog.event_data.*:{json_type}": {
         "path_match": "winlog.event_data.*",
-        "match_mapping_type": ["string", "long", "double", "boolean", "date"],
+        "match_mapping_type": json_type,
         "mapping": {"type": "keyword", "ignore_above": 1024},
-    }}]
+    }} for json_type in ("string", "long", "double", "boolean", "date")]
 
 
 def test_load_mappings_rejects_non_date_timestamp(tmp_path):
