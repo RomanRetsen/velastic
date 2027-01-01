@@ -60,3 +60,14 @@ CLAUDE.md
 
 # Personal to-do list (kept locally, not published)
 TODO.md
+
+# Each tool's own private files (VElastic and vopen)
+velastic-*.json
+velastic-*.yaml
+vopen.yaml
+vopen.lock
+vopen-*.json
+vopen-schedules.yaml
+vopen-presets.yaml
+vopen-known_devices.yaml
+velo_to_so_full/vopen-logs/
