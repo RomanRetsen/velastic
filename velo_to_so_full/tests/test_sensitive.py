@@ -7,7 +7,7 @@ import pytest
 from mappings import MAPPING_NAME_RE, mapping_file_stem
 from sensitive import SENSITIVE, sensitive_launch, sensitive_mappings, warn_sensitive
 
-MAPPINGS = Path(__file__).resolve().parents[1] / "mappings"
+MAPPINGS = Path(__file__).resolve().parents[1] / "mappings" / "elasticsearch"
 
 
 @pytest.mark.parametrize("name", sorted(SENSITIVE))

@@ -59,7 +59,7 @@ header `kbn-xsrf: true`), with the index pattern instead of the data view:
 ## Data it needs
 
 A `Linux.Sys.Pslist` hunt exported with
-[`velo_to_so_full/mappings/Linux.Sys.Pslist.yaml`](../../../velo_to_so_full/mappings/Linux.Sys.Pslist.yaml) (`Exe` →
+[`velo_to_so_full/mappings/elasticsearch/Linux.Sys.Pslist.yaml`](../../../velo_to_so_full/mappings/elasticsearch/Linux.Sys.Pslist.yaml) (`Exe` →
 `process.executable`, `keyword`). Pslist is a snapshot and `@timestamp` is the
 export time, so every export alerts once per tmux process running when the
 hunt ran, and a re-export alerts again. With a 5-minute schedule the rule has

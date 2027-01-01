@@ -69,7 +69,7 @@ notes):
 ## Data it needs
 
 A `Windows.Forensics.SRUM` hunt exported with the per-source
-mapping [`velo_to_so_full/mappings/Windows.Forensics.SRUM@Network Usage.yaml`](../../../velo_to_so_full/mappings/Windows.Forensics.SRUM%40Network%20Usage.yaml)
+mapping [`velo_to_so_full/mappings/elasticsearch/Windows.Forensics.SRUM@Network Usage.yaml`](../../../velo_to_so_full/mappings/elasticsearch/Windows.Forensics.SRUM%40Network%20Usage.yaml)
 (branch `multi-source-mappings`, 2026-12-05): `BytesSent` → `srum.bytes_sent`
 (`long`), `App` → `process.executable` (`keyword`, **lowercased**),
 `TimeStamp` → `@timestamp`. Before that feature, SRUM hunts exported no rows.

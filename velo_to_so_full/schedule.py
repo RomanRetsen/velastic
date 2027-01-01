@@ -13,6 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import hunt_entries
+import product
 from hunt_entries import (EntriesError, check_keys, format_expires, parse_expires, parse_parameters, resolve_all,
                           text_list)
 from sensitive import sensitive_launch, warn_sensitive
@@ -25,7 +26,7 @@ REMIND_EVERY = datetime.timedelta(hours=1)
 NAME_RE = re.compile(r"[A-Za-z0-9_.-]+")
 KEYS = ("name", "enabled", "cron", "artifacts", "parameters", "os", "include_labels", "exclude_labels", "expires")
 SEARCH_DAYS = 366 * 8 + 1  # Feb 29 can be eight years away (1896-1904, 2096-2104)
-HEADER = ("# Hunts VElastic launches periodically while watch mode is on; see\n"
+HEADER = (f"# Hunts {product.current().name} launches periodically while watch mode is on; see\n"
           "# schedules.example.yaml. Placeholders and dates need quotes: \"{now-12h}\".\n"
           "# Saving in the GUI rewrites this file and drops other comments.\n")
 
@@ -316,7 +317,11 @@ class Scheduler:
 
 
 def state_path(schedules_path: str) -> str:
-    return os.path.join(os.path.dirname(schedules_path), "schedule_state.json")
+    """Next to the schedules file and named after it, so two tools never share one."""
+    folder, name = os.path.split(schedules_path)
+    stem = os.path.splitext(name)[0]
+    prefix = stem.removesuffix("schedules") if stem.endswith("schedules") else f"{stem}-"
+    return os.path.join(folder, f"{prefix}schedule_state.json")
 
 
 def load_schedule_state(path: str) -> dict:

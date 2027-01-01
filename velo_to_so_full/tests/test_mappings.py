@@ -24,7 +24,7 @@ from mappings import (
     validate_fields,
 )
 
-REPO_MAPPINGS_DIR = Path(__file__).parent.parent / "mappings"
+REPO_MAPPINGS_DIR = Path(__file__).parent.parent / "mappings" / "elasticsearch"
 
 PSLIST_YAML = """\
 artifact: Windows.System.Pslist

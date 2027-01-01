@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass, field
 
 import hunt_entries
+import product
 from hunt_entries import (EntriesError, check_keys, format_expires, parse_expires, parse_parameters, resolve_all,
                           text_list)
 from velociraptor import HuntSpec, build_hunt_query
@@ -16,7 +17,7 @@ PRESET_PART = "preset_"  # follows the hunt prefix in the description of every h
 DEFAULT_CPU_LIMIT = 75   # percent of all cores, for the whole client: Velociraptor doesn't add up its queries
 NAME_RE = re.compile(r"[A-Za-z0-9_.-]+(?: +[A-Za-z0-9_.-]+)*")
 KEYS = ("name", "artifacts", "parameters", "os", "include_labels", "exclude_labels", "cpu_limit", "expires")
-HEADER = ("# Hunt presets: sets of artifacts VElastic launches as one hunt when you ask;\n"
+HEADER = (f"# Hunt presets: sets of artifacts {product.current().name} launches as one hunt when you ask;\n"
           "# see presets.example.yaml. Placeholders and dates need quotes: \"{now-12h}\".\n"
           "# Saving in the GUI rewrites this file and drops other comments.\n")
 

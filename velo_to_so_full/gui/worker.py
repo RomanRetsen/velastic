@@ -8,6 +8,7 @@ import threading
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
+import product
 from backend import ensure_index_template, es_info, make_es_client, rollover
 from bulk_index import CHECK_TIMEOUT, LoginRejected, index_name_for_artifact, without_userinfo
 from exporter import (ExportCancelled, ExportObserver, ExportSettings, check_cancel, export_and_record, poll_once,
@@ -73,7 +74,7 @@ class Backend:
         if self._es is None:
             v = self.values
             self._es = make_es_client(v["es_url"], v["es_user"], v["es_password"], v["es_verify_certs"],
-                                      request_timeout=v["es_timeout"])
+                                      request_timeout=v["es_timeout"], ca_certs=v["es_ca_file"])
         return self._es
 
     def check_velo(self) -> str:
@@ -91,10 +92,10 @@ class Backend:
         try:
             return es_info(self.es(), timeout=min(self.values["es_timeout"], CHECK_TIMEOUT))
         except LoginRejected as exc:
-            raise ServerLoginRejected(f"Elasticsearch at {without_userinfo(self.values['es_url'])}: {exc}",
+            raise ServerLoginRejected(f"{product.current().server} at {without_userinfo(self.values['es_url'])}: {exc}",
                                       self.values["es_password"]) from exc
         except Exception as exc:
-            raise ServerUnreachable(f"cannot connect to Elasticsearch at "
+            raise ServerUnreachable(f"cannot connect to {product.current().server} at "
                                     f"{without_userinfo(self.values['es_url'])}: {exc}") from exc
 
     def mappings(self) -> dict:

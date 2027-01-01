@@ -325,7 +325,7 @@ how mapping files work.
 Velociraptor, such as the IIS log parser in
 [`custom-velo-hunts/`](custom-velo-hunts/). Add each one in the Velociraptor
 GUI (View Artifacts → Add an Artifact, paste the YAML). Its mapping is already
-in `velo_to_so_full/mappings/`, so its hunts export like any other.
+in `velo_to_so_full/mappings/elasticsearch/`, so its hunts export like any other.
 
 **Detection rules.** The rules in [`detection-rules/`](detection-rules/) run
 in Kibana's **Elastic Security** app (on Security Onion, its own Detections module

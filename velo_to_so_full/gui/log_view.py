@@ -12,6 +12,7 @@ from PyQt6.QtGui import QColor, QTextCharFormat, QTextCursor
 from PyQt6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit,
                              QPushButton, QVBoxLayout, QWidget)
 
+import product
 from gui.style import COLORS, bold, mono_font
 from velastic_log import FIELD_MISMATCH, PROGRESS_LOGGER_NAME
 
@@ -175,7 +176,7 @@ class LogView(QWidget):
             bar.setValue(bar.maximum())
 
     def _save_dialog(self) -> None:
-        path, _ = QFileDialog.getSaveFileName(self, "Save log", "velastic.log",
+        path, _ = QFileDialog.getSaveFileName(self, "Save log", product.current().files["log"],
                                               "Log files (*.log *.txt);;All files (*)")
         if path:
             self.save_to(path)

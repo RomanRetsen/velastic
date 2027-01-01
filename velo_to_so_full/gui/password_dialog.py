@@ -4,14 +4,15 @@
 nor VELO_ES_PASSWORD gave one. The password stays in memory only."""
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QVBoxLayout
 
+import product
 from gui.style import muted
 
 
 class PasswordDialog(QDialog):
     def __init__(self, user: str = "", url: str = "", parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Elasticsearch sign-in")
-        intro = QLabel(f"Sign in to {url or 'Elasticsearch'}.")
+        self.setWindowTitle(f"{product.current().server} sign-in")
+        intro = QLabel(f"Sign in to {url or product.current().server}.")
         note = muted(QLabel("The password is kept in memory only and never saved."))
         self.user_edit = QLineEdit(user)
         self.password_edit = QLineEdit()

@@ -12,6 +12,8 @@ import fcntl
 import json
 import os
 
+import product
+
 
 class InstanceLocked(Exception):
     pass
@@ -51,7 +53,7 @@ def acquire(path: str, mode: str) -> InstanceLock:
     except BlockingIOError:
         holder = _holder(fd)
         os.close(fd)
-        raise InstanceLocked(f"velastic already running ({holder}); only one CLI or GUI "
+        raise InstanceLocked(f"{product.current().key} already running ({holder}); only one CLI or GUI "
                              "instance may run at a time") from None
     except BaseException:
         os.close(fd)

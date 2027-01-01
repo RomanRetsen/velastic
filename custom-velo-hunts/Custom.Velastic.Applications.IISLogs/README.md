@@ -25,7 +25,7 @@ another `#Fields` layout are dropped.
 | `SearchRegex` | `.` | Keep lines matching this |
 | `WhitelistRegex` | empty | Drop lines matching this |
 
-**Mapping:** [`velo_to_so_full/mappings/Custom.Velastic.Applications.IISLogs.yaml`](../../velo_to_so_full/mappings/Custom.Velastic.Applications.IISLogs.yaml)
+**Mapping:** [`velo_to_so_full/mappings/elasticsearch/Custom.Velastic.Applications.IISLogs.yaml`](../../velo_to_so_full/mappings/elasticsearch/Custom.Velastic.Applications.IISLogs.yaml)
 (data stream `logs-velociraptor.custom_velastic_applications_iislogs-default`).
 
 **Used by:** rules [21](../../detection-rules/proposed/21-nemesiis-request-then-shell/)

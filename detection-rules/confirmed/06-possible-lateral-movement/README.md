@@ -42,7 +42,7 @@ and not source.ip: ("127.0.0.1" or "::1" or "-")
 
 ## What works on our data
 
-The Evtx mapping ([`velo_to_so_full/mappings/Windows.EventLogs.Evtx.yaml`](../../../velo_to_so_full/mappings/Windows.EventLogs.Evtx.yaml))
+The Evtx mapping ([`velo_to_so_full/mappings/elasticsearch/Windows.EventLogs.Evtx.yaml`](../../../velo_to_so_full/mappings/elasticsearch/Windows.EventLogs.Evtx.yaml))
 copies `EventData` whole to `winlog.event_data.*` and writes no `user.name`,
 `source.ip` or `winlog.logon.type`. So of this query:
 

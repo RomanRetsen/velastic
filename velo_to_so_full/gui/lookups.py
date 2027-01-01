@@ -15,9 +15,9 @@ def velo_check(config_path: str) -> str:
     return "connected"
 
 
-def es_check(url, user, password, verify, timeout) -> str:
-    return es_info(make_es_client(url, user, password, verify,
-                                  request_timeout=min(timeout, CHECK_TIMEOUT), max_retries=0))
+def es_check(url, user, password, verify, timeout, ca_file=None) -> str:
+    return es_info(make_es_client(url, user, password, verify, request_timeout=min(timeout, CHECK_TIMEOUT),
+                                  max_retries=0, ca_certs=ca_file))
 
 
 class VeloLookups:

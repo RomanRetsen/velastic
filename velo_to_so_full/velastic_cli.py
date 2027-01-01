@@ -169,13 +169,13 @@ def run(args, values: dict, spec: HuntSpec) -> None:
     if not mappings:
         log.warning(f"no mapping files in {values['mappings_dir']}; nothing will be exported")
     es = make_es_client(values["es_url"], values["es_user"], values["es_password"], values["es_verify_certs"],
-                        request_timeout=values["es_timeout"])
+                        request_timeout=values["es_timeout"], ca_certs=values["es_ca_file"])
     # Check the connection and credentials now: otherwise a wrong password only
     # shows up when the first hunt is exported, which in --watch may be never.
     try:
-        log.info(f"connected to Elasticsearch: {es_info(es, timeout=min(values['es_timeout'], CHECK_TIMEOUT))}")
+        log.info(f"connected to {config.TOOL.server}: {es_info(es, timeout=min(values['es_timeout'], CHECK_TIMEOUT))}")
     except Exception as exc:
-        raise ConnectionError(f"cannot connect to Elasticsearch at {without_userinfo(values['es_url'])}: "
+        raise ConnectionError(f"cannot connect to {config.TOOL.server} at {without_userinfo(values['es_url'])}: "
                               f"{exc}") from exc
     settings = ExportSettings(chunk_size=values["chunk_size"], velo_timeout=values["velo_timeout"],
                               es_workers=values["es_workers"], allow_sensitive=values["allow_sensitive"],
@@ -220,8 +220,8 @@ def main(argv=None) -> None:
     if errors:
         parser.error("; ".join(errors))
     if need_es and config.missing_credentials(values):
-        parser.error("Elasticsearch credentials required (--es-user/--es-password or "
-                     "VELO_ES_USER/VELO_ES_PASSWORD)")
+        parser.error(f"{config.TOOL.server} credentials required (--{config.TOOL.flag}-user/"
+                     f"--{config.TOOL.flag}-password or {config.TOOL.user_env}/{config.TOOL.password_env})")
     spec = wanted = None
     try:
         if rules_mode:

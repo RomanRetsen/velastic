@@ -38,7 +38,7 @@ cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status
 sc-substatus sc-win32-status time-taken`; lines with another `#Fields` layout
 are dropped). Upload it to the Velociraptor server before hunting. Its mapping
 is
-[velo_to_so_full/mappings/Custom.Velastic.Applications.IISLogs.yaml](../../../velo_to_so_full/mappings/Custom.Velastic.Applications.IISLogs.yaml),
+[velo_to_so_full/mappings/elasticsearch/Custom.Velastic.Applications.IISLogs.yaml](../../../velo_to_so_full/mappings/elasticsearch/Custom.Velastic.Applications.IISLogs.yaml),
 so the rows land in
 `logs-velociraptor.custom_velastic_applications_iislogs-default`. The fields
 the rule uses:

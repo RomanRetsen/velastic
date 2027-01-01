@@ -800,12 +800,12 @@ duplicates.
 
 ## Adding a new artifact mapping
 
-Create `mappings/<Exact.Artifact.Name>.yaml`. The file name, without
+Create `mappings/elasticsearch/<Exact.Artifact.Name>.yaml`. The file name, without
 extension, must equal the artifact name as it appears in `hunts().Artifacts`,
 and must match the `artifact:` key inside the file:
 
 ```yaml
-# mappings/Windows.System.Pslist.yaml
+# mappings/elasticsearch/Windows.System.Pslist.yaml
 artifact: Windows.System.Pslist
 fields:
   Pid:         {target: process.pid,          type: long}
@@ -826,12 +826,12 @@ fields:
 - **`lowercase: true`** (optional, `keyword` and `text` only) indexes the
   value in lower case; for a list, each string in it. Useful for Windows
   names, paths and hashes, which Velociraptor often reports in upper case
-  (see `mappings/Windows.Forensics.Prefetch.yaml`). Only new exports are
+  (see `mappings/elasticsearch/Windows.Forensics.Prefetch.yaml`). Only new exports are
   affected; no rollover is needed. In the GUI's mapping editor it's the
   Lowercase column.
 - **`optional: true`** (optional, any type) marks a field that results may
   normally not have, so the field check doesn't report it as missing (see
-  `UserData` in `mappings/Windows.EventLogs.Evtx.yaml`). It doesn't change
+  `UserData` in `mappings/elasticsearch/Windows.EventLogs.Evtx.yaml`). It doesn't change
   what is exported. In the GUI's mapping editor it's the Optional column.
 - **Unlisted fields** are not indexed. If a listed field is missing from a
   row, or null, it's left out of that document.
@@ -859,7 +859,7 @@ Export sensitive data. While it is off:
 Launching such a hunt, or exporting its sensitive results, logs a warning
 either way.
 
-For artifacts with nested results (see `mappings/Windows.EventLogs.Evtx.yaml`):
+For artifacts with nested results (see `mappings/elasticsearch/Windows.EventLogs.Evtx.yaml`):
 
 - **Dotted keys** read inside a dictionary column: `System.Provider.Name`
   takes `row["System"]["Provider"]["Name"]`.
@@ -901,7 +901,7 @@ source: write **one mapping file per source**, named after Velociraptor's
 full name `Artifact/Source`. In the file name, `@` stands for the `/`:
 
 ```yaml
-# mappings/Windows.Forensics.SRUM@Network Usage.yaml
+# mappings/elasticsearch/Windows.Forensics.SRUM@Network Usage.yaml
 artifact: "Windows.Forensics.SRUM/Network Usage"
 fields:
   TimeStamp:  {target: "@timestamp",       type: date}

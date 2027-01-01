@@ -211,7 +211,7 @@ def test_overdue_runs_count_as_one_and_reload_keeps_them(tmp_path):
 
 def test_missed_runs_are_logged_and_not_launched(tmp_path, capsys):
     write(tmp_path / "s.yaml", entry())
-    sch.save_state(str(tmp_path / "schedule_state.json"), {"evtx": {"hunt_id": "H.1", "scheduled": "2026-12-26T06:00"}})
+    sch.save_state(str(tmp_path / "s-schedule_state.json"), {"evtx": {"hunt_id": "H.1", "scheduled": "2026-12-26T06:00"}})
     scheduler = Scheduler(ScheduleBook(str(tmp_path / "s.yaml")), Clock(D(2026, 12, 28, 10, 0)))
     scheduler.start()
     assert scheduler.due() == [] and "missed since" in capsys.readouterr().err
@@ -262,3 +262,13 @@ def test_the_example_file_is_valid():
     checked = sch.check_entries(sch.read_entries(str(path)))
     assert [error for _label, _schedule, error in checked] == [""] * 5
     assert all(sch.expiry_warning(schedule) == "" for _label, schedule, _error in checked)
+
+
+@pytest.mark.parametrize("schedules, state", [
+    ("velastic-schedules.yaml", "velastic-schedule_state.json"),
+    ("vopen-schedules.yaml", "vopen-schedule_state.json"),
+    ("schedules.yaml", "schedule_state.json"),
+    ("mine.yaml", "mine-schedule_state.json"),
+])
+def test_each_schedules_file_has_its_own_state(schedules, state):
+    assert sch.state_path(f"/x/{schedules}") == f"/x/{state}"

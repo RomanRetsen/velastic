@@ -5,14 +5,14 @@ network_map_layout.json. Laid over the automatic layout of network_map.py. No
 Qt here."""
 import json
 import math
-import os
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+import product
 from mappings import atomic_write
 from network_map import HUB_RADIUS, MARGIN, Layout, NetworkMap, Spot
 
-DEFAULT_LAYOUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "network_map_layout.json")
+DEFAULT_LAYOUT_PATH = product.current().path("layout")
 SYMBOLS = ("router", "switch", "firewall")  # also for a device that was found
 KINDS = (*SYMBOLS, "internet", "note")
 UNKNOWN = ""  # stands for a subnet: the hosts under "Subnet unknown", with their title

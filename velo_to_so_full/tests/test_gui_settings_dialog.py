@@ -102,6 +102,6 @@ def test_connection_checks_use_short_timeouts(monkeypatch):
     assert lk.velo_check("x.yaml") == "connected"
     monkeypatch.setattr(lk, "make_es_client", lambda *a, **k: seen.update(es=k) or "client")
     monkeypatch.setattr(lk, "es_info", lambda client: "info")
-    assert lk.es_check("u", "a", "b", True, 60) == "info"
+    assert lk.es_check("u", "a", "b", True, 60, "ca.pem") == "info"
     assert seen["ping"] == lk.CHECK_TIMEOUT
-    assert seen["es"] == {"request_timeout": lk.CHECK_TIMEOUT, "max_retries": 0}
+    assert seen["es"] == {"request_timeout": lk.CHECK_TIMEOUT, "max_retries": 0, "ca_certs": "ca.pem"}

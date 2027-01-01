@@ -3,13 +3,13 @@
 """The account uses the user approved, per computer, in account_baseline.json.
 It says who worked where and when: personal data, readable by its owner only."""
 import json
-import os
 from pathlib import Path
 
+import product
 from accounts import Snapshot, totals
 from mappings import atomic_write
 
-DEFAULT_BASELINE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "account_baseline.json")
+DEFAULT_BASELINE_PATH = product.current().path("baseline")
 
 
 class BaselineError(ValueError):

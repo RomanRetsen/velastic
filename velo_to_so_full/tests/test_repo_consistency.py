@@ -15,7 +15,7 @@ import yaml
 from rule_sync import RULE_FILE, clean_rule, load_folders
 
 ROOT = Path(__file__).resolve().parents[2]
-MAPPINGS = ROOT / "velo_to_so_full" / "mappings"
+MAPPINGS = ROOT / "velo_to_so_full" / "mappings" / "elasticsearch"
 RULES = ROOT / "detection-rules"
 HUNTS = ROOT / "custom-velo-hunts"
 STATUS = {"confirmed": "✅ Confirmed", "proposed": "🧪 Proposed"}

@@ -20,7 +20,7 @@ GitHub Actions also checks the code style: run `ruff check` in the repo root
 
 ## Adding a mapping
 
-1. **The mapping file**: `velo_to_so_full/mappings/<Artifact.Name>.yaml`
+1. **The mapping file**: `velo_to_so_full/mappings/elasticsearch/<Artifact.Name>.yaml`
    - For one source of a multi-source artifact:
      `<Artifact.Name>@<Source Name>.yaml` (e.g. `Windows.Forensics.SRUM@Network Usage.yaml`).
    - Start from `Windows.System.Pslist.yaml`, or use the GUI's mapping

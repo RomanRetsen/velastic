@@ -84,7 +84,7 @@ header `kbn-xsrf: true`):
 Hunts of `Windows.Forensics.Usn` and
 `Windows.Forensics.Prefetch` on the same hosts, collected close together (the
 USN journal is a rolling log, often only a few days deep), exported with the
-mappings in `velo_to_so_full/mappings/`. These mapping settings matter:
+mappings in `velo_to_so_full/mappings/elasticsearch/`. These mapping settings matter:
 
 - Usn `Filename` and Prefetch `Executable` are `lowercase: true`. EQL join keys
   compare case-sensitively, and Prefetch stores names in upper case.

@@ -42,7 +42,7 @@ fit your environment.
 ## Proposed rules
 
 **On existing mappings:** they use only artifacts that already have a mapping
-in [`velo_to_so_full/mappings/`](../velo_to_so_full/mappings/). What the
+in [`velo_to_so_full/mappings/elasticsearch/`](../velo_to_so_full/mappings/elasticsearch/). What the
 values look like (SID strings, `LogonType` as `"3"`, and so on) still needs
 checking in Discover.
 

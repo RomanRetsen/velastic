@@ -9,17 +9,17 @@ to match as a whole (Hash.MD5, not just MD5). `artifact` limits an entry to
 mapping names matching a wildcard; such an entry beats one without."""
 import fnmatch
 import ipaddress
-import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 
+import product
 from mappings import DATE_RE, TIMESTAMP, VALID_TYPES, atomic_write, is_dotted_name, yaml_scalar
 from velastic_log import log
 
-DEFAULT_HINTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ecs_hints.yaml")
+DEFAULT_HINTS_PATH = product.current().path("hints")
 DEFAULT_HEADER = "# Which ECS field a Velociraptor field usually belongs in; see USAGE.md, \"ECS hints\".\n"
 _SEPARATORS = re.compile(r"[\s_\-]+")
 

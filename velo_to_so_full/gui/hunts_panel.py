@@ -10,6 +10,7 @@ from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget,
                              QListWidgetItem, QMenu, QPushButton, QVBoxLayout, QWidget)
 
+import product
 from gui.search import matches
 from gui.style import COLORS, bold, dot_icon, dot_pixmap, muted
 from schedule import SCHEDULED_PART
@@ -25,7 +26,7 @@ LEGEND = (
     ("mismatch", "Fields missing", "Exported, but some mapped fields are not in the results: "
                                    "re-check the mapping, field names may have changed"),
     ("retrying", "Retrying", "Verification or field check failed; tried again at the next poll"),
-    ("failed", "Failed", "Not retried any more: too many attempts, or Elasticsearch refused some rows"),
+    ("failed", "Failed", f"Not retried any more: too many attempts, or {product.current().server} refused some rows"),
     ("skipped", "Skipped", "You chose not to export its results, which have no mapping (right-click: Undo skip)"),
     ("pending", "Waiting", "Not finished yet, or no mapping (shown with \"Show waiting hunts\")"),
 )

@@ -95,4 +95,4 @@ def test_another_file_is_not_taken_for_presets(tmp_path):
 def test_the_example_file_is_valid_and_its_artifacts_are_mapped():
     checked = presets.check_entries(read_entries(str(TOOL / "presets.example.yaml")))
     assert [(label, error) for label, _preset, error in checked] == [("Persistence", "")]
-    assert set(checked[0][1].artifacts) <= set(artifacts_of(mapping_names(str(TOOL / "mappings"))))
+    assert set(checked[0][1].artifacts) <= set(artifacts_of(mapping_names(str(TOOL / "mappings" / "elasticsearch"))))

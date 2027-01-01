@@ -1,6 +1,7 @@
 grpcio
 pyvelociraptor
 elasticsearch>=8,<9
+opensearch-py>=3,<4
 pyyaml
 PyQt6
 psutil

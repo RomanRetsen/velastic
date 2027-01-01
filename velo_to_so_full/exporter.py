@@ -5,12 +5,12 @@ finished Velociraptor hunt results into Elasticsearch.
 Only artifacts that have a mapping file in the mappings directory are
 exported, and only the fields that mapping lists are indexed. Output goes to
 the "velastic" logger (see velastic_log.py), never straight to the console."""
-import os
 import time
 from dataclasses import dataclass
 
 import grpc
 
+import product
 from velociraptor import (
     get_hunt_status,
     get_hunt_id,
@@ -45,7 +45,7 @@ DEFAULT_POLL_INTERVAL = 600
 AUTO_STOP_MIN_AGE = 60  # seconds a hunt runs before it may be stopped, so clients can pick it up
 FIELD_CHECK_ROWS = 20  # rows read per artifact to compare with its mapping
 FIELD_ADVICE = "re-check the mapping: the artifact's field names (naming convention) may have changed"
-DEFAULT_MAPPINGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mappings")
+DEFAULT_MAPPINGS_DIR = product.current().path("mappings")
 
 
 @dataclass(frozen=True)
@@ -288,7 +288,7 @@ def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, r
         item = next(iter(result.samples[0].values()), {})
         error = item.get("error") or {}
         kind = error.get("type") if isinstance(error, dict) else error
-        return f"{result.failed} rows rejected by Elasticsearch (first: status {item.get('status')}, {kind})"
+        return f"{result.failed} rows rejected by {product.current().server} (first: status {item.get('status')}, {kind})"
 
     if not expected:
         return None

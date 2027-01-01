@@ -98,7 +98,7 @@ class MainWindow(QMainWindow):
         self._closing = False
         self.worker_stuck = False  # set when the worker thread would not stop at close
         self._current_job = ""
-        self.setWindowTitle("VElastic — Velociraptor to Elasticsearch")
+        self.setWindowTitle(f"{config.TOOL.name} — Velociraptor to {config.TOOL.server}")
 
         self.log_view = LogView()
         self.hunts = HuntsPanel()
@@ -197,7 +197,7 @@ class MainWindow(QMainWindow):
         self.hunts.load_state_file(self.values["state_file"])
         self._reload_schedules()
         self._update_actions()
-        log.info("VElastic ready. Nothing runs until you press Start watch, Poll now, "
+        log.info(f"{config.TOOL.name} ready. Nothing runs until you press Start watch, Poll now, "
                  "Export hunt or Launch hunt.")
 
     # ---- layout ------------------------------------------------------------
@@ -277,7 +277,7 @@ class MainWindow(QMainWindow):
 
     def _build_status_bar(self) -> None:
         self.velo_dot = StatusDot("Velociraptor")
-        self.es_dot = StatusDot("Elasticsearch")
+        self.es_dot = StatusDot(config.TOOL.server)
         self.mode_label = QLabel("Idle")
         self.prefix_label = muted(QLabel())
         self.schedule_problem = colored(QLabel(), "error")
@@ -324,7 +324,7 @@ class MainWindow(QMainWindow):
             credentials = dialog.credentials() if accepted else None
             dialog.deleteLater()
             if not accepted:
-                log.warning("no Elasticsearch credentials given; nothing started")
+                log.warning(f"no {config.TOOL.server} credentials given; nothing started")
                 return False
             user, password = credentials
             self.values.update(es_user=user, es_password=password)
@@ -523,7 +523,7 @@ class MainWindow(QMainWindow):
 
     def _reexport(self, hunt_id: str) -> None:
         answer = QMessageBox.question(self, "Export again", f"Export {hunt_id} again now?\n\nRows already in "
-                                      "Elasticsearch are skipped (they have the same document ID).")
+                                      f"{config.TOOL.server} are skipped (they have the same document ID).")
         if answer == QMessageBox.StandardButton.Yes and self._ready_for_es():
             self.worker.export_hunt(hunt_id)
 
@@ -615,13 +615,13 @@ class MainWindow(QMainWindow):
             return
         password = v["es_password"]
         self._check_side("es", es_check, v["es_url"], v["es_user"], password, v["es_verify_certs"], v["es_timeout"],
-                         on_error=lambda message: message.startswith(LOGIN_REJECTED)
+                         v["es_ca_file"], on_error=lambda message: message.startswith(LOGIN_REJECTED)
                          and self._es_login_rejected(password))
 
     def _log_health_change(self, side: str, ok: bool, detail: str) -> None:
         """Log a background check only when its outcome changes, not on every check,
         so a wrong password or a server going down shows up in the log."""
-        name = "Velociraptor" if side == "velo" else "Elasticsearch"
+        name = "Velociraptor" if side == "velo" else config.TOOL.server
         previous = self._health_failure.get(side)
         if not ok and detail != previous:
             log.error(f"{name} check failed: {detail}")
@@ -639,7 +639,7 @@ class MainWindow(QMainWindow):
         if self.watch.state != IDLE:
             self.watch.stop()
             self.schedules.stop()
-        log.warning(f"Elasticsearch rejected the login for {self.values.get('es_user')!r}; watch stopped. "
+        log.warning(f"{config.TOOL.server} rejected the login for {self.values.get('es_user')!r}; watch stopped. "
                     "Press Start watch or Poll now to enter the user and password again.")
         self._update_mode()
         self._update_actions()
@@ -704,7 +704,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event) -> None:
         if self._busy:
             if not self._closing:
-                answer = QMessageBox.question(self, "Quit VElastic",
+                answer = QMessageBox.question(self, f"Quit {config.TOOL.name}",
                                               f"{self._current_job or 'A job'} is still running. Stop it and quit?")
                 if answer != QMessageBox.StandardButton.Yes:
                     event.ignore()

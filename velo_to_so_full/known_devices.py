@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """The devices without an agent that the user recognised on the network map:
 {MAC address: name}, in known_devices.yaml."""
-import os
 from pathlib import Path
 
 import yaml
 
+import product
 from mappings import atomic_write
 
-DEFAULT_KNOWN_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "known_devices.yaml")
+DEFAULT_KNOWN_PATH = product.current().path("known_devices")
 
 
 class KnownDevicesError(ValueError):

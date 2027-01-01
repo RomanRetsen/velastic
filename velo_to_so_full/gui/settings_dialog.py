@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Settings dialog: every option from config.OPTIONS, one tab per group,
 with connection tests. Apply and Save both take effect at once; Save also
-writes velastic.yaml (never the password)."""
+writes the settings file (never the password)."""
 from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
                              QHBoxLayout, QLabel, QLineEdit, QPushButton, QSpinBox, QTabWidget, QToolButton,
                              QVBoxLayout, QWidget)
@@ -14,7 +14,7 @@ from gui.tasks import run_in_background
 
 LABELS = {
     "config": "API client config", "es_url": "URL", "es_user": "User", "es_password": "Password",
-    "es_verify_certs": "Verify TLS certificate", "es_timeout": "Request timeout",
+    "es_verify_certs": "Verify TLS certificate", "es_ca_file": "CA certificate file", "es_timeout": "Request timeout",
     "allow_sensitive": "Export sensitive data",
     "kibana_url": "URL", "rules_prefix": "Rule name prefix", "rules_dir": "Rules directory",
     "poll_interval": "Poll interval", "hunt_prefix": "Hunt prefix",
@@ -24,7 +24,7 @@ LABELS = {
     "chunk_size": "Bulk chunk size", "es_workers": "Parallel bulk requests",
     "velo_timeout": "Velociraptor query timeout",
 }
-PATH_KINDS = {"config": "open", "state_file": "save", "schedules_file": "save", "presets_file": "save",
+PATH_KINDS = {"config": "open", "es_ca_file": "open", "state_file": "save", "schedules_file": "save", "presets_file": "save",
               "mappings_dir": "dir", "log_dir": "dir", "rules_dir": "dir"}
 SPINS = {  # name: (minimum, maximum, suffix)
     "poll_interval": (10, 7 * 86400, " s"),
@@ -34,7 +34,7 @@ SPINS = {  # name: (minimum, maximum, suffix)
     "velo_timeout": (1, 7 * 86400, " s"),
 }
 REQUIRED_PATHS = ("config", "state_file", "schedules_file", "presets_file", "mappings_dir", "log_dir")
-OPTIONAL_TEXT = {"es_url", "es_user", "es_password", "kibana_url"}  # empty means "not set"
+OPTIONAL_TEXT = {"es_url", "es_ca_file", "es_user", "es_password", "kibana_url"}  # empty means "not set"
 
 
 class SettingsDialog(QDialog):
@@ -56,8 +56,8 @@ class SettingsDialog(QDialog):
                     form.addRow(LABELS[option.name], self._editor(option, values.get(option.name)))
             if group == "Velociraptor":
                 form.addRow("", self._test_row("velo", "Test Velociraptor connection"))
-            elif group == "Elasticsearch":
-                form.addRow("", self._test_row("es", "Test Elasticsearch connection"))
+            elif group == config.SERVER_GROUP:
+                form.addRow("", self._test_row("es", f"Test {config.TOOL.server} connection"))
             tabs.addTab(page, group)
 
         self.error_label = colored(QLabel(), "error")
@@ -150,7 +150,8 @@ class SettingsDialog(QDialog):
         elif kind == "save":
             path, _ = QFileDialog.getSaveFileName(self, LABELS[name], edit.text(), "JSON (*.json);;All files (*)")
         else:
-            path, _ = QFileDialog.getOpenFileName(self, LABELS[name], edit.text(), "YAML (*.yaml *.yml);;All files (*)")
+            kinds = "Certificates (*.pem *.crt)" if name == "es_ca_file" else "YAML (*.yaml *.yml)"
+            path, _ = QFileDialog.getOpenFileName(self, LABELS[name], edit.text(), f"{kinds};;All files (*)")
         if path:
             edit.setText(path)
 
@@ -200,7 +201,7 @@ class SettingsDialog(QDialog):
             run_in_background(velo_check, v["config"], on_done=done, on_error=failed)
         else:
             run_in_background(es_check, v["es_url"], v["es_user"], v["es_password"], v["es_verify_certs"],
-                              v["es_timeout"], on_done=done, on_error=failed)
+                              v["es_timeout"], v["es_ca_file"], on_done=done, on_error=failed)
 
     def _finish(self, persist: bool) -> None:
         self.persist = persist

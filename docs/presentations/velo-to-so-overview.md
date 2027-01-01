@@ -128,7 +128,7 @@ Plus pure-Python checks:
 ## 8. Mapping Strategy: One YAML File per Artifact
 
 ```yaml
-# velo_to_so_full/mappings/Windows.System.Pslist.yaml
+# velo_to_so_full/mappings/elasticsearch/Windows.System.Pslist.yaml
 artifact: Windows.System.Pslist
 fields:
   Pid:         {target: process.pid,          type: long}

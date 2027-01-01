@@ -15,6 +15,8 @@ import os
 import re
 import sys
 
+import product
+
 LOGGER_NAME = "velastic"
 PROGRESS_LOGGER_NAME = "velastic.progress"
 
@@ -68,7 +70,7 @@ def setup_console_logging() -> ConsoleHandler:
 # ---- saved logs ------------------------------------------------------------
 
 HUNT_ID_RE = re.compile(r"\bH\.[A-Za-z0-9]+\b")  # same IDs velociraptor.validate_hunt_id accepts
-GENERAL_LOG_NAME = "velastic.log"
+GENERAL_LOG_NAME = product.current().files["log"]
 HUNTS_SUBDIR = "hunts"
 MAX_LOG_BYTES = 5 * 1024 * 1024
 LOG_BACKUPS = 4  # 5 files in all

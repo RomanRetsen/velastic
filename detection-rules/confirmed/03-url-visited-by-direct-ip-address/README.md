@@ -60,7 +60,7 @@ set `interval`/`from` to your schedule:
 ## Data it needs
 
 A `Windows.Applications.Firefox.History` hunt exported with
-[`velo_to_so_full/mappings/Windows.Applications.Firefox.History.yaml`](../../../velo_to_so_full/mappings/Windows.Applications.Firefox.History.yaml)
+[`velo_to_so_full/mappings/elasticsearch/Windows.Applications.Firefox.History.yaml`](../../../velo_to_so_full/mappings/elasticsearch/Windows.Applications.Firefox.History.yaml)
 (`url_visited` → `url.original`, `keyword`). That is currently the only
 mapping that writes `url.original`: Chrome and Edge history need their own
 mapping files before this rule sees them. `@timestamp` is the export time (the

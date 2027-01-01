@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 import argparse
 import os
+import subprocess
+import sys
 
 import pytest
 
@@ -110,7 +112,7 @@ def test_save_leaves_defaults_out(tmp_path):
 
 
 def test_default_paths_are_absolute():
-    for name in config.PATH_OPTIONS:
+    for name in set(config.PATH_OPTIONS) - {"es_ca_file"}:  # which has no default
         assert os.path.isabs(config.defaults()[name]), name
 
 
@@ -162,3 +164,35 @@ def test_auto_stop_is_on_and_can_be_turned_off(tmp_path):
     assert config.load_settings(parser.parse_args(args + ["--no-auto-stop"]))["auto_stop"] is False
     path.write_text("auto_stop: false\n")
     assert config.load_settings(parser.parse_args(args))["auto_stop"] is False
+
+
+def vopen(code: str, **env) -> str:
+    """Output of a snippet run as vopen."""
+    script = f"import product; product.select(product.VOPEN)\nimport argparse, config\n{code}"
+    done = subprocess.run([sys.executable, "-c", script], cwd=config.TOOL_DIR, env={**os.environ, **env},
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
+
+def test_vopen_ignores_the_elasticsearch_login():
+    out = vopen("v = config.merge_settings(argparse.Namespace(), {}); print(v['es_user'], v['es_password'])",
+                VELO_ES_USER="elastic", VELO_ES_PASSWORD="secret", VELO_OS_USER="vopen", VELO_OS_PASSWORD="other")
+    assert out == "vopen other"
+
+
+def test_vopen_options_say_indexer_and_have_no_kibana(tmp_path):
+    path = tmp_path / "vopen.yaml"
+    path.write_text("indexer_url: https://w:9200\n")
+    out = vopen(f"print(sorted(o.flag for o in config.OPTIONS)); print(config.load_settings_file({str(path)!r}));"
+                f"config.save_settings({str(path)!r}, {{**config.defaults(), 'es_url': 'https://x:9200'}})")
+    assert "--indexer-url" in out and "--indexer-ca-file" in out
+    assert "--es-" not in out and "kibana" not in out and "rules" not in out
+    assert "'es_url': 'https://w:9200'" in out
+    assert "indexer_url: https://x:9200" in path.read_text()
+
+
+def test_new_velastic_file_names():
+    names = {k: os.path.basename(v) for k, v in config.defaults().items() if k.endswith("_file") and v}
+    assert names == {"state_file": "velastic-state.json", "schedules_file": "velastic-schedules.yaml",
+                     "presets_file": "velastic-presets.yaml"}

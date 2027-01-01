@@ -14,6 +14,7 @@ import psutil
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QWidget
 
+import product
 from gui.style import COLORS, bold
 
 SAMPLE_INTERVAL_MS = 2_000
@@ -126,7 +127,7 @@ class ResourceGauges(QWidget):
         super().__init__(parent)
         self.sampler = sampler or ResourceSampler()
         self.system = _Group("System")
-        self.velastic = _Group("VElastic")
+        self.velastic = _Group(product.current().name)
         line = QFrame()
         line.setFrameShape(QFrame.Shape.VLine)
         line.setFrameShadow(QFrame.Shadow.Sunken)
@@ -152,7 +153,7 @@ class ResourceGauges(QWidget):
                                f"({s.system_memory:.0f}%)")
         self.velastic.show_values(s.process_cpu, process_ram, f"{s.process_cpu:.0f}%",
                                   format_bytes(s.process_memory))
-        self.velastic.setToolTip(f"VElastic (all its threads): CPU {s.process_cpu:.0f}% of the machine "
+        self.velastic.setToolTip(f"{product.current().name} (all its threads): CPU {s.process_cpu:.0f}% of the machine "
                                  f"({s.process_cpu * s.cpus / 100:.1f} cores); memory "
                                  f"{format_bytes(s.process_memory)} ({process_ram:.1f}% of "
                                  f"{format_bytes(s.total_memory)})")

@@ -85,7 +85,7 @@ between two exports, because `@timestamp` is the export time:
 ## Data it needs
 
 A `Windows.System.Services` hunt exported with
-[`velo_to_so_full/mappings/Windows.System.Services.yaml`](../../../velo_to_so_full/mappings/Windows.System.Services.yaml): `PathName` goes to
+[`velo_to_so_full/mappings/elasticsearch/Windows.System.Services.yaml`](../../../velo_to_so_full/mappings/elasticsearch/Windows.System.Services.yaml): `PathName` goes to
 `process.command_line` (as registered: binary plus arguments, possibly
 unquoted), `keyword`, not lowercased. `@timestamp` is the export time, so the
 rule alerts on what was installed when the hunt ran, and every new export of a
