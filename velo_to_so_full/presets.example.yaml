@@ -1,5 +1,5 @@
-# Example of presets.yaml: named sets of artifacts that VElastic launches as one
-# hunt whenever you ask, as often as you like. Copy it to presets.yaml
+# Example of a presets file: named sets of artifacts that VElastic launches as one
+# hunt whenever you ask, as often as you like. Copy it to velastic-presets.yaml
 # (gitignored) next to this file, or use the GUI's Presets dialog.
 #   Check it:   velastic_cli.py --list-presets
 #   Launch one: velastic_cli.py --launch-preset Persistence

@@ -24,8 +24,8 @@ LABELS = {
     "chunk_size": "Bulk chunk size", "es_workers": "Parallel bulk requests",
     "velo_timeout": "Velociraptor query timeout",
 }
-PATH_KINDS = {"config": "open", "es_ca_file": "open", "state_file": "save", "schedules_file": "save", "presets_file": "save",
-              "mappings_dir": "dir", "log_dir": "dir", "rules_dir": "dir"}
+PATH_KINDS = {"config": "open", "es_ca_file": "open", "state_file": "save", "schedules_file": "save",
+              "presets_file": "save", "mappings_dir": "dir", "log_dir": "dir", "rules_dir": "dir"}
 SPINS = {  # name: (minimum, maximum, suffix)
     "poll_interval": (10, 7 * 86400, " s"),
     "max_attempts": (1, 100, ""),

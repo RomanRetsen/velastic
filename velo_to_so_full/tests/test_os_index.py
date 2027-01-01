@@ -40,7 +40,8 @@ def test_count_refreshes_and_refuses_a_partial_answer():
 
 
 def test_server_down_and_may_pass():
-    down = (opensearchpy.ConnectionError("N/A", "x", Exception()), opensearchpy.ConnectionTimeout("TIMEOUT", "x", Exception()),
+    down = (opensearchpy.ConnectionError("N/A", "x", Exception()),
+            opensearchpy.ConnectionTimeout("TIMEOUT", "x", Exception()),
             opensearchpy.AuthenticationException(401, "x", {}))
     assert all(map(os_index.server_down, down))
     assert not any(map(os_index.may_pass, down))

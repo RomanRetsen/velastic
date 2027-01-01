@@ -159,7 +159,7 @@ class SchedulesDialog(QDialog):
         self.table.itemChanged.connect(self._toggled)
         self.table.itemSelectionChanged.connect(self._update_buttons)
         self.table.itemDoubleClicked.connect(lambda item: item.column() != self.ON and self._edit())
-        self.quotes_hint = colored(QLabel('Editing schedules.yaml by hand? Placeholders and dates need quotes in '
+        self.quotes_hint = colored(QLabel('Editing the schedules file by hand? Placeholders and dates need quotes in '
                                           'the YAML file, e.g. StartDate: "{now-12h}"'), "error")
         self.quotes_hint.setWordWrap(True)
 

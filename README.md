@@ -12,7 +12,10 @@ Elasticsearch. There you can search them alongside your other
 logs and run Kibana detection rules (KQL, EQL, ES|QL) over them; a set of
 ready-made rules is in [`detection-rules/`](detection-rules/).
 
-It comes as a command-line tool and a desktop GUI.
+It comes as a command-line tool and a desktop GUI. A twin, **vopen**, sends the
+same results to OpenSearch, tested with the
+[Wazuh](https://wazuh.com/) 5.0 indexer; see
+[vopen](velo_to_so_full/USAGE.md#vopen-opensearch-and-wazuh).
 
 Results land in `logs-velociraptor.<artifact>-default` data streams, so
 anything that matches `logs-*` sees them.
@@ -23,8 +26,8 @@ anything that matches `logs-*` sees them.
 
 | Path | What it is |
 |---|---|
-| [`velo_to_so_full/`](velo_to_so_full/) | **VElastic**: the exporter. CLI (`velastic_cli.py`) and PyQt6 GUI (`velastic_gui.py`) over a shared core. |
-| [`velo_to_so_full/mappings/elasticsearch/`](velo_to_so_full/mappings/elasticsearch/) | One YAML allowlist per artifact: which fields to export, their ECS names and Elasticsearch types. |
+| [`velo_to_so_full/`](velo_to_so_full/) | **VElastic**: the exporter. CLI (`velastic_cli.py`) and PyQt6 GUI (`velastic_gui.py`) over a shared core; `vopen_cli.py` and `vopen_gui.py` are the same for OpenSearch and Wazuh. |
+| [`velo_to_so_full/mappings/elasticsearch/`](velo_to_so_full/mappings/elasticsearch/) | One YAML allowlist per artifact: which fields to export, their ECS names and Elasticsearch types. vopen has its own copies in [`mappings/opensearch/`](velo_to_so_full/mappings/opensearch/). |
 | [`tools/query_velo.py`](tools/query_velo.py) | Small CLI to run any VQL query over the gRPC API and print the rows as JSON lines (also used to launch hunts). |
 | [`detection-rules/`](detection-rules/) | Elastic detection rules (EQL, KQL, ES\|QL) over the exported data, one folder per rule: `confirmed/` (run in Kibana, with the Kibana export) and `proposed/` (not yet tested). |
 | [`custom-velo-hunts/`](custom-velo-hunts/) | Custom Velociraptor artifacts the rules need (e.g. IIS logs). |
@@ -44,7 +47,7 @@ anything that matches `logs-*` sees them.
   rows are numbered, so none is lost), so re-exporting a hunt does not create
   duplicates.
 - **Verified:** every export is checked by counting the documents in
-  Elasticsearch; failures are retried and recorded in `state.json`.
+  Elasticsearch; failures are retried and recorded in `velastic-state.json`.
 - **Hunt presets:** save a set of artifacts under a name, such as
   "Persistence", and launch it as one hunt whenever you want, on all machines or
   on some, with a CPU limit ([how](velo_to_so_full/USAGE.md#hunt-presets)).
@@ -759,7 +762,7 @@ check, and a multi-source artifact has one file per source
 
 </details>
 
-To add an artifact, drop a `<Artifact.Name>.yaml` into `mappings/` (see
+To add an artifact, drop a `<Artifact.Name>.yaml` into `mappings/elasticsearch/` (see
 `Windows.System.Pslist.yaml` for a worked example) or use the GUI's mapping
 editor. Artifacts without a mapping are not exported.
 [CONTRIBUTING.md](CONTRIBUTING.md) lists every file a new mapping or rule

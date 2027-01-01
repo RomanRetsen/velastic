@@ -211,7 +211,8 @@ def test_overdue_runs_count_as_one_and_reload_keeps_them(tmp_path):
 
 def test_missed_runs_are_logged_and_not_launched(tmp_path, capsys):
     write(tmp_path / "s.yaml", entry())
-    sch.save_state(str(tmp_path / "s-schedule_state.json"), {"evtx": {"hunt_id": "H.1", "scheduled": "2026-12-26T06:00"}})
+    sch.save_state(str(tmp_path / "s-schedule_state.json"),
+                   {"evtx": {"hunt_id": "H.1", "scheduled": "2026-12-26T06:00"}})
     scheduler = Scheduler(ScheduleBook(str(tmp_path / "s.yaml")), Clock(D(2026, 12, 28, 10, 0)))
     scheduler.start()
     assert scheduler.due() == [] and "missed since" in capsys.readouterr().err

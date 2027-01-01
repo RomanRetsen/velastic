@@ -1,7 +1,7 @@
 # velo_to_so_full usage
 
 Exports finished Velociraptor hunt results into Elasticsearch (tested with Security Onion's),
-driven by one mapping file per artifact in `mappings/`. A mapping is an
+driven by one mapping file per artifact in `mappings/elasticsearch/`. A mapping is an
 **allowlist**: only the Velociraptor fields it lists are indexed, each renamed
 to its ECS target and given an explicit Elasticsearch type. Every document also
 gets `@timestamp`, `host.id`/`host.name` and `event.dataset` (`velociraptor.<artifact_name>`, matching the data stream name), and
@@ -12,7 +12,8 @@ not exported at all.
 
 `velastic_cli.py` is the command-line tool; `velastic_gui.py` is a desktop
 GUI over the same core and options (see "GUI" below). `export.py` is the old
-name of `velastic_cli.py` and still works as an alias.
+name of `velastic_cli.py` and still works as an alias. For OpenSearch and Wazuh,
+see [vopen](#vopen-opensearch-and-wazuh).
 
 ## Install
 
@@ -30,7 +31,8 @@ name of `velastic_cli.py` and still works as an alias.
       --hunt H.C1234567
 
 Add `--es-no-verify-certs` if your Elasticsearch presents a
-self-signed certificate you haven't imported into your local trust store.
+self-signed certificate you haven't imported into your local trust store, or
+better, name its CA with `--es-ca-file`.
 The tool then prints a single `WARNING: TLS certificate verification is off`
 line to stderr instead of a Python warning on every request.
 
@@ -46,7 +48,7 @@ Credentials can also come from environment variables instead of flags:
       --es-url https://<elasticsearch-host>:9200 \
       --watch \
       --poll-interval 600 \
-      --state-file state.json
+      --state-file velastic-state.json
 
 Polls Velociraptor every `--poll-interval` seconds for hunts in the `STOPPED`
 state whose description starts with `--hunt-prefix` (default `export_`) and
@@ -79,7 +81,7 @@ checks both servers (10 s at most each) before every poll or export (a wrong pas
 with an error in the log), and logs when a status-dot check starts failing or
 recovers. When Elasticsearch rejects the login, the GUI forgets the
 password and stops the watch; the next Start watch, Poll now or Export asks
-for the user and password again. `--hunt` records the hunt in `state.json`, so `--watch` won't
+for the user and password again. `--hunt` records the hunt in `velastic-state.json`, so `--watch` won't
 export it again.
 
 A prefixed hunt is also ignored when **none** of its artifacts has a mapping
@@ -90,7 +92,7 @@ some unmapped artifacts, only the mapped ones are exported (the GUI asks first, 
 [Missing mappings](#missing-mappings)). The same artifact
 rules apply to `--hunt <ID>`, which exits with an error if nothing is mapped. The state
 file persists across restarts — stopping and re-running `--watch` will not
-re-export hunts already recorded there. `state.json` is gitignored; back it up
+re-export hunts already recorded there. `velastic-state.json` is gitignored; back it up
 separately if you rely on it. If it can't be read (e.g. a slip while editing
 it), nothing is exported and the error names the line: correct it, or delete it
 to start over.
@@ -106,7 +108,7 @@ gitignored and **never contains the password**.
 
 Default paths are absolute, next to the tool: `--config` is `api_client.yaml`
 in the repo root, and `--state-file`, `--mappings-dir`, `--settings-file` and
-`--lock-file` are `state.json`, `mappings/`, `velastic.yaml` and
+`--lock-file` are `velastic-state.json`, `mappings/elasticsearch/`, `velastic.yaml` and
 `velastic.lock` in `velo_to_so_full/`. A relative path in `velastic.yaml` is
 resolved relative to that file; a relative path given as a flag is relative to
 the current directory.
@@ -162,7 +164,7 @@ From the CLI (the bare hunt ID is printed on stdout, as with `--launch`):
     python3 velastic_cli.py --launch-preset Persistence
     python3 velastic_cli.py --launch-preset Persistence --launch-include-labels suspect
 
-The presets are in `presets.yaml` next to the scripts (`--presets-file`). To
+The presets are in `velastic-presets.yaml` next to the scripts (`--presets-file`). To
 write it by hand, copy [`presets.example.yaml`](presets.example.yaml):
 
 ```yaml
@@ -203,7 +205,7 @@ Then check it; this needs no server and exits with 1 if something is invalid:
 - **Names:** the hunts are called `export_preset_<name>_<date>_<time>`, starting
   with your `--hunt-prefix`.
 
-Saving in the GUI rewrites `presets.yaml`, so comments you added are lost.
+Saving in the GUI rewrites `velastic-presets.yaml`, so comments you added are lost.
 
 ## Detection rules: copy them from Kibana
 
@@ -281,7 +283,7 @@ VElastic can launch hunts periodically, like cron. It does so **only while
 watch mode is on** (`--watch`, or Start watch in the GUI), so every hunt it
 launches can also be exported. Nothing is launched while VElastic is closed.
 
-The schedules are in `schedules.yaml` next to the scripts (`--schedules-file`).
+The schedules are in `velastic-schedules.yaml` next to the scripts (`--schedules-file`).
 Use the GUI's Schedules... dialog, or copy
 [`schedules.example.yaml`](schedules.example.yaml), which has five commented
 examples, and edit it by hand:
@@ -336,11 +338,11 @@ In the GUI's schedule editor, parameters are Velociraptor's `specs` JSON. You ca
 paste a whole request from Velociraptor's hunt wizard, but only its `specs` are
 used. **Show parameters** lists what the selected artifacts accept, and
 **Parameter guide...** explains the format with an example. Saving in the
-GUI rewrites `schedules.yaml`, so comments you added are lost.
+GUI rewrites `velastic-schedules.yaml`, so comments you added are lost.
 
 `--watch --no-schedule` exports without launching anything. As with `--launch`,
 the API user needs a role that may start hunts, e.g. `investigator`.
-`schedule_state.json`, next to `schedules.yaml`, records each schedule's last
+`velastic-schedule_state.json`, next to `velastic-schedules.yaml`, records each schedule's last
 hunt; you don't need to edit it.
 
 ## GUI
@@ -363,7 +365,7 @@ countdown to the next poll is at the right of the toolbar. Next to it, small gau
 (System) and of VElastic itself (all its threads), refreshed every 2 s; bars
 turn gold from 70% and red from 90%. VElastic's CPU is its share of the whole
 machine, so one busy core on a 16-core server reads 6%; hover for the figure in
-cores. Export hunt... records the hunt in `state.json`, like `--hunt`. Stop
+cores. Export hunt... records the hunt in `velastic-state.json`, like `--hunt`. Stop
 cancels the running job between rows or chunks; closing the window during a
 job asks first and waits at most 15 s.
 
@@ -404,14 +406,14 @@ online clients have answered, or after 2 minutes, the devices are added.
   host or device for its details, and the background for a list of all unknown
   devices that you can copy.
 - **Mark as known...** gives a device a name, such as "Printer 2nd floor". Names
-  are kept by MAC address in `known_devices.yaml`, next to the tool. Known means
+  are kept by MAC address in `velastic-known_devices.yaml`, next to the tool. Known means
   recognised, not trusted: a MAC address can be copied.
 - `(!)` marks a device that uses the address of a client with another MAC: a
   reused DHCP address, or something posing as that client.
 - Searching for `no agent` highlights the unknown devices.
 - **Drag** a host, a device or a subnet to move it; a subnet takes its hosts
   along, and so does the title "Subnet unknown". Positions are saved in
-  `network_map_layout.json`, next to the tool. From the first move on, every
+  `velastic-network_map_layout.json`, next to the tool. From the first move on, every
   subnet stays where it is, so a large one that you open can cover its
   neighbours: drag it away. New subnets appear below the others. **Reset
   layout** forgets all positions, but not what you drew.
@@ -520,7 +522,7 @@ what has arrived. A result less than an hour old is shown right away;
    Both only add. **Start over...** forgets the whole baseline.
 
 "(not compared)" under a computer means that it isn't in the baseline yet. The
-baseline is kept in `account_baseline.json`, next to the tool, readable only by
+baseline is kept in `velastic-account_baseline.json`, next to the tool, readable only by
 the user who runs it. It says who worked where and when: check whether your
 organisation has rules for such data.
 
@@ -570,7 +572,7 @@ result:
 
 Once everything in a hunt is decided it is exported, unless all of it was
 skipped. Closing the window decides nothing; the Missing mappings button above
-the hunts list reopens it. Skips are saved in `state.json`; right-click a hunt
+the hunts list reopens it. Skips are saved in `velastic-state.json`; right-click a hunt
 and choose **Undo skip** to export it again and be asked again. Results without
 rows are never asked about, and sources of a multi-source artifact are listed
 one by one.
@@ -710,6 +712,92 @@ Elasticsearch aren't written twice.
 The check doesn't compare field values, and can't tell whether Velociraptor
 returned every row.
 
+## vopen: OpenSearch and Wazuh
+
+`vopen_cli.py` and `vopen_gui.py` do the same for OpenSearch. They are tested
+with the Wazuh 5.0.0 indexer (OpenSearch 3.6.0). Everything in this guide
+applies, except:
+
+- **Detection rules** aren't supported: no `--rules-*` flags and no button.
+- **The server's options** are called `--indexer-url`, `--indexer-user`,
+  `--indexer-password`, `--indexer-verify-certs` / `--indexer-no-verify-certs`,
+  `--indexer-ca-file`, `--indexer-timeout` and `--indexer-workers`, and
+  `indexer_url` and so on in `vopen.yaml` (see `vopen.example.yaml`).
+- **The login** comes from `VELO_OS_USER` and `VELO_OS_PASSWORD`; vopen never
+  reads `VELO_ES_*`.
+
+```bash
+export VELO_OS_USER=vopen
+export VELO_OS_PASSWORD='<password>'
+python3 vopen_cli.py --indexer-url https://<wazuh-indexer>:9200 --indexer-ca-file /path/to/root-ca.pem --watch
+```
+
+Results land in the same `logs-velociraptor.<artifact>-default` data streams.
+To see them in the Wazuh dashboard, create the index pattern
+`logs-velociraptor.*` with `@timestamp` as its time field and open Discover.
+They don't become Wazuh alerts.
+
+### Files of each tool
+
+Each tool has its own copy of every file it writes, next to the scripts, so a
+preset, a device name or a mapping fix made in one doesn't reach the other.
+
+| | VElastic | vopen |
+|---|---|---|
+| Settings | `velastic.yaml` | `vopen.yaml` |
+| Lock | `velastic.lock` | `vopen.lock` |
+| Exported hunts | `velastic-state.json` | `vopen-state.json` |
+| Schedules and their last runs | `velastic-schedules.yaml`, `velastic-schedule_state.json` | `vopen-schedules.yaml`, `vopen-schedule_state.json` |
+| Presets | `velastic-presets.yaml` | `vopen-presets.yaml` |
+| Known devices | `velastic-known_devices.yaml` | `vopen-known_devices.yaml` |
+| Network map layout | `velastic-network_map_layout.json` | `vopen-network_map_layout.json` |
+| Approved accounts | `velastic-account_baseline.json` | `vopen-account_baseline.json` |
+| Logs | `logs/` | `vopen-logs/` |
+| Mappings | `mappings/elasticsearch/` | `mappings/opensearch/` |
+| ECS hints | `ecs_hints.yaml` | `vopen-ecs_hints.yaml` |
+
+Elsewhere this guide gives VElastic's names.
+
+### Running both at once
+
+Both can watch the same Velociraptor server. Each exports every finished hunt
+with the prefix and keeps its own record. Keep in mind:
+
+- A schedule present in both schedules files launches its hunt twice.
+- Whichever tool stops an answered hunt first, the other sees it as finished.
+  Turning auto-stop off in one has no effect while the other has it on.
+- After changing a field's type, roll the data stream over in each tool.
+
+### A user for vopen
+
+Don't use `admin`. In the Wazuh dashboard's Dev Tools, as an administrator
+(the role allows exporting, not deleting, and nothing outside vopen's streams):
+
+```
+PUT _plugins/_security/api/roles/vopen_writer
+{
+  "cluster_permissions": ["cluster:monitor/main", "indices:data/write/bulk", "indices:admin/index_template/put"],
+  "index_permissions": [{
+    "index_patterns": ["logs-velociraptor.*", ".ds-logs-velociraptor.*"],
+    "allowed_actions": [
+      "indices:data/write/*", "indices:data/read/search*", "indices:data/read/count*", "indices:admin/get",
+      "indices:admin/exists", "indices:admin/mappings/get", "indices:admin/mapping/put",
+      "indices:admin/mapping/auto_put", "indices:admin/auto_create", "indices:admin/create",
+      "indices:admin/data_stream/create", "indices:admin/refresh*", "indices:admin/rollover",
+      "indices:monitor/stats"]
+  }]
+}
+
+PUT _plugins/_security/api/internalusers/vopen
+{"password": "<password>"}
+
+PUT _plugins/_security/api/rolesmapping/vopen_writer
+{"users": ["vopen"]}
+```
+
+OpenSearch allows 1,000 shards per node by default. Each exported artifact
+uses at least one, and each rollover adds one.
+
 ## Flags
 
 | Flag | Default | Meaning |
@@ -731,19 +819,20 @@ returned every row.
 | `--kibana-url` | `/kibana` on the `--es-url` host | Kibana address for the detection rules |
 | `--rules-prefix` | `[VElastic]` | Only rules whose name starts with this |
 | `--rules-dir` | `detection-rules/` in the repo root | Folder with `confirmed/` and `proposed/` |
-| `--schedules-file` | `schedules.yaml` next to the scripts | Hunts to launch periodically in watch mode |
-| `--presets-file` | `presets.yaml` next to the scripts | Hunt presets |
+| `--schedules-file` | `velastic-schedules.yaml` next to the scripts | Hunts to launch periodically in watch mode |
+| `--presets-file` | `velastic-presets.yaml` next to the scripts | Hunt presets |
 | `--poll-interval` | `600` | Seconds between the end of one poll and the start of the next in `--watch` mode (polls never overlap) |
 | `--hunt-prefix` | `export_` | `--watch` only exports hunts whose description starts with this |
 | `--auto-stop` / `--no-auto-stop` | on | `--watch` stops a running hunt once every online client has answered, then exports it |
 | `--max-attempts` | `3` | `--watch` stops retrying a hunt after this many failed exports (see [Import verification](#import-verification)) |
-| `--mappings-dir` | `mappings/` next to the scripts | Per-artifact mapping files, `<Artifact.Name>.yaml` |
+| `--mappings-dir` | `mappings/elasticsearch/` next to the scripts | Per-artifact mapping files, `<Artifact.Name>.yaml` |
 | `--es-url` | — (required) | Elasticsearch endpoint |
 | `--es-user` | `$VELO_ES_USER` | Elasticsearch username |
 | `--es-password` | `$VELO_ES_PASSWORD` | Elasticsearch password |
 | `--es-verify-certs` / `--es-no-verify-certs` | verify on | TLS cert verification for the ES connection |
+| `--es-ca-file` | the usual CAs | CA certificate (PEM) the server's certificate is checked against |
 | `--allow-sensitive` / `--no-allow-sensitive` | off | Also export results that hold secrets or personal data (see "Sensitive data" below) |
-| `--state-file` | `state.json` next to the scripts | Where `--watch` mode tracks already-exported hunt IDs |
+| `--state-file` | `velastic-state.json` next to the scripts | Where `--watch` mode tracks already-exported hunt IDs |
 | `--log-dir` | `logs/` next to the scripts | Where the log is saved: `velastic.log` (rotated, 5 × 5 MB) and `hunts/<hunt ID>.log` |
 | `--chunk-size` | `2000` | Rows per Elasticsearch bulk request |
 | `--es-workers` | `2` | Bulk requests sent to Elasticsearch at the same time (`1` = one after another) |
@@ -916,12 +1005,12 @@ fields:
   map its sources instead. The GUI's mapping editor offers the
   `Artifact/Source` names in **New…**.
 - Progress lines, log messages and verification name the source too
-  (`H.xxxx/Windows.Forensics.SRUM/Network Usage`). `state.json` records the
+  (`H.xxxx/Windows.Forensics.SRUM/Network Usage`). `velastic-state.json` records the
   hunt once all its mapped sources are exported.
 - Shipped: the four row sources of `Windows.Forensics.SRUM`. For a custom
   copy of the artifact, copy the files and change the artifact name in the
   file names and the `artifact:` keys.
 
 Run `pytest tests/test_mappings.py -v`, which includes a check that every file
-shipped in `mappings/` is valid. Then export a real hunt and check the
+shipped in `mappings/elasticsearch/` is valid. Then export a real hunt and check the
 documents in Kibana Discover.

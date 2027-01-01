@@ -25,8 +25,8 @@ from velociraptor import (HUNT_OS_CHOICES, HuntSpec, build_hunt_query, check_art
 SCHEDULE_CHECK = 5  # seconds between looks at the clock, so launches are at most this late
 
 
-DESCRIPTION = (f"{config.TOOL.name}: export finished Velociraptor hunts into {config.TOOL.server}, one by ID (--hunt) "
-               f"or continuously (--watch), or launch a new hunt (--launch, --launch-preset). Options can also come "
+DESCRIPTION = (f"{config.TOOL.name}: export finished Velociraptor hunts into {config.TOOL.server}, one by ID "
+               f"(--hunt) or continuously (--watch), or launch a new hunt (--launch, --launch-preset). Options can also come "
                f"from {config.TOOL.files['settings']} (shared with {config.TOOL.key}_gui.py); only one {config.TOOL.name} "
                "process may run at a time.")
 

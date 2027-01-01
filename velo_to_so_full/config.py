@@ -71,7 +71,7 @@ PATH_OPTIONS = ("config", "state_file", "schedules_file", "presets_file", "mappi
 OPTIONS = (
     Option("config", str, os.path.normpath(os.path.join(TOOL_DIR, "..", "api_client.yaml")),
            "Path to the Velociraptor api_client.yaml", "Velociraptor"),
-    Option("es_url", str, None, f"{TOOL.server} URL, e.g. https://{TOOL.server.lower().replace(' ', '-')}-host:9200", SERVER_GROUP),
+    Option("es_url", str, None, f"{TOOL.server} URL, e.g. https://server:9200", SERVER_GROUP),
     Option("es_user", str, None, f"{TOOL.server} user", SERVER_GROUP, env=TOOL.user_env),
     Option("es_password", str, None, f"{TOOL.server} password (never saved to the settings file)",
            SERVER_GROUP, env=TOOL.password_env, persist=False),

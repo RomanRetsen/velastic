@@ -288,7 +288,8 @@ def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, r
         item = next(iter(result.samples[0].values()), {})
         error = item.get("error") or {}
         kind = error.get("type") if isinstance(error, dict) else error
-        return f"{result.failed} rows rejected by {product.current().server} (first: status {item.get('status')}, {kind})"
+        return (f"{result.failed} rows rejected by {product.current().server} "
+                f"(first: status {item.get('status')}, {kind})")
 
     if not expected:
         return None

@@ -21,6 +21,8 @@ GitHub Actions also checks the code style: run `ruff check` in the repo root
 ## Adding a mapping
 
 1. **The mapping file**: `velo_to_so_full/mappings/elasticsearch/<Artifact.Name>.yaml`
+   - ✔ Put a copy in `velo_to_so_full/mappings/opensearch/` too: that is where
+     vopen reads it. The same goes for later fixes.
    - For one source of a multi-source artifact:
      `<Artifact.Name>@<Source Name>.yaml` (e.g. `Windows.Forensics.SRUM@Network Usage.yaml`).
    - Start from `Windows.System.Pslist.yaml`, or use the GUI's mapping
@@ -47,7 +49,7 @@ GitHub Actions also checks the code style: run `ruff check` in the repo root
 4. **Rules that waited for this mapping**: update their "Fields to confirm"
    and "Hunts" in each rule's README.
 5. Changing a field's `type` in an existing mapping: the data stream needs a
-   `POST <data-stream>/_rollover` before the new type applies.
+   `POST <data-stream>/_rollover` before the new type applies, on each server.
 6. **Secrets or personal data** (passwords, keys, cookies, payment or
    message contents): add the mapping name and what it holds to `SENSITIVE`
    in `velo_to_so_full/sensitive.py`, so it is only exported with
@@ -126,9 +128,14 @@ Back to the [rule index](../../README.md).
 - Keep `README.md`, `INSTALL.md` and `velo_to_so_full/USAGE.md` in step with
   user-visible changes (flags, options, setup steps).
 - ✔ Relative links in every Markdown file must resolve.
-- Never commit `api_client.yaml`, `velastic.yaml`, `state.json` or anything
+- Never commit `api_client.yaml`, `velastic.yaml`, `vopen.yaml`, a `*-state.json` or anything
   with real host names, IP addresses, user names or keys. The `*.example.yaml`
   files show the layouts with placeholders.
+- Import server calls from `backend.py`, never from `es_index.py` or
+  `os_index.py`. A launcher calls `product.select()` before any other import.
+- After changing `os_index.py`, `bulk_index.py` or the index templates, run
+  `tests/test_os_live.py` against a throwaway OpenSearch (its docstring names
+  the variables to set; without them it is skipped).
 - New Python files start with:
 
   ```python

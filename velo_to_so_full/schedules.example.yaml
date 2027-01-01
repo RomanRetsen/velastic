@@ -1,6 +1,6 @@
-# Example of schedules.yaml: hunts VElastic launches periodically while watch
+# Example of a schedules file: hunts VElastic launches periodically while watch
 # mode is on (CLI --watch, or Start watch in the GUI). Copy it to
-# schedules.yaml (gitignored) next to this file and keep what you need, or use
+# velastic-schedules.yaml (gitignored) next to this file and keep what you need, or use
 # the GUI's Schedules dialog. Check it with: velastic_cli.py --list-schedules
 #
 # cron: minute hour day-of-month month day-of-week (0 or 7 = Sunday), in this

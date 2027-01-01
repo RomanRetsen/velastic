@@ -16,7 +16,7 @@ The framework pulls **finished hunt results** out of Velociraptor over its gRPC 
 Two components, one repo:
 - `tools/query_velo.py`: ad-hoc VQL query CLI, used for exploration
 - `velo_to_so_full/` ("VElastic"): the exporter, driven by one YAML mapping file per artifact. It has two front ends over one shared core:
-  - `velastic_cli.py`: the command line (`--hunt`, `--watch`, `--launch`). `export.py` is the old name and still works.
+  - `velastic_cli.py`: the command line (`--hunt`, `--watch`, `--launch`). `export.py` is the old name and still works. `vopen_cli.py` and `vopen_gui.py` do the same for OpenSearch and Wazuh.
   - `velastic_gui.py`: a PyQt6 desktop app that does the same things and adds a mapping editor and a hunt launcher (section 13).
 
 See `docs/code-structure.png` for how the modules fit together.
@@ -46,7 +46,7 @@ In this codebase, `api_pb2.py` / `api_pb2_grpc.py` are the *generated* protobuf/
 
 ## 4. Background: The `elasticsearch` Python Module
 
-- The official Elasticsearch client library, used only in `velo_to_so_full/es_index.py`.
+- The official Elasticsearch client library, used only in `velo_to_so_full/es_index.py`; `os_index.py` is its OpenSearch twin, for vopen.
 - Pieces used here:
   - `Elasticsearch(url, basic_auth=..., verify_certs=..., request_timeout=..., retry_on_timeout=True, max_retries=5)`: the client. It retries a timed-out or dropped request by itself.
   - `elasticsearch.helpers.streaming_bulk(es, actions, chunk_size=2000, max_chunk_bytes=10 MB, ...)`: takes a lazy stream of actions and sends them as `_bulk` requests, one chunk at a time, yielding one result per row. It also retries rows rejected with 429 (overloaded), with backoff.
@@ -193,7 +193,7 @@ python3 velastic_cli.py --config ../api_client.yaml \
 
 - One-shot: validates the hunt ID format, confirms the hunt exists and is finished (`STOPPED`), exports every artifact that has a mapping, then exits.
 - Fails loudly if the hunt doesn't exist, isn't finished, or none of its artifacts has a mapping: one `LOG:` line on stderr and exit code 1. This mode assumes the operator knows what they're exporting.
-- `--hunt` ignores the `export_` description prefix, and records the hunt in `state.json`, so `--watch` won't export it again.
+- `--hunt` ignores the `export_` description prefix, and records the hunt in `velastic-state.json`, so `--watch` won't export it again.
 - In the GUI: **Export hunt…**, which lists the finished hunts on the server.
 
 ---
@@ -209,8 +209,8 @@ python3 velastic_cli.py --config ../api_client.yaml \
 
 - Polls `SELECT * FROM hunts()` every `--poll-interval` seconds (default 600, counted from the end of the previous poll, so polls and exports never overlap) and logs a one-line summary per poll.
 - Stops each running `export_` hunt once every online client it targets has answered (`auto_stop`, on by default), and exports it in the same poll.
-- Exports every hunt that is `STOPPED`, has a description starting with `export_`, has at least one mapped artifact (results holding secrets need `allow_sensitive`), and isn't already recorded in `state.json`.
-- Persists progress to `state.json` (`exported_hunts`, `failed_hunts`), so it survives restarts.
+- Exports every hunt that is `STOPPED`, has a description starting with `export_`, has at least one mapped artifact (results holding secrets need `allow_sensitive`), and isn't already recorded in `velastic-state.json`.
+- Persists progress to `velastic-state.json` (`exported_hunts`, `failed_hunts`), so it survives restarts.
 - **Fault isolation**: `poll_once()` catches and logs a hunt's failure, and a poll that fails as a whole (server down) is logged and retried; the loop keeps going.
 - **One artifact failing** doesn't stop the hunt's other artifacts; the hunt then counts as failed.
 - A hunt that fails verification or has a failing artifact is retried on the next poll, up to `--max-attempts` (default 3), then recorded under `failed_hunts` and skipped. Other errors (for example, Elasticsearch unreachable) are retried indefinitely.
@@ -252,7 +252,7 @@ VELO_ES_PASSWORD='<password>' python3 velastic_gui.py --es-url https://elasticse
 ## 15. One Process at a Time, One Set of Options
 
 - **Single instance**: `instance_lock.py` takes an `flock` on `velastic.lock`. Only one VElastic process runs at a time, CLI or GUI, in any mode (including `--launch` and `--hunt`). A second one refuses to start and names the holder (pid, mode, start time).
-- **Option precedence**: flag > environment (`VELO_ES_USER`, `VELO_ES_PASSWORD`) > `velastic.yaml` > default (`config.py`). The GUI's Settings → Save writes only values that differ from the defaults, and never the password. Default paths (`api_client.yaml`, `state.json`, `mappings/`, `velastic.yaml`, `velastic.lock`) are absolute, next to the tool.
+- **Option precedence**: flag > environment (`VELO_ES_USER`, `VELO_ES_PASSWORD`) > `velastic.yaml` > default (`config.py`). The GUI's Settings → Save writes only values that differ from the defaults, and never the password. Default paths (`api_client.yaml`, `velastic-state.json`, `mappings/elasticsearch/`, `velastic.yaml`, `velastic.lock`) are absolute, next to the tool.
 - **Logging**: everything goes through the `velastic` logger; the CLI prints it, the GUI shows it in the log pane.
 
 ---
@@ -288,9 +288,9 @@ _id = f"{hunt_id}-{normalized_artifact_name(artifact)}-{sha256(row)[:16]}"
 
 - **Idempotent by design** (section 17): safe to re-run, safe after crashes.
 - **Bounded memory** (section 10): hunt size doesn't change the memory footprint.
-- **Atomic state writes**: `state.json` is written to a temp file, then `os.replace()`d, so a kill mid-write can't corrupt it.
+- **Atomic state writes**: `velastic-state.json` is written to a temp file, then `os.replace()`d, so a kill mid-write can't corrupt it.
 - **Fault isolation in `--watch`**: one bad hunt, or one failed poll, never stops the polling loop.
-- **One at a time** (section 15): the lock file stops two exporters from racing on `state.json`.
+- **One at a time** (section 15): the lock file stops two exporters from racing on `velastic-state.json`.
 - **Index templates apply at backing-index creation**: changing a field's `type` needs a `POST <data-stream>/_rollover` (no ILM policy is set).
 - **Secrets discipline**: `api_client.yaml` embeds a live mTLS private key. It's gitignored and must never be echoed into logs, commits or third-party tools.
 - Tests: `cd velo_to_so_full && pytest -v` (301 tests; the GUI tests run Qt offscreen).

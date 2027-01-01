@@ -14,10 +14,10 @@ from instance_lock import InstanceLocked, acquire
 from velastic_log import log, remove_file_logging, setup_console_logging, setup_file_logging
 
 
-DESCRIPTION = (f"{config.TOOL.name} GUI: watch, export and launch Velociraptor hunts into {config.TOOL.server}, and edit "
-               f"artifact mappings. Takes the same options as {config.TOOL.key}_cli.py (and the same "
-               f"{config.TOOL.files['settings']}); all of them can be changed in Settings. Nothing runs until you press "
-               f"a button. Only one {config.TOOL.name} process, CLI or GUI, may run at a time.")
+DESCRIPTION = (f"{config.TOOL.name} GUI: watch, export and launch Velociraptor hunts into {config.TOOL.server}, and "
+               f"edit artifact mappings. Takes the same options as {config.TOOL.key}_cli.py (and the same "
+               f"{config.TOOL.files['settings']}); all of them can be changed in Settings. Nothing runs until you "
+               f"press a button. Only one {config.TOOL.name} process, CLI or GUI, may run at a time.")
 
 
 def build_parser() -> argparse.ArgumentParser:

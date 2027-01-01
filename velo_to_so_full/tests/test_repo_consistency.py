@@ -69,7 +69,7 @@ def test_custom_artifact_listed_in_index(folder):
 def test_both_tools_map_the_same_artifacts():
     other = MAPPINGS.parent / "opensearch"
     ours, theirs = {p.name for p in mapping_files()}, {p.name for p in other.glob("*.yaml")}
-    assert ours == theirs, f"in only one of mappings/elasticsearch/ and mappings/opensearch/: {sorted(ours ^ theirs)[:10]}"
+    assert ours == theirs, f"in only one of the two folders in mappings/: {sorted(ours ^ theirs)[:10]}"
 
 
 # --- detection rules --------------------------------------------------------
