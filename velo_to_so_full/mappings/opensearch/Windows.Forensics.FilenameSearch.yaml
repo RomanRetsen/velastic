@@ -1,0 +1,9 @@
+# Fields of Windows.Forensics.FilenameSearch to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.FilenameSearch
+fields:
+  Offset:  {target: windows_forensics_filename_search.offset, type: keyword, lowercase: false}
+  HexData: {target: windows_forensics_filename_search.hex_data, type: text, lowercase: false}
+  MFT:     {target: windows_forensics_filename_search.mft, type: keyword, lowercase: false}

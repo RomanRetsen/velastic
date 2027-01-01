@@ -1,0 +1,12 @@
+# Fields of Generic.Forensic.SQLiteHunter/IE or Edge WebCacheV01_All Data to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from dynamic plugin parse_ese()
+artifact: "Generic.Forensic.SQLiteHunter/IE or Edge WebCacheV01_All Data"
+fields:
+  ExpiryTime:   {target: generic_forensic_sq_lite_hunter.ie_or_edge_web_cache_v01_all_data.expiry_time, type: date}
+  ModifiedTime: {target: generic_forensic_sq_lite_hunter.ie_or_edge_web_cache_v01_all_data.modified_time, type: date}
+  AccessedTime: {target: generic_forensic_sq_lite_hunter.ie_or_edge_web_cache_v01_all_data.accessed_time, type: date}
+  Url:          {target: [url.full, generic_forensic_sq_lite_hunter.ie_or_edge_web_cache_v01_all_data.url], type: keyword, lowercase: false}

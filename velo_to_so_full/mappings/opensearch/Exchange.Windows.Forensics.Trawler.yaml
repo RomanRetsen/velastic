@@ -1,0 +1,15 @@
+# Fields of Exchange.Windows.Forensics.Trawler to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are Trawler's CSV output (Name, Risk, Source, Technique, Meta); confirm on a
+#   real collection
+artifact: Exchange.Windows.Forensics.Trawler
+fields:
+  Upload:    {target: exchange_windows_forensics_trawler.upload, type: object}
+  Name:      {target: exchange_windows_forensics_trawler.name, type: keyword, lowercase: false}
+  Risk:      {target: exchange_windows_forensics_trawler.risk, type: keyword, lowercase: false}
+  Source:    {target: exchange_windows_forensics_trawler.source, type: keyword, lowercase: false}
+  Technique: {target: exchange_windows_forensics_trawler.technique, type: keyword, lowercase: false}
+  Meta:      {target: exchange_windows_forensics_trawler.meta, type: keyword, lowercase: false}

@@ -1,0 +1,10 @@
+# Fields of Exchange.Linux.Detection.CVE202685706.GitLabFileRead/VersionAssessment to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Detection.CVE202685706.GitLabFileRead/VersionAssessment"
+fields:
+  OSPath:         {target: [file.path, exchange_linux_detection_cve202685706_git_lab_file_read.version_assessment.os_path], type: keyword, lowercase: false}
+  Version:        {target: exchange_linux_detection_cve202685706_git_lab_file_read.version_assessment.version, type: keyword, lowercase: false}
+  VersionOrdinal: {target: exchange_linux_detection_cve202685706_git_lab_file_read.version_assessment.version_ordinal, type: long}
+  Assessment:     {target: exchange_linux_detection_cve202685706_git_lab_file_read.version_assessment.assessment, type: keyword, lowercase: false}

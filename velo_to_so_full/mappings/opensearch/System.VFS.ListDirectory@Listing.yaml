@@ -1,0 +1,21 @@
+# Fields of System.VFS.ListDirectory/Listing to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _Data (= Data): may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: "System.VFS.ListDirectory/Listing"
+fields:
+  _OSPath:     {target: system_vfs_list_directory.listing.os_path, type: keyword, lowercase: false}
+  _Components: {target: system_vfs_list_directory.listing.components, type: keyword, lowercase: false}
+  _Accessor:   {target: system_vfs_list_directory.listing.accessor, type: keyword, lowercase: false}
+  _Data:       {target: system_vfs_list_directory.listing.data, type: object}
+  Name:        {target: system_vfs_list_directory.listing.name, type: keyword, lowercase: false}
+  Size:        {target: system_vfs_list_directory.listing.size, type: keyword, lowercase: false}
+  Mode:        {target: system_vfs_list_directory.listing.mode, type: keyword, lowercase: false}
+  mtime:       {target: system_vfs_list_directory.listing.mtime, type: keyword, lowercase: false}
+  atime:       {target: system_vfs_list_directory.listing.atime, type: keyword, lowercase: false}
+  ctime:       {target: system_vfs_list_directory.listing.ctime, type: keyword, lowercase: false}
+  btime:       {target: system_vfs_list_directory.listing.btime, type: keyword, lowercase: false}
+  _Idx:        {target: system_vfs_list_directory.listing.idx, type: keyword, lowercase: false}

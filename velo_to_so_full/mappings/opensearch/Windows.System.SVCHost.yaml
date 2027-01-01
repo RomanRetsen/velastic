@@ -1,0 +1,12 @@
+# Fields of Windows.System.SVCHost to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.SVCHost
+fields:
+  SVCHostPid:         {target: windows_system_svc_host.svc_host_pid, type: keyword, lowercase: false}
+  SVCHostPpid:        {target: windows_system_svc_host.svc_host_ppid, type: keyword, lowercase: false}
+  SVCHostExe:         {target: windows_system_svc_host.svc_host_exe, type: keyword, lowercase: false}
+  SVCHostCommandLine: {target: windows_system_svc_host.svc_host_command_line, type: text, lowercase: false}
+  ParentName:         {target: [process.parent.name, windows_system_svc_host.parent_name], type: keyword, lowercase: false}
+  ParentExe:          {target: windows_system_svc_host.parent_exe, type: keyword, lowercase: false}

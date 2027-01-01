@@ -1,0 +1,20 @@
+# Fields of Generic.Client.Info/BasicInformation to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Client.Info/BasicInformation"
+fields:
+  Name:            {target: generic_client_info.basic_information.name, type: keyword, lowercase: false}
+  BuildTime:       {target: generic_client_info.basic_information.build_time, type: date}
+  Version:         {target: generic_client_info.basic_information.version, type: keyword, lowercase: false}
+  build_url:       {target: generic_client_info.basic_information.build_url, type: keyword, lowercase: false}
+  install_time:    {target: generic_client_info.basic_information.install_time, type: long}
+  Labels:          {target: generic_client_info.basic_information.labels, type: keyword, lowercase: false}
+  Hostname:        {target: generic_client_info.basic_information.hostname, type: keyword, lowercase: false}
+  OS:              {target: generic_client_info.basic_information.os, type: keyword, lowercase: false}
+  Architecture:    {target: generic_client_info.basic_information.architecture, type: keyword, lowercase: false}
+  Platform:        {target: generic_client_info.basic_information.platform, type: keyword, lowercase: false}
+  PlatformVersion: {target: generic_client_info.basic_information.platform_version, type: keyword, lowercase: false}
+  KernelVersion:   {target: generic_client_info.basic_information.kernel_version, type: keyword, lowercase: false}
+  Fqdn:            {target: generic_client_info.basic_information.fqdn, type: keyword, lowercase: false}
+  MACAddresses:    {target: generic_client_info.basic_information.mac_addresses, type: keyword, lowercase: false}

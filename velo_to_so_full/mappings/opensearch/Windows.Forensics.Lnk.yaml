@@ -1,0 +1,13 @@
+# Fields of Windows.Forensics.Lnk to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.Lnk
+fields:
+  SourceFile:      {target: windows_forensics_lnk.source_file, type: object}
+  ShellLinkHeader: {target: windows_forensics_lnk.shell_link_header, type: object}
+  LinkInfo:        {target: windows_forensics_lnk.link_info, type: object}
+  LinkTarget:      {target: windows_forensics_lnk.link_target, type: object}
+  StringData:      {target: windows_forensics_lnk.string_data, type: object}
+  ExtraData:       {target: windows_forensics_lnk.extra_data, type: object}
+  Suspicious:      {target: windows_forensics_lnk.suspicious, type: object}

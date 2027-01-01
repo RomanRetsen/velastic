@@ -1,0 +1,12 @@
+# Fields of Linux.Proc.Modules to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Proc.Modules
+fields:
+  Name:     {target: linux_proc_modules.name, type: keyword, lowercase: false}
+  Size:     {target: linux_proc_modules.size, type: long}
+  UseCount: {target: linux_proc_modules.use_count, type: long}
+  UsedBy:   {target: linux_proc_modules.used_by, type: keyword, lowercase: false}
+  Status:   {target: linux_proc_modules.status, type: keyword, lowercase: false}
+  Address:  {target: linux_proc_modules.address, type: keyword, lowercase: false}

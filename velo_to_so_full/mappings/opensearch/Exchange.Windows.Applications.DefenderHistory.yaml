@@ -1,0 +1,16 @@
+# Fields of Exchange.Windows.Applications.DefenderHistory to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Applications.DefenderHistory
+fields:
+  EventTime:          {target: exchange_windows_applications_defender_history.event_time, type: keyword, lowercase: false}
+  ThreatType:         {target: exchange_windows_applications_defender_history.threat_type, type: keyword, lowercase: false}
+  ThreatStatus:       {target: exchange_windows_applications_defender_history.threat_status, type: keyword, lowercase: false}
+  FullPath:           {target: [file.path, exchange_windows_applications_defender_history.full_path], type: keyword, lowercase: false}
+  Sha256:             {target: [file.hash.sha256, exchange_windows_applications_defender_history.sha256], type: keyword, lowercase: false}
+  SourceType:         {target: exchange_windows_applications_defender_history.source_type, type: keyword, lowercase: false}
+  FileSizeBytes:      {target: exchange_windows_applications_defender_history.file_size_bytes, type: keyword, lowercase: false}
+  User:               {target: [user.name, exchange_windows_applications_defender_history.user], type: keyword, lowercase: false}
+  StartingProcess:    {target: exchange_windows_applications_defender_history.starting_process, type: keyword, lowercase: false}
+  ParsedFileFullPath: {target: exchange_windows_applications_defender_history.parsed_file_full_path, type: keyword, lowercase: false}

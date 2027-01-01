@@ -1,0 +1,21 @@
+# Fields of Exchange.Windows.Detection.IdatLoader to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Meta: may be a dictionary, mapped as object; if it holds a plain value it is skipped,
+#   change it to keyword
+# - ProcessChain (= process_tracker_callchain(id=Pid).data): may be a dictionary, mapped
+#   as object; if it holds a plain value it is skipped, change it to keyword
+artifact: Exchange.Windows.Detection.IdatLoader
+fields:
+  Pid:          {target: [process.pid, exchange_windows_detection_idat_loader.pid], type: long}
+  ProcessName:  {target: [process.name, exchange_windows_detection_idat_loader.process_name], type: keyword, lowercase: false}
+  ExePath:      {target: [process.executable, exchange_windows_detection_idat_loader.exe_path], type: keyword, lowercase: false}
+  CommandLine:  {target: [process.command_line, exchange_windows_detection_idat_loader.command_line], type: keyword, lowercase: false}
+  Rule:         {target: [rule.name, exchange_windows_detection_idat_loader.rule], type: keyword, lowercase: false}
+  Meta:         {target: exchange_windows_detection_idat_loader.meta, type: object}
+  YaraString:   {target: exchange_windows_detection_idat_loader.yara_string, type: keyword, lowercase: false}
+  HitOffset:    {target: exchange_windows_detection_idat_loader.hit_offset, type: keyword, lowercase: false}
+  HitContext:   {target: exchange_windows_detection_idat_loader.hit_context, type: keyword, lowercase: false}
+  ProcessChain: {target: exchange_windows_detection_idat_loader.process_chain, type: object}

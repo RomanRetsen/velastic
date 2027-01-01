@@ -1,0 +1,11 @@
+# Fields of Generic.Collectors.SQLECmd/Files to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Files"
+fields:
+  file_directory:   {target: generic_collectors_sqle_cmd.files.file_directory, type: keyword, lowercase: false}
+  filen_name:       {target: generic_collectors_sqle_cmd.files.filen_name, type: keyword, lowercase: false}
+  file_size:        {target: generic_collectors_sqle_cmd.files.file_size, type: keyword, lowercase: false}
+  file_modify_date: {target: generic_collectors_sqle_cmd.files.file_modify_date, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, generic_collectors_sqle_cmd.files.os_path], type: keyword, lowercase: false}

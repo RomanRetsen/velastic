@@ -1,0 +1,18 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Your Phone Photos Database to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Your Phone Photos Database"
+fields:
+  "Media ID":          {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.media_id, type: keyword, lowercase: false}
+  "MIME Type":         {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.mime_type, type: keyword, lowercase: false}
+  Name:                {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.name, type: keyword, lowercase: false}
+  "Last Updated Time": {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.last_updated_time, type: keyword, lowercase: false}
+  "Taken Time":        {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.taken_time, type: keyword, lowercase: false}
+  "Last Seen Time":    {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.last_seen_time, type: keyword, lowercase: false}
+  Height:              {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.height, type: keyword, lowercase: false}
+  Width:               {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.width, type: keyword, lowercase: false}
+  Orientation:         {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.orientation, type: keyword, lowercase: false}
+  "Size (kb)":         {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.size_kb, type: keyword, lowercase: false}
+  URI:                 {target: generic_collectors_sqle_cmd.windows_your_phone_photos_database.uri, type: keyword, lowercase: false}
+  OSPath:              {target: [file.path, generic_collectors_sqle_cmd.windows_your_phone_photos_database.os_path], type: keyword, lowercase: false}

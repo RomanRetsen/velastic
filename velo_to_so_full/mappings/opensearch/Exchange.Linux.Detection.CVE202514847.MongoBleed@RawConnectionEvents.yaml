@@ -1,0 +1,13 @@
+# Fields of Exchange.Linux.Detection.CVE202514847.MongoBleed/RawConnectionEvents to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Detection.CVE202514847.MongoBleed/RawConnectionEvents"
+fields:
+  LogFile:         {target: exchange_linux_detection_cve202514847_mongo_bleed.raw_connection_events.log_file, type: keyword, lowercase: false}
+  Timestamp:       {target: exchange_linux_detection_cve202514847_mongo_bleed.raw_connection_events.timestamp, type: keyword, lowercase: false}
+  EventId:         {target: [event.code, exchange_linux_detection_cve202514847_mongo_bleed.raw_connection_events.event_id], type: keyword, lowercase: false}
+  Message:         {target: [message, exchange_linux_detection_cve202514847_mongo_bleed.raw_connection_events.message], type: text, lowercase: false}
+  Remote:          {target: exchange_linux_detection_cve202514847_mongo_bleed.raw_connection_events.remote, type: keyword, lowercase: false}
+  ConnectionId:    {target: exchange_linux_detection_cve202514847_mongo_bleed.raw_connection_events.connection_id, type: keyword, lowercase: false}
+  ConnectionCount: {target: exchange_linux_detection_cve202514847_mongo_bleed.raw_connection_events.connection_count, type: keyword, lowercase: false}

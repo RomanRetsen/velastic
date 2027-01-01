@@ -1,0 +1,27 @@
+# Fields of Generic.Collectors.SQLECmd/Chat Messages to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Chat Messages"
+fields:
+  MessageID:                  {target: generic_collectors_sqle_cmd.chat_messages.message_id, type: text, lowercase: false}
+  ChatID:                     {target: generic_collectors_sqle_cmd.chat_messages.chat_id, type: keyword, lowercase: false}
+  Text:                       {target: generic_collectors_sqle_cmd.chat_messages.text, type: text, lowercase: false}
+  Config:                     {target: generic_collectors_sqle_cmd.chat_messages.config, type: keyword, lowercase: false}
+  Role:                       {target: generic_collectors_sqle_cmd.chat_messages.role, type: keyword, lowercase: false}
+  SyncBuddyID:                {target: generic_collectors_sqle_cmd.chat_messages.sync_buddy_id, type: keyword, lowercase: false}
+  RefinementPrompt:           {target: generic_collectors_sqle_cmd.chat_messages.refinement_prompt, type: keyword, lowercase: false}
+  ParentID:                   {target: generic_collectors_sqle_cmd.chat_messages.parent_id, type: keyword, lowercase: false}
+  BranchParentID:             {target: generic_collectors_sqle_cmd.chat_messages.branch_parent_id, type: keyword, lowercase: false}
+  ModelName:                  {target: generic_collectors_sqle_cmd.chat_messages.model_name, type: keyword, lowercase: false}
+  Attachments:                {target: generic_collectors_sqle_cmd.chat_messages.attachments, type: keyword, lowercase: false}
+  Extras:                     {target: generic_collectors_sqle_cmd.chat_messages.extras, type: keyword, lowercase: false}
+  RefinementActiveID:         {target: generic_collectors_sqle_cmd.chat_messages.refinement_active_id, type: keyword, lowercase: false}
+  CreatedAt:                  {target: generic_collectors_sqle_cmd.chat_messages.created_at, type: keyword, lowercase: false}
+  KnowledgeStackAttachment:   {target: generic_collectors_sqle_cmd.chat_messages.knowledge_stack_attachment, type: keyword, lowercase: false}
+  KnowledgeStackQueryResults: {target: generic_collectors_sqle_cmd.chat_messages.knowledge_stack_query_results, type: keyword, lowercase: false}
+  RealTimeDataSources:        {target: generic_collectors_sqle_cmd.chat_messages.real_time_data_sources, type: keyword, lowercase: false}
+  DelveParentChatID:          {target: generic_collectors_sqle_cmd.chat_messages.delve_parent_chat_id, type: keyword, lowercase: false}
+  DelveInfo:                  {target: generic_collectors_sqle_cmd.chat_messages.delve_info, type: keyword, lowercase: false}
+  PromptResponseMetrics:      {target: generic_collectors_sqle_cmd.chat_messages.prompt_response_metrics, type: keyword, lowercase: false}
+  OSPath:                     {target: [file.path, generic_collectors_sqle_cmd.chat_messages.os_path], type: keyword, lowercase: false}

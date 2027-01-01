@@ -1,0 +1,19 @@
+# Fields of Exchange.Windows.Timeline.Prefetch.Improved to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Timeline.Prefetch.Improved
+fields:
+  event_time:       {target: exchange_windows_timeline_prefetch_improved.event_time, type: keyword, lowercase: false}
+  hostname:         {target: exchange_windows_timeline_prefetch_improved.hostname, type: keyword, lowercase: false}
+  parser:           {target: exchange_windows_timeline_prefetch_improved.parser, type: keyword, lowercase: false}
+  message:          {target: exchange_windows_timeline_prefetch_improved.message, type: text, lowercase: false}
+  source:           {target: exchange_windows_timeline_prefetch_improved.source, type: keyword, lowercase: false}
+  file_name:        {target: exchange_windows_timeline_prefetch_improved.file_name, type: keyword, lowercase: false}
+  prefetch_ctime:   {target: exchange_windows_timeline_prefetch_improved.prefetch_ctime, type: keyword, lowercase: false}
+  prefetch_mtime:   {target: exchange_windows_timeline_prefetch_improved.prefetch_mtime, type: keyword, lowercase: false}
+  prefetch_size:    {target: exchange_windows_timeline_prefetch_improved.prefetch_size, type: keyword, lowercase: false}
+  prefetch_hash:    {target: exchange_windows_timeline_prefetch_improved.prefetch_hash, type: keyword, lowercase: false}
+  prefetch_version: {target: exchange_windows_timeline_prefetch_improved.prefetch_version, type: keyword, lowercase: false}
+  prefetch_file:    {target: exchange_windows_timeline_prefetch_improved.prefetch_file, type: keyword, lowercase: false}
+  prefetch_count:   {target: exchange_windows_timeline_prefetch_improved.prefetch_count, type: keyword, lowercase: false}

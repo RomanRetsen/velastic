@@ -1,0 +1,13 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Favicons to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Favicons"
+fields:
+  ID:          {target: generic_forensic_sq_lite_hunter.chromium_browser_favicons.id, type: keyword, lowercase: false}
+  IconID:      {target: generic_forensic_sq_lite_hunter.chromium_browser_favicons.icon_id, type: keyword, lowercase: false}
+  LastUpdated: {target: generic_forensic_sq_lite_hunter.chromium_browser_favicons.last_updated, type: date}
+  PageURL:     {target: generic_forensic_sq_lite_hunter.chromium_browser_favicons.page_url, type: keyword, lowercase: false}
+  FaviconURL:  {target: generic_forensic_sq_lite_hunter.chromium_browser_favicons.favicon_url, type: keyword, lowercase: false}
+  Image:       {target: generic_forensic_sq_lite_hunter.chromium_browser_favicons.image, type: object}
+  _OSPath:     {target: generic_forensic_sq_lite_hunter.chromium_browser_favicons.os_path, type: keyword, lowercase: false}

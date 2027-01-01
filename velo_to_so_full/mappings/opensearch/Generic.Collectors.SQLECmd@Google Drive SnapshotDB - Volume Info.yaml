@@ -1,0 +1,17 @@
+# Fields of Generic.Collectors.SQLECmd/Google Drive SnapshotDB - Volume Info to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Google Drive SnapshotDB - Volume Info"
+fields:
+  Volume:             {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.volume, type: keyword, lowercase: false}
+  FullPath:           {target: [file.path, generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.full_path], type: keyword, lowercase: false}
+  UUID:               {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.uuid, type: keyword, lowercase: false}
+  DriveLabel:         {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.drive_label, type: keyword, lowercase: false}
+  SizeInBytes:        {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.size_in_bytes, type: keyword, lowercase: false}
+  DriveFormat:        {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.drive_format, type: keyword, lowercase: false}
+  DriveModel:         {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.drive_model, type: keyword, lowercase: false}
+  DeviceType:         {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.device_type, type: keyword, lowercase: false}
+  DeviceFile:         {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.device_file, type: keyword, lowercase: false}
+  DeviceSerialNumber: {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.device_serial_number, type: keyword, lowercase: false}
+  OSPath:             {target: generic_collectors_sqle_cmd.google_drive_snapshot_db_volume_info.os_path, type: keyword, lowercase: false}

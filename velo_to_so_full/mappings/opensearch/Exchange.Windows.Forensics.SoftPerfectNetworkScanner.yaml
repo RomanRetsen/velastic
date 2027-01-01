@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Forensics.SoftPerfectNetworkScanner to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Forensics.SoftPerfectNetworkScanner
+fields:
+  FileName:  {target: exchange_windows_forensics_soft_perfect_network_scanner.file_name, type: keyword, lowercase: false}
+  OSPath:    {target: [file.path, exchange_windows_forensics_soft_perfect_network_scanner.os_path], type: keyword, lowercase: false}
+  Btime:     {target: exchange_windows_forensics_soft_perfect_network_scanner.btime, type: keyword, lowercase: false}
+  Mtime:     {target: exchange_windows_forensics_soft_perfect_network_scanner.mtime, type: keyword, lowercase: false}
+  ParsedXML: {target: exchange_windows_forensics_soft_perfect_network_scanner.parsed_xml, type: object}

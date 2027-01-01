@@ -1,0 +1,22 @@
+# Fields of Exchange.Windows.Detection.LotusBlossom.Chrysalis/Warbird clipc.dll to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - ProcessChain (= process_tracker_callchain(id=Pid).Data): may be a dictionary, mapped
+#   as object; if it holds a plain value it is skipped, change it to keyword
+artifact: "Exchange.Windows.Detection.LotusBlossom.Chrysalis/Warbird clipc.dll"
+fields:
+  ProcessCreateTime: {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.process_create_time, type: keyword, lowercase: false}
+  Pid:               {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.pid, type: keyword, lowercase: false}
+  Name:              {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.name, type: keyword, lowercase: false}
+  MappingName:       {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.mapping_name, type: keyword, lowercase: false}
+  AddressRange:      {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.address_range, type: keyword, lowercase: false}
+  Type:              {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.type, type: keyword, lowercase: false}
+  ProtectionMsg:     {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.protection_msg, type: keyword, lowercase: false}
+  SectionSize:       {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.section_size, type: keyword, lowercase: false}
+  Rule:              {target: [rule.name, exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.rule], type: keyword, lowercase: false}
+  HitOffset:         {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.hit_offset, type: keyword, lowercase: false}
+  HitName:           {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.hit_name, type: keyword, lowercase: false}
+  HitContext:        {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.hit_context, type: object}
+  ProcessChain:      {target: exchange_windows_detection_lotus_blossom_chrysalis.warbird_clipc_dll.process_chain, type: object}

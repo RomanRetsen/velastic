@@ -1,0 +1,17 @@
+# Fields of Windows.Sys.Programs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sys.Programs
+fields:
+  KeyName:               {target: windows_sys_programs.key_name, type: keyword, lowercase: false}
+  KeyLastWriteTimestamp: {target: windows_sys_programs.key_last_write_timestamp, type: date}
+  DisplayName:           {target: windows_sys_programs.display_name, type: keyword, lowercase: false}
+  DisplayVersion:        {target: windows_sys_programs.display_version, type: keyword, lowercase: false}
+  InstallLocation:       {target: windows_sys_programs.install_location, type: keyword, lowercase: false}
+  InstallSource:         {target: windows_sys_programs.install_source, type: keyword, lowercase: false}
+  Language:              {target: windows_sys_programs.language, type: keyword, lowercase: false}
+  Publisher:             {target: windows_sys_programs.publisher, type: keyword, lowercase: false}
+  UninstallString:       {target: windows_sys_programs.uninstall_string, type: keyword, lowercase: false}
+  InstallDate:           {target: windows_sys_programs.install_date, type: keyword, lowercase: false}
+  KeyPath:               {target: [registry.path, windows_sys_programs.key_path], type: keyword, lowercase: false}

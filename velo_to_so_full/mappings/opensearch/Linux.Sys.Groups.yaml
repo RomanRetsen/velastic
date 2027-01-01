@@ -1,0 +1,11 @@
+# Fields of Linux.Sys.Groups to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+artifact: Linux.Sys.Groups
+fields:
+  Group:   {target: linux_sys_groups.group, type: keyword, lowercase: false}
+  GID:     {target: linux_sys_groups.gid, type: long}
+  Members: {target: linux_sys_groups.members, type: keyword, lowercase: false}

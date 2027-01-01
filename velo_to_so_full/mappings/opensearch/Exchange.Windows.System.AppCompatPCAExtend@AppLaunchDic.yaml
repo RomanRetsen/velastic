@@ -1,0 +1,9 @@
+# Fields of Exchange.Windows.System.AppCompatPCAExtend/AppLaunchDic to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.System.AppCompatPCAExtend/AppLaunchDic"
+fields:
+  SourceFile:   {target: exchange_windows_system_app_compat_pca_extend.app_launch_dic.source_file, type: keyword, lowercase: false}
+  ExePath:      {target: [process.executable, exchange_windows_system_app_compat_pca_extend.app_launch_dic.exe_path], type: keyword, lowercase: false}
+  LastExecuted: {target: exchange_windows_system_app_compat_pca_extend.app_launch_dic.last_executed, type: keyword, lowercase: false}

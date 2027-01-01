@@ -1,0 +1,13 @@
+# Fields of Exchange.Windows.Sys.LoggedInUsers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Sys.LoggedInUsers
+fields:
+  Timestamp:             {target: exchange_windows_sys_logged_in_users.timestamp, type: keyword, lowercase: false}
+  LogonName:             {target: exchange_windows_sys_logged_in_users.logon_name, type: keyword, lowercase: false}
+  Domain:                {target: exchange_windows_sys_logged_in_users.domain, type: keyword, lowercase: false}
+  ProcessCount:          {target: exchange_windows_sys_logged_in_users.process_count, type: long}
+  LogonType:             {target: exchange_windows_sys_logged_in_users.logon_type, type: keyword, lowercase: false}
+  LogonID:               {target: exchange_windows_sys_logged_in_users.logon_id, type: keyword, lowercase: false}
+  AuthenticationPackage: {target: exchange_windows_sys_logged_in_users.authentication_package, type: keyword, lowercase: false}

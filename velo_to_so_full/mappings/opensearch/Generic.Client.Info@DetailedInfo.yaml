@@ -1,0 +1,8 @@
+# Fields of Generic.Client.Info/DetailedInfo to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Client.Info/DetailedInfo"
+fields:
+  Param: {target: generic_client_info.detailed_info.param, type: keyword, lowercase: false}
+  Value: {target: generic_client_info.detailed_info.value, type: text, lowercase: false}

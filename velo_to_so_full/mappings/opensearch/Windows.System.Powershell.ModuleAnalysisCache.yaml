@@ -1,0 +1,12 @@
+# Fields of Windows.System.Powershell.ModuleAnalysisCache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.System.Powershell.ModuleAnalysisCache
+fields:
+  OSPath:     {target: [file.path, windows_system_powershell_module_analysis_cache.os_path], type: keyword, lowercase: false}
+  ModuleName: {target: windows_system_powershell_module_analysis_cache.module_name, type: keyword, lowercase: false}
+  Timestamp:  {target: [windows_system_powershell_module_analysis_cache.timestamp, "@timestamp"], type: date}
+  Functions:  {target: windows_system_powershell_module_analysis_cache.functions, type: keyword, lowercase: false}

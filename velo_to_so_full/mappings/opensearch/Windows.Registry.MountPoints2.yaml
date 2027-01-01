@@ -1,0 +1,11 @@
+# Fields of Windows.Registry.MountPoints2 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Registry.MountPoints2
+fields:
+  MountPoint:   {target: windows_registry_mount_points2.mount_point, type: keyword, lowercase: false}
+  ModifiedTime: {target: windows_registry_mount_points2.modified_time, type: date}
+  Username:     {target: [user.name, windows_registry_mount_points2.username], type: keyword, lowercase: false}
+  Hive:         {target: windows_registry_mount_points2.hive, type: keyword, lowercase: false}
+  Key:          {target: windows_registry_mount_points2.key, type: keyword, lowercase: false}

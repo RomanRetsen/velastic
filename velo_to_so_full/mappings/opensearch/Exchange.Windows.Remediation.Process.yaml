@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Remediation.Process to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Remediation.Process
+fields:
+  ProcessName: {target: [process.name, exchange_windows_remediation_process.process_name], type: keyword, lowercase: false}
+  Exe:         {target: [process.executable, exchange_windows_remediation_process.exe], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, exchange_windows_remediation_process.command_line], type: keyword, lowercase: false}
+  Pid:         {target: [process.pid, exchange_windows_remediation_process.pid], type: long}
+  Killed:      {target: exchange_windows_remediation_process.killed, type: keyword, lowercase: false}

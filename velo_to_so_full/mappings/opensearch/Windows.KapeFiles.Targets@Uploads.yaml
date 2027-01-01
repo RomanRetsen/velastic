@@ -1,0 +1,17 @@
+# Fields of Windows.KapeFiles.Targets/Uploads to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.KapeFiles.Targets/Uploads"
+fields:
+  Created:           {target: windows_kape_files_targets.uploads.created, type: date}
+  Changed:           {target: windows_kape_files_targets.uploads.changed, type: date}
+  LastAccessed:      {target: windows_kape_files_targets.uploads.last_accessed, type: date}
+  Modified:          {target: windows_kape_files_targets.uploads.modified, type: date}
+  Size:              {target: [file.size, windows_kape_files_targets.uploads.size], type: long}
+  SourceFile:        {target: windows_kape_files_targets.uploads.source_file, type: keyword, lowercase: false}
+  CopiedOnTimestamp: {target: windows_kape_files_targets.uploads.copied_on_timestamp, type: long}
+  DestinationFile:   {target: windows_kape_files_targets.uploads.destination_file, type: keyword, lowercase: false}
+  FileSize:          {target: windows_kape_files_targets.uploads.file_size, type: keyword, lowercase: false}
+  SourceFileSha256:  {target: windows_kape_files_targets.uploads.source_file_sha256, type: keyword, lowercase: false}
+  _Source:           {target: windows_kape_files_targets.uploads.source_artifact, type: keyword, lowercase: false}

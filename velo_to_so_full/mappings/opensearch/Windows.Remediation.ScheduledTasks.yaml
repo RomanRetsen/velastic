@@ -1,0 +1,13 @@
+# Fields of Windows.Remediation.ScheduledTasks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Remediation.ScheduledTasks
+fields:
+  OSPath:     {target: [file.path, windows_remediation_scheduled_tasks.os_path], type: keyword, lowercase: false}
+  Name:       {target: windows_remediation_scheduled_tasks.name, type: keyword, lowercase: false}
+  Command:    {target: windows_remediation_scheduled_tasks.command, type: text, lowercase: false}
+  Arguments:  {target: windows_remediation_scheduled_tasks.arguments, type: text, lowercase: false}
+  ComHandler: {target: windows_remediation_scheduled_tasks.com_handler, type: keyword, lowercase: false}
+  UserId:     {target: windows_remediation_scheduled_tasks.user_id, type: keyword, lowercase: false}
+  _XML:       {target: windows_remediation_scheduled_tasks.xml, type: keyword, lowercase: false}

@@ -1,0 +1,27 @@
+# Fields of Exchange.Windows.Sysinternals.Autoruns.Filtered to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are the autorunsc CSV header; confirm on a real collection
+artifact: Exchange.Windows.Sysinternals.Autoruns.Filtered
+fields:
+  _Source:          {target: exchange_windows_sysinternals_autoruns_filtered.source_artifact, type: keyword, lowercase: false}
+  Time:             {target: exchange_windows_sysinternals_autoruns_filtered.time, type: keyword, lowercase: false}
+  "Entry Location": {target: exchange_windows_sysinternals_autoruns_filtered.entry_location, type: keyword, lowercase: false}
+  Entry:            {target: exchange_windows_sysinternals_autoruns_filtered.entry, type: keyword, lowercase: false}
+  Enabled:          {target: exchange_windows_sysinternals_autoruns_filtered.enabled, type: keyword, lowercase: false}
+  Category:         {target: exchange_windows_sysinternals_autoruns_filtered.category, type: keyword, lowercase: false}
+  Profile:          {target: exchange_windows_sysinternals_autoruns_filtered.profile, type: keyword, lowercase: false}
+  Description:      {target: exchange_windows_sysinternals_autoruns_filtered.description, type: text, lowercase: false}
+  Signer:           {target: exchange_windows_sysinternals_autoruns_filtered.signer, type: keyword, lowercase: false}
+  Company:          {target: exchange_windows_sysinternals_autoruns_filtered.company, type: keyword, lowercase: false}
+  "Image Path":     {target: exchange_windows_sysinternals_autoruns_filtered.image_path, type: keyword, lowercase: false}
+  Version:          {target: exchange_windows_sysinternals_autoruns_filtered.version, type: keyword, lowercase: false}
+  "Launch String":  {target: exchange_windows_sysinternals_autoruns_filtered.launch_string, type: text, lowercase: false}
+  MD5:              {target: [file.hash.md5, exchange_windows_sysinternals_autoruns_filtered.md5], type: keyword, lowercase: false}
+  SHA-1:            {target: exchange_windows_sysinternals_autoruns_filtered.sha_1, type: keyword, lowercase: false}
+  PESHA-1:          {target: exchange_windows_sysinternals_autoruns_filtered.pesha_1, type: keyword, lowercase: false}
+  PESHA-256:        {target: exchange_windows_sysinternals_autoruns_filtered.pesha_256, type: keyword, lowercase: false}
+  SHA-256:          {target: exchange_windows_sysinternals_autoruns_filtered.sha_256, type: keyword, lowercase: false}
+  IMP:              {target: exchange_windows_sysinternals_autoruns_filtered.imp, type: keyword, lowercase: false}

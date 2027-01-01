@@ -1,0 +1,8 @@
+# Fields of Exchange.Generic.Forensics.CyLR to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Generic.Forensics.CyLR
+fields:
+  LogFile:      {target: exchange_generic_forensics_cy_lr.log_file, type: object}
+  ForensicFile: {target: exchange_generic_forensics_cy_lr.forensic_file, type: object}

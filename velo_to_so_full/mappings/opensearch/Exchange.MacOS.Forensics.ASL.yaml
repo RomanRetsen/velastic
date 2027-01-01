@@ -1,0 +1,23 @@
+# Fields of Exchange.MacOS.Forensics.ASL to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Forensics.ASL
+fields:
+  ID:         {target: exchange_mac_os_forensics_asl.id, type: keyword, lowercase: false}
+  Time:       {target: exchange_mac_os_forensics_asl.time, type: keyword, lowercase: false}
+  Level:      {target: exchange_mac_os_forensics_asl.level, type: keyword, lowercase: false}
+  PID:        {target: exchange_mac_os_forensics_asl.pid, type: keyword, lowercase: false}
+  UID:        {target: exchange_mac_os_forensics_asl.uid, type: keyword, lowercase: false}
+  GID:        {target: exchange_mac_os_forensics_asl.gid, type: keyword, lowercase: false}
+  RUID:       {target: exchange_mac_os_forensics_asl.ruid, type: keyword, lowercase: false}
+  RGID:       {target: exchange_mac_os_forensics_asl.rgid, type: keyword, lowercase: false}
+  RefPID:     {target: exchange_mac_os_forensics_asl.ref_pid, type: keyword, lowercase: false}
+  Host:       {target: exchange_mac_os_forensics_asl.host, type: keyword, lowercase: false}
+  Sender:     {target: exchange_mac_os_forensics_asl.sender, type: keyword, lowercase: false}
+  Facility:   {target: exchange_mac_os_forensics_asl.facility, type: keyword, lowercase: false}
+  Message:    {target: [message, exchange_mac_os_forensics_asl.message], type: text, lowercase: false}
+  RefProc:    {target: exchange_mac_os_forensics_asl.ref_proc, type: keyword, lowercase: false}
+  Session:    {target: exchange_mac_os_forensics_asl.session, type: keyword, lowercase: false}
+  KeyValues:  {target: exchange_mac_os_forensics_asl.key_values, type: keyword, lowercase: false}
+  SourcePath: {target: exchange_mac_os_forensics_asl.source_path, type: keyword, lowercase: false}

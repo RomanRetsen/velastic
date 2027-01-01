@@ -1,0 +1,15 @@
+# Fields of Windows.Collectors.File/Uploads to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Collectors.File/Uploads"
+fields:
+  CopiedOnTimestamp: {target: windows_collectors_file.uploads.copied_on_timestamp, type: long}
+  SourceFile:        {target: windows_collectors_file.uploads.source_file, type: keyword, lowercase: false}
+  DestinationFile:   {target: windows_collectors_file.uploads.destination_file, type: keyword, lowercase: false}
+  FileSize:          {target: windows_collectors_file.uploads.file_size, type: keyword, lowercase: false}
+  SourceFileSha256:  {target: windows_collectors_file.uploads.source_file_sha256, type: keyword, lowercase: false}
+  Created:           {target: windows_collectors_file.uploads.created, type: keyword, lowercase: false}
+  Changed:           {target: windows_collectors_file.uploads.changed, type: keyword, lowercase: false}
+  Modified:          {target: windows_collectors_file.uploads.modified, type: keyword, lowercase: false}
+  LastAccessed:      {target: windows_collectors_file.uploads.last_accessed, type: keyword, lowercase: false}

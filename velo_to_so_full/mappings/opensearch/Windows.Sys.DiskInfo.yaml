@@ -1,0 +1,17 @@
+# Fields of Windows.Sys.DiskInfo to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sys.DiskInfo
+fields:
+  Partitions:   {target: windows_sys_disk_info.partitions, type: keyword, lowercase: false}
+  DiskIndex:    {target: windows_sys_disk_info.disk_index, type: keyword, lowercase: false}
+  Type:         {target: windows_sys_disk_info.type, type: keyword, lowercase: false}
+  PNPDeviceID:  {target: windows_sys_disk_info.pnp_device_id, type: keyword, lowercase: false}
+  DeviceID:     {target: windows_sys_disk_info.device_id, type: keyword, lowercase: false}
+  Size:         {target: windows_sys_disk_info.size, type: keyword, lowercase: false}
+  Manufacturer: {target: windows_sys_disk_info.manufacturer, type: keyword, lowercase: false}
+  Model:        {target: windows_sys_disk_info.model, type: keyword, lowercase: false}
+  Name:         {target: windows_sys_disk_info.name, type: keyword, lowercase: false}
+  SerialNumber: {target: windows_sys_disk_info.serial_number, type: keyword, lowercase: false}
+  Description:  {target: windows_sys_disk_info.description, type: text, lowercase: false}

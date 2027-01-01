@@ -1,0 +1,19 @@
+# Fields of Windows.Timeline.Prefetch to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Timeline.Prefetch
+fields:
+  event_time:       {target: windows_timeline_prefetch.event_time, type: keyword, lowercase: false}
+  hostname:         {target: windows_timeline_prefetch.hostname, type: keyword, lowercase: false}
+  parser:           {target: windows_timeline_prefetch.parser, type: keyword, lowercase: false}
+  message:          {target: windows_timeline_prefetch.message, type: text, lowercase: false}
+  source:           {target: windows_timeline_prefetch.source, type: keyword, lowercase: false}
+  file_name:        {target: windows_timeline_prefetch.file_name, type: keyword, lowercase: false}
+  prefetch_ctime:   {target: windows_timeline_prefetch.prefetch_ctime, type: keyword, lowercase: false}
+  prefetch_mtime:   {target: windows_timeline_prefetch.prefetch_mtime, type: keyword, lowercase: false}
+  prefetch_size:    {target: windows_timeline_prefetch.prefetch_size, type: keyword, lowercase: false}
+  prefetch_hash:    {target: windows_timeline_prefetch.prefetch_hash, type: keyword, lowercase: false}
+  prefetch_version: {target: windows_timeline_prefetch.prefetch_version, type: keyword, lowercase: false}
+  prefetch_file:    {target: windows_timeline_prefetch.prefetch_file, type: keyword, lowercase: false}
+  prefetch_count:   {target: windows_timeline_prefetch.prefetch_count, type: keyword, lowercase: false}

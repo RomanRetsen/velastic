@@ -1,0 +1,22 @@
+# Fields of Windows.Applications.Edge.History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Applications.Edge.History
+fields:
+  User:                             {target: [user.name, windows_applications_edge_history.user], type: keyword, lowercase: false}
+  url_id:                           {target: windows_applications_edge_history.url_id, type: long}
+  visit_time:                       {target: windows_applications_edge_history.visit_time, type: date}
+  visited_url:                      {target: [url.full, windows_applications_edge_history.visited_url], type: keyword, lowercase: false}
+  title:                            {target: windows_applications_edge_history.title, type: keyword, lowercase: false}
+  visit_count:                      {target: windows_applications_edge_history.visit_count, type: long}
+  typed_count:                      {target: windows_applications_edge_history.typed_count, type: long}
+  last_visit_time:                  {target: windows_applications_edge_history.last_visit_time, type: date}
+  hidden:                           {target: windows_applications_edge_history.hidden, type: long}
+  from_url_id:                      {target: windows_applications_edge_history.from_url_id, type: long}
+  Source:                           {target: windows_applications_edge_history.source, type: keyword, lowercase: false}
+  visit_duration:                   {target: windows_applications_edge_history.visit_duration, type: keyword, lowercase: false}
+  transition:                       {target: windows_applications_edge_history.transition, type: long}
+  _SourceLastModificationTimestamp: {target: windows_applications_edge_history.source_last_modification_timestamp, type: date}
+  OSPath:                           {target: [file.path, windows_applications_edge_history.os_path], type: keyword, lowercase: false}
+  _Source:                          {target: windows_applications_edge_history.source_artifact, type: keyword, lowercase: false}

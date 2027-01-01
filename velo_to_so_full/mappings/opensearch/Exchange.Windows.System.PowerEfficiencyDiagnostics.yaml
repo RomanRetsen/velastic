@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.System.PowerEfficiencyDiagnostics to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.System.PowerEfficiencyDiagnostics
+fields:
+  ProcessName:    {target: [process.name, exchange_windows_system_power_efficiency_diagnostics.process_name], type: keyword, lowercase: false}
+  PID:            {target: exchange_windows_system_power_efficiency_diagnostics.pid, type: keyword, lowercase: false}
+  AvgUtilization: {target: exchange_windows_system_power_efficiency_diagnostics.avg_utilization, type: keyword, lowercase: false}
+  Modules:        {target: exchange_windows_system_power_efficiency_diagnostics.modules, type: keyword, lowercase: false}
+  FullPath:       {target: [file.path, exchange_windows_system_power_efficiency_diagnostics.full_path], type: keyword, lowercase: false}
+  FileMtime:      {target: exchange_windows_system_power_efficiency_diagnostics.file_mtime, type: keyword, lowercase: false}

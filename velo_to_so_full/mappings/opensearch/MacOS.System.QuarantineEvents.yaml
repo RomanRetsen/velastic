@@ -1,0 +1,15 @@
+# Fields of MacOS.System.QuarantineEvents to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: MacOS.System.QuarantineEvents
+fields:
+  DownloadTime: {target: mac_os_system_quarantine_events.download_time, type: date}
+  DownloadURL:  {target: mac_os_system_quarantine_events.download_url, type: keyword, lowercase: false}
+  Origin:       {target: mac_os_system_quarantine_events.origin, type: keyword, lowercase: false}
+  AgentName:    {target: mac_os_system_quarantine_events.agent_name, type: keyword, lowercase: false}
+  AgentBundle:  {target: mac_os_system_quarantine_events.agent_bundle, type: keyword, lowercase: false}
+  User:         {target: [user.name, mac_os_system_quarantine_events.user], type: keyword, lowercase: false}
+  EventUUID:    {target: mac_os_system_quarantine_events.event_uuid, type: keyword, lowercase: false}

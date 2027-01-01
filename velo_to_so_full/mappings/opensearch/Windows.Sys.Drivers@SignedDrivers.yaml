@@ -1,0 +1,36 @@
+# Fields of Windows.Sys.Drivers/SignedDrivers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are the Win32_PnPSignedDriver WMI properties
+artifact: "Windows.Sys.Drivers/SignedDrivers"
+fields:
+  Caption:                 {target: windows_sys_drivers.signed_drivers.caption, type: keyword, lowercase: false}
+  ClassGuid:               {target: windows_sys_drivers.signed_drivers.class_guid, type: keyword, lowercase: false}
+  CompatID:                {target: windows_sys_drivers.signed_drivers.compat_id, type: keyword, lowercase: false}
+  CreationClassName:       {target: windows_sys_drivers.signed_drivers.creation_class_name, type: keyword, lowercase: false}
+  Description:             {target: windows_sys_drivers.signed_drivers.description, type: keyword, lowercase: false}
+  DeviceClass:             {target: windows_sys_drivers.signed_drivers.device_class, type: keyword, lowercase: false}
+  DeviceID:                {target: windows_sys_drivers.signed_drivers.device_id, type: keyword, lowercase: false}
+  DeviceName:              {target: windows_sys_drivers.signed_drivers.device_name, type: keyword, lowercase: false}
+  DevLoader:               {target: windows_sys_drivers.signed_drivers.dev_loader, type: keyword, lowercase: false}
+  DriverDate:              {target: windows_sys_drivers.signed_drivers.driver_date, type: keyword, lowercase: false}
+  DriverName:              {target: windows_sys_drivers.signed_drivers.driver_name, type: keyword, lowercase: false}
+  DriverProviderName:      {target: windows_sys_drivers.signed_drivers.driver_provider_name, type: keyword, lowercase: false}
+  DriverVersion:           {target: windows_sys_drivers.signed_drivers.driver_version, type: keyword, lowercase: false}
+  FriendlyName:            {target: windows_sys_drivers.signed_drivers.friendly_name, type: keyword, lowercase: false}
+  HardWareID:              {target: windows_sys_drivers.signed_drivers.hard_ware_id, type: keyword, lowercase: false}
+  InfName:                 {target: windows_sys_drivers.signed_drivers.inf_name, type: keyword, lowercase: false}
+  InstallDate:             {target: windows_sys_drivers.signed_drivers.install_date, type: keyword, lowercase: false}
+  IsSigned:                {target: windows_sys_drivers.signed_drivers.is_signed, type: boolean}
+  Location:                {target: windows_sys_drivers.signed_drivers.location, type: keyword, lowercase: false}
+  Manufacturer:            {target: windows_sys_drivers.signed_drivers.manufacturer, type: keyword, lowercase: false}
+  Name:                    {target: windows_sys_drivers.signed_drivers.name, type: keyword, lowercase: false}
+  PDO:                     {target: windows_sys_drivers.signed_drivers.pdo, type: keyword, lowercase: false}
+  Signer:                  {target: windows_sys_drivers.signed_drivers.signer, type: keyword, lowercase: false}
+  Started:                 {target: windows_sys_drivers.signed_drivers.started, type: keyword, lowercase: false}
+  StartMode:               {target: windows_sys_drivers.signed_drivers.start_mode, type: keyword, lowercase: false}
+  Status:                  {target: windows_sys_drivers.signed_drivers.status, type: keyword, lowercase: false}
+  SystemCreationClassName: {target: windows_sys_drivers.signed_drivers.system_creation_class_name, type: keyword, lowercase: false}
+  SystemName:              {target: windows_sys_drivers.signed_drivers.system_name, type: keyword, lowercase: false}

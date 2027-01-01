@@ -1,0 +1,15 @@
+# Fields of Exchange.Windows.Detection.MsdtFollina to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Detection.MsdtFollina
+fields:
+  FullPath: {target: [file.path, exchange_windows_detection_msdt_follina.full_path], type: keyword, lowercase: false}
+  Size:     {target: exchange_windows_detection_msdt_follina.size, type: keyword, lowercase: false}
+  Mtime:    {target: exchange_windows_detection_msdt_follina.mtime, type: keyword, lowercase: false}
+  Atime:    {target: exchange_windows_detection_msdt_follina.atime, type: keyword, lowercase: false}
+  Ctime:    {target: exchange_windows_detection_msdt_follina.ctime, type: keyword, lowercase: false}
+  Btime:    {target: exchange_windows_detection_msdt_follina.btime, type: keyword, lowercase: false}
+  Rule:     {target: [rule.name, exchange_windows_detection_msdt_follina.rule], type: keyword, lowercase: false}
+  Meta:     {target: exchange_windows_detection_msdt_follina.meta, type: object}
+  Content:  {target: exchange_windows_detection_msdt_follina.content, type: text, lowercase: false}

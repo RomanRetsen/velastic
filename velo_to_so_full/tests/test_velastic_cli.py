@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import pytest
 
-import velastic_cli
+import cli as velastic_cli
 from instance_lock import acquire
 from velociraptor import HuntSpec
 

@@ -1,0 +1,17 @@
+# Fields of Windows.Attack.ParentProcess to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Attack.ParentProcess
+fields:
+  ActualProcessName:  {target: windows_attack_parent_process.actual_process_name, type: keyword, lowercase: false}
+  ActualParentName:   {target: windows_attack_parent_process.actual_parent_name, type: keyword, lowercase: false}
+  Pid:                {target: windows_attack_parent_process.pid, type: keyword, lowercase: false}
+  Ppid:               {target: windows_attack_parent_process.ppid, type: keyword, lowercase: false}
+  CommandLine:        {target: [process.command_line, windows_attack_parent_process.command_line], type: keyword, lowercase: false}
+  StartTime:          {target: windows_attack_parent_process.start_time, type: date}
+  EndTime:            {target: windows_attack_parent_process.end_time, type: date}
+  Exe:                {target: [process.executable, windows_attack_parent_process.exe], type: keyword, lowercase: false}
+  ExpectedParentName: {target: windows_attack_parent_process.expected_parent_name, type: keyword, lowercase: false}
+  Username:           {target: [user.name, windows_attack_parent_process.username], type: keyword, lowercase: false}
+  CallChain:          {target: windows_attack_parent_process.call_chain, type: keyword, lowercase: false}

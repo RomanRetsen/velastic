@@ -1,0 +1,10 @@
+# Fields of Windows.Sysinternals.SysmonInstall to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Sysinternals.SysmonInstall
+fields:
+  Stdout:     {target: windows_sysinternals_sysmon_install.stdout, type: text, lowercase: false}
+  Stderr:     {target: windows_sysinternals_sysmon_install.stderr, type: text, lowercase: false}
+  ReturnCode: {target: windows_sysinternals_sysmon_install.return_code, type: long}
+  Complete:   {target: windows_sysinternals_sysmon_install.complete, type: boolean}

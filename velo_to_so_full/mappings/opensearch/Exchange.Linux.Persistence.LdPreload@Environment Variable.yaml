@@ -1,0 +1,16 @@
+# Fields of Exchange.Linux.Persistence.LdPreload/Environment Variable to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: "Exchange.Linux.Persistence.LdPreload/Environment Variable"
+fields:
+  Pid:        {target: [process.pid, exchange_linux_persistence_ld_preload.environment_variable.pid], type: long}
+  PPid:       {target: [process.parent.pid, exchange_linux_persistence_ld_preload.environment_variable.p_pid], type: long}
+  Name:       {target: exchange_linux_persistence_ld_preload.environment_variable.name, type: keyword, lowercase: false}
+  Exe:        {target: [process.executable, exchange_linux_persistence_ld_preload.environment_variable.exe], type: keyword, lowercase: false}
+  Cmdline:    {target: exchange_linux_persistence_ld_preload.environment_variable.cmdline, type: text, lowercase: false}
+  LD_PRELOAD: {target: exchange_linux_persistence_ld_preload.environment_variable.ld_preload, type: keyword, lowercase: false}
+  WorkingDir: {target: exchange_linux_persistence_ld_preload.environment_variable.working_dir, type: keyword, lowercase: false}
+  Environ:    {target: exchange_linux_persistence_ld_preload.environment_variable.environ, type: keyword, lowercase: false}

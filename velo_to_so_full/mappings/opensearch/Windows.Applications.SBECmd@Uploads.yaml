@@ -1,0 +1,12 @@
+# Fields of Windows.Applications.SBECmd/Uploads to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Applications.SBECmd/Uploads"
+fields:
+  Name:        {target: [file.name, windows_applications_sbe_cmd.uploads.name], type: keyword, lowercase: false}
+  FileDetails: {target: windows_applications_sbe_cmd.uploads.file_details, type: object}
+  Stdout:      {target: windows_applications_sbe_cmd.uploads.stdout, type: text, lowercase: false}
+  Stderr:      {target: windows_applications_sbe_cmd.uploads.stderr, type: text, lowercase: false}
+  ReturnCode:  {target: windows_applications_sbe_cmd.uploads.return_code, type: long}
+  Complete:    {target: windows_applications_sbe_cmd.uploads.complete, type: boolean}

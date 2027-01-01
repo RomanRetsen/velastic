@@ -1,0 +1,27 @@
+# Fields of Windows.Sysinternals.Autoruns to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are the autorunsc CSV header (Time, Entry Location, ..., IMP); confirm on a
+#   real collection
+artifact: Windows.Sysinternals.Autoruns
+fields:
+  Time:             {target: windows_sysinternals_autoruns.time, type: keyword, lowercase: false}
+  "Entry Location": {target: windows_sysinternals_autoruns.entry_location, type: keyword, lowercase: false}
+  Entry:            {target: windows_sysinternals_autoruns.entry, type: keyword, lowercase: false}
+  Enabled:          {target: windows_sysinternals_autoruns.enabled, type: keyword, lowercase: false}
+  Category:         {target: windows_sysinternals_autoruns.category, type: keyword, lowercase: false}
+  Profile:          {target: windows_sysinternals_autoruns.profile, type: keyword, lowercase: false}
+  Description:      {target: windows_sysinternals_autoruns.description, type: text, lowercase: false}
+  Signer:           {target: windows_sysinternals_autoruns.signer, type: keyword, lowercase: false}
+  Company:          {target: windows_sysinternals_autoruns.company, type: keyword, lowercase: false}
+  "Image Path":     {target: windows_sysinternals_autoruns.image_path, type: keyword, lowercase: false}
+  Version:          {target: windows_sysinternals_autoruns.version, type: keyword, lowercase: false}
+  "Launch String":  {target: windows_sysinternals_autoruns.launch_string, type: text, lowercase: false}
+  MD5:              {target: [file.hash.md5, windows_sysinternals_autoruns.md5], type: keyword, lowercase: false}
+  SHA-1:            {target: windows_sysinternals_autoruns.sha_1, type: keyword, lowercase: false}
+  PESHA-1:          {target: windows_sysinternals_autoruns.pesha_1, type: keyword, lowercase: false}
+  PESHA-256:        {target: windows_sysinternals_autoruns.pesha_256, type: keyword, lowercase: false}
+  SHA-256:          {target: windows_sysinternals_autoruns.sha_256, type: keyword, lowercase: false}
+  IMP:              {target: windows_sysinternals_autoruns.imp, type: keyword, lowercase: false}

@@ -1,0 +1,17 @@
+# Fields of Exchange.MacOS.Applications.Cache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Applications.Cache
+fields:
+  Timestamp:     {target: exchange_mac_os_applications_cache.timestamp, type: keyword, lowercase: false}
+  Application:   {target: exchange_mac_os_applications_cache.application, type: keyword, lowercase: false}
+  EntryID:       {target: exchange_mac_os_applications_cache.entry_id, type: keyword, lowercase: false}
+  Version:       {target: exchange_mac_os_applications_cache.version, type: keyword, lowercase: false}
+  Hash:          {target: exchange_mac_os_applications_cache.hash, type: keyword, lowercase: false}
+  StoragePolicy: {target: exchange_mac_os_applications_cache.storage_policy, type: keyword, lowercase: false}
+  URL:           {target: [url.full, exchange_mac_os_applications_cache.url], type: keyword, lowercase: false}
+  Request:       {target: exchange_mac_os_applications_cache.request, type: keyword, lowercase: false}
+  Response:      {target: exchange_mac_os_applications_cache.response, type: keyword, lowercase: false}
+  Partition:     {target: exchange_mac_os_applications_cache.partition, type: keyword, lowercase: false}
+  FullPath:      {target: [file.path, exchange_mac_os_applications_cache.full_path], type: keyword, lowercase: false}

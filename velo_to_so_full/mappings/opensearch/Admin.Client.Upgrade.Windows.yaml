@@ -1,0 +1,10 @@
+# Fields of Admin.Client.Upgrade.Windows to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Admin.Client.Upgrade.Windows
+fields:
+  Stdout:     {target: admin_client_upgrade_windows.stdout, type: text, lowercase: false}
+  Stderr:     {target: admin_client_upgrade_windows.stderr, type: text, lowercase: false}
+  ReturnCode: {target: admin_client_upgrade_windows.return_code, type: long}
+  Complete:   {target: admin_client_upgrade_windows.complete, type: boolean}

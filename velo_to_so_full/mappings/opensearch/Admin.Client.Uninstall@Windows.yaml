@@ -1,0 +1,10 @@
+# Fields of Admin.Client.Uninstall/Windows to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Admin.Client.Uninstall/Windows"
+fields:
+  KeyName:         {target: admin_client_uninstall.windows.key_name, type: keyword, lowercase: false}
+  DisplayName:     {target: admin_client_uninstall.windows.display_name, type: keyword, lowercase: false}
+  UninstallString: {target: admin_client_uninstall.windows.uninstall_string, type: keyword, lowercase: false}
+  UninstallLog:    {target: admin_client_uninstall.windows.uninstall_log, type: keyword, lowercase: false}

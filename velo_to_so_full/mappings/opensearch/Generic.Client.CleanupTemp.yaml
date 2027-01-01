@@ -1,0 +1,10 @@
+# Fields of Generic.Client.CleanupTemp to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Client.CleanupTemp
+fields:
+  OSPath:  {target: [file.path, generic_client_cleanup_temp.os_path], type: keyword, lowercase: false}
+  Size:    {target: [file.size, generic_client_cleanup_temp.size], type: long}
+  Mtime:   {target: [file.mtime, generic_client_cleanup_temp.mtime], type: date}
+  Removed: {target: generic_client_cleanup_temp.removed, type: keyword, lowercase: false}

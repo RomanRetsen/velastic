@@ -1,0 +1,19 @@
+# Fields of Generic.Detection.Yara.Glob to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Detection.Yara.Glob
+fields:
+  OSPath:     {target: [file.path, generic_detection_yara_glob.os_path], type: keyword, lowercase: false}
+  Size:       {target: generic_detection_yara_glob.size, type: keyword, lowercase: false}
+  Mtime:      {target: generic_detection_yara_glob.mtime, type: keyword, lowercase: false}
+  Atime:      {target: generic_detection_yara_glob.atime, type: keyword, lowercase: false}
+  Ctime:      {target: generic_detection_yara_glob.ctime, type: keyword, lowercase: false}
+  Btime:      {target: generic_detection_yara_glob.btime, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, generic_detection_yara_glob.rule], type: keyword, lowercase: false}
+  Tags:       {target: generic_detection_yara_glob.tags, type: keyword, lowercase: false}
+  Meta:       {target: generic_detection_yara_glob.meta, type: object}
+  YaraString: {target: generic_detection_yara_glob.yara_string, type: keyword, lowercase: false}
+  HitOffset:  {target: generic_detection_yara_glob.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: generic_detection_yara_glob.hit_context, type: object}
+  Upload:     {target: generic_detection_yara_glob.upload, type: object}

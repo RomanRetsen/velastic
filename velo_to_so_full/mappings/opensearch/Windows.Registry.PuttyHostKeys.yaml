@@ -1,0 +1,12 @@
+# Fields of Windows.Registry.PuttyHostKeys to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Registry.PuttyHostKeys
+fields:
+  Mtime:      {target: [file.mtime, windows_registry_putty_host_keys.mtime], type: date}
+  Username:   {target: [user.name, windows_registry_putty_host_keys.username], type: keyword, lowercase: false}
+  KeyName:    {target: windows_registry_putty_host_keys.key_name, type: keyword, lowercase: false}
+  KeyValue:   {target: windows_registry_putty_host_keys.key_value, type: keyword, lowercase: false}
+  Key:        {target: windows_registry_putty_host_keys.key, type: keyword, lowercase: false}
+  SourcePath: {target: windows_registry_putty_host_keys.source_path, type: keyword, lowercase: false}

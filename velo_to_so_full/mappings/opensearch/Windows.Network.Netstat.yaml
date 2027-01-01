@@ -1,0 +1,18 @@
+# Fields of Windows.Network.Netstat to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.Network.Netstat
+fields:
+  Pid:        {target: [process.pid, windows_network_netstat.pid], type: long}
+  Name:       {target: windows_network_netstat.name, type: keyword, lowercase: false}
+  Family:     {target: windows_network_netstat.family, type: keyword, lowercase: false}
+  Type:       {target: windows_network_netstat.type, type: keyword, lowercase: false}
+  Status:     {target: windows_network_netstat.status, type: keyword, lowercase: false}
+  Laddr.IP:   {target: windows_network_netstat.laddr_ip, type: keyword, lowercase: false}
+  Laddr.Port: {target: windows_network_netstat.laddr_port, type: keyword, lowercase: false}
+  Raddr.IP:   {target: windows_network_netstat.raddr_ip, type: keyword, lowercase: false}
+  Raddr.Port: {target: windows_network_netstat.raddr_port, type: keyword, lowercase: false}
+  Timestamp:  {target: [windows_network_netstat.timestamp, "@timestamp"], type: date}

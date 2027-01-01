@@ -1,0 +1,15 @@
+# Fields of Linux.Sys.SUID to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Mode (= Mode.String): value shape not known, keyword assumed; rows are rejected if it
+#   holds a dictionary
+artifact: Linux.Sys.SUID
+fields:
+  Mode:    {target: linux_sys_suid.mode, type: keyword, lowercase: false}
+  OSPath:  {target: [file.path, linux_sys_suid.os_path], type: keyword, lowercase: false}
+  Size:    {target: [file.size, linux_sys_suid.size], type: long}
+  Mtime:   {target: [file.mtime, linux_sys_suid.mtime], type: date}
+  OwnerID: {target: linux_sys_suid.owner_id, type: keyword, lowercase: false}
+  GroupID: {target: linux_sys_suid.group_id, type: keyword, lowercase: false}

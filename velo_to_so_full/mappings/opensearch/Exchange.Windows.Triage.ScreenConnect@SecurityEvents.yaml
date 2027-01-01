@@ -1,0 +1,16 @@
+# Fields of Exchange.Windows.Triage.ScreenConnect/SecurityEvents to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Triage.ScreenConnect/SecurityEvents"
+fields:
+  EventType:       {target: exchange_windows_triage_screen_connect.security_events.event_type, type: keyword, lowercase: false}
+  OperationResult: {target: exchange_windows_triage_screen_connect.security_events.operation_result, type: keyword, lowercase: false}
+  NetworkAddress:  {target: exchange_windows_triage_screen_connect.security_events.network_address, type: keyword, lowercase: false}
+  UserAgent:       {target: exchange_windows_triage_screen_connect.security_events.user_agent, type: keyword, lowercase: false}
+  UserSource:      {target: exchange_windows_triage_screen_connect.security_events.user_source, type: keyword, lowercase: false}
+  UrlReferrer:     {target: exchange_windows_triage_screen_connect.security_events.url_referrer, type: keyword, lowercase: false}
+  UserName:        {target: [user.name, exchange_windows_triage_screen_connect.security_events.user_name], type: keyword, lowercase: false}
+  Earliest:        {target: exchange_windows_triage_screen_connect.security_events.earliest, type: keyword, lowercase: false}
+  Latest:          {target: exchange_windows_triage_screen_connect.security_events.latest, type: keyword, lowercase: false}
+  Total:           {target: exchange_windows_triage_screen_connect.security_events.total, type: long}

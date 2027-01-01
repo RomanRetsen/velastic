@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.Applications.MouseWithoutBorders/Configuration to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Applications.MouseWithoutBorders/Configuration"
+fields:
+  OSPath:             {target: [file.path, exchange_windows_applications_mouse_without_borders.configuration.os_path], type: keyword, lowercase: false}
+  ModificationTime:   {target: exchange_windows_applications_mouse_without_borders.configuration.modification_time, type: date}
+  SecurityKey:        {target: exchange_windows_applications_mouse_without_borders.configuration.security_key, type: keyword, lowercase: false}
+  ConnectedMachines:  {target: exchange_windows_applications_mouse_without_borders.configuration.connected_machines, type: keyword, lowercase: false}
+  MachinePool_ID:     {target: exchange_windows_applications_mouse_without_borders.configuration.machine_pool_id, type: keyword, lowercase: false}
+  CurrentMachineName: {target: exchange_windows_applications_mouse_without_borders.configuration.current_machine_name, type: keyword, lowercase: false}
+  TCPPort:            {target: exchange_windows_applications_mouse_without_borders.configuration.tcp_port, type: keyword, lowercase: false}
+  ShareClipboard:     {target: exchange_windows_applications_mouse_without_borders.configuration.share_clipboard, type: keyword, lowercase: false}
+  TransferFile:       {target: exchange_windows_applications_mouse_without_borders.configuration.transfer_file, type: keyword, lowercase: false}
+  UseService:         {target: exchange_windows_applications_mouse_without_borders.configuration.use_service, type: keyword, lowercase: false}
+  ValidateRemoteIP:   {target: exchange_windows_applications_mouse_without_borders.configuration.validate_remote_ip, type: keyword, lowercase: false}
+  SameSubnetOnly:     {target: exchange_windows_applications_mouse_without_borders.configuration.same_subnet_only, type: keyword, lowercase: false}
+  FirstRun:           {target: exchange_windows_applications_mouse_without_borders.configuration.first_run, type: keyword, lowercase: false}
+  IPAddressMapping:   {target: exchange_windows_applications_mouse_without_borders.configuration.ip_address_mapping, type: keyword, lowercase: false}

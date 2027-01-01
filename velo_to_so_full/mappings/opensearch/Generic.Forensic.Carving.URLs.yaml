@@ -1,0 +1,8 @@
+# Fields of Generic.Forensic.Carving.URLs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Forensic.Carving.URLs
+fields:
+  OSPath: {target: [file.path, generic_forensic_carving_ur_ls.os_path], type: keyword, lowercase: false}
+  URL:    {target: [url.full, generic_forensic_carving_ur_ls.url], type: keyword, lowercase: false}

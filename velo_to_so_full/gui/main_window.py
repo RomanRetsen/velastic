@@ -30,7 +30,6 @@ from gui.network_map_dialog import NetworkMapDialog
 from gui.password_dialog import PasswordDialog
 from gui.presets_dialog import PresetsDialog
 from gui.resources import ResourceGauges
-from gui.rules_dialog import RulesDialog
 from gui.schedules_dialog import SchedulesDialog
 from gui.settings_dialog import LABELS, SettingsDialog
 from gui.style import COLORS, colored, dot_pixmap, magnifier_icon, muted, person_icon, preset_icon
@@ -242,9 +241,11 @@ class MainWindow(QMainWindow):
         self.accounts_action = action(person_icon(), "Accounts…", self._show_accounts,
                                       "Which accounts were used on which Windows computers in the last 7 days, and "
                                       "what is new (launches a hunt that reads the Security logs)")
-        self.rules_action = action(magnifier_icon(), "Detection rules…", self._show_rules,
-                                   "Compare the detection rules in Kibana with the detection-rules folder, and "
-                                   "copy them either way")
+        self.rules_action = None
+        if config.TOOL.has_rules:
+            self.rules_action = action(magnifier_icon(), "Detection rules…", self._show_rules,
+                                       "Compare the detection rules in Kibana with the detection-rules folder, and "
+                                       "copy them either way")
         self.settings_action = action("SP_FileDialogInfoView", "Settings…", self._open_settings,
                                       "Connections, watch and performance options", "Ctrl+,")
         for act in (self.start_action, self.stop_action, self.poll_action):
@@ -293,6 +294,8 @@ class MainWindow(QMainWindow):
         bar.addPermanentWidget(self.prefix_label)
         # Not in the toolbar: one more button there would push out the countdown on a 1920-pixel screen.
         for act in (self.presets_action, self.rules_action, self.accounts_action, self.map_action):
+            if act is None:
+                continue
             button = QToolButton()
             button.setDefaultAction(act)
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
@@ -512,6 +515,7 @@ class MainWindow(QMainWindow):
         if self.rules is None:
             if not self._ready_for_es():
                 return
+            from gui.rules_dialog import RulesDialog  # not at the top: vopen never loads the Kibana code
             dialog = RulesDialog(lambda: self.values if self._ready_for_es() else None, self)
             dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dialog.destroyed.connect(lambda _obj=None: setattr(self, "rules", None))

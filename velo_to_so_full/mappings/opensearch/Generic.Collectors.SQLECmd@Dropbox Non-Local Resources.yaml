@@ -1,0 +1,16 @@
+# Fields of Generic.Collectors.SQLECmd/Dropbox Non-Local Resources to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Dropbox Non-Local Resources"
+fields:
+  timestamp:    {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.timestamp, type: keyword, lowercase: false}
+  AccountID:    {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.account_id, type: keyword, lowercase: false}
+  Name:         {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.name, type: keyword, lowercase: false}
+  URL:          {target: [url.full, generic_collectors_sqle_cmd.dropbox_non_local_resources.url], type: keyword, lowercase: false}
+  ServerPath:   {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.server_path, type: keyword, lowercase: false}
+  IsDirectory:  {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.is_directory, type: keyword, lowercase: false}
+  IsShare:      {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.is_share, type: keyword, lowercase: false}
+  ResourceType: {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.resource_type, type: keyword, lowercase: false}
+  ResourceID:   {target: generic_collectors_sqle_cmd.dropbox_non_local_resources.resource_id, type: keyword, lowercase: false}
+  OSPath:       {target: [file.path, generic_collectors_sqle_cmd.dropbox_non_local_resources.os_path], type: keyword, lowercase: false}

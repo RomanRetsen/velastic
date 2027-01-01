@@ -1,0 +1,16 @@
+# Fields of Generic.Collectors.SQLECmd/Activity Operation to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Activity Operation"
+fields:
+  OperationOrder:       {target: generic_collectors_sqle_cmd.activity_operation.operation_order, type: keyword, lowercase: false}
+  AppId:                {target: generic_collectors_sqle_cmd.activity_operation.app_id, type: keyword, lowercase: false}
+  ActivityType:         {target: generic_collectors_sqle_cmd.activity_operation.activity_type, type: keyword, lowercase: false}
+  LastModifiedTime:     {target: generic_collectors_sqle_cmd.activity_operation.last_modified_time, type: keyword, lowercase: false}
+  ExpirationTime:       {target: generic_collectors_sqle_cmd.activity_operation.expiration_time, type: keyword, lowercase: false}
+  CreatedTime:          {target: generic_collectors_sqle_cmd.activity_operation.created_time, type: keyword, lowercase: false}
+  EndTime:              {target: generic_collectors_sqle_cmd.activity_operation.end_time, type: keyword, lowercase: false}
+  LastModifiedOnClient: {target: generic_collectors_sqle_cmd.activity_operation.last_modified_on_client, type: keyword, lowercase: false}
+  PlatformDeviceId:     {target: generic_collectors_sqle_cmd.activity_operation.platform_device_id, type: keyword, lowercase: false}
+  OSPath:               {target: [file.path, generic_collectors_sqle_cmd.activity_operation.os_path], type: keyword, lowercase: false}

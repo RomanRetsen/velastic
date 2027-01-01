@@ -1,0 +1,12 @@
+# Fields of Windows.ActiveDirectory.BloodHound to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.ActiveDirectory.BloodHound
+fields:
+  Name:                            {target: [file.name, windows_active_directory_blood_hound.name], type: keyword, lowercase: false}
+  "upload(file=OSPath,name=Name)": {target: windows_active_directory_blood_hound.upload_file_os_path_name_name, type: object}
+  Stdout:                          {target: windows_active_directory_blood_hound.stdout, type: text, lowercase: false}
+  Stderr:                          {target: windows_active_directory_blood_hound.stderr, type: text, lowercase: false}
+  ReturnCode:                      {target: windows_active_directory_blood_hound.return_code, type: long}
+  Complete:                        {target: windows_active_directory_blood_hound.complete, type: boolean}

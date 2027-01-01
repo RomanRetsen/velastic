@@ -1,0 +1,13 @@
+# Fields of Windows.Search.Yara to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Search.Yara
+fields:
+  Rule:       {target: [rule.name, windows_search_yara.rule], type: keyword, lowercase: false}
+  HitOffset:  {target: windows_search_yara.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: windows_search_yara.hit_context, type: keyword, lowercase: false}
+  FileName:   {target: windows_search_yara.file_name, type: keyword, lowercase: false}
+  Size:       {target: windows_search_yara.size, type: keyword, lowercase: false}
+  ModTime:    {target: windows_search_yara.mod_time, type: keyword, lowercase: false}
+  Upload:     {target: windows_search_yara.upload, type: object}

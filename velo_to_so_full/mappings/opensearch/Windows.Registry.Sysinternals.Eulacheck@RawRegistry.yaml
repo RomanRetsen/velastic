@@ -1,0 +1,12 @@
+# Fields of Windows.Registry.Sysinternals.Eulacheck/RawRegistry to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Registry.Sysinternals.Eulacheck/RawRegistry"
+fields:
+  ProgramName:  {target: windows_registry_sysinternals_eulacheck.raw_registry.program_name, type: keyword, lowercase: false}
+  Key:          {target: windows_registry_sysinternals_eulacheck.raw_registry.key, type: keyword, lowercase: false}
+  TimeAccepted: {target: windows_registry_sysinternals_eulacheck.raw_registry.time_accepted, type: date}
+  User:         {target: [user.name, windows_registry_sysinternals_eulacheck.raw_registry.user], type: keyword, lowercase: false}
+  EulaAccepted: {target: windows_registry_sysinternals_eulacheck.raw_registry.eula_accepted, type: keyword, lowercase: false}
+  _Source:      {target: windows_registry_sysinternals_eulacheck.raw_registry.source_artifact, type: keyword, lowercase: false}

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import sys
 
-import velastic_gui
+import gui.app as velastic_gui
 from instance_lock import acquire
 
 

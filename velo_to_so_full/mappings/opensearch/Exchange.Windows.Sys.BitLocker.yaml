@@ -1,0 +1,27 @@
+# Fields of Exchange.Windows.Sys.BitLocker to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are Get-BitLockerVolume's properties plus RecoveryPassword; KeyProtector (a
+#   list of objects in PowerShell JSON) is mapped as object, so it is skipped when it is a
+#   list; confirm on a real collection
+# - RecoveryPassword is a BitLocker recovery key: indexing it puts secrets in
+#   Elasticsearch
+artifact: Exchange.Windows.Sys.BitLocker
+fields:
+  ComputerName:         {target: exchange_windows_sys_bit_locker.computer_name, type: keyword, lowercase: false}
+  MountPoint:           {target: exchange_windows_sys_bit_locker.mount_point, type: keyword, lowercase: false}
+  EncryptionMethod:     {target: exchange_windows_sys_bit_locker.encryption_method, type: keyword, lowercase: false}
+  AutoUnlockEnabled:    {target: exchange_windows_sys_bit_locker.auto_unlock_enabled, type: keyword, lowercase: false}
+  AutoUnlockKeyStored:  {target: exchange_windows_sys_bit_locker.auto_unlock_key_stored, type: keyword, lowercase: false}
+  MetadataVersion:      {target: exchange_windows_sys_bit_locker.metadata_version, type: keyword, lowercase: false}
+  VolumeStatus:         {target: exchange_windows_sys_bit_locker.volume_status, type: keyword, lowercase: false}
+  ProtectionStatus:     {target: exchange_windows_sys_bit_locker.protection_status, type: keyword, lowercase: false}
+  LockStatus:           {target: exchange_windows_sys_bit_locker.lock_status, type: keyword, lowercase: false}
+  EncryptionPercentage: {target: exchange_windows_sys_bit_locker.encryption_percentage, type: keyword, lowercase: false}
+  WipePercentage:       {target: exchange_windows_sys_bit_locker.wipe_percentage, type: keyword, lowercase: false}
+  VolumeType:           {target: exchange_windows_sys_bit_locker.volume_type, type: keyword, lowercase: false}
+  CapacityGB:           {target: exchange_windows_sys_bit_locker.capacity_gb, type: keyword, lowercase: false}
+  KeyProtector:         {target: exchange_windows_sys_bit_locker.key_protector, type: keyword, lowercase: false}
+  RecoveryPassword:     {target: exchange_windows_sys_bit_locker.recovery_password, type: keyword, lowercase: false}

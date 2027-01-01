@@ -1,0 +1,11 @@
+# Fields of Linux.Sys.ACPITables to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Sys.ACPITables
+fields:
+  Name:        {target: [file.name, linux_sys_acpi_tables.name], type: keyword, lowercase: false}
+  Size:        {target: [file.size, linux_sys_acpi_tables.size], type: long}
+  Hash.MD5:    {target: linux_sys_acpi_tables.hash_md5, type: keyword, lowercase: false}
+  Hash.SHA1:   {target: linux_sys_acpi_tables.hash_sha1, type: keyword, lowercase: false}
+  Hash.SHA256: {target: linux_sys_acpi_tables.hash_sha256, type: keyword, lowercase: false}

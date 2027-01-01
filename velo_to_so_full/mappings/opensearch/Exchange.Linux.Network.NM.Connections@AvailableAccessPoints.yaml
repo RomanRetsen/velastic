@@ -1,0 +1,19 @@
+# Fields of Exchange.Linux.Network.NM.Connections/AvailableAccessPoints to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Network.NM.Connections/AvailableAccessPoints"
+fields:
+  Device:   {target: exchange_linux_network_nm_connections.available_access_points.device, type: keyword, lowercase: false}
+  SSID:     {target: exchange_linux_network_nm_connections.available_access_points.ssid, type: keyword, lowercase: false}
+  BSSID:    {target: exchange_linux_network_nm_connections.available_access_points.bssid, type: keyword, lowercase: false}
+  Mode:     {target: exchange_linux_network_nm_connections.available_access_points.mode, type: keyword, lowercase: false}
+  Chan:     {target: exchange_linux_network_nm_connections.available_access_points.chan, type: keyword, lowercase: false}
+  Freq:     {target: exchange_linux_network_nm_connections.available_access_points.freq, type: keyword, lowercase: false}
+  Rate:     {target: exchange_linux_network_nm_connections.available_access_points.rate, type: keyword, lowercase: false}
+  Signal:   {target: exchange_linux_network_nm_connections.available_access_points.signal, type: keyword, lowercase: false}
+  Security: {target: exchange_linux_network_nm_connections.available_access_points.security, type: keyword, lowercase: false}
+  Active:   {target: exchange_linux_network_nm_connections.available_access_points.active, type: keyword, lowercase: false}
+  WPAFlags: {target: exchange_linux_network_nm_connections.available_access_points.wpa_flags, type: keyword, lowercase: false}
+  RSNFlags: {target: exchange_linux_network_nm_connections.available_access_points.rsn_flags, type: keyword, lowercase: false}
+  InUse:    {target: exchange_linux_network_nm_connections.available_access_points.in_use, type: keyword, lowercase: false}

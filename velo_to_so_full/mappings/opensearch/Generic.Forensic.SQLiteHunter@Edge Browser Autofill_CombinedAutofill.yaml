@@ -1,0 +1,7 @@
+# Fields of Generic.Forensic.SQLiteHunter/Edge Browser Autofill_CombinedAutofill to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Edge Browser Autofill_CombinedAutofill"
+fields:
+  DateLastUsed: {target: generic_forensic_sq_lite_hunter.edge_browser_autofill_combined_autofill.date_last_used, type: date}

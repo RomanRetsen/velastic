@@ -1,0 +1,24 @@
+# Fields of Exchange.Linux.Network.NM.Connections/DeviceStatus to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Network.NM.Connections/DeviceStatus"
+fields:
+  Device:           {target: exchange_linux_network_nm_connections.device_status.device, type: keyword, lowercase: false}
+  Type:             {target: exchange_linux_network_nm_connections.device_status.type, type: keyword, lowercase: false}
+  Connection:       {target: exchange_linux_network_nm_connections.device_status.connection, type: keyword, lowercase: false}
+  State:            {target: exchange_linux_network_nm_connections.device_status.state, type: keyword, lowercase: false}
+  Mac:              {target: exchange_linux_network_nm_connections.device_status.mac, type: keyword, lowercase: false}
+  MTU:              {target: exchange_linux_network_nm_connections.device_status.mtu, type: keyword, lowercase: false}
+  Addresses:        {target: exchange_linux_network_nm_connections.device_status.addresses, type: keyword, lowercase: false}
+  Routes:           {target: exchange_linux_network_nm_connections.device_status.routes, type: keyword, lowercase: false}
+  Gateway:          {target: exchange_linux_network_nm_connections.device_status.gateway, type: keyword, lowercase: false}
+  DNSServers:       {target: exchange_linux_network_nm_connections.device_status.dns_servers, type: keyword, lowercase: false}
+  DNSDomains:       {target: exchange_linux_network_nm_connections.device_status.dns_domains, type: keyword, lowercase: false}
+  DNSSearches:      {target: exchange_linux_network_nm_connections.device_status.dns_searches, type: keyword, lowercase: false}
+  _IPv6Addresses:   {target: exchange_linux_network_nm_connections.device_status.i_pv6_addresses, type: keyword, lowercase: false}
+  _IPv6Routes:      {target: exchange_linux_network_nm_connections.device_status.i_pv6_routes, type: keyword, lowercase: false}
+  _IPv6Gateway:     {target: exchange_linux_network_nm_connections.device_status.i_pv6_gateway, type: keyword, lowercase: false}
+  _IPv6DNSServers:  {target: exchange_linux_network_nm_connections.device_status.i_pv6_dns_servers, type: keyword, lowercase: false}
+  _IPv6DNSDomains:  {target: exchange_linux_network_nm_connections.device_status.i_pv6_dns_domains, type: keyword, lowercase: false}
+  _IPv6DNSSearches: {target: exchange_linux_network_nm_connections.device_status.i_pv6_dns_searches, type: keyword, lowercase: false}

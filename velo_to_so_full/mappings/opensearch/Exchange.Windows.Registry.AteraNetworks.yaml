@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Registry.AteraNetworks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Registry.AteraNetworks
+fields:
+  LastModified: {target: exchange_windows_registry_atera_networks.last_modified, type: keyword, lowercase: false}
+  FullPath:     {target: [file.path, exchange_windows_registry_atera_networks.full_path], type: keyword, lowercase: false}
+  KeyName:      {target: exchange_windows_registry_atera_networks.key_name, type: keyword, lowercase: false}
+  KeyValue:     {target: exchange_windows_registry_atera_networks.key_value, type: keyword, lowercase: false}
+  KeyType:      {target: exchange_windows_registry_atera_networks.key_type, type: keyword, lowercase: false}

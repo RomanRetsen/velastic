@@ -1,0 +1,20 @@
+# Fields of Exchange.MacOS.Applications.KnowledgeC/Application Activities to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.MacOS.Applications.KnowledgeC/Application Activities"
+fields:
+  Timestamp:      {target: [exchange_mac_os_applications_knowledge_c.application_activities.timestamp, "@timestamp"], type: date}
+  OffsetGMT:      {target: exchange_mac_os_applications_knowledge_c.application_activities.offset_gmt, type: keyword, lowercase: false}
+  DayOfWeek:      {target: exchange_mac_os_applications_knowledge_c.application_activities.day_of_week, type: keyword, lowercase: false}
+  Start:          {target: exchange_mac_os_applications_knowledge_c.application_activities.start, type: keyword, lowercase: false}
+  End:            {target: exchange_mac_os_applications_knowledge_c.application_activities.end, type: keyword, lowercase: false}
+  Usage:          {target: exchange_mac_os_applications_knowledge_c.application_activities.usage, type: keyword, lowercase: false}
+  StreamName:     {target: exchange_mac_os_applications_knowledge_c.application_activities.stream_name, type: keyword, lowercase: false}
+  StreamValue:    {target: exchange_mac_os_applications_knowledge_c.application_activities.stream_value, type: keyword, lowercase: false}
+  ActivityType:   {target: exchange_mac_os_applications_knowledge_c.application_activities.activity_type, type: keyword, lowercase: false}
+  Title:          {target: exchange_mac_os_applications_knowledge_c.application_activities.title, type: keyword, lowercase: false}
+  Activity:       {target: exchange_mac_os_applications_knowledge_c.application_activities.activity, type: keyword, lowercase: false}
+  ExpirationDate: {target: exchange_mac_os_applications_knowledge_c.application_activities.expiration_date, type: keyword, lowercase: false}

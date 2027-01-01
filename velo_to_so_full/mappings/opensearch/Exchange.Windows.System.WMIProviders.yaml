@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.System.WMIProviders to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.System.WMIProviders
+fields:
+  CLSID:      {target: exchange_windows_system_wmi_providers.clsid, type: keyword, lowercase: false}
+  Name:       {target: exchange_windows_system_wmi_providers.name, type: keyword, lowercase: false}
+  ServerType: {target: exchange_windows_system_wmi_providers.server_type, type: keyword, lowercase: false}
+  BinaryPath: {target: exchange_windows_system_wmi_providers.binary_path, type: keyword, lowercase: false}

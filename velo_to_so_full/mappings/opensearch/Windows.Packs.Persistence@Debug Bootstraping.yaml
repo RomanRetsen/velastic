@@ -1,0 +1,11 @@
+# Fields of Windows.Packs.Persistence/Debug Bootstraping to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Packs.Persistence/Debug Bootstraping"
+fields:
+  KeyLastWriteTimestamp: {target: windows_packs_persistence.debug_bootstraping.key_last_write_timestamp, type: keyword, lowercase: false}
+  _Key:                  {target: windows_packs_persistence.debug_bootstraping.key, type: keyword, lowercase: false}
+  Program:               {target: windows_packs_persistence.debug_bootstraping.program, type: keyword, lowercase: false}
+  Debugger:              {target: windows_packs_persistence.debug_bootstraping.debugger, type: keyword, lowercase: false}
+  _Source:               {target: windows_packs_persistence.debug_bootstraping.source_artifact, type: keyword, lowercase: false}

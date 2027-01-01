@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Sysinternals.SysmonArchive to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Sysinternals.SysmonArchive
+fields:
+  Ctime:     {target: [file.ctime, exchange_windows_sysinternals_sysmon_archive.ctime], type: date}
+  OSPath:    {target: [file.path, exchange_windows_sysinternals_sysmon_archive.os_path], type: keyword, lowercase: false}
+  Size:      {target: [file.size, exchange_windows_sysinternals_sysmon_archive.size], type: long}
+  TotalSize: {target: exchange_windows_sysinternals_sysmon_archive.total_size, type: long}
+  Delete:    {target: exchange_windows_sysinternals_sysmon_archive.delete, type: keyword, lowercase: false}

@@ -1,0 +1,20 @@
+# Fields of Exchange.Linux.Detection.IncorrectPermissions/Discrepancies to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Detection.IncorrectPermissions/Discrepancies"
+fields:
+  OSPath:   {target: [file.path, exchange_linux_detection_incorrect_permissions.discrepancies.os_path], type: keyword, lowercase: false}
+  IsDir:    {target: exchange_linux_detection_incorrect_permissions.discrepancies.is_dir, type: boolean}
+  UID:      {target: exchange_linux_detection_incorrect_permissions.discrepancies.uid, type: keyword, lowercase: false}
+  User:     {target: [user.name, exchange_linux_detection_incorrect_permissions.discrepancies.user], type: keyword, lowercase: false}
+  EUser:    {target: exchange_linux_detection_incorrect_permissions.discrepancies.e_user, type: keyword, lowercase: false}
+  GID:      {target: exchange_linux_detection_incorrect_permissions.discrepancies.gid, type: keyword, lowercase: false}
+  Group:    {target: exchange_linux_detection_incorrect_permissions.discrepancies.group, type: keyword, lowercase: false}
+  EGroup:   {target: exchange_linux_detection_incorrect_permissions.discrepancies.e_group, type: keyword, lowercase: false}
+  Mode:     {target: exchange_linux_detection_incorrect_permissions.discrepancies.mode, type: keyword, lowercase: false}
+  EMode:    {target: exchange_linux_detection_incorrect_permissions.discrepancies.e_mode, type: keyword, lowercase: false}
+  Mismatch: {target: exchange_linux_detection_incorrect_permissions.discrepancies.mismatch, type: keyword, lowercase: false}
+  Mtime:    {target: [file.mtime, exchange_linux_detection_incorrect_permissions.discrepancies.mtime], type: date}
+  Atime:    {target: [file.accessed, exchange_linux_detection_incorrect_permissions.discrepancies.atime], type: date}
+  Ctime:    {target: [file.ctime, exchange_linux_detection_incorrect_permissions.discrepancies.ctime], type: date}

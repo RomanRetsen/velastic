@@ -1,0 +1,24 @@
+# Fields of Exchange.Windows.Registry.ScheduledTasks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Registry.ScheduledTasks
+fields:
+  TaskID:             {target: exchange_windows_registry_scheduled_tasks.task_id, type: keyword, lowercase: false}
+  Mtime:              {target: [file.mtime, exchange_windows_registry_scheduled_tasks.mtime], type: date}
+  Path:               {target: exchange_windows_registry_scheduled_tasks.path, type: keyword, lowercase: false}
+  Hash:               {target: exchange_windows_registry_scheduled_tasks.hash, type: keyword, lowercase: false}
+  Version:            {target: exchange_windows_registry_scheduled_tasks.version, type: keyword, lowercase: false}
+  SecurityDescriptor: {target: exchange_windows_registry_scheduled_tasks.security_descriptor, type: text, lowercase: false}
+  TreeSD:             {target: exchange_windows_registry_scheduled_tasks.tree_sd, type: text, lowercase: false}
+  Source:             {target: exchange_windows_registry_scheduled_tasks.source, type: keyword, lowercase: false}
+  Author:             {target: exchange_windows_registry_scheduled_tasks.author, type: keyword, lowercase: false}
+  Description:        {target: exchange_windows_registry_scheduled_tasks.description, type: text, lowercase: false}
+  URI:                {target: exchange_windows_registry_scheduled_tasks.uri, type: keyword, lowercase: false}
+  Triggers:           {target: exchange_windows_registry_scheduled_tasks.triggers, type: text, lowercase: false}
+  Actions:            {target: exchange_windows_registry_scheduled_tasks.actions, type: text, lowercase: false}
+  DynamicInfo:        {target: exchange_windows_registry_scheduled_tasks.dynamic_info, type: keyword, lowercase: false}
+  Schema:             {target: exchange_windows_registry_scheduled_tasks.schema, type: keyword, lowercase: false}
+  Date:               {target: exchange_windows_registry_scheduled_tasks.date, type: date}
+  OSPath:             {target: [file.path, exchange_windows_registry_scheduled_tasks.os_path], type: keyword, lowercase: false}
+  XmlEntry:           {target: exchange_windows_registry_scheduled_tasks.xml_entry, type: keyword, lowercase: false}

@@ -1,0 +1,16 @@
+# Fields of Generic.Collectors.SQLECmd/4K Video Downloader to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/4K Video Downloader"
+fields:
+  ID:                   {target: generic_collectors_sqle_cmd.4_k_video_downloader.id, type: keyword, lowercase: false}
+  ServiceName:          {target: [service.name, generic_collectors_sqle_cmd.4_k_video_downloader.service_name], type: keyword, lowercase: false}
+  Title:                {target: generic_collectors_sqle_cmd.4_k_video_downloader.title, type: keyword, lowercase: false}
+  URL:                  {target: [url.full, generic_collectors_sqle_cmd.4_k_video_downloader.url], type: keyword, lowercase: false}
+  Filename:             {target: generic_collectors_sqle_cmd.4_k_video_downloader.filename, type: keyword, lowercase: false}
+  "Duration (Minutes)": {target: generic_collectors_sqle_cmd.4_k_video_downloader.duration_minutes, type: keyword, lowercase: false}
+  "Bitrate (kbps)":     {target: generic_collectors_sqle_cmd.4_k_video_downloader.bitrate_kbps, type: keyword, lowercase: false}
+  Video360:             {target: generic_collectors_sqle_cmd.4_k_video_downloader.video360, type: keyword, lowercase: false}
+  VideoHDR:             {target: generic_collectors_sqle_cmd.4_k_video_downloader.video_hdr, type: keyword, lowercase: false}
+  OSPath:               {target: [file.path, generic_collectors_sqle_cmd.4_k_video_downloader.os_path], type: keyword, lowercase: false}

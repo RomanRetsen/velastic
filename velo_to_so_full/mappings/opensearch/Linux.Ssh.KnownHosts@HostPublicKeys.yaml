@@ -1,0 +1,10 @@
+# Fields of Linux.Ssh.KnownHosts/HostPublicKeys to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Linux.Ssh.KnownHosts/HostPublicKeys"
+fields:
+  Type:      {target: linux_ssh_known_hosts.host_public_keys.type, type: keyword, lowercase: false}
+  PublicKey: {target: linux_ssh_known_hosts.host_public_keys.public_key, type: keyword, lowercase: false}
+  KeyName:   {target: linux_ssh_known_hosts.host_public_keys.key_name, type: keyword, lowercase: false}
+  Fqdn:      {target: linux_ssh_known_hosts.host_public_keys.fqdn, type: keyword, lowercase: false}

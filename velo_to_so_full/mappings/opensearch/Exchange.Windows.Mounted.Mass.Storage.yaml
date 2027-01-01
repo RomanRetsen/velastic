@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.Mounted.Mass.Storage to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Mounted.Mass.Storage
+fields:
+  KeyName:               {target: exchange_windows_mounted_mass_storage.key_name, type: keyword, lowercase: false}
+  KeyLastWriteTimestamp: {target: exchange_windows_mounted_mass_storage.key_last_write_timestamp, type: date}
+  FriendlyName:          {target: exchange_windows_mounted_mass_storage.friendly_name, type: keyword, lowercase: false}
+  HardwareID:            {target: exchange_windows_mounted_mass_storage.hardware_id, type: keyword, lowercase: false}

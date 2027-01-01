@@ -1,0 +1,23 @@
+# Fields of Exchange.Windows.NTFS.MFT.HiveNightmare to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.NTFS.MFT.HiveNightmare
+fields:
+  EntryNumber:          {target: exchange_windows_ntfs_mft_hive_nightmare.entry_number, type: long}
+  InUse:                {target: exchange_windows_ntfs_mft_hive_nightmare.in_use, type: boolean}
+  ParentEntryNumber:    {target: exchange_windows_ntfs_mft_hive_nightmare.parent_entry_number, type: long}
+  MFTPath:              {target: exchange_windows_ntfs_mft_hive_nightmare.mft_path, type: keyword, lowercase: false}
+  FullPath:             {target: [file.path, exchange_windows_ntfs_mft_hive_nightmare.full_path], type: keyword, lowercase: false}
+  FileName:             {target: exchange_windows_ntfs_mft_hive_nightmare.file_name, type: keyword, lowercase: false}
+  FileSize:             {target: [file.size, exchange_windows_ntfs_mft_hive_nightmare.file_size], type: long}
+  ReferenceCount:       {target: exchange_windows_ntfs_mft_hive_nightmare.reference_count, type: long}
+  IsDir:                {target: exchange_windows_ntfs_mft_hive_nightmare.is_dir, type: boolean}
+  Created0x10:          {target: exchange_windows_ntfs_mft_hive_nightmare.created0x10, type: date}
+  Created0x30:          {target: exchange_windows_ntfs_mft_hive_nightmare.created0x30, type: date}
+  LastModified0x10:     {target: exchange_windows_ntfs_mft_hive_nightmare.last_modified0x10, type: date}
+  LastModified0x30:     {target: exchange_windows_ntfs_mft_hive_nightmare.last_modified0x30, type: date}
+  LastRecordChange0x10: {target: exchange_windows_ntfs_mft_hive_nightmare.last_record_change0x10, type: date}
+  LastRecordChange0x30: {target: exchange_windows_ntfs_mft_hive_nightmare.last_record_change0x30, type: date}
+  LastAccess0x10:       {target: exchange_windows_ntfs_mft_hive_nightmare.last_access0x10, type: date}
+  LastAccess0x30:       {target: exchange_windows_ntfs_mft_hive_nightmare.last_access0x30, type: date}

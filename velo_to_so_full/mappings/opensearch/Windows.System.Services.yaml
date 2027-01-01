@@ -1,0 +1,46 @@
+# Fields of Windows.System.Services to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+#
+# - Service facts with an ECS home go there: service.name/state, process.*
+#   for the service binary, dll.* for the ServiceDll, user.name for the
+#   account it runs as. Everything else follows Metricbeat's windows.service.*
+#   layout (name, display_name, start_type, start_name, path_name, ...), so
+#   searches written for that module match these documents too.
+# - process.command_line is PathName as registered (binary plus arguments,
+#   possibly unquoted); process.executable is the resolved AbsoluteExePath.
+# - Hash*/Certinfo* are only filled when the hunt ran with hashing / Authenticode
+#   enabled; otherwise they are null and nothing is written.
+# - FailureActions.FailureAction is a list of dictionaries, which can't be
+#   mapped (as keyword every row would be rejected), so it is left out.
+# - FlowId/ClientId/Fqdn are not needed: host.* and velociraptor.hunt_id are
+#   added to every document. @timestamp stays the export time.
+artifact: Windows.System.Services
+fields:
+  Name:                          {target: [service.name, windows.service.name],        type: keyword, lowercase: false}
+  DisplayName:                   {target: windows.service.display_name,                type: keyword, lowercase: false}
+  State:                         {target: [service.state, windows.service.state],      type: keyword, lowercase: false}
+  Status:                        {target: windows.service.status,                      type: keyword, lowercase: false}
+  StartMode:                     {target: windows.service.start_type,                  type: keyword, lowercase: false}
+  ServiceType:                   {target: [service.type, windows.service.type],        type: keyword, lowercase: false}
+  UserAccount:                   {target: [user.name, windows.service.start_name],     type: keyword, lowercase: false}
+  Pid:                           {target: [process.pid, windows.service.pid],          type: long}
+  ExitCode:                      {target: windows.service.exit_code,                   type: long}
+  PathName:                      {target: [process.command_line, windows.service.path_name], type: keyword, lowercase: false}
+  AbsoluteExePath:               {target: process.executable,                          type: keyword, lowercase: false}
+  Created:                       {target: windows.service.created,                     type: date}
+  ServiceDll:                    {target: [dll.path, windows.service.dll],             type: keyword, lowercase: false}
+  FailureCommand:                {target: windows.service.failure_command,             type: keyword, lowercase: false}
+  FailureActions.ResetPeriod:    {target: windows.service.failure_reset_period,        type: long}
+  HashServiceExe.MD5:            {target: process.hash.md5,                            type: keyword, lowercase: false}
+  HashServiceExe.SHA1:           {target: process.hash.sha1,                           type: keyword, lowercase: false}
+  HashServiceExe.SHA256:         {target: process.hash.sha256,                         type: keyword, lowercase: false}
+  CertinfoServiceExe.SubjectName: {target: process.code_signature.subject_name,        type: keyword, lowercase: false}
+  CertinfoServiceExe.IssuerName: {target: windows.service.exe_cert_issuer,             type: keyword, lowercase: false}
+  CertinfoServiceExe.Trusted:    {target: process.code_signature.status,               type: keyword, lowercase: false}
+  HashServiceDll.MD5:            {target: dll.hash.md5,                                type: keyword, lowercase: false}
+  HashServiceDll.SHA1:           {target: dll.hash.sha1,                               type: keyword, lowercase: false}
+  HashServiceDll.SHA256:         {target: dll.hash.sha256,                             type: keyword, lowercase: false}
+  CertinfoServiceDll.SubjectName: {target: dll.code_signature.subject_name,            type: keyword, lowercase: false}
+  CertinfoServiceDll.IssuerName: {target: windows.service.dll_cert_issuer,             type: keyword, lowercase: false}
+  CertinfoServiceDll.Trusted:    {target: dll.code_signature.status,                   type: keyword, lowercase: false}

@@ -1,0 +1,14 @@
+# Fields of System.VFS.DownloadFile to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: System.VFS.DownloadFile
+fields:
+  Path:        {target: system_vfs_download_file.path, type: keyword, lowercase: false}
+  Accessor:    {target: system_vfs_download_file.accessor, type: keyword, lowercase: false}
+  Size:        {target: system_vfs_download_file.size, type: keyword, lowercase: false}
+  StoredSize:  {target: system_vfs_download_file.stored_size, type: keyword, lowercase: false}
+  Sha256:      {target: [file.hash.sha256, system_vfs_download_file.sha256], type: keyword, lowercase: false}
+  Md5:         {target: [file.hash.md5, system_vfs_download_file.md5], type: keyword, lowercase: false}
+  Error:       {target: system_vfs_download_file.error, type: keyword, lowercase: false}
+  _Components: {target: system_vfs_download_file.components, type: keyword, lowercase: false}

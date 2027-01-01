@@ -1,0 +1,11 @@
+# Fields of MacOS.System.TimeMachine to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.System.TimeMachine
+fields:
+  VolumeName:      {target: mac_os_system_time_machine.volume_name, type: keyword, lowercase: false}
+  AutoBackup:      {target: mac_os_system_time_machine.auto_backup, type: keyword, lowercase: false}
+  LastDestination: {target: mac_os_system_time_machine.last_destination, type: keyword, lowercase: false}
+  HostUUID:        {target: mac_os_system_time_machine.host_uuid, type: keyword, lowercase: false}
+  Destinations:    {target: mac_os_system_time_machine.destinations, type: keyword, lowercase: false}

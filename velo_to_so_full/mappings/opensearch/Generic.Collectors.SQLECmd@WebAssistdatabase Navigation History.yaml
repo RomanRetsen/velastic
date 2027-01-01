@@ -1,0 +1,12 @@
+# Fields of Generic.Collectors.SQLECmd/WebAssistdatabase Navigation History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/WebAssistdatabase Navigation History"
+fields:
+  ID:                  {target: generic_collectors_sqle_cmd.web_assistdatabase_navigation_history.id, type: keyword, lowercase: false}
+  "Last Visited Time": {target: generic_collectors_sqle_cmd.web_assistdatabase_navigation_history.last_visited_time, type: keyword, lowercase: false}
+  Title:               {target: generic_collectors_sqle_cmd.web_assistdatabase_navigation_history.title, type: keyword, lowercase: false}
+  URL:                 {target: [url.full, generic_collectors_sqle_cmd.web_assistdatabase_navigation_history.url], type: keyword, lowercase: false}
+  VisitCount:          {target: generic_collectors_sqle_cmd.web_assistdatabase_navigation_history.visit_count, type: keyword, lowercase: false}
+  OSPath:              {target: [file.path, generic_collectors_sqle_cmd.web_assistdatabase_navigation_history.os_path], type: keyword, lowercase: false}

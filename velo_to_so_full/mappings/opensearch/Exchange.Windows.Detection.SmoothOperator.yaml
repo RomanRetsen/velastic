@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.Detection.SmoothOperator to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Detection.SmoothOperator
+fields:
+  OSPath:     {target: [file.path, exchange_windows_detection_smooth_operator.os_path], type: keyword, lowercase: false}
+  Size:       {target: exchange_windows_detection_smooth_operator.size, type: keyword, lowercase: false}
+  Mtime:      {target: exchange_windows_detection_smooth_operator.mtime, type: keyword, lowercase: false}
+  Atime:      {target: exchange_windows_detection_smooth_operator.atime, type: keyword, lowercase: false}
+  Ctime:      {target: exchange_windows_detection_smooth_operator.ctime, type: keyword, lowercase: false}
+  Btime:      {target: exchange_windows_detection_smooth_operator.btime, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, exchange_windows_detection_smooth_operator.rule], type: keyword, lowercase: false}
+  Tags:       {target: exchange_windows_detection_smooth_operator.tags, type: keyword, lowercase: false}
+  Meta:       {target: exchange_windows_detection_smooth_operator.meta, type: object}
+  YaraString: {target: exchange_windows_detection_smooth_operator.yara_string, type: keyword, lowercase: false}
+  HitOffset:  {target: exchange_windows_detection_smooth_operator.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: exchange_windows_detection_smooth_operator.hit_context, type: object}
+  Upload:     {target: exchange_windows_detection_smooth_operator.upload, type: object}
+  _Source:    {target: exchange_windows_detection_smooth_operator.source_artifact, type: keyword, lowercase: false}

@@ -1,0 +1,36 @@
+# Fields of Exchange.Windows.Detection.SysAid/Disk.Ntfs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _Links (= Links): value shape not known, keyword assumed; rows are rejected if it
+#   holds a dictionary
+# - not found: columns from too deep
+artifact: "Exchange.Windows.Detection.SysAid/Disk.Ntfs"
+fields:
+  EntryNumber:          {target: exchange_windows_detection_sys_aid.disk_ntfs.entry_number, type: keyword, lowercase: false}
+  InUse:                {target: exchange_windows_detection_sys_aid.disk_ntfs.in_use, type: keyword, lowercase: false}
+  ParentEntryNumber:    {target: exchange_windows_detection_sys_aid.disk_ntfs.parent_entry_number, type: keyword, lowercase: false}
+  OSPath:               {target: [file.path, exchange_windows_detection_sys_aid.disk_ntfs.os_path], type: keyword, lowercase: false}
+  _Links:               {target: exchange_windows_detection_sys_aid.disk_ntfs.links, type: keyword, lowercase: false}
+  FileName:             {target: exchange_windows_detection_sys_aid.disk_ntfs.file_name, type: keyword, lowercase: false}
+  FileSize:             {target: exchange_windows_detection_sys_aid.disk_ntfs.file_size, type: keyword, lowercase: false}
+  ReferenceCount:       {target: exchange_windows_detection_sys_aid.disk_ntfs.reference_count, type: keyword, lowercase: false}
+  IsDir:                {target: exchange_windows_detection_sys_aid.disk_ntfs.is_dir, type: keyword, lowercase: false}
+  Created0x10:          {target: exchange_windows_detection_sys_aid.disk_ntfs.created0x10, type: keyword, lowercase: false}
+  Created0x30:          {target: exchange_windows_detection_sys_aid.disk_ntfs.created0x30, type: keyword, lowercase: false}
+  LastModified0x10:     {target: exchange_windows_detection_sys_aid.disk_ntfs.last_modified0x10, type: keyword, lowercase: false}
+  LastModified0x30:     {target: exchange_windows_detection_sys_aid.disk_ntfs.last_modified0x30, type: keyword, lowercase: false}
+  LastRecordChange0x10: {target: exchange_windows_detection_sys_aid.disk_ntfs.last_record_change0x10, type: keyword, lowercase: false}
+  LastRecordChange0x30: {target: exchange_windows_detection_sys_aid.disk_ntfs.last_record_change0x30, type: keyword, lowercase: false}
+  LastAccess0x10:       {target: exchange_windows_detection_sys_aid.disk_ntfs.last_access0x10, type: keyword, lowercase: false}
+  LastAccess0x30:       {target: exchange_windows_detection_sys_aid.disk_ntfs.last_access0x30, type: keyword, lowercase: false}
+  HasADS:               {target: exchange_windows_detection_sys_aid.disk_ntfs.has_ads, type: keyword, lowercase: false}
+  SI_Lt_FN:             {target: exchange_windows_detection_sys_aid.disk_ntfs.si_lt_fn, type: keyword, lowercase: false}
+  USecZeros:            {target: exchange_windows_detection_sys_aid.disk_ntfs.u_sec_zeros, type: keyword, lowercase: false}
+  Copied:               {target: exchange_windows_detection_sys_aid.disk_ntfs.copied, type: keyword, lowercase: false}
+  FileNames:            {target: exchange_windows_detection_sys_aid.disk_ntfs.file_names, type: keyword, lowercase: false}
+  FileNameTypes:        {target: exchange_windows_detection_sys_aid.disk_ntfs.file_name_types, type: keyword, lowercase: false}
+  Drive:                {target: exchange_windows_detection_sys_aid.disk_ntfs.drive, type: keyword, lowercase: false}
+  NtfsMetadata:         {target: exchange_windows_detection_sys_aid.disk_ntfs.ntfs_metadata, type: keyword, lowercase: false}
+  _Source:              {target: exchange_windows_detection_sys_aid.disk_ntfs.source_artifact, type: keyword, lowercase: false}

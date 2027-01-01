@@ -1,0 +1,26 @@
+# Fields of Exchange.MacOS.Logs.MacMonitor to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Logs.MacMonitor
+fields:
+  Timestamp:                       {target: exchange_mac_os_logs_mac_monitor.timestamp, type: keyword, lowercase: false}
+  EventType:                       {target: exchange_mac_os_logs_mac_monitor.event_type, type: keyword, lowercase: false}
+  ProcessName:                     {target: [process.name, exchange_mac_os_logs_mac_monitor.process_name], type: keyword, lowercase: false}
+  InitiatingProcessPath:           {target: exchange_mac_os_logs_mac_monitor.initiating_process_path, type: keyword, lowercase: false}
+  InitiatingProcessName:           {target: exchange_mac_os_logs_mac_monitor.initiating_process_name, type: keyword, lowercase: false}
+  InitiatingPID:                   {target: exchange_mac_os_logs_mac_monitor.initiating_pid, type: keyword, lowercase: false}
+  InitiatingProcessSigningID:      {target: exchange_mac_os_logs_mac_monitor.initiating_process_signing_id, type: keyword, lowercase: false}
+  InitiatingUser:                  {target: exchange_mac_os_logs_mac_monitor.initiating_user, type: keyword, lowercase: false}
+  InitiatingEffectiveUser:         {target: exchange_mac_os_logs_mac_monitor.initiating_effective_user, type: keyword, lowercase: false}
+  InitiatingUserId:                {target: exchange_mac_os_logs_mac_monitor.initiating_user_id, type: keyword, lowercase: false}
+  InitiatingEffectiveUserId:       {target: exchange_mac_os_logs_mac_monitor.initiating_effective_user_id, type: keyword, lowercase: false}
+  InitiatingProcessGID:            {target: exchange_mac_os_logs_mac_monitor.initiating_process_gid, type: keyword, lowercase: false}
+  InitiatingProcessQuarantineType: {target: exchange_mac_os_logs_mac_monitor.initiating_process_quarantine_type, type: keyword, lowercase: false}
+  InitiatingProcessCDHash:         {target: exchange_mac_os_logs_mac_monitor.initiating_process_cd_hash, type: keyword, lowercase: false}
+  AuditToken:                      {target: exchange_mac_os_logs_mac_monitor.audit_token, type: keyword, lowercase: false}
+  ResponseAuditToken:              {target: exchange_mac_os_logs_mac_monitor.response_audit_token, type: keyword, lowercase: false}
+  ParentAuditToken:                {target: exchange_mac_os_logs_mac_monitor.parent_audit_token, type: keyword, lowercase: false}
+  OSVersion:                       {target: exchange_mac_os_logs_mac_monitor.os_version, type: keyword, lowercase: false}
+  SensorId:                        {target: exchange_mac_os_logs_mac_monitor.sensor_id, type: keyword, lowercase: false}
+  PathIsTruncated:                 {target: exchange_mac_os_logs_mac_monitor.path_is_truncated, type: keyword, lowercase: false}

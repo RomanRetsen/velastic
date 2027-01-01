@@ -1,0 +1,24 @@
+# Fields of Windows.Forensics.SRUM, source "Network Usage", to index.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+#
+# - One mapping file per source of this multi-source artifact (Artifact@Source.yaml);
+#   each source goes to its own data stream:
+#   logs-velociraptor.windows_forensics_srum_network_usage-default.
+# - SRUM aggregates per hour: each row is the bytes one app sent/received on one
+#   interface in the hour ending at TimeStamp, which becomes @timestamp (the export
+#   time goes to event.ingested).
+# - App is an executable path (\device\harddiskvolume3\...\chrome.exe), a service or
+#   a package name; lowercased. User is often empty: UserSid always has the SID.
+artifact: "Windows.Forensics.SRUM/Network Usage"
+fields:
+  SRUMId:         {target: srum.record_id,                      type: long}
+  TimeStamp:      {target: "@timestamp",                        type: date}
+  App:            {target: [process.executable, srum.app],      type: keyword, lowercase: true}
+  UserSid:        {target: user.id,                             type: keyword, lowercase: false}
+  User:           {target: user.name,                           type: keyword, lowercase: false}
+  BytesSent:      {target: srum.bytes_sent,                     type: long}
+  BytesRecvd:     {target: srum.bytes_received,                 type: long}
+  InterfaceLuid:  {target: srum.interface_luid,                 type: keyword, lowercase: false}
+  L2ProfileId:    {target: srum.l2_profile_id,                  type: long}
+  L2ProfileFlags: {target: srum.l2_profile_flags,               type: long}

@@ -1,0 +1,19 @@
+# Fields of Generic.Collectors.SQLECmd/Entries to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Entries"
+fields:
+  id:               {target: generic_collectors_sqle_cmd.entries.id, type: keyword, lowercase: false}
+  space_id:         {target: generic_collectors_sqle_cmd.entries.space_id, type: keyword, lowercase: false}
+  version:          {target: generic_collectors_sqle_cmd.entries.version, type: keyword, lowercase: false}
+  type:             {target: generic_collectors_sqle_cmd.entries.type, type: keyword, lowercase: false}
+  properties:       {target: generic_collectors_sqle_cmd.entries.properties, type: keyword, lowercase: false}
+  collection_id:    {target: generic_collectors_sqle_cmd.entries.collection_id, type: keyword, lowercase: false}
+  created_time:     {target: generic_collectors_sqle_cmd.entries.created_time, type: keyword, lowercase: false}
+  created_by:       {target: generic_collectors_sqle_cmd.entries.created_by, type: keyword, lowercase: false}
+  created_by_name:  {target: generic_collectors_sqle_cmd.entries.created_by_name, type: keyword, lowercase: false}
+  last_edited_time: {target: generic_collectors_sqle_cmd.entries.last_edited_time, type: keyword, lowercase: false}
+  last_edited_by:   {target: generic_collectors_sqle_cmd.entries.last_edited_by, type: keyword, lowercase: false}
+  parent_id:        {target: generic_collectors_sqle_cmd.entries.parent_id, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, generic_collectors_sqle_cmd.entries.os_path], type: keyword, lowercase: false}

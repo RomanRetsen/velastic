@@ -1,0 +1,39 @@
+# Fields of Custom.Velastic.Applications.IISLogs to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+# Add `lowercase: true` to a keyword or text field to index its value in lower case.
+#
+# - The artifact is in custom-velo-hunts/Custom.Velastic.Applications.IISLogs/; it parses the default W3C field set.
+#   Fields follow ECS (url.*, http.*, source.*, server.*); IIS-only ones go
+#   under iis.*.
+# - @timestamp is StartTime: the logged time minus time-taken. IIS logs a
+#   request when it ends, and the NemesIIS code runs during it, so the logged
+#   time would come after the 4688 and rule 21's sequence would never match.
+#   The logged time is kept as text in iis.log_time (its "date time" form
+#   isn't a format the date type reads); the export time goes to event.ingested.
+# - URLs keep their case: EQL `:` ignores case, and the original case is
+#   evidence. They're indexed in full (no ignore_above), so rule 21's
+#   length(url.original) > 259 sees the whole URL.
+# - url.query and user.name are "-" when IIS logged nothing.
+# - The data stream is logs-velociraptor.custom_velastic_applications_iislogs-default
+#   (event.dataset velociraptor.custom_velastic_applications_iislogs).
+artifact: Custom.Velastic.Applications.IISLogs
+fields:
+  StartTime:   {target: "@timestamp",                  type: date}
+  LogTime:     {target: iis.log_time,                  type: keyword, lowercase: false}
+  Method:      {target: http.request.method,           type: keyword, lowercase: false}
+  UriStem:     {target: url.path,                      type: keyword, lowercase: false}
+  UriQuery:    {target: url.query,                     type: keyword, lowercase: false}
+  Uri:         {target: url.original,                  type: keyword, lowercase: false}
+  ServerIP:    {target: server.ip,                     type: ip}
+  Port:        {target: server.port,                   type: long}
+  Username:    {target: user.name,                     type: keyword, lowercase: false}
+  ClientIP:    {target: source.ip,                     type: ip}
+  UserAgent:   {target: user_agent.original,           type: keyword, lowercase: false}
+  Referrer:    {target: http.request.referrer,         type: keyword, lowercase: false}
+  Status:      {target: http.response.status_code,     type: long}
+  SubStatus:   {target: iis.sub_status,                type: long}
+  Win32Status: {target: iis.win32_status,              type: long}
+  TimeTaken:   {target: iis.time_taken_ms,             type: long}
+  OSPath:      {target: log.file.path,                 type: keyword, lowercase: false}
+  _Raw:        {target: event.original,                type: keyword, lowercase: false}

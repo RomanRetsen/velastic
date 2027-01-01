@@ -1,0 +1,21 @@
+# Fields of Windows.Detection.TemplateInjection to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.TemplateInjection
+fields:
+  DocumentPath:        {target: windows_detection_template_injection.document_path, type: keyword, lowercase: false}
+  DocumentHash:        {target: windows_detection_template_injection.document_hash, type: object}
+  Mtime:               {target: windows_detection_template_injection.mtime, type: keyword, lowercase: false}
+  Size:                {target: windows_detection_template_injection.size, type: keyword, lowercase: false}
+  Section:             {target: windows_detection_template_injection.section, type: keyword, lowercase: false}
+  TemplateTarget:      {target: windows_detection_template_injection.template_target, type: keyword, lowercase: false}
+  SectionMtime:        {target: windows_detection_template_injection.section_mtime, type: keyword, lowercase: false}
+  SectionHash:         {target: windows_detection_template_injection.section_hash, type: object}
+  Upload:              {target: windows_detection_template_injection.upload, type: object}
+  DocumentHash.MD5:    {target: [file.hash.md5, windows_detection_template_injection.document_hash_md5], type: keyword, lowercase: false}
+  DocumentHash.SHA1:   {target: [file.hash.sha1, windows_detection_template_injection.document_hash_sha1], type: keyword, lowercase: false}
+  DocumentHash.SHA256: {target: [file.hash.sha256, windows_detection_template_injection.document_hash_sha256], type: keyword, lowercase: false}
+  SectionHash.MD5:     {target: windows_detection_template_injection.section_hash_md5, type: keyword, lowercase: false}
+  SectionHash.SHA1:    {target: windows_detection_template_injection.section_hash_sha1, type: keyword, lowercase: false}
+  SectionHash.SHA256:  {target: windows_detection_template_injection.section_hash_sha256, type: keyword, lowercase: false}

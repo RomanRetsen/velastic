@@ -1,0 +1,24 @@
+# Fields of Exchange.Generic.Detection.Yara.PHP2Shell to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from enumerate(): keyword assumed (rejected if its items are dictionaries)
+# - list from enumerate(): keyword assumed (rejected if its items are dictionaries)
+# - Upload: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: Exchange.Generic.Detection.Yara.PHP2Shell
+fields:
+  OS:              {target: exchange_generic_detection_yara_php2_shell.os, type: keyword, lowercase: false}
+  Severity:        {target: exchange_generic_detection_yara_php2_shell.severity, type: keyword, lowercase: false}
+  Rules:           {target: exchange_generic_detection_yara_php2_shell.rules, type: keyword, lowercase: false}
+  Stages:          {target: exchange_generic_detection_yara_php2_shell.stages, type: keyword, lowercase: false}
+  ClientIP:        {target: exchange_generic_detection_yara_php2_shell.client_ip, type: keyword, lowercase: false}
+  Line:            {target: exchange_generic_detection_yara_php2_shell.line, type: text, lowercase: false}
+  OSPath:          {target: [file.path, exchange_generic_detection_yara_php2_shell.os_path], type: keyword, lowercase: false}
+  LineOffset:      {target: exchange_generic_detection_yara_php2_shell.line_offset, type: keyword, lowercase: false}
+  Compression:     {target: exchange_generic_detection_yara_php2_shell.compression, type: keyword, lowercase: false}
+  FileSize:        {target: exchange_generic_detection_yara_php2_shell.file_size, type: keyword, lowercase: false}
+  FileMtime:       {target: exchange_generic_detection_yara_php2_shell.file_mtime, type: keyword, lowercase: false}
+  HitLimitReached: {target: exchange_generic_detection_yara_php2_shell.hit_limit_reached, type: long}
+  Upload:          {target: exchange_generic_detection_yara_php2_shell.upload, type: object}

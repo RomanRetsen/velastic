@@ -1,0 +1,9 @@
+# Fields of Linux.RHEL.Packages to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.RHEL.Packages
+fields:
+  Package:    {target: linux_rhel_packages.package, type: keyword, lowercase: false}
+  Version:    {target: linux_rhel_packages.version, type: keyword, lowercase: false}
+  Repository: {target: linux_rhel_packages.repository, type: keyword, lowercase: false}

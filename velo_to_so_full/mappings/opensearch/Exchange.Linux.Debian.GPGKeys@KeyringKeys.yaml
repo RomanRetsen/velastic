@@ -1,0 +1,12 @@
+# Fields of Exchange.Linux.Debian.GPGKeys/KeyringKeys to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from array(): keyword assumed (rejected if its items are dictionaries)
+artifact: "Exchange.Linux.Debian.GPGKeys/KeyringKeys"
+fields:
+  OSPath:  {target: [file.path, exchange_linux_debian_gpg_keys.keyring_keys.os_path], type: keyword, lowercase: false}
+  KeyInfo: {target: exchange_linux_debian_gpg_keys.keyring_keys.key_info, type: object}
+  SubKeys: {target: exchange_linux_debian_gpg_keys.keyring_keys.sub_keys, type: object}
+  UserIDs: {target: exchange_linux_debian_gpg_keys.keyring_keys.user_i_ds, type: keyword, lowercase: false}

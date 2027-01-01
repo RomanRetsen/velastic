@@ -1,0 +1,16 @@
+# Fields of Exchange.Generic.Apache.AccessLogs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Time is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.Generic.Apache.AccessLogs
+fields:
+  Time:           {target: [exchange_generic_apache_access_logs.time, "@timestamp"], type: date}
+  ClientIP:       {target: exchange_generic_apache_access_logs.client_ip, type: keyword, lowercase: false}
+  RequestMethod:  {target: exchange_generic_apache_access_logs.request_method, type: keyword, lowercase: false}
+  RequestURL:     {target: exchange_generic_apache_access_logs.request_url, type: keyword, lowercase: false}
+  HTTPVersion:    {target: exchange_generic_apache_access_logs.http_version, type: keyword, lowercase: false}
+  ResponseStatus: {target: exchange_generic_apache_access_logs.response_status, type: keyword, lowercase: false}
+  ResponseSize:   {target: exchange_generic_apache_access_logs.response_size, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, exchange_generic_apache_access_logs.os_path], type: keyword, lowercase: false}

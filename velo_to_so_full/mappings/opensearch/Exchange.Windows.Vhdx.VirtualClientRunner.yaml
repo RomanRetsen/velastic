@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Vhdx.VirtualClientRunner to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Vhdx.VirtualClientRunner
+fields:
+  RemappingFile: {target: exchange_windows_vhdx_virtual_client_runner.remapping_file, type: keyword, lowercase: false}
+  Complete:      {target: exchange_windows_vhdx_virtual_client_runner.complete, type: boolean}
+  ReturnCode:    {target: exchange_windows_vhdx_virtual_client_runner.return_code, type: long}
+  Stdout:        {target: exchange_windows_vhdx_virtual_client_runner.stdout, type: text, lowercase: false}
+  Stderr:        {target: exchange_windows_vhdx_virtual_client_runner.stderr, type: text, lowercase: false}

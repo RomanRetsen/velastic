@@ -1,0 +1,21 @@
+# Fields of Exchange.Windows.ActiveDirectory.PrivilegedUsers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Groups (= MemberOf): value shape not known, keyword assumed; rows are rejected if it
+#   holds a dictionary
+artifact: Exchange.Windows.ActiveDirectory.PrivilegedUsers
+fields:
+  SamAccountName:    {target: exchange_windows_active_directory_privileged_users.sam_account_name, type: keyword, lowercase: false}
+  DistinguishedName: {target: exchange_windows_active_directory_privileged_users.distinguished_name, type: keyword, lowercase: false}
+  UserSID:           {target: [user.id, exchange_windows_active_directory_privileged_users.user_sid], type: keyword, lowercase: false}
+  DomainSID:         {target: exchange_windows_active_directory_privileged_users.domain_sid, type: keyword, lowercase: false}
+  Enabled:           {target: exchange_windows_active_directory_privileged_users.enabled, type: keyword, lowercase: false}
+  adminCount:        {target: exchange_windows_active_directory_privileged_users.admin_count, type: keyword, lowercase: false}
+  created:           {target: exchange_windows_active_directory_privileged_users.created, type: date}
+  DisplayName:       {target: exchange_windows_active_directory_privileged_users.display_name, type: keyword, lowercase: false}
+  last_logon:        {target: exchange_windows_active_directory_privileged_users.last_logon, type: date}
+  modified:          {target: exchange_windows_active_directory_privileged_users.modified, type: date}
+  Groups:            {target: exchange_windows_active_directory_privileged_users.groups, type: keyword, lowercase: false}
+  password_last_set: {target: exchange_windows_active_directory_privileged_users.password_last_set, type: date}

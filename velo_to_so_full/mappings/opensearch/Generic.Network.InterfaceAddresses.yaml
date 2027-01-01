@@ -1,0 +1,13 @@
+# Fields of Generic.Network.InterfaceAddresses to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Network.InterfaceAddresses
+fields:
+  Index:        {target: generic_network_interface_addresses.index, type: long}
+  MTU:          {target: generic_network_interface_addresses.mtu, type: long}
+  Name:         {target: generic_network_interface_addresses.name, type: keyword, lowercase: false}
+  HardwareAddr: {target: generic_network_interface_addresses.hardware_addr, type: keyword, lowercase: false}
+  Flags:        {target: generic_network_interface_addresses.flags, type: keyword, lowercase: false}
+  IP:           {target: generic_network_interface_addresses.ip, type: keyword, lowercase: false}
+  Mask:         {target: generic_network_interface_addresses.mask, type: keyword, lowercase: false}

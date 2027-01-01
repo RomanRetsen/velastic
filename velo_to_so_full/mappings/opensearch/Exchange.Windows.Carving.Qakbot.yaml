@@ -1,0 +1,9 @@
+# Fields of Exchange.Windows.Carving.Qakbot to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Carving.Qakbot
+fields:
+  Key:      {target: exchange_windows_carving_qakbot.key, type: keyword, lowercase: false}
+  Campaign: {target: exchange_windows_carving_qakbot.campaign, type: keyword, lowercase: false}
+  C2:       {target: exchange_windows_carving_qakbot.c2, type: keyword, lowercase: false}

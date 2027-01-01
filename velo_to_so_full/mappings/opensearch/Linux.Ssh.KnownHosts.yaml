@@ -1,0 +1,12 @@
+# Fields of Linux.Ssh.KnownHosts to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Ssh.KnownHosts
+fields:
+  Uid:       {target: [user.id, linux_ssh_known_hosts.uid], type: keyword, lowercase: false}
+  User:      {target: [user.name, linux_ssh_known_hosts.user], type: keyword, lowercase: false}
+  OSPath:    {target: [file.path, linux_ssh_known_hosts.os_path], type: keyword, lowercase: false}
+  Hostname:  {target: linux_ssh_known_hosts.hostname, type: keyword, lowercase: false}
+  Type:      {target: linux_ssh_known_hosts.type, type: keyword, lowercase: false}
+  PublicKey: {target: linux_ssh_known_hosts.public_key, type: keyword, lowercase: false}

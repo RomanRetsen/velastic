@@ -1,0 +1,10 @@
+# Fields of Linux.SuSE.Packages to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.SuSE.Packages
+fields:
+  Package:      {target: linux_su_se_packages.package, type: keyword, lowercase: false}
+  Version:      {target: linux_su_se_packages.version, type: keyword, lowercase: false}
+  Architecture: {target: linux_su_se_packages.architecture, type: keyword, lowercase: false}
+  Repository:   {target: linux_su_se_packages.repository, type: keyword, lowercase: false}

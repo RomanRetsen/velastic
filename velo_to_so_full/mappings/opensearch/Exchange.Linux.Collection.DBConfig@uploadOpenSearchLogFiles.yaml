@@ -1,0 +1,9 @@
+# Fields of Exchange.Linux.Collection.DBConfig/uploadOpenSearchLogFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Collection.DBConfig/uploadOpenSearchLogFiles"
+fields:
+  OSPath: {target: [file.path, exchange_linux_collection_db_config.upload_open_search_log_files.os_path], type: keyword, lowercase: false}
+  Mtime:  {target: [file.mtime, exchange_linux_collection_db_config.upload_open_search_log_files.mtime], type: date}
+  Upload: {target: exchange_linux_collection_db_config.upload_open_search_log_files.upload, type: object}

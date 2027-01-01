@@ -1,0 +1,16 @@
+# Fields of MacOS.Detection.Yara.Process to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.Detection.Yara.Process
+fields:
+  ProcessName: {target: [process.name, mac_os_detection_yara_process.process_name], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, mac_os_detection_yara_process.command_line], type: keyword, lowercase: false}
+  Pid:         {target: [process.pid, mac_os_detection_yara_process.pid], type: long}
+  Rule:        {target: [rule.name, mac_os_detection_yara_process.rule], type: keyword, lowercase: false}
+  Tag:         {target: mac_os_detection_yara_process.tag, type: keyword, lowercase: false}
+  Meta:        {target: mac_os_detection_yara_process.meta, type: object}
+  YaraString:  {target: mac_os_detection_yara_process.yara_string, type: keyword, lowercase: false}
+  HitOffset:   {target: mac_os_detection_yara_process.hit_offset, type: keyword, lowercase: false}
+  HitContext:  {target: mac_os_detection_yara_process.hit_context, type: object}
+  ProcessDump: {target: mac_os_detection_yara_process.process_dump, type: object}

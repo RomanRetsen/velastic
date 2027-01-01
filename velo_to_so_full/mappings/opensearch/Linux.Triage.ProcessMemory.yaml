@@ -1,0 +1,10 @@
+# Fields of Linux.Triage.ProcessMemory to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Triage.ProcessMemory
+fields:
+  ProcessName: {target: [process.name, linux_triage_process_memory.process_name], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, linux_triage_process_memory.command_line], type: keyword, lowercase: false}
+  Pid:         {target: [process.pid, linux_triage_process_memory.pid], type: long}
+  CrashDump:   {target: linux_triage_process_memory.crash_dump, type: object}

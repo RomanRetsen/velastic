@@ -1,0 +1,20 @@
+# Fields of Exchange.Generic.Detection.ManageEngineLog to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Generic.Detection.ManageEngineLog
+fields:
+  OSPath:     {target: [file.path, exchange_generic_detection_manage_engine_log.os_path], type: keyword, lowercase: false}
+  Size:       {target: exchange_generic_detection_manage_engine_log.size, type: keyword, lowercase: false}
+  Mtime:      {target: exchange_generic_detection_manage_engine_log.mtime, type: keyword, lowercase: false}
+  Atime:      {target: exchange_generic_detection_manage_engine_log.atime, type: keyword, lowercase: false}
+  Ctime:      {target: exchange_generic_detection_manage_engine_log.ctime, type: keyword, lowercase: false}
+  Btime:      {target: exchange_generic_detection_manage_engine_log.btime, type: keyword, lowercase: false}
+  Rule:       {target: [rule.name, exchange_generic_detection_manage_engine_log.rule], type: keyword, lowercase: false}
+  Tags:       {target: exchange_generic_detection_manage_engine_log.tags, type: keyword, lowercase: false}
+  Meta:       {target: exchange_generic_detection_manage_engine_log.meta, type: object}
+  YaraString: {target: exchange_generic_detection_manage_engine_log.yara_string, type: keyword, lowercase: false}
+  HitOffset:  {target: exchange_generic_detection_manage_engine_log.hit_offset, type: keyword, lowercase: false}
+  HitContext: {target: exchange_generic_detection_manage_engine_log.hit_context, type: object}
+  Upload:     {target: exchange_generic_detection_manage_engine_log.upload, type: object}
+  _Source:    {target: exchange_generic_detection_manage_engine_log.source_artifact, type: keyword, lowercase: false}

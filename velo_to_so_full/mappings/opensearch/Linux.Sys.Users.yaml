@@ -1,0 +1,12 @@
+# Fields of Linux.Sys.Users to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Sys.Users
+fields:
+  User:        {target: [user.name, linux_sys_users.user], type: keyword, lowercase: false}
+  Description: {target: linux_sys_users.description, type: keyword, lowercase: false}
+  Uid:         {target: [user.id, linux_sys_users.uid], type: keyword, lowercase: false}
+  Gid:         {target: linux_sys_users.gid, type: keyword, lowercase: false}
+  Homedir:     {target: linux_sys_users.homedir, type: keyword, lowercase: false}
+  Shell:       {target: linux_sys_users.shell, type: keyword, lowercase: false}

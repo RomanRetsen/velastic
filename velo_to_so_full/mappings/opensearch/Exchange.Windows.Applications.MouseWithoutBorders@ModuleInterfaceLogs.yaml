@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Applications.MouseWithoutBorders/ModuleInterfaceLogs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.Windows.Applications.MouseWithoutBorders/ModuleInterfaceLogs"
+fields:
+  OSPath:     {target: [file.path, exchange_windows_applications_mouse_without_borders.module_interface_logs.os_path], type: keyword, lowercase: false}
+  Timestamp:  {target: [exchange_windows_applications_mouse_without_borders.module_interface_logs.timestamp, "@timestamp"], type: date}
+  RawMessage: {target: exchange_windows_applications_mouse_without_borders.module_interface_logs.raw_message, type: text, lowercase: false}

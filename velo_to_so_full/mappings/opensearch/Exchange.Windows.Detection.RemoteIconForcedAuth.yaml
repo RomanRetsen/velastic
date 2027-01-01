@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.Detection.RemoteIconForcedAuth to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Data (= url_file.Data): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+artifact: Exchange.Windows.Detection.RemoteIconForcedAuth
+fields:
+  Name:         {target: [file.name, exchange_windows_detection_remote_icon_forced_auth.name], type: keyword, lowercase: false}
+  ModTime:      {target: exchange_windows_detection_remote_icon_forced_auth.mod_time, type: keyword, lowercase: false}
+  FullPath:     {target: [file.path, exchange_windows_detection_remote_icon_forced_auth.full_path], type: keyword, lowercase: false}
+  OSPath:       {target: exchange_windows_detection_remote_icon_forced_auth.os_path, type: keyword, lowercase: false}
+  Mtime:        {target: [file.mtime, exchange_windows_detection_remote_icon_forced_auth.mtime], type: date}
+  Btime:        {target: [file.created, exchange_windows_detection_remote_icon_forced_auth.btime], type: date}
+  Ctime:        {target: [file.ctime, exchange_windows_detection_remote_icon_forced_auth.ctime], type: date}
+  Atime:        {target: [file.accessed, exchange_windows_detection_remote_icon_forced_auth.atime], type: date}
+  IconLocation: {target: exchange_windows_detection_remote_icon_forced_auth.icon_location, type: keyword, lowercase: false}
+  Data:         {target: exchange_windows_detection_remote_icon_forced_auth.data, type: object}
+  TargetHost:   {target: exchange_windows_detection_remote_icon_forced_auth.target_host, type: keyword, lowercase: false}

@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.Registry.NetshHelperDLLs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Registry.NetshHelperDLLs
+fields:
+  Name:      {target: [file.name, exchange_windows_registry_netsh_helper_dl_ls.name], type: keyword, lowercase: false}
+  FullPath:  {target: [file.path, exchange_windows_registry_netsh_helper_dl_ls.full_path], type: keyword, lowercase: false}
+  HelperDLL: {target: exchange_windows_registry_netsh_helper_dl_ls.helper_dll, type: keyword, lowercase: false}
+  Modified:  {target: exchange_windows_registry_netsh_helper_dl_ls.modified, type: keyword, lowercase: false}

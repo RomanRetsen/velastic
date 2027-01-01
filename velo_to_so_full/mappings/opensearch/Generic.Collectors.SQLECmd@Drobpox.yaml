@@ -1,0 +1,30 @@
+# Fields of Generic.Collectors.SQLECmd/Drobpox to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Drobpox"
+fields:
+  id:                      {target: generic_collectors_sqle_cmd.drobpox.id, type: keyword, lowercase: false}
+  server_path:             {target: generic_collectors_sqle_cmd.drobpox.server_path, type: keyword, lowercase: false}
+  parent_path:             {target: generic_collectors_sqle_cmd.drobpox.parent_path, type: keyword, lowercase: false}
+  local_host_id:           {target: generic_collectors_sqle_cmd.drobpox.local_host_id, type: keyword, lowercase: false}
+  local_filename:          {target: generic_collectors_sqle_cmd.drobpox.local_filename, type: keyword, lowercase: false}
+  local_infinite_details:  {target: generic_collectors_sqle_cmd.drobpox.local_infinite_details, type: keyword, lowercase: false}
+  local_size:              {target: generic_collectors_sqle_cmd.drobpox.local_size, type: keyword, lowercase: false}
+  "Local Modified Time":   {target: generic_collectors_sqle_cmd.drobpox.local_modified_time, type: keyword, lowercase: false}
+  "Local Created Time":    {target: generic_collectors_sqle_cmd.drobpox.local_created_time, type: keyword, lowercase: false}
+  local_attrs:             {target: generic_collectors_sqle_cmd.drobpox.local_attrs, type: keyword, lowercase: false}
+  "Local Timestamp":       {target: generic_collectors_sqle_cmd.drobpox.local_timestamp, type: keyword, lowercase: false}
+  local_user_id:           {target: generic_collectors_sqle_cmd.drobpox.local_user_id, type: keyword, lowercase: false}
+  Local_sync_type:         {target: generic_collectors_sqle_cmd.drobpox.local_sync_type, type: keyword, lowercase: false}
+  updated_filename:        {target: generic_collectors_sqle_cmd.drobpox.updated_filename, type: keyword, lowercase: false}
+  updated_host_id:         {target: generic_collectors_sqle_cmd.drobpox.updated_host_id, type: keyword, lowercase: false}
+  updated_size:            {target: generic_collectors_sqle_cmd.drobpox.updated_size, type: keyword, lowercase: false}
+  "Updated Modified Time": {target: generic_collectors_sqle_cmd.drobpox.updated_modified_time, type: keyword, lowercase: false}
+  "Updated Timestamp":     {target: generic_collectors_sqle_cmd.drobpox.updated_timestamp, type: keyword, lowercase: false}
+  updated_dir:             {target: generic_collectors_sqle_cmd.drobpox.updated_dir, type: keyword, lowercase: false}
+  updated_user_id:         {target: generic_collectors_sqle_cmd.drobpox.updated_user_id, type: keyword, lowercase: false}
+  updated_sync_type:       {target: generic_collectors_sqle_cmd.drobpox.updated_sync_type, type: keyword, lowercase: false}
+  OSPath:                  {target: [file.path, generic_collectors_sqle_cmd.drobpox.os_path], type: keyword, lowercase: false}
+  key:                     {target: generic_collectors_sqle_cmd.drobpox.key, type: keyword, lowercase: false}
+  VALUE:                   {target: generic_collectors_sqle_cmd.drobpox.value, type: text, lowercase: false}

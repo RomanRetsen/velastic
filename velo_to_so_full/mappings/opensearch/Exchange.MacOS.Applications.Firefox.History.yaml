@@ -1,0 +1,18 @@
+# Fields of Exchange.MacOS.Applications.Firefox.History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.MacOS.Applications.Firefox.History
+fields:
+  User:              {target: [user.name, exchange_mac_os_applications_firefox_history.user], type: keyword, lowercase: false}
+  OSPath:            {target: [file.path, exchange_mac_os_applications_firefox_history.os_path], type: keyword, lowercase: false}
+  visit_time:        {target: exchange_mac_os_applications_firefox_history.visit_time, type: keyword, lowercase: false}
+  visited_url:       {target: [url.full, exchange_mac_os_applications_firefox_history.visited_url], type: keyword, lowercase: false}
+  title:             {target: exchange_mac_os_applications_firefox_history.title, type: keyword, lowercase: false}
+  description:       {target: exchange_mac_os_applications_firefox_history.description, type: text, lowercase: false}
+  visit_count:       {target: exchange_mac_os_applications_firefox_history.visit_count, type: keyword, lowercase: false}
+  typed:             {target: exchange_mac_os_applications_firefox_history.typed, type: keyword, lowercase: false}
+  frecency:          {target: exchange_mac_os_applications_firefox_history.frecency, type: keyword, lowercase: false}
+  last_visit_date:   {target: exchange_mac_os_applications_firefox_history.last_visit_date, type: keyword, lowercase: false}
+  rev_host:          {target: exchange_mac_os_applications_firefox_history.rev_host, type: keyword, lowercase: false}
+  preview_image_url: {target: exchange_mac_os_applications_firefox_history.preview_image_url, type: keyword, lowercase: false}

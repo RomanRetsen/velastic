@@ -1,0 +1,15 @@
+# Fields of Windows.System.AuditPolicy to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are the auditpol CSV header; confirm on a real collection
+artifact: Windows.System.AuditPolicy
+fields:
+  "Machine Name":      {target: windows_system_audit_policy.machine_name, type: keyword, lowercase: false}
+  "Policy Target":     {target: windows_system_audit_policy.policy_target, type: keyword, lowercase: false}
+  Subcategory:         {target: windows_system_audit_policy.subcategory, type: keyword, lowercase: false}
+  "Subcategory GUID":  {target: windows_system_audit_policy.subcategory_guid, type: keyword, lowercase: false}
+  "Inclusion Setting": {target: windows_system_audit_policy.inclusion_setting, type: keyword, lowercase: false}
+  "Exclusion Setting": {target: windows_system_audit_policy.exclusion_setting, type: keyword, lowercase: false}
+  "Setting Value":     {target: windows_system_audit_policy.setting_value, type: keyword, lowercase: false}

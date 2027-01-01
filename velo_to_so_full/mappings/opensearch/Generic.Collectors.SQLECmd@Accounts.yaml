@@ -1,0 +1,15 @@
+# Fields of Generic.Collectors.SQLECmd/Accounts to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Accounts"
+fields:
+  Z_PK:                  {target: generic_collectors_sqle_cmd.accounts.z_pk, type: keyword, lowercase: false}
+  "Account Type":        {target: generic_collectors_sqle_cmd.accounts.account_type, type: keyword, lowercase: false}
+  "Parent Account":      {target: generic_collectors_sqle_cmd.accounts.parent_account, type: keyword, lowercase: false}
+  Username:              {target: [user.name, generic_collectors_sqle_cmd.accounts.username], type: keyword, lowercase: false}
+  TIMESTAMP:             {target: generic_collectors_sqle_cmd.accounts.timestamp, type: keyword, lowercase: false}
+  "Account Description": {target: generic_collectors_sqle_cmd.accounts.account_description, type: text, lowercase: false}
+  Identifier:            {target: generic_collectors_sqle_cmd.accounts.identifier, type: keyword, lowercase: false}
+  "Bundle ID":           {target: generic_collectors_sqle_cmd.accounts.bundle_id, type: keyword, lowercase: false}
+  OSPath:                {target: [file.path, generic_collectors_sqle_cmd.accounts.os_path], type: keyword, lowercase: false}

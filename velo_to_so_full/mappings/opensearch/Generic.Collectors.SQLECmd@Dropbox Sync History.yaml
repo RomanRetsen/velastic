@@ -1,0 +1,13 @@
+# Fields of Generic.Collectors.SQLECmd/Dropbox Sync History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Dropbox Sync History"
+fields:
+  Timestamp:     {target: generic_collectors_sqle_cmd.dropbox_sync_history.timestamp, type: keyword, lowercase: false}
+  EventType:     {target: generic_collectors_sqle_cmd.dropbox_sync_history.event_type, type: keyword, lowercase: false}
+  FileEventType: {target: generic_collectors_sqle_cmd.dropbox_sync_history.file_event_type, type: keyword, lowercase: false}
+  Direction:     {target: generic_collectors_sqle_cmd.dropbox_sync_history.direction, type: keyword, lowercase: false}
+  LocalPath:     {target: generic_collectors_sqle_cmd.dropbox_sync_history.local_path, type: keyword, lowercase: false}
+  FileID:        {target: generic_collectors_sqle_cmd.dropbox_sync_history.file_id, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, generic_collectors_sqle_cmd.dropbox_sync_history.os_path], type: keyword, lowercase: false}

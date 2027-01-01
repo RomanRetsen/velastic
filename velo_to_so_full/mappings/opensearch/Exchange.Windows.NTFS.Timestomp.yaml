@@ -1,0 +1,34 @@
+# Fields of Exchange.Windows.NTFS.Timestomp to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+#
+# - File facts use ECS file.* (file.created/mtime/ctime/accessed are the
+#   $STANDARD_INFORMATION times, the ones a timestomp rewrites); the artifact's
+#   own findings and NTFS details go under ntfs.*.
+# - ntfs.fn_created is the $FILE_NAME creation time (CreatedTimestamps.Created0x30),
+#   which timestomping tools rarely change: compare it with file.created.
+# - NtfsMetadata.Filenames and .Attributes are lists of dictionaries, which
+#   can't be mapped (as keyword every row would be rejected), so they are left out.
+# - @timestamp stays the export time.
+artifact: Exchange.Windows.NTFS.Timestomp
+fields:
+  OSPath:                                  {target: file.path,                              type: keyword, lowercase: false}
+  NtfsMetadata.Device:                     {target: file.device,                            type: keyword, lowercase: false}
+  NtfsMetadata.FullPath:                   {target: ntfs.full_path,                         type: keyword, lowercase: false}
+  NtfsMetadata.Size:                       {target: file.size,                              type: long}
+  NtfsMetadata.SI_Times.CreateTime:        {target: file.created,                           type: date}
+  NtfsMetadata.SI_Times.FileModifiedTime:  {target: file.mtime,                             type: date}
+  NtfsMetadata.SI_Times.MFTModifiedTime:   {target: file.ctime,                             type: date}
+  NtfsMetadata.SI_Times.AccessedTime:      {target: file.accessed,                          type: date}
+  CreatedTimestamps.Created0x10:           {target: ntfs.si_created,                        type: date}
+  CreatedTimestamps.Created0x30:           {target: ntfs.fn_created,                        type: date}
+  "SI<FN":                                 {target: ntfs.timestomp.si_before_fn,            type: boolean}
+  USecZeros:                               {target: ntfs.timestomp.usec_zeros,              type: boolean}
+  SuspiciousCompileTime:                   {target: ntfs.timestomp.suspicious_compile_time, type: keyword, lowercase: false}
+  InUse:                                   {target: ntfs.in_use,                            type: boolean}
+  Magic:                                   {target: ntfs.magic,                             type: keyword, lowercase: false}
+  NtfsMetadata.MFTID:                      {target: ntfs.mft_id,                            type: long}
+  NtfsMetadata.SequenceNumber:             {target: ntfs.sequence_number,                   type: long}
+  NtfsMetadata.Allocated:                  {target: ntfs.allocated,                         type: boolean}
+  NtfsMetadata.IsDir:                      {target: ntfs.is_dir,                            type: boolean}
+  NtfsMetadata.Hardlinks:                  {target: ntfs.hardlinks,                         type: keyword, lowercase: false}

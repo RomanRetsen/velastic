@@ -1,0 +1,19 @@
+# Fields of System.VFS.ListDirectory to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Mode (= Mode.String): value shape not known, keyword assumed; rows are rejected if it
+#   holds a dictionary
+artifact: System.VFS.ListDirectory
+fields:
+  _OSPath:   {target: system_vfs_list_directory.os_path, type: keyword, lowercase: false}
+  _Accessor: {target: system_vfs_list_directory.accessor, type: keyword, lowercase: false}
+  _Data:     {target: system_vfs_list_directory.data, type: object}
+  Name:      {target: [file.name, system_vfs_list_directory.name], type: keyword, lowercase: false}
+  Size:      {target: [file.size, system_vfs_list_directory.size], type: long}
+  Mode:      {target: system_vfs_list_directory.mode, type: keyword, lowercase: false}
+  mtime:     {target: system_vfs_list_directory.mtime, type: date}
+  atime:     {target: system_vfs_list_directory.atime, type: date}
+  ctime:     {target: system_vfs_list_directory.ctime, type: date}
+  btime:     {target: system_vfs_list_directory.btime, type: date}

@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.Carving.BumbleBee to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Carving.BumbleBee
+fields:
+  ProcessName: {target: [process.name, exchange_windows_carving_bumble_bee.process_name], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, exchange_windows_carving_bumble_bee.command_line], type: keyword, lowercase: false}
+  Pid:         {target: exchange_windows_carving_bumble_bee.pid, type: keyword, lowercase: false}
+  BumbleBeeC2: {target: exchange_windows_carving_bumble_bee.bumble_bee_c2, type: keyword, lowercase: false}

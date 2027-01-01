@@ -1,0 +1,9 @@
+# Fields of Windows.Persistence.PermanentWMIEvents to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Persistence.PermanentWMIEvents
+fields:
+  ConsumerDetails: {target: windows_persistence_permanent_wmi_events.consumer_details, type: keyword, lowercase: false}
+  FilterDetails:   {target: windows_persistence_permanent_wmi_events.filter_details, type: keyword, lowercase: false}
+  Namespace:       {target: windows_persistence_permanent_wmi_events.namespace, type: keyword, lowercase: false}

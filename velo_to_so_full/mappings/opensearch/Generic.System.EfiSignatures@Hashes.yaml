@@ -1,0 +1,9 @@
+# Fields of Generic.System.EfiSignatures/Hashes to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.System.EfiSignatures/Hashes"
+fields:
+  Name:  {target: generic_system_efi_signatures.hashes.name, type: keyword, lowercase: false}
+  Owner: {target: [user.name, generic_system_efi_signatures.hashes.owner], type: keyword, lowercase: false}
+  Hash:  {target: generic_system_efi_signatures.hashes.hash, type: keyword, lowercase: false}

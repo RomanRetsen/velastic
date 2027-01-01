@@ -1,0 +1,17 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Autofill_Masked Credit Cards to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Autofill_Masked Credit Cards"
+fields:
+  OSPath:       {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.os_path], type: keyword, lowercase: false}
+  ID:           {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.id, type: keyword, lowercase: false}
+  NameOnCard:   {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.name_on_card, type: keyword, lowercase: false}
+  CardNetwork:  {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.card_network, type: keyword, lowercase: false}
+  LastFour:     {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.last_four, type: keyword, lowercase: false}
+  ExpMonth:     {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.exp_month, type: keyword, lowercase: false}
+  ExpYear:      {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.exp_year, type: keyword, lowercase: false}
+  BankName:     {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.bank_name, type: keyword, lowercase: false}
+  CardNickname: {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.card_nickname, type: keyword, lowercase: false}
+  CardIssuer:   {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.card_issuer, type: keyword, lowercase: false}
+  InstrumentID: {target: generic_forensic_sq_lite_hunter.chromium_browser_autofill_masked_credit_cards.instrument_id, type: keyword, lowercase: false}

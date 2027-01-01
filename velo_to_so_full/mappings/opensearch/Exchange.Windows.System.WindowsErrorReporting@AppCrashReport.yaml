@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.System.WindowsErrorReporting/AppCrashReport to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.Windows.System.WindowsErrorReporting/AppCrashReport"
+fields:
+  timestamp:                  {target: [exchange_windows_system_windows_error_reporting.app_crash_report.timestamp, "@timestamp"], type: date}
+  Report.EventType:           {target: exchange_windows_system_windows_error_reporting.app_crash_report.report_event_type, type: keyword, lowercase: false}
+  Report.FriendlyEventName:   {target: exchange_windows_system_windows_error_reporting.app_crash_report.report_friendly_event_name, type: keyword, lowercase: false}
+  Report.AppName:             {target: exchange_windows_system_windows_error_reporting.app_crash_report.report_app_name, type: keyword, lowercase: false}
+  Report.AppPath:             {target: exchange_windows_system_windows_error_reporting.app_crash_report.report_app_path, type: keyword, lowercase: false}
+  Report.ApplicationIdentity: {target: exchange_windows_system_windows_error_reporting.app_crash_report.report_application_identity, type: keyword, lowercase: false}
+  SHA1:                       {target: [file.hash.sha1, exchange_windows_system_windows_error_reporting.app_crash_report.sha1], type: keyword, lowercase: false}
+  Report.OriginalFilename:    {target: exchange_windows_system_windows_error_reporting.app_crash_report.report_original_filename, type: keyword, lowercase: false}
+  Report:                     {target: exchange_windows_system_windows_error_reporting.app_crash_report.report, type: object}
+  ReportFileName:             {target: exchange_windows_system_windows_error_reporting.app_crash_report.report_file_name, type: keyword, lowercase: false}

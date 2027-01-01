@@ -1,0 +1,22 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Your Phone Notifications Database to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Your Phone Notifications Database"
+fields:
+  ID:             {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.id, type: keyword, lowercase: false}
+  Application:    {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.application, type: keyword, lowercase: false}
+  PostTime:       {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.post_time, type: keyword, lowercase: false}
+  Timestamp:      {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.timestamp, type: keyword, lowercase: false}
+  TickerText:     {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.ticker_text, type: keyword, lowercase: false}
+  Title:          {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.title, type: keyword, lowercase: false}
+  BigText:        {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.big_text, type: keyword, lowercase: false}
+  Text:           {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.text, type: text, lowercase: false}
+  SubText:        {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.sub_text, type: keyword, lowercase: false}
+  IsClearable:    {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.is_clearable, type: keyword, lowercase: false}
+  IsGroup:        {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.is_group, type: keyword, lowercase: false}
+  IsOngoing:      {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.is_ongoing, type: keyword, lowercase: false}
+  Category:       {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.category, type: keyword, lowercase: false}
+  "Package Name": {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.package_name, type: keyword, lowercase: false}
+  Payload:        {target: generic_collectors_sqle_cmd.windows_your_phone_notifications_database.payload, type: text, lowercase: false}
+  OSPath:         {target: [file.path, generic_collectors_sqle_cmd.windows_your_phone_notifications_database.os_path], type: keyword, lowercase: false}

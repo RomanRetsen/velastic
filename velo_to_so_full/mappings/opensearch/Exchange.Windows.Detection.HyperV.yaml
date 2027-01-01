@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.Detection.HyperV to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Exchange.Windows.Detection.HyperV
+fields:
+  ProcPid:         {target: exchange_windows_detection_hyper_v.proc_pid, type: keyword, lowercase: false}
+  ProcName:        {target: exchange_windows_detection_hyper_v.proc_name, type: keyword, lowercase: false}
+  Exe:             {target: [process.executable, exchange_windows_detection_hyper_v.exe], type: keyword, lowercase: false}
+  CommandLine:     {target: [process.command_line, exchange_windows_detection_hyper_v.command_line], type: keyword, lowercase: false}
+  HandleName:      {target: exchange_windows_detection_hyper_v.handle_name, type: keyword, lowercase: false}
+  __OSPath:        {target: exchange_windows_detection_hyper_v.os_path, type: keyword, lowercase: false}
+  Type:            {target: exchange_windows_detection_hyper_v.type, type: keyword, lowercase: false}
+  Username:        {target: [user.name, exchange_windows_detection_hyper_v.username], type: keyword, lowercase: false}
+  FileInfo:        {target: exchange_windows_detection_hyper_v.file_info, type: object}
+  DefaultLocation: {target: exchange_windows_detection_hyper_v.default_location, type: keyword, lowercase: false}

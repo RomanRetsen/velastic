@@ -1,0 +1,19 @@
+# Fields of Windows.Forensics.SRUM, source "Execution Stats", to index.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field or list>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+#
+# - Data stream: logs-velociraptor.windows_forensics_srum_execution_stats-default.
+# - Evidence that an app ran: TimeStamp (the SRUM record time) becomes @timestamp,
+#   EndTime is when the run ended. DurationMS stays in milliseconds (ECS
+#   event.duration would be nanoseconds).
+# - App: see the Network Usage mapping; lowercased.
+artifact: "Windows.Forensics.SRUM/Execution Stats"
+fields:
+  ID:              {target: srum.record_id,                     type: long}
+  TimeStamp:       {target: "@timestamp",                       type: date}
+  App:             {target: [process.executable, srum.app],     type: keyword, lowercase: true}
+  UserSid:         {target: user.id,                            type: keyword, lowercase: false}
+  User:            {target: user.name,                          type: keyword, lowercase: false}
+  EndTime:         {target: process.end,                        type: date}
+  DurationMS:      {target: srum.duration_ms,                   type: long}
+  NetworkBytesRaw: {target: srum.network_bytes,                 type: long}

@@ -66,6 +66,12 @@ def test_custom_artifact_listed_in_index(folder):
     assert f"]({folder.name}/)" in index, f"add a row for {folder.name} to custom-velo-hunts/README.md"
 
 
+def test_both_tools_map_the_same_artifacts():
+    other = MAPPINGS.parent / "opensearch"
+    ours, theirs = {p.name for p in mapping_files()}, {p.name for p in other.glob("*.yaml")}
+    assert ours == theirs, f"in only one of mappings/elasticsearch/ and mappings/opensearch/: {sorted(ours ^ theirs)[:10]}"
+
+
 # --- detection rules --------------------------------------------------------
 
 def test_rule_numbers_are_unique():

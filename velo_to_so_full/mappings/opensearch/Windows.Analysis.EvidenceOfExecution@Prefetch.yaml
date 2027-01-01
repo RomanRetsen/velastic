@@ -1,0 +1,24 @@
+# Fields of Windows.Analysis.EvidenceOfExecution/Prefetch to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+# - list from filter(): keyword assumed (rejected if its items are dictionaries)
+artifact: "Windows.Analysis.EvidenceOfExecution/Prefetch"
+fields:
+  _SCCAHeader:      {target: windows_analysis_evidence_of_execution.prefetch.scca_header, type: object}
+  Executable:       {target: [process.executable, windows_analysis_evidence_of_execution.prefetch.executable], type: keyword, lowercase: false}
+  FileSize:         {target: windows_analysis_evidence_of_execution.prefetch.file_size, type: keyword, lowercase: false}
+  Hash:             {target: windows_analysis_evidence_of_execution.prefetch.hash, type: keyword, lowercase: false}
+  Version:          {target: windows_analysis_evidence_of_execution.prefetch.version, type: keyword, lowercase: false}
+  LastRunTimes:     {target: windows_analysis_evidence_of_execution.prefetch.last_run_times, type: keyword, lowercase: false}
+  RunCount:         {target: windows_analysis_evidence_of_execution.prefetch.run_count, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, windows_analysis_evidence_of_execution.prefetch.os_path], type: keyword, lowercase: false}
+  PrefetchFileName: {target: windows_analysis_evidence_of_execution.prefetch.prefetch_file_name, type: keyword, lowercase: false}
+  CreationTime:     {target: windows_analysis_evidence_of_execution.prefetch.creation_time, type: keyword, lowercase: false}
+  ModificationTime: {target: windows_analysis_evidence_of_execution.prefetch.modification_time, type: keyword, lowercase: false}
+  Binary:           {target: windows_analysis_evidence_of_execution.prefetch.binary, type: keyword, lowercase: false}
+  FilesAccessed:    {target: windows_analysis_evidence_of_execution.prefetch.files_accessed, type: keyword, lowercase: false}
+  VolumeInfo:       {target: windows_analysis_evidence_of_execution.prefetch.volume_info, type: keyword, lowercase: false}
+  _Source:          {target: windows_analysis_evidence_of_execution.prefetch.source_artifact, type: keyword, lowercase: false}

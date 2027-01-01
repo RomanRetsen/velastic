@@ -1,0 +1,15 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Update Store.db to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Update Store.db"
+fields:
+  Time:            {target: generic_collectors_sqle_cmd.windows_update_store_db.time, type: keyword, lowercase: false}
+  ProviderID:      {target: generic_collectors_sqle_cmd.windows_update_store_db.provider_id, type: keyword, lowercase: false}
+  UpdateID:        {target: generic_collectors_sqle_cmd.windows_update_store_db.update_id, type: keyword, lowercase: false}
+  Title:           {target: generic_collectors_sqle_cmd.windows_update_store_db.title, type: keyword, lowercase: false}
+  Description:     {target: generic_collectors_sqle_cmd.windows_update_store_db.description, type: text, lowercase: false}
+  MoreInfoURL:     {target: generic_collectors_sqle_cmd.windows_update_store_db.more_info_url, type: keyword, lowercase: false}
+  HistoryCategory: {target: generic_collectors_sqle_cmd.windows_update_store_db.history_category, type: keyword, lowercase: false}
+  Uninstall:       {target: generic_collectors_sqle_cmd.windows_update_store_db.uninstall, type: keyword, lowercase: false}
+  OSPath:          {target: [file.path, generic_collectors_sqle_cmd.windows_update_store_db.os_path], type: keyword, lowercase: false}

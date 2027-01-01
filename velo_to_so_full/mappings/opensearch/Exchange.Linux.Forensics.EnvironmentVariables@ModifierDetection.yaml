@@ -1,0 +1,8 @@
+# Fields of Exchange.Linux.Forensics.EnvironmentVariables/ModifierDetection to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Forensics.EnvironmentVariables/ModifierDetection"
+fields:
+  Line:   {target: exchange_linux_forensics_environment_variables.modifier_detection.line, type: text, lowercase: false}
+  OSPath: {target: [file.path, exchange_linux_forensics_environment_variables.modifier_detection.os_path], type: keyword, lowercase: false}

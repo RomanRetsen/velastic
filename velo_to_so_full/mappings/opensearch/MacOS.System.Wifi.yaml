@@ -1,0 +1,18 @@
+# Fields of MacOS.System.Wifi to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _Data (= _value): may be a dictionary, mapped as object; if it holds a plain value it
+#   is skipped, change it to keyword
+artifact: MacOS.System.Wifi
+fields:
+  Network:          {target: mac_os_system_wifi.network, type: keyword, lowercase: false}
+  SSID:             {target: mac_os_system_wifi.ssid, type: keyword, lowercase: false}
+  SecurityType:     {target: mac_os_system_wifi.security_type, type: keyword, lowercase: false}
+  HiddenNetwork:    {target: mac_os_system_wifi.hidden_network, type: keyword, lowercase: false}
+  PersonalHotspot:  {target: mac_os_system_wifi.personal_hotspot, type: keyword, lowercase: false}
+  AddedAt:          {target: mac_os_system_wifi.added_at, type: keyword, lowercase: false}
+  LastAutoJoinAt:   {target: mac_os_system_wifi.last_auto_join_at, type: keyword, lowercase: false}
+  LastManualJoinAt: {target: mac_os_system_wifi.last_manual_join_at, type: keyword, lowercase: false}
+  _Data:            {target: mac_os_system_wifi.data, type: object}

@@ -1,0 +1,13 @@
+# Fields of Windows.Forensics.PartitionTable to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.PartitionTable
+fields:
+  StartOffset:       {target: windows_forensics_partition_table.start_offset, type: keyword, lowercase: false}
+  EndOffset:         {target: windows_forensics_partition_table.end_offset, type: keyword, lowercase: false}
+  Size:              {target: windows_forensics_partition_table.size, type: keyword, lowercase: false}
+  name:              {target: windows_forensics_partition_table.name, type: keyword, lowercase: false}
+  TopLevelDirectory: {target: windows_forensics_partition_table.top_level_directory, type: keyword, lowercase: false}
+  Magic:             {target: windows_forensics_partition_table.magic, type: object}
+  _PartitionPath:    {target: windows_forensics_partition_table.partition_path, type: object}

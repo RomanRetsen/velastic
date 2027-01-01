@@ -1,0 +1,35 @@
+# Fields of Windows.Sys.Drivers/RunningDrivers to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from wmi() select * from Win32_SystemDriver
+artifact: "Windows.Sys.Drivers/RunningDrivers"
+fields:
+  Authenticode:            {target: windows_sys_drivers.running_drivers.authenticode, type: object}
+  Hashes:                  {target: windows_sys_drivers.running_drivers.hashes, type: object}
+  AcceptPause:             {target: windows_sys_drivers.running_drivers.accept_pause, type: boolean}
+  AcceptStop:              {target: windows_sys_drivers.running_drivers.accept_stop, type: boolean}
+  Caption:                 {target: windows_sys_drivers.running_drivers.caption, type: keyword, lowercase: false}
+  CreationClassName:       {target: windows_sys_drivers.running_drivers.creation_class_name, type: keyword, lowercase: false}
+  Description:             {target: windows_sys_drivers.running_drivers.description, type: text, lowercase: false}
+  DesktopInteract:         {target: windows_sys_drivers.running_drivers.desktop_interact, type: boolean}
+  DisplayName:             {target: windows_sys_drivers.running_drivers.display_name, type: keyword, lowercase: false}
+  ErrorControl:            {target: windows_sys_drivers.running_drivers.error_control, type: keyword, lowercase: false}
+  ExitCode:                {target: windows_sys_drivers.running_drivers.exit_code, type: long}
+  InstallDate:             {target: windows_sys_drivers.running_drivers.install_date, type: keyword, lowercase: false}
+  Name:                    {target: windows_sys_drivers.running_drivers.name, type: keyword, lowercase: false}
+  PathName:                {target: windows_sys_drivers.running_drivers.path_name, type: keyword, lowercase: false}
+  ServiceSpecificExitCode: {target: windows_sys_drivers.running_drivers.service_specific_exit_code, type: long}
+  ServiceType:             {target: windows_sys_drivers.running_drivers.service_type, type: keyword, lowercase: false}
+  Started:                 {target: windows_sys_drivers.running_drivers.started, type: boolean}
+  StartMode:               {target: windows_sys_drivers.running_drivers.start_mode, type: keyword, lowercase: false}
+  StartName:               {target: windows_sys_drivers.running_drivers.start_name, type: keyword, lowercase: false}
+  State:                   {target: windows_sys_drivers.running_drivers.state, type: keyword, lowercase: false}
+  Status:                  {target: windows_sys_drivers.running_drivers.status, type: keyword, lowercase: false}
+  SystemCreationClassName: {target: windows_sys_drivers.running_drivers.system_creation_class_name, type: keyword, lowercase: false}
+  SystemName:              {target: windows_sys_drivers.running_drivers.system_name, type: keyword, lowercase: false}
+  TagId:                   {target: windows_sys_drivers.running_drivers.tag_id, type: long}
+  Hashes.MD5:              {target: [file.hash.md5, windows_sys_drivers.running_drivers.hashes_md5], type: keyword, lowercase: false}
+  Hashes.SHA1:             {target: [file.hash.sha1, windows_sys_drivers.running_drivers.hashes_sha1], type: keyword, lowercase: false}
+  Hashes.SHA256:           {target: [file.hash.sha256, windows_sys_drivers.running_drivers.hashes_sha256], type: keyword, lowercase: false}

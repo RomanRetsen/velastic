@@ -1,0 +1,16 @@
+# Fields of Generic.Collectors.SQLECmd/Bookmarks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Bookmarks"
+fields:
+  ID:           {target: generic_collectors_sqle_cmd.bookmarks.id, type: keyword, lowercase: false}
+  ParentID:     {target: generic_collectors_sqle_cmd.bookmarks.parent_id, type: keyword, lowercase: false}
+  Type:         {target: generic_collectors_sqle_cmd.bookmarks.type, type: keyword, lowercase: false}
+  DateAdded:    {target: generic_collectors_sqle_cmd.bookmarks.date_added, type: keyword, lowercase: false}
+  LastModified: {target: generic_collectors_sqle_cmd.bookmarks.last_modified, type: keyword, lowercase: false}
+  Position:     {target: generic_collectors_sqle_cmd.bookmarks.position, type: keyword, lowercase: false}
+  Title:        {target: generic_collectors_sqle_cmd.bookmarks.title, type: keyword, lowercase: false}
+  URL:          {target: [url.full, generic_collectors_sqle_cmd.bookmarks.url], type: keyword, lowercase: false}
+  ForeignKey:   {target: generic_collectors_sqle_cmd.bookmarks.foreign_key, type: keyword, lowercase: false}
+  OSPath:       {target: [file.path, generic_collectors_sqle_cmd.bookmarks.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,14 @@
+# Fields of Windows.Applications.TeamViewer.Incoming to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Applications.TeamViewer.Incoming
+fields:
+  TeamViewerID:   {target: windows_applications_team_viewer_incoming.team_viewer_id, type: keyword, lowercase: false}
+  SourceHost:     {target: windows_applications_team_viewer_incoming.source_host, type: keyword, lowercase: false}
+  StartTime:      {target: windows_applications_team_viewer_incoming.start_time, type: date}
+  EndTime:        {target: windows_applications_team_viewer_incoming.end_time, type: date}
+  User:           {target: [user.name, windows_applications_team_viewer_incoming.user], type: keyword, lowercase: false}
+  ConnectionType: {target: windows_applications_team_viewer_incoming.connection_type, type: keyword, lowercase: false}
+  ConnectionID:   {target: windows_applications_team_viewer_incoming.connection_id, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, windows_applications_team_viewer_incoming.os_path], type: keyword, lowercase: false}

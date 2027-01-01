@@ -1,0 +1,14 @@
+# Fields of Linux.Ssh.PrivateKeys to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Header: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: Linux.Ssh.PrivateKeys
+fields:
+  OSPath:    {target: [file.path, linux_ssh_private_keys.os_path], type: keyword, lowercase: false}
+  KeyType:   {target: linux_ssh_private_keys.key_type, type: keyword, lowercase: false}
+  Cipher:    {target: linux_ssh_private_keys.cipher, type: keyword, lowercase: false}
+  Header:    {target: linux_ssh_private_keys.header, type: object}
+  PublicKey: {target: linux_ssh_private_keys.public_key, type: keyword, lowercase: false}

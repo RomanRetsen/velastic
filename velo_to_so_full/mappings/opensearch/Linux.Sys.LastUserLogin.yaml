@@ -1,0 +1,16 @@
+# Fields of Linux.Sys.LastUserLogin to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Sys.LastUserLogin
+fields:
+  OSPath:         {target: [file.path, linux_sys_last_user_login.os_path], type: keyword, lowercase: false}
+  login_Type:     {target: linux_sys_last_user_login.login_type, type: keyword, lowercase: false}
+  login_ID:       {target: linux_sys_last_user_login.login_id, type: keyword, lowercase: false}
+  login_PID:      {target: linux_sys_last_user_login.login_pid, type: keyword, lowercase: false}
+  login_Host:     {target: linux_sys_last_user_login.login_host, type: keyword, lowercase: false}
+  login_User:     {target: linux_sys_last_user_login.login_user, type: keyword, lowercase: false}
+  login_IpAddr:   {target: linux_sys_last_user_login.login_ip_addr, type: keyword, lowercase: false}
+  login_Terminal: {target: linux_sys_last_user_login.login_terminal, type: keyword, lowercase: false}
+  login_time:     {target: linux_sys_last_user_login.login_time, type: keyword, lowercase: false}
+  logout_time:    {target: linux_sys_last_user_login.logout_time, type: keyword, lowercase: false}

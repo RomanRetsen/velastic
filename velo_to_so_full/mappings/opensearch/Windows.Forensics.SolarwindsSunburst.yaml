@@ -1,0 +1,16 @@
+# Fields of Windows.Forensics.SolarwindsSunburst to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.SolarwindsSunburst
+fields:
+  Rule:        {target: [rule.name, windows_forensics_solarwinds_sunburst.rule], type: keyword, lowercase: false}
+  HitOffset:   {target: windows_forensics_solarwinds_sunburst.hit_offset, type: keyword, lowercase: false}
+  HitContext:  {target: windows_forensics_solarwinds_sunburst.hit_context, type: keyword, lowercase: false}
+  FileName:    {target: windows_forensics_solarwinds_sunburst.file_name, type: keyword, lowercase: false}
+  Size:        {target: windows_forensics_solarwinds_sunburst.size, type: keyword, lowercase: false}
+  ModTime:     {target: windows_forensics_solarwinds_sunburst.mod_time, type: keyword, lowercase: false}
+  Hash:        {target: windows_forensics_solarwinds_sunburst.hash, type: object}
+  Hash.MD5:    {target: [file.hash.md5, windows_forensics_solarwinds_sunburst.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:   {target: [file.hash.sha1, windows_forensics_solarwinds_sunburst.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256: {target: [file.hash.sha256, windows_forensics_solarwinds_sunburst.hash_sha256], type: keyword, lowercase: false}

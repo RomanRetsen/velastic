@@ -1,0 +1,19 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Sessions_Sessions to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Sessions_Sessions"
+fields:
+  CreationUTC:   {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.creation_utc, type: date}
+  ExpiresUTC:    {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.expires_utc, type: date}
+  LastAccessUTC: {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.last_access_utc, type: date}
+  HostKey:       {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.host_key, type: keyword, lowercase: false}
+  Name:          {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.name, type: keyword, lowercase: false}
+  Path:          {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.path, type: keyword, lowercase: false}
+  IsSecure:      {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.is_secure, type: keyword, lowercase: false}
+  IsHttpOnly:    {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.is_http_only, type: keyword, lowercase: false}
+  HasExpiration: {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.has_expiration, type: keyword, lowercase: false}
+  IsPersistent:  {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.is_persistent, type: keyword, lowercase: false}
+  Priority:      {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.priority, type: keyword, lowercase: false}
+  SourcePort:    {target: generic_forensic_sq_lite_hunter.chromium_sessions_sessions.source_port, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, generic_forensic_sq_lite_hunter.chromium_sessions_sessions.os_path], type: keyword, lowercase: false}

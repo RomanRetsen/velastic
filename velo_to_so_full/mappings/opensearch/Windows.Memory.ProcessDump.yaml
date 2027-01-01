@@ -1,0 +1,12 @@
+# Fields of Windows.Memory.ProcessDump to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Memory.ProcessDump
+fields:
+  ProcessName:   {target: [process.name, windows_memory_process_dump.process_name], type: keyword, lowercase: false}
+  CommandLine:   {target: [process.command_line, windows_memory_process_dump.command_line], type: keyword, lowercase: false}
+  Pid:           {target: windows_memory_process_dump.pid, type: keyword, lowercase: false}
+  ProcessMemory: {target: windows_memory_process_dump.process_memory, type: object}
+  OSPath:        {target: [file.path, windows_memory_process_dump.os_path], type: keyword, lowercase: false}
+  CrashDump:     {target: windows_memory_process_dump.crash_dump, type: object}

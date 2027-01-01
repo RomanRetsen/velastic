@@ -1,0 +1,16 @@
+# Fields of Generic.Forensic.SQLiteHunter/Firefox Form History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Value: value shape not known, text assumed; rows are rejected if it holds a dictionary
+artifact: "Generic.Forensic.SQLiteHunter/Firefox Form History"
+fields:
+  ID:        {target: generic_forensic_sq_lite_hunter.firefox_form_history.id, type: keyword, lowercase: false}
+  FieldName: {target: generic_forensic_sq_lite_hunter.firefox_form_history.field_name, type: keyword, lowercase: false}
+  Value:     {target: generic_forensic_sq_lite_hunter.firefox_form_history.value, type: text, lowercase: false}
+  TimesUsed: {target: generic_forensic_sq_lite_hunter.firefox_form_history.times_used, type: keyword, lowercase: false}
+  FirstUsed: {target: generic_forensic_sq_lite_hunter.firefox_form_history.first_used, type: date}
+  LastUsed:  {target: generic_forensic_sq_lite_hunter.firefox_form_history.last_used, type: date}
+  GUID:      {target: generic_forensic_sq_lite_hunter.firefox_form_history.guid, type: keyword, lowercase: false}
+  OSPath:    {target: [file.path, generic_forensic_sq_lite_hunter.firefox_form_history.os_path], type: keyword, lowercase: false}

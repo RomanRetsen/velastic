@@ -1,0 +1,15 @@
+# Fields of Generic.Collectors.SQLECmd/Dropbox to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Dropbox"
+fields:
+  id:                          {target: generic_collectors_sqle_cmd.dropbox.id, type: keyword, lowercase: false}
+  active:                      {target: generic_collectors_sqle_cmd.dropbox.active, type: keyword, lowercase: false}
+  appdata_path:                {target: generic_collectors_sqle_cmd.dropbox.appdata_path, type: keyword, lowercase: false}
+  default_dropbox_path:        {target: generic_collectors_sqle_cmd.dropbox.default_dropbox_path, type: keyword, lowercase: false}
+  default_dropbox_folder_name: {target: generic_collectors_sqle_cmd.dropbox.default_dropbox_folder_name, type: keyword, lowercase: false}
+  business_name:               {target: generic_collectors_sqle_cmd.dropbox.business_name, type: keyword, lowercase: false}
+  uid:                         {target: generic_collectors_sqle_cmd.dropbox.uid, type: keyword, lowercase: false}
+  host_id:                     {target: generic_collectors_sqle_cmd.dropbox.host_id, type: keyword, lowercase: false}
+  OSPath:                      {target: [file.path, generic_collectors_sqle_cmd.dropbox.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,15 @@
+# Fields of Exchange.Windows.Registry.PrintNightmare to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Sys: may be a dictionary, mapped as object; if it holds a plain value it is skipped,
+#   change it to keyword
+artifact: Exchange.Windows.Registry.PrintNightmare
+fields:
+  KeyName:  {target: exchange_windows_registry_print_nightmare.key_name, type: keyword, lowercase: false}
+  FullPath: {target: [file.path, exchange_windows_registry_print_nightmare.full_path], type: keyword, lowercase: false}
+  KeyType:  {target: exchange_windows_registry_print_nightmare.key_type, type: keyword, lowercase: false}
+  KeyValue: {target: exchange_windows_registry_print_nightmare.key_value, type: keyword, lowercase: false}
+  Sys:      {target: exchange_windows_registry_print_nightmare.sys, type: object}
+  Modified: {target: exchange_windows_registry_print_nightmare.modified, type: keyword, lowercase: false}

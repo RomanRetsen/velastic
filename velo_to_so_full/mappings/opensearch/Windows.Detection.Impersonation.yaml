@@ -1,0 +1,14 @@
+# Fields of Windows.Detection.Impersonation to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.Impersonation
+fields:
+  ProcPid:            {target: windows_detection_impersonation.proc_pid, type: long}
+  ProcName:           {target: windows_detection_impersonation.proc_name, type: keyword, lowercase: false}
+  Username:           {target: [user.name, windows_detection_impersonation.username], type: keyword, lowercase: false}
+  OwnerSid:           {target: [user.id, windows_detection_impersonation.owner_sid], type: keyword, lowercase: false}
+  TokenIsElevated:    {target: windows_detection_impersonation.token_is_elevated, type: boolean}
+  CommandLine:        {target: [process.command_line, windows_detection_impersonation.command_line], type: keyword, lowercase: false}
+  Exe:                {target: [process.executable, windows_detection_impersonation.exe], type: keyword, lowercase: false}
+  ImpersonationToken: {target: windows_detection_impersonation.impersonation_token, type: object}

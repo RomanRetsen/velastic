@@ -1,0 +1,18 @@
+# Fields of Exchange.Linux.Detection.CVE202514847.MongoBleed/MongoDBLogAnalysis to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Detection.CVE202514847.MongoBleed/MongoDBLogAnalysis"
+fields:
+  SourceIP:       {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.source_ip, type: keyword, lowercase: false}
+  Connections:    {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.connections, type: long}
+  MetadataEvents: {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.metadata_events, type: long}
+  Disconnections: {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.disconnections, type: long}
+  FirstSeen:      {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.first_seen, type: keyword, lowercase: false}
+  LastSeen:       {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.last_seen, type: keyword, lowercase: false}
+  Duration:       {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.duration, type: keyword, lowercase: false}
+  Velocity:       {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.velocity, type: keyword, lowercase: false}
+  MetadataRate:   {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.metadata_rate, type: keyword, lowercase: false}
+  RiskLevel:      {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.risk_level, type: keyword, lowercase: false}
+  CVE:            {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.cve, type: keyword, lowercase: false}
+  ThreatName:     {target: exchange_linux_detection_cve202514847_mongo_bleed.mongo_db_log_analysis.threat_name, type: keyword, lowercase: false}

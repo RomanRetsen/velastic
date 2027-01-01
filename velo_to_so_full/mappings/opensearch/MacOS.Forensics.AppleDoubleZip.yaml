@@ -1,0 +1,10 @@
+# Fields of MacOS.Forensics.AppleDoubleZip to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.Forensics.AppleDoubleZip
+fields:
+  ZipFile: {target: mac_os_forensics_apple_double_zip.zip_file, type: keyword, lowercase: false}
+  Member:  {target: mac_os_forensics_apple_double_zip.member, type: keyword, lowercase: false}
+  Key:     {target: mac_os_forensics_apple_double_zip.key, type: keyword, lowercase: false}
+  Value:   {target: mac_os_forensics_apple_double_zip.value, type: text, lowercase: false}

@@ -1,0 +1,14 @@
+# Fields of Generic.Collectors.SQLECmd/Chromium Browser Media History Playback to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Chromium Browser Media History Playback"
+fields:
+  ID:               {target: generic_collectors_sqle_cmd.chromium_browser_media_history_playback.id, type: keyword, lowercase: false}
+  URL:              {target: [url.full, generic_collectors_sqle_cmd.chromium_browser_media_history_playback.url], type: keyword, lowercase: false}
+  WatchTimeSeconds: {target: generic_collectors_sqle_cmd.chromium_browser_media_history_playback.watch_time_seconds, type: keyword, lowercase: false}
+  HasVideo:         {target: generic_collectors_sqle_cmd.chromium_browser_media_history_playback.has_video, type: keyword, lowercase: false}
+  HasAudio:         {target: generic_collectors_sqle_cmd.chromium_browser_media_history_playback.has_audio, type: keyword, lowercase: false}
+  LastUpdated:      {target: generic_collectors_sqle_cmd.chromium_browser_media_history_playback.last_updated, type: keyword, lowercase: false}
+  OriginID:         {target: generic_collectors_sqle_cmd.chromium_browser_media_history_playback.origin_id, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, generic_collectors_sqle_cmd.chromium_browser_media_history_playback.os_path], type: keyword, lowercase: false}

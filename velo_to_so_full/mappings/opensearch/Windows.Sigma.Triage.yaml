@@ -1,0 +1,22 @@
+# Fields of Windows.Sigma.Triage to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Details: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+# - not found: columns from dynamic plugin sigma()
+artifact: Windows.Sigma.Triage
+fields:
+  Timestamp:  {target: windows_sigma_triage.timestamp, type: keyword, lowercase: false}
+  Computer:   {target: windows_sigma_triage.computer, type: keyword, lowercase: false}
+  Channel:    {target: windows_sigma_triage.channel, type: keyword, lowercase: false}
+  EID:        {target: windows_sigma_triage.eid, type: keyword, lowercase: false}
+  Level:      {target: windows_sigma_triage.level, type: keyword, lowercase: false}
+  Title:      {target: windows_sigma_triage.title, type: keyword, lowercase: false}
+  RecordID:   {target: windows_sigma_triage.record_id, type: keyword, lowercase: false}
+  Details:    {target: windows_sigma_triage.details, type: object}
+  _Event:     {target: windows_sigma_triage.event, type: object}
+  _Match:     {target: windows_sigma_triage.match, type: keyword, lowercase: false}
+  Enrichment: {target: windows_sigma_triage.enrichment, type: keyword, lowercase: false}
+  _Source:    {target: windows_sigma_triage.source_artifact, type: keyword, lowercase: false}

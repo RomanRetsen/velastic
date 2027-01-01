@@ -1,0 +1,21 @@
+# Fields of Exchange.Windows.Forensics.PersistenceSniper to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - columns are PersistenceSniper's output object; confirm on a real collection
+artifact: Exchange.Windows.Forensics.PersistenceSniper
+fields:
+  Upload:          {target: exchange_windows_forensics_persistence_sniper.upload, type: object}
+  Hostname:        {target: exchange_windows_forensics_persistence_sniper.hostname, type: keyword, lowercase: false}
+  Technique:       {target: exchange_windows_forensics_persistence_sniper.technique, type: keyword, lowercase: false}
+  Classification:  {target: exchange_windows_forensics_persistence_sniper.classification, type: keyword, lowercase: false}
+  Path:            {target: exchange_windows_forensics_persistence_sniper.path, type: keyword, lowercase: false}
+  Value:           {target: exchange_windows_forensics_persistence_sniper.value, type: keyword, lowercase: false}
+  "Access Gained": {target: exchange_windows_forensics_persistence_sniper.access_gained, type: keyword, lowercase: false}
+  Note:            {target: exchange_windows_forensics_persistence_sniper.note, type: keyword, lowercase: false}
+  Reference:       {target: exchange_windows_forensics_persistence_sniper.reference, type: keyword, lowercase: false}
+  Signature:       {target: exchange_windows_forensics_persistence_sniper.signature, type: keyword, lowercase: false}
+  IsBuiltinBinary: {target: exchange_windows_forensics_persistence_sniper.is_builtin_binary, type: keyword, lowercase: false}
+  IsLolbin:        {target: exchange_windows_forensics_persistence_sniper.is_lolbin, type: keyword, lowercase: false}
+  VTEntries:       {target: exchange_windows_forensics_persistence_sniper.vt_entries, type: keyword, lowercase: false}

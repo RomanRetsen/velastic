@@ -1,0 +1,20 @@
+# Fields of Exchange.Windows.Detection.MoveIt/Evtx to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Exchange.Windows.Detection.MoveIt/Evtx"
+fields:
+  EventTime:     {target: [exchange_windows_detection_move_it.evtx.event_time, "@timestamp"], type: date}
+  Computer:      {target: exchange_windows_detection_move_it.evtx.computer, type: keyword, lowercase: false}
+  Channel:       {target: exchange_windows_detection_move_it.evtx.channel, type: keyword, lowercase: false}
+  Provider:      {target: exchange_windows_detection_move_it.evtx.provider, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, exchange_windows_detection_move_it.evtx.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: exchange_windows_detection_move_it.evtx.event_record_id, type: keyword, lowercase: false}
+  EventData:     {target: exchange_windows_detection_move_it.evtx.event_data, type: keyword, lowercase: false}
+  Message:       {target: [message, exchange_windows_detection_move_it.evtx.message], type: text, lowercase: false}
+  FullPath:      {target: [file.path, exchange_windows_detection_move_it.evtx.full_path], type: keyword, lowercase: false}
+  _RawData:      {target: exchange_windows_detection_move_it.evtx.raw_data, type: keyword, lowercase: false}

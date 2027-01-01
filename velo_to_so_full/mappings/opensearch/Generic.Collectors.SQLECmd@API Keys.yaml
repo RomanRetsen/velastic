@@ -1,0 +1,16 @@
+# Fields of Generic.Collectors.SQLECmd/API Keys to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/API Keys"
+fields:
+  ID:             {target: generic_collectors_sqle_cmd.api_keys.id, type: keyword, lowercase: false}
+  Name:           {target: generic_collectors_sqle_cmd.api_keys.name, type: keyword, lowercase: false}
+  Key:            {target: generic_collectors_sqle_cmd.api_keys.key, type: keyword, lowercase: false}
+  Provider:       {target: generic_collectors_sqle_cmd.api_keys.provider, type: keyword, lowercase: false}
+  CreatedAt:      {target: generic_collectors_sqle_cmd.api_keys.created_at, type: keyword, lowercase: false}
+  KeyHint:        {target: generic_collectors_sqle_cmd.api_keys.key_hint, type: keyword, lowercase: false}
+  Models:         {target: generic_collectors_sqle_cmd.api_keys.models, type: keyword, lowercase: false}
+  Extras:         {target: generic_collectors_sqle_cmd.api_keys.extras, type: keyword, lowercase: false}
+  SaveInKeychain: {target: generic_collectors_sqle_cmd.api_keys.save_in_keychain, type: keyword, lowercase: false}
+  OSPath:         {target: [file.path, generic_collectors_sqle_cmd.api_keys.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,18 @@
+# Fields of Exchange.Linux.Kunai to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Kunai
+fields:
+  Timestamp:   {target: exchange_linux_kunai.timestamp, type: keyword, lowercase: false}
+  Hostname:    {target: exchange_linux_kunai.hostname, type: keyword, lowercase: false}
+  _Container:  {target: exchange_linux_kunai.container, type: keyword, lowercase: false}
+  EventID:     {target: [event.code, exchange_linux_kunai.event_id], type: keyword, lowercase: false}
+  EventName:   {target: exchange_linux_kunai.event_name, type: keyword, lowercase: false}
+  EventUUID:   {target: exchange_linux_kunai.event_uuid, type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, exchange_linux_kunai.command_line], type: keyword, lowercase: false}
+  Exe:         {target: [process.executable, exchange_linux_kunai.exe], type: keyword, lowercase: false}
+  Path:        {target: exchange_linux_kunai.path, type: keyword, lowercase: false}
+  _EventBatch: {target: exchange_linux_kunai.event_batch, type: keyword, lowercase: false}
+  Task:        {target: exchange_linux_kunai.task, type: keyword, lowercase: false}
+  ParentTask:  {target: exchange_linux_kunai.parent_task, type: keyword, lowercase: false}

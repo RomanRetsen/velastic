@@ -1,0 +1,17 @@
+# Fields of Linux.Syslog.SSHLogin to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Result (= Event.event): may be a dictionary, mapped as object; if it holds a plain
+#   value it is skipped, change it to keyword
+# Time is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Linux.Syslog.SSHLogin
+fields:
+  Time:          {target: [linux_syslog_ssh_login.time, "@timestamp"], type: date}
+  IP:            {target: linux_syslog_ssh_login.ip, type: keyword, lowercase: false}
+  Result:        {target: linux_syslog_ssh_login.result, type: object}
+  Method:        {target: linux_syslog_ssh_login.method, type: keyword, lowercase: false}
+  AttemptedUser: {target: linux_syslog_ssh_login.attempted_user, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, linux_syslog_ssh_login.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,11 @@
+# Fields of Exchange.MacOS.Sys.BashHistory/Sessions to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.MacOS.Sys.BashHistory/Sessions"
+fields:
+  Line:           {target: exchange_mac_os_sys_bash_history.sessions.line, type: text, lowercase: false}
+  SessionStarted: {target: exchange_mac_os_sys_bash_history.sessions.session_started, type: date}
+  SessionEnded:   {target: exchange_mac_os_sys_bash_history.sessions.session_ended, type: keyword, lowercase: false}
+  SessionResumed: {target: exchange_mac_os_sys_bash_history.sessions.session_resumed, type: date}
+  FullPath:       {target: [file.path, exchange_mac_os_sys_bash_history.sessions.full_path], type: keyword, lowercase: false}

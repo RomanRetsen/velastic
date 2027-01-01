@@ -1,0 +1,12 @@
+# Fields of Exchange.Generic.Collection.UAC to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Generic.Collection.UAC
+fields:
+  Stdout:     {target: exchange_generic_collection_uac.stdout, type: text, lowercase: false}
+  Stderr:     {target: exchange_generic_collection_uac.stderr, type: text, lowercase: false}
+  ReturnCode: {target: exchange_generic_collection_uac.return_code, type: long}
+  Complete:   {target: exchange_generic_collection_uac.complete, type: boolean}
+  OSPath:     {target: [file.path, exchange_generic_collection_uac.os_path], type: keyword, lowercase: false}
+  Upload:     {target: exchange_generic_collection_uac.upload, type: object}

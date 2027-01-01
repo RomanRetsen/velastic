@@ -1,0 +1,10 @@
+# Fields of Windows.Memory.Intezer to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Memory.Intezer
+fields:
+  Stdout:     {target: windows_memory_intezer.stdout, type: text, lowercase: false}
+  Stderr:     {target: windows_memory_intezer.stderr, type: text, lowercase: false}
+  ReturnCode: {target: windows_memory_intezer.return_code, type: long}
+  Complete:   {target: windows_memory_intezer.complete, type: boolean}

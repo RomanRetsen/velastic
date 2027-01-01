@@ -1,0 +1,25 @@
+# Fields of Rapid7Labs.Generic.Detection.XZ to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Rapid7Labs.Generic.Detection.XZ
+fields:
+  Package:       {target: rapid7_labs_generic_detection_xz.package, type: keyword, lowercase: false}
+  Version:       {target: rapid7_labs_generic_detection_xz.version, type: keyword, lowercase: false}
+  Repository:    {target: rapid7_labs_generic_detection_xz.repository, type: keyword, lowercase: false}
+  _Source:       {target: rapid7_labs_generic_detection_xz.source_artifact, type: keyword, lowercase: false}
+  InstalledSize: {target: rapid7_labs_generic_detection_xz.installed_size, type: keyword, lowercase: false}
+  Source:        {target: rapid7_labs_generic_detection_xz.source, type: keyword, lowercase: false}
+  _Description:  {target: rapid7_labs_generic_detection_xz.description, type: text, lowercase: false}
+  Architecture:  {target: rapid7_labs_generic_detection_xz.architecture, type: keyword, lowercase: false}
+  Name:          {target: rapid7_labs_generic_detection_xz.name, type: keyword, lowercase: false}
+  _Summary:      {target: rapid7_labs_generic_detection_xz.summary, type: keyword, lowercase: false}
+  Publisher:     {target: rapid7_labs_generic_detection_xz.publisher, type: keyword, lowercase: false}
+  InstalledAt:   {target: rapid7_labs_generic_detection_xz.installed_at, type: date}
+  Channel:       {target: rapid7_labs_generic_detection_xz.channel, type: keyword, lowercase: false}
+  PackageId:     {target: rapid7_labs_generic_detection_xz.package_id, type: keyword, lowercase: false}
+  Path:          {target: rapid7_labs_generic_detection_xz.path, type: keyword, lowercase: false}
+  LastModified:  {target: rapid7_labs_generic_detection_xz.last_modified, type: keyword, lowercase: false}
+  ObtainedFrom:  {target: rapid7_labs_generic_detection_xz.obtained_from, type: keyword, lowercase: false}
+  SignedBy:      {target: rapid7_labs_generic_detection_xz.signed_by, type: keyword, lowercase: false}
+  _Architecture: {target: rapid7_labs_generic_detection_xz.architecture_2, type: keyword, lowercase: false}

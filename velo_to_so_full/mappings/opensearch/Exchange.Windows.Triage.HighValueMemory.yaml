@@ -1,0 +1,11 @@
+# Fields of Exchange.Windows.Triage.HighValueMemory to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Triage.HighValueMemory
+fields:
+  ProcessName: {target: [process.name, exchange_windows_triage_high_value_memory.process_name], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, exchange_windows_triage_high_value_memory.command_line], type: keyword, lowercase: false}
+  Pid:         {target: [process.pid, exchange_windows_triage_high_value_memory.pid], type: long}
+  FullPath:    {target: [file.path, exchange_windows_triage_high_value_memory.full_path], type: keyword, lowercase: false}
+  CrashDump:   {target: exchange_windows_triage_high_value_memory.crash_dump, type: object}

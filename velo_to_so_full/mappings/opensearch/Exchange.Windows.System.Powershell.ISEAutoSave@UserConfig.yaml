@@ -1,0 +1,19 @@
+# Fields of Exchange.Windows.System.Powershell.ISEAutoSave/UserConfig to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - MRU (= parse_xml(file=Data,accessor='data').configuration.userSettings.UserSettings.se
+#   tting[5].value.ArrayOfString.string): value shape not known, keyword assumed; rows are
+#   rejected if it holds a dictionary
+artifact: "Exchange.Windows.System.Powershell.ISEAutoSave/UserConfig"
+fields:
+  OSPath:        {target: [file.path, exchange_windows_system_powershell_ise_auto_save.user_config.os_path], type: keyword, lowercase: false}
+  Size:          {target: exchange_windows_system_powershell_ise_auto_save.user_config.size, type: keyword, lowercase: false}
+  Mtime:         {target: exchange_windows_system_powershell_ise_auto_save.user_config.mtime, type: keyword, lowercase: false}
+  Btime:         {target: exchange_windows_system_powershell_ise_auto_save.user_config.btime, type: keyword, lowercase: false}
+  Ctime:         {target: exchange_windows_system_powershell_ise_auto_save.user_config.ctime, type: keyword, lowercase: false}
+  Atime:         {target: exchange_windows_system_powershell_ise_auto_save.user_config.atime, type: keyword, lowercase: false}
+  MRU:           {target: exchange_windows_system_powershell_ise_auto_save.user_config.mru, type: keyword, lowercase: false}
+  Configuration: {target: exchange_windows_system_powershell_ise_auto_save.user_config.configuration, type: keyword, lowercase: false}
+  RawXml:        {target: exchange_windows_system_powershell_ise_auto_save.user_config.raw_xml, type: text, lowercase: false}

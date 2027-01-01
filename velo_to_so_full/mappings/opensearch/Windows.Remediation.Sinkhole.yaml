@@ -1,0 +1,10 @@
+# Fields of Windows.Remediation.Sinkhole to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Remediation.Sinkhole
+fields:
+  Resolution: {target: windows_remediation_sinkhole.resolution, type: keyword, lowercase: false}
+  Hostname:   {target: windows_remediation_sinkhole.hostname, type: keyword, lowercase: false}
+  Comment:    {target: windows_remediation_sinkhole.comment, type: keyword, lowercase: false}
+  _Source:    {target: windows_remediation_sinkhole.source_artifact, type: keyword, lowercase: false}

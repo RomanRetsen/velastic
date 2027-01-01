@@ -1,0 +1,9 @@
+# Fields of Windows.System.LocalAdmins to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.LocalAdmins
+fields:
+  Name:            {target: windows_system_local_admins.name, type: keyword, lowercase: false}
+  SID:             {target: [user.id, windows_system_local_admins.sid], type: keyword, lowercase: false}
+  PrincipalSource: {target: windows_system_local_admins.principal_source, type: keyword, lowercase: false}

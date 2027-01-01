@@ -1,0 +1,20 @@
+# Fields of Exchange.Linux.Forensics.ProcFD/DeletedFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - StringMode (= Mode.String): value shape not known, keyword assumed; rows are rejected
+#   if it holds a dictionary
+artifact: "Exchange.Linux.Forensics.ProcFD/DeletedFiles"
+fields:
+  FDPath:         {target: exchange_linux_forensics_proc_fd.deleted_files.fd_path, type: keyword, lowercase: false}
+  FDLink:         {target: exchange_linux_forensics_proc_fd.deleted_files.fd_link, type: keyword, lowercase: false}
+  ProcessCmdLine: {target: exchange_linux_forensics_proc_fd.deleted_files.process_cmd_line, type: text, lowercase: false}
+  Process:        {target: exchange_linux_forensics_proc_fd.deleted_files.process, type: text, lowercase: false}
+  LoginUID:       {target: exchange_linux_forensics_proc_fd.deleted_files.login_uid, type: text, lowercase: false}
+  Mtime:          {target: [file.mtime, exchange_linux_forensics_proc_fd.deleted_files.mtime], type: date}
+  Atime:          {target: [file.accessed, exchange_linux_forensics_proc_fd.deleted_files.atime], type: date}
+  Ctime:          {target: [file.ctime, exchange_linux_forensics_proc_fd.deleted_files.ctime], type: date}
+  Btime:          {target: [file.created, exchange_linux_forensics_proc_fd.deleted_files.btime], type: date}
+  OctalMode:      {target: exchange_linux_forensics_proc_fd.deleted_files.octal_mode, type: keyword, lowercase: false}
+  StringMode:     {target: exchange_linux_forensics_proc_fd.deleted_files.string_mode, type: keyword, lowercase: false}

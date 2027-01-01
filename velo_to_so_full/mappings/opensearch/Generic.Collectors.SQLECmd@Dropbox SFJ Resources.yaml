@@ -1,0 +1,14 @@
+# Fields of Generic.Collectors.SQLECmd/Dropbox SFJ Resources to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Dropbox SFJ Resources"
+fields:
+  ServerFetchTimestamp: {target: generic_collectors_sqle_cmd.dropbox_sfj_resources.server_fetch_timestamp, type: keyword, lowercase: false}
+  Name:                 {target: generic_collectors_sqle_cmd.dropbox_sfj_resources.name, type: keyword, lowercase: false}
+  ServerPath:           {target: generic_collectors_sqle_cmd.dropbox_sfj_resources.server_path, type: keyword, lowercase: false}
+  ResourceType:         {target: generic_collectors_sqle_cmd.dropbox_sfj_resources.resource_type, type: keyword, lowercase: false}
+  ResourceID:           {target: generic_collectors_sqle_cmd.dropbox_sfj_resources.resource_id, type: keyword, lowercase: false}
+  AccountID:            {target: generic_collectors_sqle_cmd.dropbox_sfj_resources.account_id, type: keyword, lowercase: false}
+  IconOverride:         {target: generic_collectors_sqle_cmd.dropbox_sfj_resources.icon_override, type: keyword, lowercase: false}
+  OSPath:               {target: [file.path, generic_collectors_sqle_cmd.dropbox_sfj_resources.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,26 @@
+# Fields of Exchange.Windows.Detection.SmoothOperator/VAD - 3CX process to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - ProcessChain (= process_tracker_callchain(id=Pid).Data): may be a dictionary, mapped
+#   as object; if it holds a plain value it is skipped, change it to keyword
+artifact: "Exchange.Windows.Detection.SmoothOperator/VAD - 3CX process"
+fields:
+  ProcessCreateTime: {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.process_create_time, type: keyword, lowercase: false}
+  Pid:               {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.pid, type: keyword, lowercase: false}
+  Name:              {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.name, type: keyword, lowercase: false}
+  MappingName:       {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.mapping_name, type: keyword, lowercase: false}
+  AddressRange:      {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.address_range, type: keyword, lowercase: false}
+  State:             {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.state, type: keyword, lowercase: false}
+  Type:              {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.type, type: keyword, lowercase: false}
+  ProtectionMsg:     {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.protection_msg, type: keyword, lowercase: false}
+  Protection:        {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.protection, type: keyword, lowercase: false}
+  SectionSize:       {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.section_size, type: keyword, lowercase: false}
+  YaraHit:           {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.yara_hit, type: object}
+  HitContext:        {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.hit_context, type: object}
+  _PathSpec:         {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.path_spec, type: keyword, lowercase: false}
+  _Address:          {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.address, type: keyword, lowercase: false}
+  ProcessChain:      {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.process_chain, type: object}
+  SectionDump:       {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.section_dump, type: object}
+  _Source:           {target: exchange_windows_detection_smooth_operator.vad_3_cx_process.source_artifact, type: keyword, lowercase: false}

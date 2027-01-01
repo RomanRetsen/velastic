@@ -1,0 +1,13 @@
+# Fields of Exchange.Windows.System.AutoLoggerDiagtrackListener to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.System.AutoLoggerDiagtrackListener
+fields:
+  EventTime: {target: exchange_windows_system_auto_logger_diagtrack_listener.event_time, type: keyword, lowercase: false}
+  Provider:  {target: exchange_windows_system_auto_logger_diagtrack_listener.provider, type: keyword, lowercase: false}
+  EventName: {target: exchange_windows_system_auto_logger_diagtrack_listener.event_name, type: keyword, lowercase: false}
+  SourcePid: {target: exchange_windows_system_auto_logger_diagtrack_listener.source_pid, type: keyword, lowercase: false}
+  EventID:   {target: [event.code, exchange_windows_system_auto_logger_diagtrack_listener.event_id], type: keyword, lowercase: false}
+  EventData: {target: exchange_windows_system_auto_logger_diagtrack_listener.event_data, type: object}
+  OSPath:    {target: [file.path, exchange_windows_system_auto_logger_diagtrack_listener.os_path], type: keyword, lowercase: false}

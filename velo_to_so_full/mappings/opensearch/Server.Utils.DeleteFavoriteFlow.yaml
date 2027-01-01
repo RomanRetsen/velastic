@@ -1,0 +1,7 @@
+# Fields of Server.Utils.DeleteFavoriteFlow to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Server.Utils.DeleteFavoriteFlow
+fields:
+  "favorites_delete(name=Name, type=Type)": {target: server_utils_delete_favorite_flow.favorites_delete_name_name_type_type, type: keyword, lowercase: false}

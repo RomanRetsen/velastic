@@ -1,0 +1,21 @@
+# Fields of MacOS.System.TCC to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.System.TCC
+fields:
+  LastModified:                  {target: mac_os_system_tcc.last_modified, type: date}
+  Service:                       {target: mac_os_system_tcc.service, type: keyword, lowercase: false}
+  Client:                        {target: mac_os_system_tcc.client, type: keyword, lowercase: false}
+  ClientType:                    {target: mac_os_system_tcc.client_type, type: keyword, lowercase: false}
+  Allowed:                       {target: mac_os_system_tcc.allowed, type: keyword, lowercase: false}
+  User:                          {target: [user.name, mac_os_system_tcc.user], type: keyword, lowercase: false}
+  _AuthReason:                   {target: mac_os_system_tcc.auth_reason, type: keyword, lowercase: false}
+  _AuthVersion:                  {target: mac_os_system_tcc.auth_version, type: keyword, lowercase: false}
+  _CSReq:                        {target: mac_os_system_tcc.cs_req, type: keyword, lowercase: false}
+  _PolicyId:                     {target: mac_os_system_tcc.policy_id, type: keyword, lowercase: false}
+  _IndirectObjectIdentifierType: {target: mac_os_system_tcc.indirect_object_identifier_type, type: keyword, lowercase: false}
+  IndirectObjectIdentifier:      {target: mac_os_system_tcc.indirect_object_identifier, type: keyword, lowercase: false}
+  _IndirectObjectCodeIdentity:   {target: mac_os_system_tcc.indirect_object_code_identity, type: keyword, lowercase: false}
+  _Flags:                        {target: mac_os_system_tcc.flags, type: keyword, lowercase: false}
+  _OSPath:                       {target: mac_os_system_tcc.os_path, type: keyword, lowercase: false}

@@ -1,0 +1,13 @@
+# Fields of Linux.Sigma.Base.ReplayTestSet to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Details: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: Linux.Sigma.Base.ReplayTestSet
+fields:
+  Rule:    {target: [rule.name, linux_sigma_base_replay_test_set.rule], type: keyword, lowercase: false}
+  Details: {target: linux_sigma_base_replay_test_set.details, type: object}
+  Event:   {target: linux_sigma_base_replay_test_set.event, type: object}
+  Match:   {target: linux_sigma_base_replay_test_set.match, type: keyword, lowercase: false}

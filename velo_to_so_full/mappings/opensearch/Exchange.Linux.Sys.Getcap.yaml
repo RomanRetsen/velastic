@@ -1,0 +1,17 @@
+# Fields of Exchange.Linux.Sys.Getcap to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - ModeString (= Mode.String): value shape not known, keyword assumed; rows are rejected
+#   if it holds a dictionary
+artifact: Exchange.Linux.Sys.Getcap
+fields:
+  OSPath:       {target: [file.path, exchange_linux_sys_getcap.os_path], type: keyword, lowercase: false}
+  Capabilities: {target: exchange_linux_sys_getcap.capabilities, type: keyword, lowercase: false}
+  ModeString:   {target: exchange_linux_sys_getcap.mode_string, type: keyword, lowercase: false}
+  Size:         {target: [file.size, exchange_linux_sys_getcap.size], type: long}
+  Mtime:        {target: [file.mtime, exchange_linux_sys_getcap.mtime], type: date}
+  Atime:        {target: [file.accessed, exchange_linux_sys_getcap.atime], type: date}
+  Ctime:        {target: [file.ctime, exchange_linux_sys_getcap.ctime], type: date}
+  Btime:        {target: [file.created, exchange_linux_sys_getcap.btime], type: date}

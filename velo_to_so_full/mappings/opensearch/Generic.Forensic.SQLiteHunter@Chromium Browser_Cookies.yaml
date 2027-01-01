@@ -1,0 +1,19 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser_Cookies to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser_Cookies"
+fields:
+  CreationUTC:   {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.creation_utc, type: date}
+  ExpiresUTC:    {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.expires_utc, type: date}
+  LastAccessUTC: {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.last_access_utc, type: date}
+  HostKey:       {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.host_key, type: keyword, lowercase: false}
+  Name:          {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.name, type: keyword, lowercase: false}
+  Path:          {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.path, type: keyword, lowercase: false}
+  IsSecure:      {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.is_secure, type: keyword, lowercase: false}
+  IsHttpOnly:    {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.is_http_only, type: keyword, lowercase: false}
+  HasExpiration: {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.has_expiration, type: keyword, lowercase: false}
+  IsPersistent:  {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.is_persistent, type: keyword, lowercase: false}
+  Priority:      {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.priority, type: keyword, lowercase: false}
+  SourcePort:    {target: generic_forensic_sq_lite_hunter.chromium_browser_cookies.source_port, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_cookies.os_path], type: keyword, lowercase: false}

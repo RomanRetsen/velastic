@@ -1,0 +1,15 @@
+# Fields of Windows.Detection.EnvironmentVariables to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Value (= _value): value shape not known, text assumed; rows are rejected if it holds a
+#   dictionary
+artifact: Windows.Detection.EnvironmentVariables
+fields:
+  Pid:           {target: windows_detection_environment_variables.pid, type: keyword, lowercase: false}
+  Name:          {target: windows_detection_environment_variables.name, type: keyword, lowercase: false}
+  ImagePathName: {target: windows_detection_environment_variables.image_path_name, type: keyword, lowercase: false}
+  CommandLine:   {target: [process.command_line, windows_detection_environment_variables.command_line], type: keyword, lowercase: false}
+  Var:           {target: windows_detection_environment_variables.var, type: keyword, lowercase: false}
+  Value:         {target: windows_detection_environment_variables.value, type: text, lowercase: false}

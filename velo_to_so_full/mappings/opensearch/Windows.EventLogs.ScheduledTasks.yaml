@@ -1,0 +1,19 @@
+# Fields of Windows.EventLogs.ScheduledTasks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.EventLogs.ScheduledTasks
+fields:
+  EventTime:     {target: [windows_event_logs_scheduled_tasks.event_time, "@timestamp"], type: date}
+  Computer:      {target: windows_event_logs_scheduled_tasks.computer, type: keyword, lowercase: false}
+  Channel:       {target: windows_event_logs_scheduled_tasks.channel, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, windows_event_logs_scheduled_tasks.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: windows_event_logs_scheduled_tasks.event_record_id, type: keyword, lowercase: false}
+  UserName:      {target: [user.name, windows_event_logs_scheduled_tasks.user_name], type: keyword, lowercase: false}
+  TaskName:      {target: windows_event_logs_scheduled_tasks.task_name, type: keyword, lowercase: false}
+  Message:       {target: [message, windows_event_logs_scheduled_tasks.message], type: text, lowercase: false}
+  TaskAction:    {target: windows_event_logs_scheduled_tasks.task_action, type: keyword, lowercase: false}
+  EventData:     {target: windows_event_logs_scheduled_tasks.event_data, type: keyword, lowercase: false}
+  OSPath:        {target: [file.path, windows_event_logs_scheduled_tasks.os_path], type: keyword, lowercase: false}

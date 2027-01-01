@@ -1,0 +1,11 @@
+# Fields of Windows.System.CriticalServices to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.CriticalServices
+fields:
+  Name:        {target: windows_system_critical_services.name, type: keyword, lowercase: false}
+  DisplayName: {target: windows_system_critical_services.display_name, type: keyword, lowercase: false}
+  Created:     {target: windows_system_critical_services.created, type: date}
+  State:       {target: windows_system_critical_services.state, type: keyword, lowercase: false}
+  Critical:    {target: windows_system_critical_services.critical, type: keyword, lowercase: false}

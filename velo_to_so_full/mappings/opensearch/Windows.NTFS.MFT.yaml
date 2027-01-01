@@ -1,0 +1,31 @@
+# Fields of Windows.NTFS.MFT to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.NTFS.MFT
+fields:
+  EntryNumber:          {target: windows_ntfs_mft.entry_number, type: keyword, lowercase: false}
+  InUse:                {target: windows_ntfs_mft.in_use, type: keyword, lowercase: false}
+  ParentEntryNumber:    {target: windows_ntfs_mft.parent_entry_number, type: keyword, lowercase: false}
+  OSPath:               {target: [file.path, windows_ntfs_mft.os_path], type: keyword, lowercase: false}
+  _Links:               {target: windows_ntfs_mft.links, type: keyword, lowercase: false}
+  FileName:             {target: windows_ntfs_mft.file_name, type: keyword, lowercase: false}
+  FileSize:             {target: windows_ntfs_mft.file_size, type: keyword, lowercase: false}
+  ReferenceCount:       {target: windows_ntfs_mft.reference_count, type: keyword, lowercase: false}
+  IsDir:                {target: windows_ntfs_mft.is_dir, type: keyword, lowercase: false}
+  Created0x10:          {target: windows_ntfs_mft.created0x10, type: keyword, lowercase: false}
+  Created0x30:          {target: windows_ntfs_mft.created0x30, type: keyword, lowercase: false}
+  LastModified0x10:     {target: windows_ntfs_mft.last_modified0x10, type: keyword, lowercase: false}
+  LastModified0x30:     {target: windows_ntfs_mft.last_modified0x30, type: keyword, lowercase: false}
+  LastRecordChange0x10: {target: windows_ntfs_mft.last_record_change0x10, type: keyword, lowercase: false}
+  LastRecordChange0x30: {target: windows_ntfs_mft.last_record_change0x30, type: keyword, lowercase: false}
+  LastAccess0x10:       {target: windows_ntfs_mft.last_access0x10, type: keyword, lowercase: false}
+  LastAccess0x30:       {target: windows_ntfs_mft.last_access0x30, type: keyword, lowercase: false}
+  HasADS:               {target: windows_ntfs_mft.has_ads, type: keyword, lowercase: false}
+  SI_Lt_FN:             {target: windows_ntfs_mft.si_lt_fn, type: keyword, lowercase: false}
+  USecZeros:            {target: windows_ntfs_mft.u_sec_zeros, type: keyword, lowercase: false}
+  Copied:               {target: windows_ntfs_mft.copied, type: keyword, lowercase: false}
+  FileNames:            {target: windows_ntfs_mft.file_names, type: keyword, lowercase: false}
+  FileNameTypes:        {target: windows_ntfs_mft.file_name_types, type: keyword, lowercase: false}
+  Drive:                {target: windows_ntfs_mft.drive, type: keyword, lowercase: false}
+  NtfsMetadata:         {target: windows_ntfs_mft.ntfs_metadata, type: keyword, lowercase: false}

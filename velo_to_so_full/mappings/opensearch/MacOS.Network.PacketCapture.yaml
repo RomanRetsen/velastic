@@ -1,0 +1,11 @@
+# Fields of MacOS.Network.PacketCapture to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.Network.PacketCapture
+fields:
+  Stdout:     {target: mac_os_network_packet_capture.stdout, type: text, lowercase: false}
+  Stderr:     {target: mac_os_network_packet_capture.stderr, type: text, lowercase: false}
+  ReturnCode: {target: mac_os_network_packet_capture.return_code, type: long}
+  Complete:   {target: mac_os_network_packet_capture.complete, type: boolean}
+  PCAP:       {target: mac_os_network_packet_capture.pcap, type: object}

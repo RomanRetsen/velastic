@@ -1,0 +1,13 @@
+# Fields of Triage.Collection.UploadTable to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Triage.Collection.UploadTable
+fields:
+  OSPath:  {target: [file.path, triage_collection_upload_table.os_path], type: keyword, lowercase: false}
+  Size:    {target: [file.size, triage_collection_upload_table.size], type: long}
+  Modifed: {target: triage_collection_upload_table.modifed, type: date}
+  Type:    {target: triage_collection_upload_table.type, type: keyword, lowercase: false}
+  ZipPath: {target: triage_collection_upload_table.zip_path, type: keyword, lowercase: false}
+  Md5:     {target: [file.hash.md5, triage_collection_upload_table.md5], type: keyword, lowercase: false}
+  SHA256:  {target: [file.hash.sha256, triage_collection_upload_table.sha256], type: keyword, lowercase: false}

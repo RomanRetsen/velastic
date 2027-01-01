@@ -1,0 +1,25 @@
+# Fields of Windows.Attack.UnexpectedImagePath to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _CallChain (= CallChain.Data): may be a dictionary, mapped as object; if it holds a
+#   plain value it is skipped, change it to keyword
+artifact: Windows.Attack.UnexpectedImagePath
+fields:
+  PID:               {target: windows_attack_unexpected_image_path.pid, type: keyword, lowercase: false}
+  ProcessName:       {target: [process.name, windows_attack_unexpected_image_path.process_name], type: keyword, lowercase: false}
+  ImagePath:         {target: [process.executable, windows_attack_unexpected_image_path.image_path], type: keyword, lowercase: false}
+  CommandLine:       {target: [process.command_line, windows_attack_unexpected_image_path.command_line], type: keyword, lowercase: false}
+  Username:          {target: [user.name, windows_attack_unexpected_image_path.username], type: keyword, lowercase: false}
+  StartTime:         {target: windows_attack_unexpected_image_path.start_time, type: date}
+  EndTime:           {target: windows_attack_unexpected_image_path.end_time, type: keyword, lowercase: false}
+  PPID:              {target: windows_attack_unexpected_image_path.ppid, type: keyword, lowercase: false}
+  ParentProcessName: {target: [process.parent.name, windows_attack_unexpected_image_path.parent_process_name], type: keyword, lowercase: false}
+  ParentImagePath:   {target: windows_attack_unexpected_image_path.parent_image_path, type: keyword, lowercase: false}
+  ParentCommandLine: {target: windows_attack_unexpected_image_path.parent_command_line, type: text, lowercase: false}
+  ParentUsername:    {target: windows_attack_unexpected_image_path.parent_username, type: keyword, lowercase: false}
+  ParentStartTime:   {target: windows_attack_unexpected_image_path.parent_start_time, type: keyword, lowercase: false}
+  ParentEndTime:     {target: windows_attack_unexpected_image_path.parent_end_time, type: keyword, lowercase: false}
+  _CallChain:        {target: windows_attack_unexpected_image_path.call_chain, type: object}
+  SubProcesses:      {target: windows_attack_unexpected_image_path.sub_processes, type: object}

@@ -1,0 +1,31 @@
+# Fields of Exchange.Windows.Forensics.Jumplists_JLECmd to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - FileAttributes (= x.FileAttributes): may be a dictionary, mapped as object; if it
+#   holds a plain value it is skipped, change it to keyword
+artifact: Exchange.Windows.Forensics.Jumplists_JLECmd
+fields:
+  SourceFile:           {target: exchange_windows_forensics_jumplists_jle_cmd.source_file, type: keyword, lowercase: false}
+  SourceCreated:        {target: exchange_windows_forensics_jumplists_jle_cmd.source_created, type: keyword, lowercase: false}
+  SourceModified:       {target: exchange_windows_forensics_jumplists_jle_cmd.source_modified, type: keyword, lowercase: false}
+  LocalPath:            {target: exchange_windows_forensics_jumplists_jle_cmd.local_path, type: keyword, lowercase: false}
+  Arguments:            {target: exchange_windows_forensics_jumplists_jle_cmd.arguments, type: text, lowercase: false}
+  TargetCreated:        {target: exchange_windows_forensics_jumplists_jle_cmd.target_created, type: keyword, lowercase: false}
+  TargetModified:       {target: exchange_windows_forensics_jumplists_jle_cmd.target_modified, type: keyword, lowercase: false}
+  VolumeLabel:          {target: exchange_windows_forensics_jumplists_jle_cmd.volume_label, type: keyword, lowercase: false}
+  DriveType:            {target: exchange_windows_forensics_jumplists_jle_cmd.drive_type, type: keyword, lowercase: false}
+  AppIdDescription:     {target: exchange_windows_forensics_jumplists_jle_cmd.app_id_description, type: text, lowercase: false}
+  CommonPath:           {target: exchange_windows_forensics_jumplists_jle_cmd.common_path, type: keyword, lowercase: false}
+  VolumeSerialNumber:   {target: exchange_windows_forensics_jumplists_jle_cmd.volume_serial_number, type: keyword, lowercase: false}
+  MachineID:            {target: exchange_windows_forensics_jumplists_jle_cmd.machine_id, type: keyword, lowercase: false}
+  MachineMACAddress:    {target: exchange_windows_forensics_jumplists_jle_cmd.machine_mac_address, type: keyword, lowercase: false}
+  TargetMFTEntryNumber: {target: exchange_windows_forensics_jumplists_jle_cmd.target_mft_entry_number, type: keyword, lowercase: false}
+  TargetSequenceNumber: {target: exchange_windows_forensics_jumplists_jle_cmd.target_sequence_number, type: keyword, lowercase: false}
+  TargetIDAbsolutePath: {target: exchange_windows_forensics_jumplists_jle_cmd.target_id_absolute_path, type: keyword, lowercase: false}
+  TrackerCreatedOn:     {target: exchange_windows_forensics_jumplists_jle_cmd.tracker_created_on, type: keyword, lowercase: false}
+  ExtraBlocksPresent:   {target: exchange_windows_forensics_jumplists_jle_cmd.extra_blocks_present, type: keyword, lowercase: false}
+  HeaderFlags:          {target: exchange_windows_forensics_jumplists_jle_cmd.header_flags, type: keyword, lowercase: false}
+  FileAttributes:       {target: exchange_windows_forensics_jumplists_jle_cmd.file_attributes, type: object}
+  FileSize:             {target: exchange_windows_forensics_jumplists_jle_cmd.file_size, type: keyword, lowercase: false}

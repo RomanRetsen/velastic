@@ -1,0 +1,8 @@
+# Fields of Linux.Sys.Crontab/Uploaded to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Linux.Sys.Crontab/Uploaded"
+fields:
+  OSPath: {target: [file.path, linux_sys_crontab.uploaded.os_path], type: keyword, lowercase: false}
+  Upload: {target: linux_sys_crontab.uploaded.upload, type: object}

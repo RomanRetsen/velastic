@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.Detection.SmoothOperator/AMCache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.SmoothOperator/AMCache"
+fields:
+  FileId:         {target: exchange_windows_detection_smooth_operator.am_cache.file_id, type: keyword, lowercase: false}
+  Key:            {target: exchange_windows_detection_smooth_operator.am_cache.key, type: keyword, lowercase: false}
+  Hive:           {target: exchange_windows_detection_smooth_operator.am_cache.hive, type: keyword, lowercase: false}
+  LastModified:   {target: exchange_windows_detection_smooth_operator.am_cache.last_modified, type: date}
+  Binary:         {target: exchange_windows_detection_smooth_operator.am_cache.binary, type: keyword, lowercase: false}
+  Name:           {target: exchange_windows_detection_smooth_operator.am_cache.name, type: keyword, lowercase: false}
+  Size:           {target: exchange_windows_detection_smooth_operator.am_cache.size, type: keyword, lowercase: false}
+  ProductName:    {target: exchange_windows_detection_smooth_operator.am_cache.product_name, type: keyword, lowercase: false}
+  Publisher:      {target: exchange_windows_detection_smooth_operator.am_cache.publisher, type: keyword, lowercase: false}
+  Version:        {target: exchange_windows_detection_smooth_operator.am_cache.version, type: keyword, lowercase: false}
+  BinFileVersion: {target: exchange_windows_detection_smooth_operator.am_cache.bin_file_version, type: keyword, lowercase: false}

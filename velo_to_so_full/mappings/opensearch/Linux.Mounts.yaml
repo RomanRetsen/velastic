@@ -1,0 +1,12 @@
+# Fields of Linux.Mounts to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Linux.Mounts
+fields:
+  Device:  {target: linux_mounts.device, type: keyword, lowercase: false}
+  Mount:   {target: linux_mounts.mount, type: keyword, lowercase: false}
+  FSType:  {target: linux_mounts.fs_type, type: keyword, lowercase: false}
+  Options: {target: linux_mounts.options, type: keyword, lowercase: false}

@@ -1,0 +1,10 @@
+# Fields of Generic.Collectors.SQLECmd/Dropbox Tray Thumbnails to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Dropbox Tray Thumbnails"
+fields:
+  Timestamp: {target: generic_collectors_sqle_cmd.dropbox_tray_thumbnails.timestamp, type: keyword, lowercase: false}
+  FileName:  {target: generic_collectors_sqle_cmd.dropbox_tray_thumbnails.file_name, type: keyword, lowercase: false}
+  BlockList: {target: generic_collectors_sqle_cmd.dropbox_tray_thumbnails.block_list, type: keyword, lowercase: false}
+  OSPath:    {target: [file.path, generic_collectors_sqle_cmd.dropbox_tray_thumbnails.os_path], type: keyword, lowercase: false}

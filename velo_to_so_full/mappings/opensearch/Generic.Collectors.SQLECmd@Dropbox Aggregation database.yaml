@@ -1,0 +1,9 @@
+# Fields of Generic.Collectors.SQLECmd/Dropbox Aggregation database to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Dropbox Aggregation database"
+fields:
+  Key:                    {target: generic_collectors_sqle_cmd.dropbox_aggregation_database.key, type: keyword, lowercase: false}
+  "Value(ConvertToJSON)": {target: generic_collectors_sqle_cmd.dropbox_aggregation_database.value_convert_to_json, type: keyword, lowercase: false}
+  OSPath:                 {target: [file.path, generic_collectors_sqle_cmd.dropbox_aggregation_database.os_path], type: keyword, lowercase: false}

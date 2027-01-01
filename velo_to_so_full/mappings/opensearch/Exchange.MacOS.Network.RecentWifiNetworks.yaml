@@ -1,0 +1,24 @@
+# Fields of Exchange.MacOS.Network.RecentWifiNetworks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - _Data (= _value): may be a dictionary, mapped as object; if it holds a plain value it
+#   is skipped, change it to keyword
+artifact: Exchange.MacOS.Network.RecentWifiNetworks
+fields:
+  Network:                    {target: exchange_mac_os_network_recent_wifi_networks.network, type: keyword, lowercase: false}
+  SSID:                       {target: exchange_mac_os_network_recent_wifi_networks.ssid, type: keyword, lowercase: false}
+  AddReason:                  {target: exchange_mac_os_network_recent_wifi_networks.add_reason, type: keyword, lowercase: false}
+  AddedAt:                    {target: exchange_mac_os_network_recent_wifi_networks.added_at, type: keyword, lowercase: false}
+  UpdatedAt:                  {target: exchange_mac_os_network_recent_wifi_networks.updated_at, type: keyword, lowercase: false}
+  JoinedByUserAt:             {target: exchange_mac_os_network_recent_wifi_networks.joined_by_user_at, type: keyword, lowercase: false}
+  JoinedBySystemAt:           {target: exchange_mac_os_network_recent_wifi_networks.joined_by_system_at, type: keyword, lowercase: false}
+  SupportedSecurityTypes:     {target: exchange_mac_os_network_recent_wifi_networks.supported_security_types, type: keyword, lowercase: false}
+  Hidden:                     {target: exchange_mac_os_network_recent_wifi_networks.hidden, type: keyword, lowercase: false}
+  SystemMode:                 {target: exchange_mac_os_network_recent_wifi_networks.system_mode, type: keyword, lowercase: false}
+  CaptiveNetwork:             {target: exchange_mac_os_network_recent_wifi_networks.captive_network, type: keyword, lowercase: false}
+  ChannelHistory:             {target: exchange_mac_os_network_recent_wifi_networks.channel_history, type: keyword, lowercase: false}
+  _CollocatedGroup:           {target: exchange_mac_os_network_recent_wifi_networks.collocated_group, type: keyword, lowercase: false}
+  _PasspointSPRoamingEnabled: {target: exchange_mac_os_network_recent_wifi_networks.passpoint_sp_roaming_enabled, type: keyword, lowercase: false}
+  _Data:                      {target: exchange_mac_os_network_recent_wifi_networks.data, type: object}

@@ -1,0 +1,15 @@
+# Fields of Linux.Applications.Docker.Version to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Applications.Docker.Version
+fields:
+  Version:       {target: linux_applications_docker_version.version, type: keyword, lowercase: false}
+  ApiVersion:    {target: linux_applications_docker_version.api_version, type: keyword, lowercase: false}
+  MinAPIVersion: {target: linux_applications_docker_version.min_api_version, type: keyword, lowercase: false}
+  GitCommit:     {target: linux_applications_docker_version.git_commit, type: keyword, lowercase: false}
+  GoVersion:     {target: linux_applications_docker_version.go_version, type: keyword, lowercase: false}
+  Os:            {target: linux_applications_docker_version.os, type: keyword, lowercase: false}
+  Arch:          {target: linux_applications_docker_version.arch, type: keyword, lowercase: false}
+  KernelVersion: {target: linux_applications_docker_version.kernel_version, type: keyword, lowercase: false}
+  BuildTime:     {target: linux_applications_docker_version.build_time, type: keyword, lowercase: false}

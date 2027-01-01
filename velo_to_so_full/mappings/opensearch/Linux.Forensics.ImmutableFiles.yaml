@@ -1,0 +1,15 @@
+# Fields of Linux.Forensics.ImmutableFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Forensics.ImmutableFiles
+fields:
+  OSPath: {target: [file.path, linux_forensics_immutable_files.os_path], type: keyword, lowercase: false}
+  Inode:  {target: linux_forensics_immutable_files.inode, type: keyword, lowercase: false}
+  Mode:   {target: linux_forensics_immutable_files.mode, type: keyword, lowercase: false}
+  Size:   {target: [file.size, linux_forensics_immutable_files.size], type: long}
+  MTime:  {target: linux_forensics_immutable_files.m_time, type: date}
+  ATime:  {target: linux_forensics_immutable_files.a_time, type: date}
+  CTime:  {target: linux_forensics_immutable_files.c_time, type: date}
+  IsDir:  {target: linux_forensics_immutable_files.is_dir, type: boolean}
+  Data:   {target: linux_forensics_immutable_files.data, type: object}

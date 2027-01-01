@@ -1,0 +1,15 @@
+# Fields of Exchange.Linux.LogAnalysis.ChopChopGo to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Tags: value shape not known, keyword assumed; rows are rejected if it holds a
+#   dictionary
+artifact: Exchange.Linux.LogAnalysis.ChopChopGo
+fields:
+  Timestamp: {target: exchange_linux_log_analysis_chop_chop_go.timestamp, type: keyword, lowercase: false}
+  Title:     {target: exchange_linux_log_analysis_chop_chop_go.title, type: keyword, lowercase: false}
+  Message:   {target: [message, exchange_linux_log_analysis_chop_chop_go.message], type: text, lowercase: false}
+  Tags:      {target: exchange_linux_log_analysis_chop_chop_go.tags, type: keyword, lowercase: false}
+  Author:    {target: exchange_linux_log_analysis_chop_chop_go.author, type: keyword, lowercase: false}
+  ID:        {target: exchange_linux_log_analysis_chop_chop_go.id, type: keyword, lowercase: false}

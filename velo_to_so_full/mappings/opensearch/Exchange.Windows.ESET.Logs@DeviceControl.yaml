@@ -1,0 +1,24 @@
+# Fields of Exchange.Windows.ESET.Logs/DeviceControl to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - DeviceDetails (= _value.Device_details): may be a dictionary, mapped as object; if it
+#   holds a plain value it is skipped, change it to keyword
+# - EventDetails (= _value.Event_details): may be a dictionary, mapped as object; if it
+#   holds a plain value it is skipped, change it to keyword
+artifact: "Exchange.Windows.ESET.Logs/DeviceControl"
+fields:
+  ID:            {target: exchange_windows_eset_logs.device_control.id, type: keyword, lowercase: false}
+  Timestamp:     {target: exchange_windows_eset_logs.device_control.timestamp, type: keyword, lowercase: false}
+  Log:           {target: exchange_windows_eset_logs.device_control.log, type: keyword, lowercase: false}
+  Device:        {target: exchange_windows_eset_logs.device_control.device, type: keyword, lowercase: false}
+  Action:        {target: exchange_windows_eset_logs.device_control.action, type: keyword, lowercase: false}
+  Level:         {target: exchange_windows_eset_logs.device_control.level, type: keyword, lowercase: false}
+  User:          {target: [user.name, exchange_windows_eset_logs.device_control.user], type: keyword, lowercase: false}
+  SID:           {target: [user.id, exchange_windows_eset_logs.device_control.sid], type: keyword, lowercase: false}
+  Group:         {target: exchange_windows_eset_logs.device_control.group, type: keyword, lowercase: false}
+  GroupSID:      {target: exchange_windows_eset_logs.device_control.group_sid, type: keyword, lowercase: false}
+  DeviceDetails: {target: exchange_windows_eset_logs.device_control.device_details, type: object}
+  EventDetails:  {target: exchange_windows_eset_logs.device_control.event_details, type: object}
+  DeletedInLog:  {target: exchange_windows_eset_logs.device_control.deleted_in_log, type: keyword, lowercase: false}

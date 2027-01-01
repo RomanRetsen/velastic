@@ -1,0 +1,17 @@
+# Fields of Windows.Forensics.CertUtil to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Forensics.CertUtil
+fields:
+  _MetadataFile:      {target: windows_forensics_cert_util.metadata_file, type: keyword, lowercase: false}
+  _ContentPath:       {target: windows_forensics_cert_util.content_path, type: text, lowercase: false}
+  _MetdataUpload:     {target: windows_forensics_cert_util.metdata_upload, type: object}
+  _Upload:            {target: windows_forensics_cert_util.upload, type: object}
+  URL:                {target: [url.full, windows_forensics_cert_util.url], type: keyword, lowercase: false}
+  UrlTLD:             {target: windows_forensics_cert_util.url_tld, type: keyword, lowercase: false}
+  FileSize:           {target: windows_forensics_cert_util.file_size, type: keyword, lowercase: false}
+  Hash:               {target: windows_forensics_cert_util.hash, type: keyword, lowercase: false}
+  DownloadTime:       {target: windows_forensics_cert_util.download_time, type: date}
+  VersionInformation: {target: windows_forensics_cert_util.version_information, type: object}
+  Authenticode:       {target: windows_forensics_cert_util.authenticode, type: object}

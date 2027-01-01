@@ -1,0 +1,18 @@
+# Fields of Generic.Forensic.SQLiteHunter/Firefox Cookies to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Value: value shape not known, text assumed; rows are rejected if it holds a dictionary
+artifact: "Generic.Forensic.SQLiteHunter/Firefox Cookies"
+fields:
+  ID:               {target: generic_forensic_sq_lite_hunter.firefox_cookies.id, type: keyword, lowercase: false}
+  Host:             {target: generic_forensic_sq_lite_hunter.firefox_cookies.host, type: keyword, lowercase: false}
+  Name:             {target: generic_forensic_sq_lite_hunter.firefox_cookies.name, type: keyword, lowercase: false}
+  Value:            {target: generic_forensic_sq_lite_hunter.firefox_cookies.value, type: text, lowercase: false}
+  CreationTime:     {target: generic_forensic_sq_lite_hunter.firefox_cookies.creation_time, type: date}
+  LastAccessedTime: {target: generic_forensic_sq_lite_hunter.firefox_cookies.last_accessed_time, type: date}
+  Expiration:       {target: generic_forensic_sq_lite_hunter.firefox_cookies.expiration, type: date}
+  IsSecure:         {target: generic_forensic_sq_lite_hunter.firefox_cookies.is_secure, type: keyword, lowercase: false}
+  IsHTTPOnly:       {target: generic_forensic_sq_lite_hunter.firefox_cookies.is_http_only, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, generic_forensic_sq_lite_hunter.firefox_cookies.os_path], type: keyword, lowercase: false}

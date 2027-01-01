@@ -1,0 +1,9 @@
+# Fields of Exchange.Linux.Network.NM.Connections/State to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Network.NM.Connections/State"
+fields:
+  NetworkingEnabled: {target: exchange_linux_network_nm_connections.state.networking_enabled, type: keyword, lowercase: false}
+  WirelessEnabled:   {target: exchange_linux_network_nm_connections.state.wireless_enabled, type: keyword, lowercase: false}
+  WWANEnabled:       {target: exchange_linux_network_nm_connections.state.wwan_enabled, type: keyword, lowercase: false}

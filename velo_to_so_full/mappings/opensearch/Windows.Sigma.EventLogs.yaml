@@ -1,0 +1,15 @@
+# Fields of Windows.Sigma.EventLogs to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - assumed sigma() returns the matched event (System, EventData, UserData, Message) plus
+#   _Rule/_Match; confirm on a real collection
+artifact: Windows.Sigma.EventLogs
+fields:
+  System:    {target: windows_sigma_event_logs.system, type: object}
+  EventData: {target: windows_sigma_event_logs.event_data, type: object}
+  UserData:  {target: windows_sigma_event_logs.user_data, type: object}
+  Message:   {target: [message, windows_sigma_event_logs.message], type: text, lowercase: false}
+  _Rule:     {target: windows_sigma_event_logs.rule, type: object}
+  _Match:    {target: windows_sigma_event_logs.match, type: object}

@@ -1,0 +1,15 @@
+# Fields of Windows.EventLogs.DHCP/RejectedDHCP to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: "Windows.EventLogs.DHCP/RejectedDHCP"
+fields:
+  _Time:      {target: windows_event_logs_dhcp.rejected_dhcp.time, type: keyword, lowercase: false}
+  Timestamp:  {target: [windows_event_logs_dhcp.rejected_dhcp.timestamp, "@timestamp"], type: date}
+  Computer:   {target: windows_event_logs_dhcp.rejected_dhcp.computer, type: keyword, lowercase: false}
+  MAC:        {target: windows_event_logs_dhcp.rejected_dhcp.mac, type: keyword, lowercase: false}
+  ClientIP:   {target: windows_event_logs_dhcp.rejected_dhcp.client_ip, type: keyword, lowercase: false}
+  DHCPServer: {target: windows_event_logs_dhcp.rejected_dhcp.dhcp_server, type: keyword, lowercase: false}
+  Type:       {target: windows_event_logs_dhcp.rejected_dhcp.type, type: keyword, lowercase: false}

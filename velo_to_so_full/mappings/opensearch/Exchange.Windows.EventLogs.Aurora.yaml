@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.EventLogs.Aurora to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# EventTime is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.Windows.EventLogs.Aurora
+fields:
+  EventTime:     {target: [exchange_windows_event_logs_aurora.event_time, "@timestamp"], type: date}
+  Computer:      {target: exchange_windows_event_logs_aurora.computer, type: keyword, lowercase: false}
+  Channel:       {target: exchange_windows_event_logs_aurora.channel, type: keyword, lowercase: false}
+  Provider:      {target: exchange_windows_event_logs_aurora.provider, type: keyword, lowercase: false}
+  EventID:       {target: [event.code, exchange_windows_event_logs_aurora.event_id], type: keyword, lowercase: false}
+  EventRecordID: {target: exchange_windows_event_logs_aurora.event_record_id, type: keyword, lowercase: false}
+  EventData:     {target: exchange_windows_event_logs_aurora.event_data, type: keyword, lowercase: false}
+  Message:       {target: [message, exchange_windows_event_logs_aurora.message], type: text, lowercase: false}
+  FullPath:      {target: [file.path, exchange_windows_event_logs_aurora.full_path], type: keyword, lowercase: false}

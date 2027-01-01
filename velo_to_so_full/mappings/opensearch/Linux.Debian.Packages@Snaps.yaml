@@ -1,0 +1,15 @@
+# Fields of Linux.Debian.Packages/Snaps to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Linux.Debian.Packages/Snaps"
+fields:
+  Name:          {target: linux_debian_packages.snaps.name, type: keyword, lowercase: false}
+  _Summary:      {target: linux_debian_packages.snaps.summary, type: keyword, lowercase: false}
+  _Description:  {target: linux_debian_packages.snaps.description, type: text, lowercase: false}
+  InstalledSize: {target: linux_debian_packages.snaps.installed_size, type: keyword, lowercase: false}
+  Publisher:     {target: linux_debian_packages.snaps.publisher, type: keyword, lowercase: false}
+  InstalledAt:   {target: linux_debian_packages.snaps.installed_at, type: date}
+  Version:       {target: linux_debian_packages.snaps.version, type: keyword, lowercase: false}
+  Channel:       {target: linux_debian_packages.snaps.channel, type: keyword, lowercase: false}
+  PackageId:     {target: linux_debian_packages.snaps.package_id, type: keyword, lowercase: false}

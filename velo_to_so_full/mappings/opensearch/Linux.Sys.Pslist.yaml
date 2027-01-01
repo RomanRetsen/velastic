@@ -1,0 +1,17 @@
+# Fields of Linux.Sys.Pslist to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean, object
+# Add `lowercase: true` to a keyword or text field to index its value in lower case.
+# Add `optional: true` to a field the results may not have, so it isn't reported as missing.
+artifact: Linux.Sys.Pslist
+fields:
+  Pid:         {target: process.pid, type: long}
+  Ppid:        {target: process.parent.pid, type: long}
+  Name:        {target: process.name, type: keyword, lowercase: false}
+  CommandLine: {target: process.command_line, type: keyword, lowercase: false}
+  Exe:         {target: process.executable, type: keyword, lowercase: false}
+  Hash.MD5:    {target: process.hash.md5, type: keyword, lowercase: false}
+  Hash.SHA1:   {target: process.hash.sha1, type: keyword, lowercase: false}
+  Hash.SHA256: {target: process.hash.sha256, type: keyword, lowercase: false}
+  Username:    {target: user.name, type: keyword, lowercase: false}
+  CreatedTime: {target: process.start, type: date}

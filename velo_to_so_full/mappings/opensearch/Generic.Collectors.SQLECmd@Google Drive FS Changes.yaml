@@ -1,0 +1,28 @@
+# Fields of Generic.Collectors.SQLECmd/Google Drive FS Changes to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Google Drive FS Changes"
+fields:
+  Sequence:     {target: generic_collectors_sqle_cmd.google_drive_fs_changes.sequence, type: keyword, lowercase: false}
+  Identifier:   {target: generic_collectors_sqle_cmd.google_drive_fs_changes.identifier, type: keyword, lowercase: false}
+  Direction:    {target: generic_collectors_sqle_cmd.google_drive_fs_changes.direction, type: keyword, lowercase: false}
+  Action:       {target: generic_collectors_sqle_cmd.google_drive_fs_changes.action, type: keyword, lowercase: false}
+  Inode:        {target: generic_collectors_sqle_cmd.google_drive_fs_changes.inode, type: keyword, lowercase: false}
+  ParentInode:  {target: generic_collectors_sqle_cmd.google_drive_fs_changes.parent_inode, type: keyword, lowercase: false}
+  Volume:       {target: generic_collectors_sqle_cmd.google_drive_fs_changes.volume, type: keyword, lowercase: false}
+  ParentVolume: {target: generic_collectors_sqle_cmd.google_drive_fs_changes.parent_volume, type: keyword, lowercase: false}
+  Path:         {target: generic_collectors_sqle_cmd.google_drive_fs_changes.path, type: keyword, lowercase: false}
+  Name:         {target: generic_collectors_sqle_cmd.google_drive_fs_changes.name, type: keyword, lowercase: false}
+  IsFolder:     {target: generic_collectors_sqle_cmd.google_drive_fs_changes.is_folder, type: keyword, lowercase: false}
+  AffectsGDocs: {target: generic_collectors_sqle_cmd.google_drive_fs_changes.affects_g_docs, type: keyword, lowercase: false}
+  ModifiedTime: {target: generic_collectors_sqle_cmd.google_drive_fs_changes.modified_time, type: keyword, lowercase: false}
+  SizeInBytes:  {target: generic_collectors_sqle_cmd.google_drive_fs_changes.size_in_bytes, type: keyword, lowercase: false}
+  Shared:       {target: generic_collectors_sqle_cmd.google_drive_fs_changes.shared, type: keyword, lowercase: false}
+  DocType:      {target: generic_collectors_sqle_cmd.google_drive_fs_changes.doc_type, type: keyword, lowercase: false}
+  FullPath:     {target: [file.path, generic_collectors_sqle_cmd.google_drive_fs_changes.full_path], type: keyword, lowercase: false}
+  Hash:         {target: generic_collectors_sqle_cmd.google_drive_fs_changes.hash, type: keyword, lowercase: false}
+  FailureCount: {target: generic_collectors_sqle_cmd.google_drive_fs_changes.failure_count, type: keyword, lowercase: false}
+  Time:         {target: generic_collectors_sqle_cmd.google_drive_fs_changes.time, type: keyword, lowercase: false}
+  State:        {target: generic_collectors_sqle_cmd.google_drive_fs_changes.state, type: keyword, lowercase: false}
+  OSPath:       {target: generic_collectors_sqle_cmd.google_drive_fs_changes.os_path, type: keyword, lowercase: false}

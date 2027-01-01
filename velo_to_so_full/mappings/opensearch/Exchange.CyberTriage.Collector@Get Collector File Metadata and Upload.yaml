@@ -1,0 +1,11 @@
+# Fields of Exchange.CyberTriage.Collector/Get Collector File Metadata and Upload to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.CyberTriage.Collector/Get Collector File Metadata and Upload"
+fields:
+  CopiedOnTimestamp: {target: exchange_cyber_triage_collector.get_collector_file_metadata_and_upload.copied_on_timestamp, type: long}
+  SourceFile:        {target: exchange_cyber_triage_collector.get_collector_file_metadata_and_upload.source_file, type: keyword, lowercase: false}
+  DestinationFile:   {target: exchange_cyber_triage_collector.get_collector_file_metadata_and_upload.destination_file, type: keyword, lowercase: false}
+  FileSize:          {target: exchange_cyber_triage_collector.get_collector_file_metadata_and_upload.file_size, type: keyword, lowercase: false}
+  SourceFileSha256:  {target: exchange_cyber_triage_collector.get_collector_file_metadata_and_upload.source_file_sha256, type: keyword, lowercase: false}

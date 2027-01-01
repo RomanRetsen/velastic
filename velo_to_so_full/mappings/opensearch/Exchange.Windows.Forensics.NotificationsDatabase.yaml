@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.Forensics.NotificationsDatabase to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Forensics.NotificationsDatabase
+fields:
+  Id:          {target: exchange_windows_forensics_notifications_database.id, type: keyword, lowercase: false}
+  Application: {target: exchange_windows_forensics_notifications_database.application, type: keyword, lowercase: false}
+  HandlerId:   {target: exchange_windows_forensics_notifications_database.handler_id, type: keyword, lowercase: false}
+  Type:        {target: exchange_windows_forensics_notifications_database.type, type: keyword, lowercase: false}
+  ExpiryTime:  {target: exchange_windows_forensics_notifications_database.expiry_time, type: date}
+  ArrivalTime: {target: exchange_windows_forensics_notifications_database.arrival_time, type: date}
+  PayloadRaw:  {target: exchange_windows_forensics_notifications_database.payload_raw, type: text, lowercase: false}
+  Tag:         {target: exchange_windows_forensics_notifications_database.tag, type: keyword, lowercase: false}
+  Group:       {target: exchange_windows_forensics_notifications_database.group, type: keyword, lowercase: false}
+  DataVersion: {target: exchange_windows_forensics_notifications_database.data_version, type: keyword, lowercase: false}
+  PayloadType: {target: exchange_windows_forensics_notifications_database.payload_type, type: text, lowercase: false}
+  HandlerInfo: {target: exchange_windows_forensics_notifications_database.handler_info, type: keyword, lowercase: false}

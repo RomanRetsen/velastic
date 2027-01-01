@@ -1,0 +1,10 @@
+# Fields of Generic.Applications.Chrome.SessionStorage to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Applications.Chrome.SessionStorage
+fields:
+  OSPath:  {target: [file.path, generic_applications_chrome_session_storage.os_path], type: keyword, lowercase: false}
+  GUID:    {target: generic_applications_chrome_session_storage.guid, type: keyword, lowercase: false}
+  URL:     {target: [url.full, generic_applications_chrome_session_storage.url], type: keyword, lowercase: false}
+  Mapping: {target: generic_applications_chrome_session_storage.mapping, type: keyword, lowercase: false}

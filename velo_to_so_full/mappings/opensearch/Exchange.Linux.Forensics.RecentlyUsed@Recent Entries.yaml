@@ -1,0 +1,18 @@
+# Fields of Exchange.Linux.Forensics.RecentlyUsed/Recent Entries to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Forensics.RecentlyUsed/Recent Entries"
+fields:
+  User:               {target: [user.name, exchange_linux_forensics_recently_used.recent_entries.user], type: keyword, lowercase: false}
+  UID:                {target: exchange_linux_forensics_recently_used.recent_entries.uid, type: keyword, lowercase: false}
+  FilePath:           {target: [file.path, exchange_linux_forensics_recently_used.recent_entries.file_path], type: keyword, lowercase: false}
+  TimeAdded:          {target: exchange_linux_forensics_recently_used.recent_entries.time_added, type: keyword, lowercase: false}
+  TimeModified:       {target: exchange_linux_forensics_recently_used.recent_entries.time_modified, type: keyword, lowercase: false}
+  TimeVisited:        {target: exchange_linux_forensics_recently_used.recent_entries.time_visited, type: keyword, lowercase: false}
+  MimeType:           {target: exchange_linux_forensics_recently_used.recent_entries.mime_type, type: keyword, lowercase: false}
+  ApplicationName:    {target: exchange_linux_forensics_recently_used.recent_entries.application_name, type: keyword, lowercase: false}
+  ApplicationExec:    {target: exchange_linux_forensics_recently_used.recent_entries.application_exec, type: keyword, lowercase: false}
+  ApplicationModTime: {target: exchange_linux_forensics_recently_used.recent_entries.application_mod_time, type: keyword, lowercase: false}
+  ApplicationCount:   {target: exchange_linux_forensics_recently_used.recent_entries.application_count, type: keyword, lowercase: false}
+  SourceFile:         {target: exchange_linux_forensics_recently_used.recent_entries.source_file, type: keyword, lowercase: false}

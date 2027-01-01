@@ -1,0 +1,18 @@
+# Fields of Windows.Applications.Chrome.Extensions to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Applications.Chrome.Extensions
+fields:
+  Uid:         {target: [user.id, windows_applications_chrome_extensions.uid], type: keyword, lowercase: false}
+  User:        {target: [user.name, windows_applications_chrome_extensions.user], type: keyword, lowercase: false}
+  Name:        {target: windows_applications_chrome_extensions.name, type: keyword, lowercase: false}
+  Description: {target: windows_applications_chrome_extensions.description, type: text, lowercase: false}
+  Identifier:  {target: windows_applications_chrome_extensions.identifier, type: keyword, lowercase: false}
+  Version:     {target: windows_applications_chrome_extensions.version, type: keyword, lowercase: false}
+  Author:      {target: windows_applications_chrome_extensions.author, type: keyword, lowercase: false}
+  Persistent:  {target: windows_applications_chrome_extensions.persistent, type: keyword, lowercase: false}
+  Path:        {target: windows_applications_chrome_extensions.path, type: keyword, lowercase: false}
+  Scopes:      {target: windows_applications_chrome_extensions.scopes, type: keyword, lowercase: false}
+  Permissions: {target: windows_applications_chrome_extensions.permissions, type: keyword, lowercase: false}
+  Key:         {target: windows_applications_chrome_extensions.key, type: keyword, lowercase: false}

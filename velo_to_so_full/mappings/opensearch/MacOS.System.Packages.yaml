@@ -1,0 +1,13 @@
+# Fields of MacOS.System.Packages to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: MacOS.System.Packages
+fields:
+  Name:          {target: mac_os_system_packages.name, type: keyword, lowercase: false}
+  Version:       {target: mac_os_system_packages.version, type: keyword, lowercase: false}
+  Path:          {target: mac_os_system_packages.path, type: keyword, lowercase: false}
+  LastModified:  {target: mac_os_system_packages.last_modified, type: keyword, lowercase: false}
+  ObtainedFrom:  {target: mac_os_system_packages.obtained_from, type: keyword, lowercase: false}
+  SignedBy:      {target: mac_os_system_packages.signed_by, type: keyword, lowercase: false}
+  _Architecture: {target: mac_os_system_packages.architecture, type: keyword, lowercase: false}

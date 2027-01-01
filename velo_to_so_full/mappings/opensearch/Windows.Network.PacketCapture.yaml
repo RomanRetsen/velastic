@@ -1,0 +1,14 @@
+# Fields of Windows.Network.PacketCapture to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Windows.Network.PacketCapture
+fields:
+  etl_file:   {target: windows_network_packet_capture.etl_file, type: keyword, lowercase: false}
+  Stdout:     {target: windows_network_packet_capture.stdout, type: text, lowercase: false}
+  Stderr:     {target: windows_network_packet_capture.stderr, type: text, lowercase: false}
+  ReturnCode: {target: windows_network_packet_capture.return_code, type: long}
+  Complete:   {target: windows_network_packet_capture.complete, type: boolean}
+  Upload:     {target: windows_network_packet_capture.upload, type: object}

@@ -1,0 +1,16 @@
+# Fields of Generic.Forensic.SQLiteHunter/Firefox Places to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Firefox Places"
+fields:
+  ID:           {target: generic_forensic_sq_lite_hunter.firefox_places.id, type: keyword, lowercase: false}
+  ParentID:     {target: generic_forensic_sq_lite_hunter.firefox_places.parent_id, type: keyword, lowercase: false}
+  Type:         {target: generic_forensic_sq_lite_hunter.firefox_places.type, type: keyword, lowercase: false}
+  DateAdded:    {target: generic_forensic_sq_lite_hunter.firefox_places.date_added, type: date}
+  LastModified: {target: generic_forensic_sq_lite_hunter.firefox_places.last_modified, type: date}
+  Position:     {target: generic_forensic_sq_lite_hunter.firefox_places.position, type: keyword, lowercase: false}
+  Title:        {target: generic_forensic_sq_lite_hunter.firefox_places.title, type: keyword, lowercase: false}
+  URL:          {target: [url.full, generic_forensic_sq_lite_hunter.firefox_places.url], type: keyword, lowercase: false}
+  ForeignKey:   {target: generic_forensic_sq_lite_hunter.firefox_places.foreign_key, type: keyword, lowercase: false}
+  OSPath:       {target: [file.path, generic_forensic_sq_lite_hunter.firefox_places.os_path], type: keyword, lowercase: false}

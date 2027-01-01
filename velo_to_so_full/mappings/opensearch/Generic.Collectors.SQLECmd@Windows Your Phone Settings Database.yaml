@@ -1,0 +1,15 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Your Phone Settings Database to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Your Phone Settings Database"
+fields:
+  "Application Name": {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.application_name, type: keyword, lowercase: false}
+  "Package Name":     {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.package_name, type: keyword, lowercase: false}
+  Version:            {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.version, type: keyword, lowercase: false}
+  GroupID:            {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.group_id, type: keyword, lowercase: false}
+  "Settings Value":   {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.settings_value, type: keyword, lowercase: false}
+  "Settings Type":    {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.settings_type, type: keyword, lowercase: false}
+  "Settings Key":     {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.settings_key, type: keyword, lowercase: false}
+  "Group ID":         {target: generic_collectors_sqle_cmd.windows_your_phone_settings_database.group_id_2, type: keyword, lowercase: false}
+  OSPath:             {target: [file.path, generic_collectors_sqle_cmd.windows_your_phone_settings_database.os_path], type: keyword, lowercase: false}

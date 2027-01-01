@@ -1,0 +1,11 @@
+# Fields of Linux.Utils.InstallDeb to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Utils.InstallDeb
+fields:
+  Step:       {target: linux_utils_install_deb.step, type: keyword, lowercase: false}
+  Stdout:     {target: linux_utils_install_deb.stdout, type: text, lowercase: false}
+  Stderr:     {target: linux_utils_install_deb.stderr, type: text, lowercase: false}
+  ReturnCode: {target: linux_utils_install_deb.return_code, type: long}
+  Complete:   {target: linux_utils_install_deb.complete, type: boolean}

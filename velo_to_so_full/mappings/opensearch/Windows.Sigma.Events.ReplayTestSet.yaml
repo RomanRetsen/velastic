@@ -1,0 +1,24 @@
+# Fields of Windows.Sigma.Events.ReplayTestSet to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Details: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+# - not found: columns from dynamic plugin sigma()
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Windows.Sigma.Events.ReplayTestSet
+fields:
+  Timestamp:  {target: [windows_sigma_events_replay_test_set.timestamp, "@timestamp"], type: date}
+  Computer:   {target: windows_sigma_events_replay_test_set.computer, type: keyword, lowercase: false}
+  Channel:    {target: windows_sigma_events_replay_test_set.channel, type: keyword, lowercase: false}
+  EID:        {target: windows_sigma_events_replay_test_set.eid, type: keyword, lowercase: false}
+  Level:      {target: windows_sigma_events_replay_test_set.level, type: keyword, lowercase: false}
+  Title:      {target: windows_sigma_events_replay_test_set.title, type: keyword, lowercase: false}
+  RecordID:   {target: windows_sigma_events_replay_test_set.record_id, type: keyword, lowercase: false}
+  Details:    {target: windows_sigma_events_replay_test_set.details, type: object}
+  _Event:     {target: windows_sigma_events_replay_test_set.event, type: object}
+  Match:      {target: windows_sigma_events_replay_test_set.match, type: keyword, lowercase: false}
+  EventType:  {target: windows_sigma_events_replay_test_set.event_type, type: keyword, lowercase: false}
+  Enrichment: {target: windows_sigma_events_replay_test_set.enrichment, type: keyword, lowercase: false}

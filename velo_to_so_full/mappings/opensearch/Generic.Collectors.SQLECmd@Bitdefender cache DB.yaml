@@ -1,0 +1,15 @@
+# Fields of Generic.Collectors.SQLECmd/Bitdefender cache DB to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Bitdefender cache DB"
+fields:
+  QuarantineID:     {target: generic_collectors_sqle_cmd.bitdefender_cache_db.quarantine_id, type: keyword, lowercase: false}
+  FilePath:         {target: [file.path, generic_collectors_sqle_cmd.bitdefender_cache_db.file_path], type: keyword, lowercase: false}
+  Threat:           {target: generic_collectors_sqle_cmd.bitdefender_cache_db.threat, type: keyword, lowercase: false}
+  Size:             {target: generic_collectors_sqle_cmd.bitdefender_cache_db.size, type: keyword, lowercase: false}
+  QuarantineTime:   {target: generic_collectors_sqle_cmd.bitdefender_cache_db.quarantine_time, type: keyword, lowercase: false}
+  LastAccessedTime: {target: generic_collectors_sqle_cmd.bitdefender_cache_db.last_accessed_time, type: keyword, lowercase: false}
+  LastModifiedTime: {target: generic_collectors_sqle_cmd.bitdefender_cache_db.last_modified_time, type: keyword, lowercase: false}
+  UserSID:          {target: [user.id, generic_collectors_sqle_cmd.bitdefender_cache_db.user_sid], type: keyword, lowercase: false}
+  OSPath:           {target: generic_collectors_sqle_cmd.bitdefender_cache_db.os_path, type: keyword, lowercase: false}

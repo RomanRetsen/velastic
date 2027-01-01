@@ -1,0 +1,14 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Bookmarks to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from recursion
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Bookmarks"
+fields:
+  OSPath:       {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_bookmarks.os_path], type: keyword, lowercase: false}
+  Name:         {target: generic_forensic_sq_lite_hunter.chromium_browser_bookmarks.name, type: keyword, lowercase: false}
+  DateAdded:    {target: generic_forensic_sq_lite_hunter.chromium_browser_bookmarks.date_added, type: date}
+  DateLastUsed: {target: generic_forensic_sq_lite_hunter.chromium_browser_bookmarks.date_last_used, type: date}
+  Type:         {target: generic_forensic_sq_lite_hunter.chromium_browser_bookmarks.type, type: keyword, lowercase: false}
+  URL:          {target: [url.full, generic_forensic_sq_lite_hunter.chromium_browser_bookmarks.url], type: keyword, lowercase: false}

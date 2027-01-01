@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.Detection.ReflectedAssemblies/Module Methods to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Windows.Detection.ReflectedAssemblies/Module Methods"
+fields:
+  ProcessID:          {target: exchange_windows_detection_reflected_assemblies.module_methods.process_id, type: keyword, lowercase: false}
+  ProcessName:        {target: [process.name, exchange_windows_detection_reflected_assemblies.module_methods.process_name], type: keyword, lowercase: false}
+  AssemblyDetails:    {target: exchange_windows_detection_reflected_assemblies.module_methods.assembly_details, type: keyword, lowercase: false}
+  ModuleID:           {target: exchange_windows_detection_reflected_assemblies.module_methods.module_id, type: keyword, lowercase: false}
+  MethodID:           {target: exchange_windows_detection_reflected_assemblies.module_methods.method_id, type: keyword, lowercase: false}
+  MethodStartAddress: {target: exchange_windows_detection_reflected_assemblies.module_methods.method_start_address, type: keyword, lowercase: false}
+  MethodSize:         {target: exchange_windows_detection_reflected_assemblies.module_methods.method_size, type: keyword, lowercase: false}
+  MethodToken:        {target: exchange_windows_detection_reflected_assemblies.module_methods.method_token, type: keyword, lowercase: false}
+  MethodFlags:        {target: exchange_windows_detection_reflected_assemblies.module_methods.method_flags, type: keyword, lowercase: false}
+  MethodNamespace:    {target: exchange_windows_detection_reflected_assemblies.module_methods.method_namespace, type: keyword, lowercase: false}
+  MethodName:         {target: exchange_windows_detection_reflected_assemblies.module_methods.method_name, type: keyword, lowercase: false}
+  MethodSignature:    {target: exchange_windows_detection_reflected_assemblies.module_methods.method_signature, type: keyword, lowercase: false}

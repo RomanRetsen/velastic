@@ -1,0 +1,11 @@
+# Fields of Windows.NTFS.ExtendedAttributes to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.NTFS.ExtendedAttributes
+fields:
+  OSPath:       {target: [file.path, windows_ntfs_extended_attributes.os_path], type: keyword, lowercase: false}
+  NtfsMetadata: {target: windows_ntfs_extended_attributes.ntfs_metadata, type: object}
+  EA:           {target: windows_ntfs_extended_attributes.ea, type: keyword, lowercase: false}
+  Upload:       {target: windows_ntfs_extended_attributes.upload, type: object}
+  _EA_Metadata: {target: windows_ntfs_extended_attributes.ea_metadata, type: object}

@@ -1,0 +1,13 @@
+# Fields of Exchange.Windows.System.Recall.AllWindowEvents to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# Timestamp is also sent to @timestamp as the event's time (the export time then goes to
+# event.ingested); check that it is when the event happened.
+artifact: Exchange.Windows.System.Recall.AllWindowEvents
+fields:
+  Timestamp:   {target: [exchange_windows_system_recall_all_window_events.timestamp, "@timestamp"], type: date}
+  EventName:   {target: exchange_windows_system_recall_all_window_events.event_name, type: keyword, lowercase: false}
+  WindowTitle: {target: exchange_windows_system_recall_all_window_events.window_title, type: keyword, lowercase: false}
+  AppName:     {target: exchange_windows_system_recall_all_window_events.app_name, type: keyword, lowercase: false}
+  AppProcess:  {target: exchange_windows_system_recall_all_window_events.app_process, type: keyword, lowercase: false}

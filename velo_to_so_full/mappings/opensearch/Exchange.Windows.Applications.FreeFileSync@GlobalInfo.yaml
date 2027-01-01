@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.Applications.FreeFileSync/GlobalInfo to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Last_Session_GlobalInfo (= Item): may be a dictionary, mapped as object; if it holds a
+#   plain value it is skipped, change it to keyword
+artifact: "Exchange.Windows.Applications.FreeFileSync/GlobalInfo"
+fields:
+  Last_Session_GlobalInfo: {target: exchange_windows_applications_free_file_sync.global_info.last_session_global_info, type: object}

@@ -1,0 +1,15 @@
+# Fields of Generic.Utils.FetchBinary to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.Utils.FetchBinary
+fields:
+  OSPath:         {target: [file.path, generic_utils_fetch_binary.os_path], type: keyword, lowercase: false}
+  Hash:           {target: generic_utils_fetch_binary.hash, type: object}
+  Name:           {target: [file.name, generic_utils_fetch_binary.name], type: keyword, lowercase: false}
+  DownloadStatus: {target: generic_utils_fetch_binary.download_status, type: keyword, lowercase: false}
+  timeout:        {target: generic_utils_fetch_binary.timeout, type: keyword, lowercase: false}
+  FullPath:       {target: generic_utils_fetch_binary.full_path, type: keyword, lowercase: false}
+  Hash.MD5:       {target: [file.hash.md5, generic_utils_fetch_binary.hash_md5], type: keyword, lowercase: false}
+  Hash.SHA1:      {target: [file.hash.sha1, generic_utils_fetch_binary.hash_sha1], type: keyword, lowercase: false}
+  Hash.SHA256:    {target: [file.hash.sha256, generic_utils_fetch_binary.hash_sha256], type: keyword, lowercase: false}

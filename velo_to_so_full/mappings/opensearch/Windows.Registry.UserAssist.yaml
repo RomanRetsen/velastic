@@ -1,0 +1,12 @@
+# Fields of Windows.Registry.UserAssist to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Registry.UserAssist
+fields:
+  _KeyPath:           {target: windows_registry_user_assist.key_path, type: keyword, lowercase: false}
+  Name:               {target: windows_registry_user_assist.name, type: keyword, lowercase: false}
+  User:               {target: [user.name, windows_registry_user_assist.user], type: keyword, lowercase: false}
+  LastExecution:      {target: windows_registry_user_assist.last_execution, type: date}
+  LastExecutionTS:    {target: windows_registry_user_assist.last_execution_ts, type: keyword, lowercase: false}
+  NumberOfExecutions: {target: windows_registry_user_assist.number_of_executions, type: keyword, lowercase: false}

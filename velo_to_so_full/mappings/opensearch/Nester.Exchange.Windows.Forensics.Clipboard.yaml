@@ -1,0 +1,18 @@
+# Fields of Nester.Exchange.Windows.Forensics.Clipboard to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Nester.Exchange.Windows.Forensics.Clipboard
+fields:
+  CreatedTime:          {target: nester_exchange_windows_forensics_clipboard.created_time, type: keyword, lowercase: false}
+  LastModifiedTime:     {target: nester_exchange_windows_forensics_clipboard.last_modified_time, type: keyword, lowercase: false}
+  LastModifiedOnClient: {target: nester_exchange_windows_forensics_clipboard.last_modified_on_client, type: keyword, lowercase: false}
+  StartTime:            {target: nester_exchange_windows_forensics_clipboard.start_time, type: keyword, lowercase: false}
+  EndTime:              {target: nester_exchange_windows_forensics_clipboard.end_time, type: keyword, lowercase: false}
+  Payload:              {target: nester_exchange_windows_forensics_clipboard.payload, type: text, lowercase: false}
+  User:                 {target: [user.name, nester_exchange_windows_forensics_clipboard.user], type: keyword, lowercase: false}
+  ClipboardPayload:     {target: nester_exchange_windows_forensics_clipboard.clipboard_payload, type: text, lowercase: false}
+  Path:                 {target: nester_exchange_windows_forensics_clipboard.path, type: keyword, lowercase: false}
+  Mtime:                {target: nester_exchange_windows_forensics_clipboard.mtime, type: keyword, lowercase: false}

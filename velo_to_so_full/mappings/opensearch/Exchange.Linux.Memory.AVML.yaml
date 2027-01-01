@@ -1,0 +1,9 @@
+# Fields of Exchange.Linux.Memory.AVML to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Memory.AVML
+fields:
+  Stdout: {target: exchange_linux_memory_avml.stdout, type: text, lowercase: false}
+  Stderr: {target: exchange_linux_memory_avml.stderr, type: text, lowercase: false}
+  Upload: {target: exchange_linux_memory_avml.upload, type: object}

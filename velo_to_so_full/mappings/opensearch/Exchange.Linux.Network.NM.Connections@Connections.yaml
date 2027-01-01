@@ -1,0 +1,11 @@
+# Fields of Exchange.Linux.Network.NM.Connections/Connections to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Network.NM.Connections/Connections"
+fields:
+  Name:          {target: exchange_linux_network_nm_connections.connections.name, type: keyword, lowercase: false}
+  UUID:          {target: exchange_linux_network_nm_connections.connections.uuid, type: keyword, lowercase: false}
+  Type:          {target: exchange_linux_network_nm_connections.connections.type, type: keyword, lowercase: false}
+  Device:        {target: exchange_linux_network_nm_connections.connections.device, type: keyword, lowercase: false}
+  LastActivated: {target: exchange_linux_network_nm_connections.connections.last_activated, type: date}

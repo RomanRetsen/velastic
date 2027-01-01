@@ -1,0 +1,39 @@
+# Fields of Generic.Collectors.SQLECmd/Windows Your Phone Contacts Database to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Windows Your Phone Contacts Database"
+fields:
+  DisplayName:                 {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.display_name, type: keyword, lowercase: false}
+  Nickname:                    {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.nickname, type: keyword, lowercase: false}
+  LastUpdatedTimeUTC:          {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.last_updated_time_utc, type: keyword, lowercase: false}
+  Company:                     {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.company, type: keyword, lowercase: false}
+  Title:                       {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.title, type: keyword, lowercase: false}
+  Notes:                       {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.notes, type: keyword, lowercase: false}
+  Prefix:                      {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.prefix, type: keyword, lowercase: false}
+  GivenName:                   {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.given_name, type: keyword, lowercase: false}
+  MiddleName:                  {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.middle_name, type: keyword, lowercase: false}
+  FamilyName:                  {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.family_name, type: keyword, lowercase: false}
+  Suffix:                      {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.suffix, type: keyword, lowercase: false}
+  DateType:                    {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.date_type, type: keyword, lowercase: false}
+  DateLabel:                   {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.date_label, type: keyword, lowercase: false}
+  DisplayDate:                 {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.display_date, type: keyword, lowercase: false}
+  URLType:                     {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.url_type, type: keyword, lowercase: false}
+  URLLabel:                    {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.url_label, type: keyword, lowercase: false}
+  URLAddress:                  {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.url_address, type: keyword, lowercase: false}
+  EmailType:                   {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.email_type, type: keyword, lowercase: false}
+  EmailLabel:                  {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.email_label, type: keyword, lowercase: false}
+  EmailAddress:                {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.email_address, type: keyword, lowercase: false}
+  PhoneNumber:                 {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.phone_number, type: keyword, lowercase: false}
+  DisplayPhoneNumber:          {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.display_phone_number, type: keyword, lowercase: false}
+  PhoneNumberType:             {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.phone_number_type, type: keyword, lowercase: false}
+  PhoneNumberLabel:            {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.phone_number_label, type: keyword, lowercase: false}
+  PostalAddressType:           {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_type, type: keyword, lowercase: false}
+  PostalAddressLabel:          {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_label, type: keyword, lowercase: false}
+  PostalAddressStreet:         {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_street, type: keyword, lowercase: false}
+  PostalAddressCity:           {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_city, type: keyword, lowercase: false}
+  PostalAddressRegion:         {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_region, type: keyword, lowercase: false}
+  PostalAddressPostalCode:     {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_postal_code, type: keyword, lowercase: false}
+  PostalAddressCountryCode:    {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_country_code, type: keyword, lowercase: false}
+  PostalAddressDisplayAddress: {target: generic_collectors_sqle_cmd.windows_your_phone_contacts_database.postal_address_display_address, type: keyword, lowercase: false}
+  OSPath:                      {target: [file.path, generic_collectors_sqle_cmd.windows_your_phone_contacts_database.os_path], type: keyword, lowercase: false}

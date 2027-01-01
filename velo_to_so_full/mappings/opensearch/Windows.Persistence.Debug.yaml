@@ -1,0 +1,10 @@
+# Fields of Windows.Persistence.Debug to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Persistence.Debug
+fields:
+  KeyLastWriteTimestamp: {target: windows_persistence_debug.key_last_write_timestamp, type: keyword, lowercase: false}
+  _Key:                  {target: windows_persistence_debug.key, type: keyword, lowercase: false}
+  Program:               {target: windows_persistence_debug.program, type: keyword, lowercase: false}
+  Debugger:              {target: windows_persistence_debug.debugger, type: keyword, lowercase: false}

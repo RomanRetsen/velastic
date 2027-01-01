@@ -3,7 +3,7 @@ import json
 import pytest
 
 import rules_cli
-import velastic_cli
+import cli as velastic_cli
 from kibana import KibanaError, KibanaUnreachable
 from tests.test_rule_sync import add_folder, kibana_rule
 

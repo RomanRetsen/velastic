@@ -1,0 +1,34 @@
+# Example of vopen.yaml: vopen settings, shared by vopen_cli.py and
+# vopen_gui.py. Copy it to vopen.yaml (gitignored) next to this file, fill in
+# your values and remove what you don't need: every option has a default.
+# Command-line flags override these, then the VELO_OS_USER / VELO_OS_PASSWORD
+# environment variables.
+#
+# The password is never stored here: use VELO_OS_PASSWORD (or
+# --indexer-password, or the GUI's prompt).
+
+# Velociraptor: path to api_client.yaml (default: the repo root).
+# config: ../api_client.yaml
+
+# Wazuh indexer
+indexer_url: https://<wazuh-indexer-host>:9200
+indexer_user: <indexer-user>         # a limited user, not admin (see USAGE.md)
+# indexer_ca_file: /path/to/root-ca.pem  # Wazuh's own CA
+# indexer_verify_certs: true         # false = don't verify the TLS certificate
+# indexer_timeout: 120               # seconds per request before it is retried
+# allow_sensitive: false             # true = also export passwords, private keys, cookies...
+
+# Watch mode
+# hunt_prefix: export_               # only hunts whose description starts with this
+# poll_interval: 600                 # seconds between polls
+# auto_stop: true                    # stop a hunt once every online client has answered
+# max_attempts: 3                    # failed verifications before a hunt is given up
+# state_file: vopen-state.json       # which hunts were exported
+# schedules_file: vopen-schedules.yaml  # hunts to launch periodically; VElastic has its own
+
+# Paths and performance
+# mappings_dir: mappings/opensearch
+# log_dir: vopen-logs                # vopen.log and hunts/<hunt ID>.log
+# chunk_size: 2000                   # rows per bulk request
+# indexer_workers: 2                 # bulk requests sent at the same time
+# velo_timeout: 21600                # seconds a result query may run

@@ -1,0 +1,9 @@
+# Fields of Generic.Forensic.SQLiteHunter/Windows Search Service_BrowsingActivity to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Windows Search Service_BrowsingActivity"
+fields:
+  ItemPathDisplay:      {target: generic_forensic_sq_lite_hunter.windows_search_service_browsing_activity.item_path_display, type: keyword, lowercase: false}
+  Activity_ContentUri:  {target: generic_forensic_sq_lite_hunter.windows_search_service_browsing_activity.activity_content_uri, type: text, lowercase: false}
+  Activity_Description: {target: generic_forensic_sq_lite_hunter.windows_search_service_browsing_activity.activity_description, type: text, lowercase: false}

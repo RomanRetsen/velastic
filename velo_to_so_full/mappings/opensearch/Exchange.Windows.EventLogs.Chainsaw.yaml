@@ -1,0 +1,18 @@
+# Fields of Exchange.Windows.EventLogs.Chainsaw to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.EventLogs.Chainsaw
+fields:
+  EventTime:    {target: exchange_windows_event_logs_chainsaw.event_time, type: keyword, lowercase: false}
+  Detection:    {target: exchange_windows_event_logs_chainsaw.detection, type: keyword, lowercase: false}
+  Severity:     {target: exchange_windows_event_logs_chainsaw.severity, type: keyword, lowercase: false}
+  Status:       {target: exchange_windows_event_logs_chainsaw.status, type: keyword, lowercase: false}
+  "Rule Group": {target: exchange_windows_event_logs_chainsaw.rule_group, type: keyword, lowercase: false}
+  Computer:     {target: exchange_windows_event_logs_chainsaw.computer, type: keyword, lowercase: false}
+  Channel:      {target: exchange_windows_event_logs_chainsaw.channel, type: keyword, lowercase: false}
+  EventID:      {target: [event.code, exchange_windows_event_logs_chainsaw.event_id], type: keyword, lowercase: false}
+  _User:        {target: exchange_windows_event_logs_chainsaw.user, type: keyword, lowercase: false}
+  SystemData:   {target: exchange_windows_event_logs_chainsaw.system_data, type: keyword, lowercase: false}
+  EventData:    {target: exchange_windows_event_logs_chainsaw.event_data, type: keyword, lowercase: false}
+  Authors:      {target: exchange_windows_event_logs_chainsaw.authors, type: keyword, lowercase: false}

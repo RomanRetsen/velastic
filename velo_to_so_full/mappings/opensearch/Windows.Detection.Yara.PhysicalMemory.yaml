@@ -1,0 +1,11 @@
+# Fields of Windows.Detection.Yara.PhysicalMemory to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Detection.Yara.PhysicalMemory
+fields:
+  Rule:       {target: [rule.name, windows_detection_yara_physical_memory.rule], type: keyword, lowercase: false}
+  Meta:       {target: windows_detection_yara_physical_memory.meta, type: object}
+  HitOffset:  {target: windows_detection_yara_physical_memory.hit_offset, type: keyword, lowercase: false}
+  HitName:    {target: windows_detection_yara_physical_memory.hit_name, type: keyword, lowercase: false}
+  HitHexData: {target: windows_detection_yara_physical_memory.hit_hex_data, type: text, lowercase: false}

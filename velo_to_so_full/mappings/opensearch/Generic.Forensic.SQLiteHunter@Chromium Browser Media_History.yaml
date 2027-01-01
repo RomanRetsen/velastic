@@ -1,0 +1,14 @@
+# Fields of Generic.Forensic.SQLiteHunter/Chromium Browser Media_History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Forensic.SQLiteHunter/Chromium Browser Media_History"
+fields:
+  ID:               {target: generic_forensic_sq_lite_hunter.chromium_browser_media_history.id, type: keyword, lowercase: false}
+  URL:              {target: [url.full, generic_forensic_sq_lite_hunter.chromium_browser_media_history.url], type: keyword, lowercase: false}
+  WatchTimeSeconds: {target: generic_forensic_sq_lite_hunter.chromium_browser_media_history.watch_time_seconds, type: keyword, lowercase: false}
+  HasVideo:         {target: generic_forensic_sq_lite_hunter.chromium_browser_media_history.has_video, type: keyword, lowercase: false}
+  HasAudio:         {target: generic_forensic_sq_lite_hunter.chromium_browser_media_history.has_audio, type: keyword, lowercase: false}
+  LastUpdated:      {target: generic_forensic_sq_lite_hunter.chromium_browser_media_history.last_updated, type: date}
+  OriginID:         {target: generic_forensic_sq_lite_hunter.chromium_browser_media_history.origin_id, type: keyword, lowercase: false}
+  OSPath:           {target: [file.path, generic_forensic_sq_lite_hunter.chromium_browser_media_history.os_path], type: keyword, lowercase: false}

@@ -1,0 +1,32 @@
+# Fields of Exchange.Linux.Applications.Docker.Ps to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Mounts: a list of dictionaries; indexed as its JSON text (keyword), so its subfields
+#   are not separate fields
+# - Ports: a list of dictionaries; indexed as its JSON text (keyword), so its subfields
+#   are not separate fields
+# - columns are `docker ps --format json` fields; confirm on a real collection
+artifact: Exchange.Linux.Applications.Docker.Ps
+fields:
+  Command:         {target: exchange_linux_applications_docker_ps.command, type: text, lowercase: false}
+  CreatedAt:       {target: exchange_linux_applications_docker_ps.created_at, type: keyword, lowercase: false}
+  ID:              {target: exchange_linux_applications_docker_ps.id, type: keyword, lowercase: false}
+  Image:           {target: [process.executable, exchange_linux_applications_docker_ps.image], type: keyword, lowercase: false}
+  Labels:          {target: exchange_linux_applications_docker_ps.labels, type: object}
+  LocalVolumes:    {target: exchange_linux_applications_docker_ps.local_volumes, type: keyword, lowercase: false}
+  Mounts:          {target: exchange_linux_applications_docker_ps.mounts, type: keyword, lowercase: false}
+  Names:           {target: exchange_linux_applications_docker_ps.names, type: keyword, lowercase: false}
+  Networks:        {target: exchange_linux_applications_docker_ps.networks, type: keyword, lowercase: false}
+  Ports:           {target: exchange_linux_applications_docker_ps.ports, type: keyword, lowercase: false}
+  RunningFor:      {target: exchange_linux_applications_docker_ps.running_for, type: keyword, lowercase: false}
+  Size:            {target: exchange_linux_applications_docker_ps.size, type: keyword, lowercase: false}
+  State:           {target: exchange_linux_applications_docker_ps.state, type: keyword, lowercase: false}
+  Status:          {target: exchange_linux_applications_docker_ps.status, type: keyword, lowercase: false}
+  Id:              {target: exchange_linux_applications_docker_ps.id_2, type: keyword, lowercase: false}
+  ImageID:         {target: exchange_linux_applications_docker_ps.image_id, type: keyword, lowercase: false}
+  Created:         {target: exchange_linux_applications_docker_ps.created, type: long}
+  HostConfig:      {target: exchange_linux_applications_docker_ps.host_config, type: object}
+  Health:          {target: exchange_linux_applications_docker_ps.health, type: object}
+  NetworkSettings: {target: exchange_linux_applications_docker_ps.network_settings, type: object}

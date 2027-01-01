@@ -1,0 +1,11 @@
+# Fields of Windows.Analysis.EvidenceOfExecution/Timeline to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Analysis.EvidenceOfExecution/Timeline"
+fields:
+  Application:      {target: windows_analysis_evidence_of_execution.timeline.application, type: keyword, lowercase: false}
+  User:             {target: [user.name, windows_analysis_evidence_of_execution.timeline.user], type: keyword, lowercase: false}
+  LastModifiedTime: {target: windows_analysis_evidence_of_execution.timeline.last_modified_time, type: date}
+  LastExecutionTS:  {target: windows_analysis_evidence_of_execution.timeline.last_execution_ts, type: long}
+  _Source:          {target: windows_analysis_evidence_of_execution.timeline.source_artifact, type: keyword, lowercase: false}

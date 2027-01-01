@@ -1,0 +1,19 @@
+# Fields of Exchange.Linux.Sys.SystemdTimer to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Linux.Sys.SystemdTimer
+fields:
+  OSPath:                       {target: [file.path, exchange_linux_sys_systemd_timer.os_path], type: keyword, lowercase: false}
+  Name:                         {target: [file.name, exchange_linux_sys_systemd_timer.name], type: keyword, lowercase: false}
+  Size:                         {target: [file.size, exchange_linux_sys_systemd_timer.size], type: long}
+  Mode:                         {target: exchange_linux_sys_systemd_timer.mode, type: keyword, lowercase: false}
+  Mtime:                        {target: [file.mtime, exchange_linux_sys_systemd_timer.mtime], type: date}
+  Atime:                        {target: [file.accessed, exchange_linux_sys_systemd_timer.atime], type: date}
+  Ctime:                        {target: [file.ctime, exchange_linux_sys_systemd_timer.ctime], type: date}
+  Btime:                        {target: [file.created, exchange_linux_sys_systemd_timer.btime], type: date}
+  IsDir:                        {target: exchange_linux_sys_systemd_timer.is_dir, type: boolean}
+  IsLink:                       {target: exchange_linux_sys_systemd_timer.is_link, type: boolean}
+  Data:                         {target: exchange_linux_sys_systemd_timer.data, type: object}
+  FullPath:                     {target: exchange_linux_sys_systemd_timer.full_path, type: keyword, lowercase: false}
+  "read_file(filename=OSPath)": {target: exchange_linux_sys_systemd_timer.read_file_filename_os_path, type: text, lowercase: false}

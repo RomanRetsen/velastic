@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.Applications.LECmd to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Applications.LECmd
+fields:
+  SourceFile:       {target: exchange_windows_applications_le_cmd.source_file, type: keyword, lowercase: false}
+  LocalPath:        {target: exchange_windows_applications_le_cmd.local_path, type: keyword, lowercase: false}
+  Arguments:        {target: exchange_windows_applications_le_cmd.arguments, type: text, lowercase: false}
+  SourceCreated:    {target: exchange_windows_applications_le_cmd.source_created, type: keyword, lowercase: false}
+  SourceModified:   {target: exchange_windows_applications_le_cmd.source_modified, type: keyword, lowercase: false}
+  WorkingDirectory: {target: exchange_windows_applications_le_cmd.working_directory, type: keyword, lowercase: false}
+  RelativePath:     {target: exchange_windows_applications_le_cmd.relative_path, type: keyword, lowercase: false}
+  TargetCreated:    {target: exchange_windows_applications_le_cmd.target_created, type: keyword, lowercase: false}
+  TargetModified:   {target: exchange_windows_applications_le_cmd.target_modified, type: keyword, lowercase: false}
+  DriveType:        {target: exchange_windows_applications_le_cmd.drive_type, type: keyword, lowercase: false}
+  VolumeLabel:      {target: exchange_windows_applications_le_cmd.volume_label, type: keyword, lowercase: false}

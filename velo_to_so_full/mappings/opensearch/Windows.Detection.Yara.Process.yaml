@@ -1,0 +1,22 @@
+# Fields of Windows.Detection.Yara.Process to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - Tags: value shape not known, keyword assumed; rows are rejected if it holds a
+#   dictionary
+# - Meta: may be a dictionary, mapped as object; if it holds a plain value it is skipped,
+#   change it to keyword
+artifact: Windows.Detection.Yara.Process
+fields:
+  ProcessName: {target: [process.name, windows_detection_yara_process.process_name], type: keyword, lowercase: false}
+  ExePath:     {target: [process.executable, windows_detection_yara_process.exe_path], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, windows_detection_yara_process.command_line], type: keyword, lowercase: false}
+  Pid:         {target: [process.pid, windows_detection_yara_process.pid], type: long}
+  Rule:        {target: [rule.name, windows_detection_yara_process.rule], type: keyword, lowercase: false}
+  Tags:        {target: windows_detection_yara_process.tags, type: keyword, lowercase: false}
+  Meta:        {target: windows_detection_yara_process.meta, type: object}
+  YaraString:  {target: windows_detection_yara_process.yara_string, type: keyword, lowercase: false}
+  HitOffset:   {target: windows_detection_yara_process.hit_offset, type: keyword, lowercase: false}
+  HitContext:  {target: windows_detection_yara_process.hit_context, type: keyword, lowercase: false}
+  ProcessDump: {target: windows_detection_yara_process.process_dump, type: object}

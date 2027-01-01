@@ -1,0 +1,17 @@
+# Fields of Exchange.Windows.EventLogs.RDPClientActivity to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.EventLogs.RDPClientActivity
+fields:
+  Start:                   {target: exchange_windows_event_logs_rdp_client_activity.start, type: keyword, lowercase: false}
+  End:                     {target: exchange_windows_event_logs_rdp_client_activity.end, type: keyword, lowercase: false}
+  Duration:                {target: exchange_windows_event_logs_rdp_client_activity.duration, type: keyword, lowercase: false}
+  SourceUserSID:           {target: exchange_windows_event_logs_rdp_client_activity.source_user_sid, type: keyword, lowercase: false}
+  SourceUser:              {target: exchange_windows_event_logs_rdp_client_activity.source_user, type: object}
+  SourceHost:              {target: exchange_windows_event_logs_rdp_client_activity.source_host, type: keyword, lowercase: false}
+  DestinationHost:         {target: exchange_windows_event_logs_rdp_client_activity.destination_host, type: keyword, lowercase: false}
+  ConnectedDomain:         {target: exchange_windows_event_logs_rdp_client_activity.connected_domain, type: keyword, lowercase: false}
+  DestinationUsernameHash: {target: exchange_windows_event_logs_rdp_client_activity.destination_username_hash, type: keyword, lowercase: false}
+  DisconnectReasonID:      {target: exchange_windows_event_logs_rdp_client_activity.disconnect_reason_id, type: keyword, lowercase: false}
+  DisconnectReason:        {target: exchange_windows_event_logs_rdp_client_activity.disconnect_reason, type: keyword, lowercase: false}

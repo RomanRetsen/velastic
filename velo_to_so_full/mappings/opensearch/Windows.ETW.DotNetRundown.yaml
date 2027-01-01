@@ -1,0 +1,17 @@
+# Fields of Windows.ETW.DotNetRundown to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - EventData: may be a dictionary, mapped as object; if it holds a plain value it is
+#   skipped, change it to keyword
+artifact: Windows.ETW.DotNetRundown
+fields:
+  EventID:        {target: [event.code, windows_etw_dot_net_rundown.event_id], type: keyword, lowercase: false}
+  ProcessID:      {target: windows_etw_dot_net_rundown.process_id, type: keyword, lowercase: false}
+  ProcessName:    {target: [process.name, windows_etw_dot_net_rundown.process_name], type: keyword, lowercase: false}
+  ProcessPath:    {target: [process.executable, windows_etw_dot_net_rundown.process_path], type: keyword, lowercase: false}
+  System:         {target: windows_etw_dot_net_rundown.system, type: object}
+  EventData:      {target: windows_etw_dot_net_rundown.event_data, type: object}
+  ProviderGUID:   {target: windows_etw_dot_net_rundown.provider_guid, type: keyword, lowercase: false}
+  ProcessDetails: {target: windows_etw_dot_net_rundown.process_details, type: keyword, lowercase: false}

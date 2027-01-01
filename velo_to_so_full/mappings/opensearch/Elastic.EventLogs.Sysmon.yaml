@@ -1,0 +1,39 @@
+# Fields of Elastic.EventLogs.Sysmon to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL, checked against real results on the server).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from foreach column= (expands a column)
+artifact: Elastic.EventLogs.Sysmon
+fields:
+  ECS:         {target: elastic_event_logs_sysmon.ecs, type: keyword, lowercase: false}
+  ecs:         {target: elastic_event_logs_sysmon.ecs_2, type: object}
+  log:         {target: elastic_event_logs_sysmon.log, type: object}
+  event:       {target: elastic_event_logs_sysmon.event, type: object}
+  error:       {target: elastic_event_logs_sysmon.error, type: object}
+  rule:        {target: elastic_event_logs_sysmon.rule, type: object}
+  message:     {target: elastic_event_logs_sysmon.message, type: text, lowercase: false}
+  winlog:      {target: elastic_event_logs_sysmon.winlog, type: object}
+  process:     {target: elastic_event_logs_sysmon.process, type: object}
+  network:     {target: elastic_event_logs_sysmon.network, type: object}
+  source:      {target: elastic_event_logs_sysmon.source, type: object}
+  destination: {target: elastic_event_logs_sysmon.destination, type: object}
+  dns:         {target: elastic_event_logs_sysmon.dns, type: object}
+  file:        {target: elastic_event_logs_sysmon.file, type: object}
+  registry:    {target: elastic_event_logs_sysmon.registry, type: object}
+  # Subfields of the object fields above, typed (the objects index everything as keyword).
+  source.ip:                    {target: source.ip, type: ip}
+  source.port:                  {target: source.port, type: long}
+  destination.ip:               {target: destination.ip, type: ip}
+  destination.port:             {target: destination.port, type: long}
+  process.pid:                  {target: process.pid, type: long}
+  process.parent.pid:           {target: process.parent.pid, type: long}
+  process.name:                 {target: process.name, type: keyword, lowercase: false}
+  process.executable:           {target: process.executable, type: keyword, lowercase: false}
+  process.command_line:         {target: process.command_line, type: keyword, lowercase: false}
+  process.parent.executable:    {target: process.parent.executable, type: keyword, lowercase: false}
+  process.parent.command_line:  {target: process.parent.command_line, type: keyword, lowercase: false}
+  file.path:                    {target: file.path, type: keyword, lowercase: false}
+  registry.path:                {target: registry.path, type: keyword, lowercase: false}
+  dns.question.name:            {target: dns.question.name, type: keyword, lowercase: false}
+  event.created:                {target: event.created, type: date}

@@ -1,0 +1,20 @@
+# Fields of Windows.Applications.Firefox.Downloads to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.Applications.Firefox.Downloads
+fields:
+  User:           {target: [user.name, windows_applications_firefox_downloads.user], type: keyword, lowercase: false}
+  startTime:      {target: windows_applications_firefox_downloads.start_time, type: date}
+  endTime:        {target: windows_applications_firefox_downloads.end_time, type: date}
+  last_modified:  {target: windows_applications_firefox_downloads.last_modified, type: date}
+  id:             {target: windows_applications_firefox_downloads.id, type: keyword, lowercase: false}
+  name:           {target: windows_applications_firefox_downloads.name, type: keyword, lowercase: false}
+  url:            {target: [url.full, windows_applications_firefox_downloads.url], type: keyword, lowercase: false}
+  place_id:       {target: windows_applications_firefox_downloads.place_id, type: keyword, lowercase: false}
+  fileSize:       {target: windows_applications_firefox_downloads.file_size, type: object}
+  state:          {target: windows_applications_firefox_downloads.state, type: object}
+  localDirectory: {target: windows_applications_firefox_downloads.local_directory, type: keyword, lowercase: false}
+  flags:          {target: windows_applications_firefox_downloads.flags, type: keyword, lowercase: false}
+  expiration:     {target: windows_applications_firefox_downloads.expiration, type: keyword, lowercase: false}
+  type:           {target: windows_applications_firefox_downloads.type, type: keyword, lowercase: false}

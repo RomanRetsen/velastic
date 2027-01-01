@@ -1,0 +1,14 @@
+# Fields of Generic.Forensic.SQLiteHunter/Windows Search Service_SystemIndex_PropertyStore to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL; some of its columns could not be worked out).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - not found: columns from dynamic plugin items(); foreach column= (expands a column)
+artifact: "Generic.Forensic.SQLiteHunter/Windows Search Service_SystemIndex_PropertyStore"
+fields:
+  _value:                   {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_property_store.value, type: keyword, lowercase: false}
+  System_Search_GatherTime: {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_property_store.system_search_gather_time, type: keyword, lowercase: false}
+  System_Size:              {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_property_store.system_size, type: keyword, lowercase: false}
+  System_DateModified:      {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_property_store.system_date_modified, type: keyword, lowercase: false}
+  System_DateAccessed:      {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_property_store.system_date_accessed, type: keyword, lowercase: false}
+  System_DateCreated:       {target: generic_forensic_sq_lite_hunter.windows_search_service_system_index_property_store.system_date_created, type: keyword, lowercase: false}

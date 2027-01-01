@@ -1,0 +1,10 @@
+# Fields of Exchange.Windows.Registry.CVE_2021_40444 to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Registry.CVE_2021_40444
+fields:
+  ModifiedTime: {target: exchange_windows_registry_cve_2021_40444.modified_time, type: date}
+  KeyPath:      {target: [registry.path, exchange_windows_registry_cve_2021_40444.key_path], type: keyword, lowercase: false}
+  Value:        {target: exchange_windows_registry_cve_2021_40444.value, type: text, lowercase: false}
+  Description:  {target: exchange_windows_registry_cve_2021_40444.description, type: text, lowercase: false}

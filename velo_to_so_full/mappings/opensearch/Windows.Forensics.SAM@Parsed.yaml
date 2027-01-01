@@ -1,0 +1,13 @@
+# Fields of Windows.Forensics.SAM/Parsed to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Windows.Forensics.SAM/Parsed"
+fields:
+  Key:                      {target: windows_forensics_sam.parsed.key, type: keyword, lowercase: false}
+  Hive:                     {target: windows_forensics_sam.parsed.hive, type: keyword, lowercase: false}
+  _F:                       {target: windows_forensics_sam.parsed.f, type: keyword, lowercase: false}
+  _V:                       {target: windows_forensics_sam.parsed.v, type: keyword, lowercase: false}
+  _SupplementalCredentials: {target: windows_forensics_sam.parsed.supplemental_credentials, type: keyword, lowercase: false}
+  ParsedF:                  {target: windows_forensics_sam.parsed.parsed_f, type: object}
+  ParsedV:                  {target: windows_forensics_sam.parsed.parsed_v, type: object}

@@ -1,0 +1,12 @@
+# Fields of Exchange.Windows.Applications.AnyDesk.LogParser to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Exchange.Windows.Applications.AnyDesk.LogParser
+fields:
+  Date:              {target: exchange_windows_applications_any_desk_log_parser.date, type: keyword, lowercase: false}
+  PPID:              {target: exchange_windows_applications_any_desk_log_parser.ppid, type: keyword, lowercase: false}
+  PID:               {target: exchange_windows_applications_any_desk_log_parser.pid, type: keyword, lowercase: false}
+  Message:           {target: [message, exchange_windows_applications_any_desk_log_parser.message], type: text, lowercase: false}
+  ExternalIPAddress: {target: exchange_windows_applications_any_desk_log_parser.external_ip_address, type: keyword, lowercase: false}
+  RemoteIP:          {target: exchange_windows_applications_any_desk_log_parser.remote_ip, type: keyword, lowercase: false}

@@ -1,0 +1,58 @@
+# Fields of Exchange.Windows.Veeam.RestorePoints.BackupFiles to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+# To check:
+# - list from split(): keyword assumed (rejected if its items are dictionaries)
+artifact: Exchange.Windows.Veeam.RestorePoints.BackupFiles
+fields:
+  DisplayName:             {target: exchange_windows_veeam_restore_points_backup_files.display_name, type: keyword, lowercase: false}
+  CreationTimeUTC:         {target: exchange_windows_veeam_restore_points_backup_files.creation_time_utc, type: date}
+  CompletionTimeUTC:       {target: exchange_windows_veeam_restore_points_backup_files.completion_time_utc, type: date}
+  ApproximateSize:         {target: exchange_windows_veeam_restore_points_backup_files.approximate_size, type: keyword, lowercase: false}
+  DisksCapacity:           {target: exchange_windows_veeam_restore_points_backup_files.disks_capacity, type: keyword, lowercase: false}
+  RestorePointNumber:      {target: exchange_windows_veeam_restore_points_backup_files.restore_point_number, type: keyword, lowercase: false}
+  RestorePointType:        {target: exchange_windows_veeam_restore_points_backup_files.restore_point_type, type: keyword, lowercase: false}
+  HostName:                {target: exchange_windows_veeam_restore_points_backup_files.host_name, type: keyword, lowercase: false}
+  HostInstanceID:          {target: exchange_windows_veeam_restore_points_backup_files.host_instance_id, type: keyword, lowercase: false}
+  BackupFile:              {target: exchange_windows_veeam_restore_points_backup_files.backup_file, type: keyword, lowercase: false}
+  BackupFilePath:          {target: exchange_windows_veeam_restore_points_backup_files.backup_file_path, type: keyword, lowercase: false}
+  ExtractableFilesSize:    {target: exchange_windows_veeam_restore_points_backup_files.extractable_files_size, type: keyword, lowercase: false}
+  BackupSize:              {target: exchange_windows_veeam_restore_points_backup_files.backup_size, type: keyword, lowercase: false}
+  DataSize:                {target: exchange_windows_veeam_restore_points_backup_files.data_size, type: keyword, lowercase: false}
+  DeduplicationRatio:      {target: exchange_windows_veeam_restore_points_backup_files.deduplication_ratio, type: keyword, lowercase: false}
+  CompressionRatio:        {target: exchange_windows_veeam_restore_points_backup_files.compression_ratio, type: keyword, lowercase: false}
+  VirtualType:             {target: exchange_windows_veeam_restore_points_backup_files.virtual_type, type: keyword, lowercase: false}
+  VMName:                  {target: exchange_windows_veeam_restore_points_backup_files.vm_name, type: keyword, lowercase: false}
+  Memory:                  {target: exchange_windows_veeam_restore_points_backup_files.memory, type: keyword, lowercase: false}
+  GuestOSName:             {target: exchange_windows_veeam_restore_points_backup_files.guest_os_name, type: keyword, lowercase: false}
+  GuestOSType:             {target: exchange_windows_veeam_restore_points_backup_files.guest_os_type, type: keyword, lowercase: false}
+  GuestDNSName:            {target: exchange_windows_veeam_restore_points_backup_files.guest_dns_name, type: keyword, lowercase: false}
+  GuestIP:                 {target: exchange_windows_veeam_restore_points_backup_files.guest_ip, type: keyword, lowercase: false}
+  GuestToolsStatus:        {target: exchange_windows_veeam_restore_points_backup_files.guest_tools_status, type: keyword, lowercase: false}
+  GuestToolsVersionStatus: {target: exchange_windows_veeam_restore_points_backup_files.guest_tools_version_status, type: keyword, lowercase: false}
+  State:                   {target: exchange_windows_veeam_restore_points_backup_files.state, type: keyword, lowercase: false}
+  Type:                    {target: exchange_windows_veeam_restore_points_backup_files.type, type: keyword, lowercase: false}
+  Algorithm:               {target: exchange_windows_veeam_restore_points_backup_files.algorithm, type: keyword, lowercase: false}
+  HealthStatus:            {target: exchange_windows_veeam_restore_points_backup_files.health_status, type: keyword, lowercase: false}
+  HasIndex:                {target: exchange_windows_veeam_restore_points_backup_files.has_index, type: keyword, lowercase: false}
+  HasExchange:             {target: exchange_windows_veeam_restore_points_backup_files.has_exchange, type: keyword, lowercase: false}
+  HasSharePoint:           {target: exchange_windows_veeam_restore_points_backup_files.has_share_point, type: keyword, lowercase: false}
+  HasSQL:                  {target: exchange_windows_veeam_restore_points_backup_files.has_sql, type: keyword, lowercase: false}
+  HasAD:                   {target: exchange_windows_veeam_restore_points_backup_files.has_ad, type: keyword, lowercase: false}
+  HasOracle:               {target: exchange_windows_veeam_restore_points_backup_files.has_oracle, type: keyword, lowercase: false}
+  HasPostgreSQL:           {target: exchange_windows_veeam_restore_points_backup_files.has_postgre_sql, type: keyword, lowercase: false}
+  HasVeeamArchiver:        {target: exchange_windows_veeam_restore_points_backup_files.has_veeam_archiver, type: keyword, lowercase: false}
+  IsCorrupted:             {target: exchange_windows_veeam_restore_points_backup_files.is_corrupted, type: keyword, lowercase: false}
+  IsRecheckCorrupted:      {target: exchange_windows_veeam_restore_points_backup_files.is_recheck_corrupted, type: keyword, lowercase: false}
+  IsConsistent:            {target: exchange_windows_veeam_restore_points_backup_files.is_consistent, type: keyword, lowercase: false}
+  IsPartialActiveFull:     {target: exchange_windows_veeam_restore_points_backup_files.is_partial_active_full, type: keyword, lowercase: false}
+  ProductVersion:          {target: exchange_windows_veeam_restore_points_backup_files.product_version, type: keyword, lowercase: false}
+  ProductVersionFlags:     {target: exchange_windows_veeam_restore_points_backup_files.product_version_flags, type: keyword, lowercase: false}
+  ProductIsRentalLicense:  {target: exchange_windows_veeam_restore_points_backup_files.product_is_rental_license, type: keyword, lowercase: false}
+  JobName:                 {target: exchange_windows_veeam_restore_points_backup_files.job_name, type: keyword, lowercase: false}
+  PolicyName:              {target: exchange_windows_veeam_restore_points_backup_files.policy_name, type: keyword, lowercase: false}
+  BackupEncryptionState:   {target: exchange_windows_veeam_restore_points_backup_files.backup_encryption_state, type: keyword, lowercase: false}
+  PreviousFileInChain:     {target: exchange_windows_veeam_restore_points_backup_files.previous_file_in_chain, type: keyword, lowercase: false}
+  ExtractName:             {target: exchange_windows_veeam_restore_points_backup_files.extract_name, type: keyword, lowercase: false}
+  ExtractID:               {target: exchange_windows_veeam_restore_points_backup_files.extract_id, type: keyword, lowercase: false}

@@ -1,0 +1,8 @@
+# Fields of Exchange.Linux.Forensics.Targets/CertificateTargets to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Exchange.Linux.Forensics.Targets/CertificateTargets"
+fields:
+  OSPath: {target: [file.path, exchange_linux_forensics_targets.certificate_targets.os_path], type: keyword, lowercase: false}
+  Upload: {target: exchange_linux_forensics_targets.certificate_targets.upload, type: object}

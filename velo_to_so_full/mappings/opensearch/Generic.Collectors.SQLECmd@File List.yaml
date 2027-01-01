@@ -1,0 +1,26 @@
+# Fields of Generic.Collectors.SQLECmd/File List to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/File List"
+fields:
+  ID:        {target: generic_collectors_sqle_cmd.file_list.id, type: keyword, lowercase: false}
+  FolderID:  {target: generic_collectors_sqle_cmd.file_list.folder_id, type: keyword, lowercase: false}
+  ItemNO:    {target: generic_collectors_sqle_cmd.file_list.item_no, type: keyword, lowercase: false}
+  IsFolder:  {target: generic_collectors_sqle_cmd.file_list.is_folder, type: keyword, lowercase: false}
+  FileName:  {target: generic_collectors_sqle_cmd.file_list.file_name, type: keyword, lowercase: false}
+  IsTag:     {target: generic_collectors_sqle_cmd.file_list.is_tag, type: keyword, lowercase: false}
+  Ratings:   {target: generic_collectors_sqle_cmd.file_list.ratings, type: keyword, lowercase: false}
+  XPRating:  {target: generic_collectors_sqle_cmd.file_list.xp_rating, type: keyword, lowercase: false}
+  FileTime:  {target: generic_collectors_sqle_cmd.file_list.file_time, type: keyword, lowercase: false}
+  ExifTime:  {target: generic_collectors_sqle_cmd.file_list.exif_time, type: keyword, lowercase: false}
+  FileSize:  {target: generic_collectors_sqle_cmd.file_list.file_size, type: keyword, lowercase: false}
+  Width:     {target: generic_collectors_sqle_cmd.file_list.width, type: keyword, lowercase: false}
+  Height:    {target: generic_collectors_sqle_cmd.file_list.height, type: keyword, lowercase: false}
+  Pages:     {target: generic_collectors_sqle_cmd.file_list.pages, type: keyword, lowercase: false}
+  ImageType: {target: generic_collectors_sqle_cmd.file_list.image_type, type: keyword, lowercase: false}
+  ImgSize1:  {target: generic_collectors_sqle_cmd.file_list.img_size1, type: keyword, lowercase: false}
+  ImgSize2:  {target: generic_collectors_sqle_cmd.file_list.img_size2, type: keyword, lowercase: false}
+  Img1:      {target: generic_collectors_sqle_cmd.file_list.img1, type: keyword, lowercase: false}
+  Img2:      {target: generic_collectors_sqle_cmd.file_list.img2, type: keyword, lowercase: false}
+  OSPath:    {target: [file.path, generic_collectors_sqle_cmd.file_list.os_path], type: keyword, lowercase: false}

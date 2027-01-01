@@ -1,0 +1,15 @@
+# Fields of Windows.System.DNSCache to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Windows.System.DNSCache
+fields:
+  Name:         {target: windows_system_dns_cache.name, type: keyword, lowercase: false}
+  Record:       {target: windows_system_dns_cache.record, type: keyword, lowercase: false}
+  RecordType:   {target: windows_system_dns_cache.record_type, type: keyword, lowercase: false}
+  _RecordType:  {target: windows_system_dns_cache.record_type_2, type: keyword, lowercase: false}
+  TTL:          {target: windows_system_dns_cache.ttl, type: long}
+  QueryStatus:  {target: windows_system_dns_cache.query_status, type: keyword, lowercase: false}
+  _QueryStatus: {target: windows_system_dns_cache.query_status_2, type: keyword, lowercase: false}
+  SectionType:  {target: windows_system_dns_cache.section_type, type: keyword, lowercase: false}
+  _SectionType: {target: windows_system_dns_cache.section_type_2, type: keyword, lowercase: false}

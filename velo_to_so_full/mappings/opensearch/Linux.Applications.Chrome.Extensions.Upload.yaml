@@ -1,0 +1,12 @@
+# Fields of Linux.Applications.Chrome.Extensions.Upload to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Linux.Applications.Chrome.Extensions.Upload
+fields:
+  OSPath: {target: [file.path, linux_applications_chrome_extensions_upload.os_path], type: keyword, lowercase: false}
+  Mtime:  {target: [file.mtime, linux_applications_chrome_extensions_upload.mtime], type: date}
+  Ctime:  {target: [file.ctime, linux_applications_chrome_extensions_upload.ctime], type: date}
+  User:   {target: [user.name, linux_applications_chrome_extensions_upload.user], type: keyword, lowercase: false}
+  Uid:    {target: [user.id, linux_applications_chrome_extensions_upload.uid], type: keyword, lowercase: false}
+  Upload: {target: linux_applications_chrome_extensions_upload.upload, type: object}

@@ -1,0 +1,14 @@
+# Fields of Windows.Applications.Firefox.History to index. Anything not listed here is dropped.
+# Each entry: <Velociraptor field>: {target: <dotted ECS field>, type: <ES type>}
+# Valid types: keyword, text, ip, long, double, date, boolean
+# @timestamp is the export time; the actual visit time is in event.start.
+artifact: Windows.Applications.Firefox.History
+fields:
+  url_visited: {target: url.original,                     type: keyword, lowercase: false}
+  User:        {target: user.name,                        type: keyword, lowercase: false}
+  visit_time:  {target: event.start,                      type: date}
+  # Not standard ECS fields:
+  title:       {target: velociraptor.firefox.title,       type: text, lowercase: false}
+  visit_count: {target: velociraptor.firefox.visit_count, type: long}
+  # 0/1 flag, so long rather than boolean (ES booleans reject numbers)
+  typed:       {target: velociraptor.firefox.typed,       type: long}

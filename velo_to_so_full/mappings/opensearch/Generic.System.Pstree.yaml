@@ -1,0 +1,16 @@
+# Fields of Generic.System.Pstree to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: Generic.System.Pstree
+fields:
+  Pid:         {target: generic_system_pstree.pid, type: keyword, lowercase: false}
+  Ppid:        {target: generic_system_pstree.ppid, type: keyword, lowercase: false}
+  Name:        {target: generic_system_pstree.name, type: keyword, lowercase: false}
+  Username:    {target: [user.name, generic_system_pstree.username], type: keyword, lowercase: false}
+  Exe:         {target: [process.executable, generic_system_pstree.exe], type: keyword, lowercase: false}
+  CommandLine: {target: [process.command_line, generic_system_pstree.command_line], type: keyword, lowercase: false}
+  StartTime:   {target: generic_system_pstree.start_time, type: date}
+  EndTime:     {target: generic_system_pstree.end_time, type: date}
+  CallChain:   {target: generic_system_pstree.call_chain, type: keyword, lowercase: false}
+  PSTree:      {target: generic_system_pstree.ps_tree, type: keyword, lowercase: false}

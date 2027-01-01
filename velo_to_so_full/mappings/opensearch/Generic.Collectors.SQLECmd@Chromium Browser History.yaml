@@ -1,0 +1,18 @@
+# Fields of Generic.Collectors.SQLECmd/Chromium Browser History to index. Anything not listed here is dropped.
+# Generated 2026-12-17 from the artifact definition on the Velociraptor server (its VQL).
+# Every column found is listed (under its own namespace, plus an ECS field where
+# the type is certain). Valid types: keyword, text, ip, long, double, date, boolean, object.
+artifact: "Generic.Collectors.SQLECmd/Chromium Browser History"
+fields:
+  ID:                      {target: generic_collectors_sqle_cmd.chromium_browser_history.id, type: keyword, lowercase: false}
+  "VisitTime (UTC)":       {target: generic_collectors_sqle_cmd.chromium_browser_history.visit_time_utc, type: keyword, lowercase: false}
+  "LastVisitedTime (UTC)": {target: generic_collectors_sqle_cmd.chromium_browser_history.last_visited_time_utc, type: keyword, lowercase: false}
+  URLTitle:                {target: generic_collectors_sqle_cmd.chromium_browser_history.url_title, type: keyword, lowercase: false}
+  URL:                     {target: [url.full, generic_collectors_sqle_cmd.chromium_browser_history.url], type: keyword, lowercase: false}
+  VisitCount:              {target: generic_collectors_sqle_cmd.chromium_browser_history.visit_count, type: keyword, lowercase: false}
+  TypedCount:              {target: generic_collectors_sqle_cmd.chromium_browser_history.typed_count, type: keyword, lowercase: false}
+  Hidden:                  {target: generic_collectors_sqle_cmd.chromium_browser_history.hidden, type: keyword, lowercase: false}
+  VisitID:                 {target: generic_collectors_sqle_cmd.chromium_browser_history.visit_id, type: keyword, lowercase: false}
+  FromVisitID:             {target: generic_collectors_sqle_cmd.chromium_browser_history.from_visit_id, type: keyword, lowercase: false}
+  VisitDurationInSeconds:  {target: generic_collectors_sqle_cmd.chromium_browser_history.visit_duration_in_seconds, type: keyword, lowercase: false}
+  OSPath:                  {target: [file.path, generic_collectors_sqle_cmd.chromium_browser_history.os_path], type: keyword, lowercase: false}
