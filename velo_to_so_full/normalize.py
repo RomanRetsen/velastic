@@ -7,7 +7,7 @@ artifact's mapping file (see mappings.py), each renamed to its ECS target.
 Fields not in the mapping are dropped."""
 import datetime
 
-from es_index import event_dataset
+from bulk_index import event_dataset
 from mappings import TIMESTAMP, apply_mapping, set_dotted
 
 

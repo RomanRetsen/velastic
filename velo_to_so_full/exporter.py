@@ -9,7 +9,6 @@ import os
 import time
 from dataclasses import dataclass
 
-import elasticsearch
 import grpc
 
 from velociraptor import (
@@ -33,15 +32,9 @@ from velociraptor import (
 from mappings import MappingError, detail_fields, load_mappings, missing_fields
 from sensitive import SENSITIVE, describe_sensitive, sensitive_mappings, warn_sensitive
 from normalize import normalize_row_full
-from es_index import (
-    stream_index,
-    ActionStream,
-    count_hunt_docs,
-    ensure_added_fields,
-    ensure_index_template,
-    DEFAULT_CHUNK_SIZE,
-    DEFAULT_ES_WORKERS,
-)
+from backend import (count_hunt_docs, ensure_added_fields, ensure_index_template, may_pass, server_down,
+                     stream_index)
+from bulk_index import DEFAULT_CHUNK_SIZE, DEFAULT_ES_WORKERS, ActionStream
 from state import (load_state, save_state, is_exported, is_failed, is_skipped, mark_exported, record_failure,
                    skipped_names)
 from velastic_log import FIELD_MISMATCH, hunt_context, log, progress_log
@@ -90,16 +83,13 @@ def _server_down(exc: Exception) -> bool:
     artifacts would fail the same way."""
     if isinstance(exc, grpc.RpcError):
         return exc.code() in (grpc.StatusCode.UNAVAILABLE, grpc.StatusCode.UNAUTHENTICATED)
-    return isinstance(exc, (ConnectionError, elasticsearch.ConnectionError, elasticsearch.ConnectionTimeout,
-                            elasticsearch.AuthenticationException))
+    return isinstance(exc, ConnectionError) or server_down(exc)
 
 
 def _may_pass(exc: Exception) -> bool:
     """True for an error that says more about the server than the artifact
     (overloaded, timed out, no permission yet): it uses up no attempt."""
-    if isinstance(exc, elasticsearch.ApiError):
-        return exc.status_code in (403, 408, 429) or exc.status_code >= 500
-    return isinstance(exc, grpc.RpcError)
+    return isinstance(exc, grpc.RpcError) or may_pass(exc)
 
 
 def check_cancel(cancel) -> None:
@@ -292,7 +282,7 @@ def check_fields(velo_config: dict, hunt_id: str, artifacts: list, mappings: dic
 def verify_artifact(es, hunt_id: str, artifact: str, rows: int, expected: int, result) -> str | None:
     """Return why the import is incomplete, or None if it is verified.
     `rows` is how many rows were sent, `expected` how many distinct _ids they
-    had (every row has its own, see es_index.ActionStream), `result` the
+    had (every row has its own, see bulk_index.ActionStream), `result` the
     BulkResult."""
     if result.failed:
         item = next(iter(result.samples[0].values()), {})
@@ -377,17 +367,17 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
 
     problems = []
     permanent = True
-    may_pass = False
+    retry_later = False
 
     def artifact_failed(message: str, exc: Exception, retry: bool) -> None:
         """Note the error and go on with the next artifact, unless a server is down."""
-        nonlocal permanent, may_pass
+        nonlocal permanent, retry_later
         if _server_down(exc):
             raise SystemExit(message) from exc
         log.error(message)
         problems.append(message)
         permanent = False
-        may_pass = may_pass or retry
+        retry_later = retry_later or retry
 
     for artifact in to_export:
         check_cancel(cancel)
@@ -437,7 +427,7 @@ def _export_hunt(velo_config: dict, es, hunt_id: str, mappings: dict, settings: 
             problems.append(f"{artifact}: {problem}")
             permanent = permanent and 0 < result.failed == result.invalid
 
-    if may_pass:
+    if retry_later:
         raise SystemExit(f"export of {hunt_id} is incomplete: {'; '.join(problems)}")
     if problems:
         raise ExportVerificationError(f"verification failed for {hunt_id}: {'; '.join(problems)}", permanent)

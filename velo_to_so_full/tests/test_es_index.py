@@ -5,6 +5,7 @@ import time
 
 import pytest
 
+import es_index
 from es_index import (
     normalized_artifact_name,
     index_name_for_artifact,
@@ -431,3 +432,25 @@ def test_bulk_result_counts_rows_with_invalid_data():
     b.add_failure({"create": {"status": 409}})
     a.merge(b)
     assert (a.failed, a.invalid, a.conflicts) == (2, 1, 1)
+
+
+def test_server_down_and_may_pass():
+    from elastic_transport import ApiResponseMeta, HttpHeaders, NodeConfig
+    import elasticsearch
+
+    def api_error(kind, status):
+        meta = ApiResponseMeta(status, "1.1", HttpHeaders(), 0.1, NodeConfig("https", "x", 9200))
+        return kind("m", meta, {})
+
+    assert es_index.server_down(elasticsearch.ConnectionError("x"))
+    assert es_index.server_down(elasticsearch.ConnectionTimeout("x"))
+    assert es_index.server_down(api_error(elasticsearch.AuthenticationException, 401))
+    assert not es_index.server_down(ValueError())
+    assert [es_index.may_pass(api_error(elasticsearch.ApiError, s)) for s in (400, 403, 408, 429, 503)] == [
+        False, True, True, True, True]
+
+
+def test_the_backend_has_every_function_of_the_selected_module():
+    import backend
+    for name in backend.NAMES:
+        assert getattr(backend, name) is getattr(es_index, name)

@@ -8,8 +8,8 @@ import threading
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
-from es_index import (CHECK_TIMEOUT, LoginRejected, without_userinfo, ensure_index_template, es_info,
-                      index_name_for_artifact, make_es_client, rollover)
+from backend import ensure_index_template, es_info, make_es_client, rollover
+from bulk_index import CHECK_TIMEOUT, LoginRejected, index_name_for_artifact, without_userinfo
 from exporter import (ExportCancelled, ExportObserver, ExportSettings, check_cancel, export_and_record, poll_once,
                       reload_mappings)
 from mappings import load_mappings

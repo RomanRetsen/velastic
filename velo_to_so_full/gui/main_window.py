@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMe
 import config
 from account_baseline import DEFAULT_BASELINE_PATH
 from ecs_hints import DEFAULT_HINTS_PATH
-from es_index import LOGIN_REJECTED
+from bulk_index import LOGIN_REJECTED
 from gui.accounts_dialog import AccountsDialog
 from gui.ecs_hints_dialog import EcsHintsDialog
 from gui.export_dialog import ExportDialog

@@ -12,7 +12,8 @@ import sys
 import time
 
 import config
-from es_index import CHECK_TIMEOUT, without_userinfo, es_info, make_es_client
+from backend import es_info, make_es_client
+from bulk_index import CHECK_TIMEOUT, without_userinfo
 from exporter import ExportSettings, export_and_record, poll_once, reload_mappings
 from instance_lock import InstanceLocked, acquire
 from mappings import MappingError, load_mappings

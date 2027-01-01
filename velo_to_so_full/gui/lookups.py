@@ -5,7 +5,8 @@ the artifact list, connection checks). Call them through
 gui.tasks.run_in_background, never on the UI thread."""
 import accounts
 import velociraptor as velo
-from es_index import CHECK_TIMEOUT, es_info, make_es_client
+from backend import es_info, make_es_client
+from bulk_index import CHECK_TIMEOUT
 from network_map import NetworkMap, build_map
 
 
