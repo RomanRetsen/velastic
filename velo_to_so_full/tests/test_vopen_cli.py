@@ -17,7 +17,8 @@ def vopen(tmp_path, *args, **env):
 
 
 def test_help_is_about_the_indexer(tmp_path):
-    text = vopen(tmp_path, "--help").stdout
+    # Without the repository's path, which the defaults show: its folder may be called velastic.
+    text = vopen(tmp_path, "--help").stdout.replace(str(TOOL.parent), "")
     assert "--indexer-url" in text and "vopen-state.json" in text
     for word in ("--rules", "Kibana", "--es-", "Elasticsearch", "VElastic", "velastic"):
         assert word not in text, word
