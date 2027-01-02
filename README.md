@@ -29,6 +29,7 @@ anything that matches `logs-*` sees them.
 | [`velo_to_so_full/`](velo_to_so_full/) | **VElastic**: the exporter. CLI (`velastic_cli.py`) and PyQt6 GUI (`velastic_gui.py`) over a shared core; `vopen_cli.py` and `vopen_gui.py` are the same for OpenSearch and Wazuh. |
 | [`velo_to_so_full/mappings/elasticsearch/`](velo_to_so_full/mappings/elasticsearch/) | One YAML allowlist per artifact: which fields to export, their ECS names and Elasticsearch types. vopen has its own copies in [`mappings/opensearch/`](velo_to_so_full/mappings/opensearch/). |
 | [`tools/query_velo.py`](tools/query_velo.py) | Small CLI to run any VQL query over the gRPC API and print the rows as JSON lines (also used to launch hunts). |
+| [`tools/create_vopen_user.py`](tools/create_vopen_user.py) | Creates the limited Wazuh user `vopen` exports with (see [INSTALL.md](INSTALL.md) §3.3). |
 | [`detection-rules/`](detection-rules/) | Elastic detection rules (EQL, KQL, ES\|QL) over the exported data, one folder per rule: `confirmed/` (run in Kibana, with the Kibana export) and `proposed/` (not yet tested). |
 | [`custom-velo-hunts/`](custom-velo-hunts/) | Custom Velociraptor artifacts the rules need (e.g. IIS logs). |
 | [`docs/`](docs/) | Architecture diagrams, the presentations and the video guide. |

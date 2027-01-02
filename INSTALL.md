@@ -6,7 +6,8 @@ scratch. There are three parts, plus optional extras:
 1. **Velociraptor server**: expose the gRPC API and create a dedicated API user.
 2. **Workstation**: install Python dependencies and the API credentials.
 3. **Elasticsearch**: open Elasticsearch to the workstation and, optionally,
-   create a least-privilege Elasticsearch user.
+   create a least-privilege Elasticsearch user. For OpenSearch or Wazuh
+   (`vopen`), follow §3.3 instead.
 4. **First run**, then optionally the **custom artifacts and detection rules**.
 
 The "workstation" is whatever machine runs these scripts. It can be the
@@ -292,6 +293,73 @@ and in any screenshot of the terminal:
 read -rsp 'ES password: ' VELO_ES_PASSWORD && export VELO_ES_PASSWORD
 ```
 
+### 3.3 For vopen: open the Wazuh indexer and create its user
+
+Instead of §3.1 and §3.2, if you export to Wazuh. Done on Wazuh 5.0.0 with
+everything on one Ubuntu server. The "Wazuh indexer" is Wazuh's OpenSearch.
+
+**Step 1: let other machines reach port 9200.** The indexer only accepts
+connections from its own server at first. On the Wazuh server:
+
+```bash
+sudo cp -p /etc/wazuh-indexer/opensearch.yml /etc/wazuh-indexer/opensearch.yml.bak
+sudo grep -n 'http.host' /etc/wazuh-indexer/opensearch.yml   # should print nothing
+printf '\nhttp.host: 0.0.0.0\n' | sudo tee -a /etc/wazuh-indexer/opensearch.yml
+sudo systemctl restart wazuh-indexer
+sudo ss -ltnp | grep -E '9200|9300'
+```
+
+- If `grep` prints a line without a `#`, edit that line instead of adding one.
+- Afterwards 9200 should show `*`, and 9300 still `127.0.0.1`. Use `http.host`,
+  not `network.host`, which would also open 9300, the cluster's internal port.
+- If `sudo ufw status` says `active`, allow your network:
+  `sudo ufw allow from <your-network>/24 to any port 9200 proto tcp`.
+- Never forward port 9200 to the internet.
+
+To undo it, copy `opensearch.yml.bak` back and restart `wazuh-indexer`.
+
+**Step 2: copy the CA certificate to the workstation.** Print it on the Wazuh
+server and save the text on the workstation as `wazuh-root-ca.pem`. Take the
+`.pem` only, never `root-ca.key`:
+
+```bash
+sudo cat /etc/wazuh-indexer/ca/root-ca.pem
+```
+
+Then check from the workstation. `401` is the right answer: the server is
+reached, its certificate is trusted, and it wants a login.
+
+```bash
+curl --cacert wazuh-root-ca.pem -o /dev/null -w '%{http_code}\n' https://<wazuh-server>:9200/
+```
+
+**Step 3: create the user `vopen`.** On the workstation:
+
+```bash
+python3 tools/create_vopen_user.py https://<wazuh-server>:9200 wazuh-root-ca.pem
+```
+
+It asks for the password of Wazuh's `admin` and for a new one for `vopen`
+(Wazuh refuses weak ones), and ends with `vopen can log in`. The user can
+export, but not delete or read anything outside `logs-velociraptor.*`.
+
+**Step 4: settings.** In `velo_to_so_full/`, copy `vopen.example.yaml` to
+`vopen.yaml` and set:
+
+```yaml
+indexer_url: https://<wazuh-server>:9200
+indexer_user: vopen
+indexer_ca_file: /path/to/wazuh-root-ca.pem
+```
+
+Start `python3 vopen_gui.py`, enter the password and export a hunt.
+
+**Step 5: see the results.** In the Wazuh dashboard, open **Dashboards
+Management → Index patterns** (not Index Management;
+`https://<wazuh-server>/app/management/opensearch-dashboards/indexPatterns`) and
+create the index pattern `logs-velociraptor.*` with `@timestamp` as its time
+field. It's what Kibana calls a data view. Then pick it in Discover, top left.
+
 ---
 
 ## 4. First end-to-end run
@@ -349,6 +417,8 @@ and the settings that matter; read the
 | Loading `client.config.yaml` fails or it has no client key | Wrong file. You need the `config api_client` output (§1.2). |
 | A hunt never gets exported | It's still `RUNNING` (an online client hasn't answered, or `auto_stop` is off: wait for it to expire, or use `hunt_update(hunt_id='H.xxxx', stop=TRUE)`), it was created paused, its description lacks the `export_` prefix, it has no mapping (`velo_to_so_full`), or it's already in `velastic-state.json` (as exported, or under `failed_hunts` with the reason). |
 | Elasticsearch `401` / `403` | Wrong credentials, or the ES role lacks a privilege (§3.2). |
+| vopen: `Connection refused` on 9200 | The Wazuh indexer only listens on its own server (§3.3 Step 1). |
+| vopen: `CERTIFICATE_VERIFY_FAILED` | `indexer_ca_file` isn't this server's `root-ca.pem`, or the address isn't one its certificate covers (§3.3 Step 2). |
 | `velastic already running (pid …)` | Only one VElastic process (CLI or GUI) runs at a time. Close the other one, or wait for it to finish. |
 | GUI fails to start with a Qt `xcb` platform plugin error | Install `libxcb-cursor0` (§2). |
 | An EQL rule validates but never matches | See the [conventions](detection-rules/README.md#conventions-for-every-rule): `@timestamp` must be the event's time, no timestamp override, a long enough look-back, and case-matching join keys. |

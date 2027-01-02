@@ -770,8 +770,11 @@ with the prefix and keeps its own record. Keep in mind:
 
 ### A user for vopen
 
-Don't use `admin`. In the Wazuh dashboard's Dev Tools, as an administrator
-(the role allows exporting, not deleting, and nothing outside vopen's streams):
+Don't use `admin`. [`tools/create_vopen_user.py`](../tools/create_vopen_user.py)
+creates a limited user; [INSTALL.md](../INSTALL.md) §3.3 has the whole Wazuh
+setup. The role allows exporting, not deleting, and nothing outside vopen's
+streams. To do it by hand, send these as an administrator, for example in the
+dashboard's Dev Tools:
 
 ```
 PUT _plugins/_security/api/roles/vopen_writer
